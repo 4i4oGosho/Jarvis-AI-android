@@ -62,6 +62,7 @@ class LogicTest {
     private fun sound(db: Double) = ShortArray(1280) { (Math.pow(10.0, db / 20) * 32768 * 1.414 * Math.sin(it * .3)).toInt().toShort() }
 
     /** Counts the pieces until the recording ends by itself, or gives -1. [levels] is what the microphone hears; all of it is speech. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun ends(room: Mic.Room?, levels: List<Double>, wait: Int = 7000): Pair<Int, ShortArray?> {
         val c = Mic.Capture({ .9f }, 0, wait, 900, round = { room })
         c.look()
@@ -225,8 +226,8 @@ class LogicTest {
     }
 
     @Test fun hisOwnPlaylistAndNoOther() {
-        fun yes(n: String, l: String) = assertTrue("$n = $l: ${Music.sameName(n, l)}", Music.sameName(n, l) > .8)
-        fun no(n: String, l: String) = assertTrue("$n is not $l: ${Music.sameName(n, l)}", Music.sameName(n, l) <= .8)
+        fun yes(n: String, l: String) = assertTrue("$n = $l: ${Music.sameName(n, l)}", Music.sameName(n, l) > Music.SAME)
+        fun no(n: String, l: String) = assertTrue("$n is not $l: ${Music.sameName(n, l)}", Music.sameName(n, l) <= Music.SAME)
         yes("Summer Vibes 2023", "Summer Vibes 2023, Playlist • boko")
         yes("Summer Vibes 2023", "Playlist cover, Summer Vibes 2023, Playlist • boko")
         yes("Summer Vibes", "Summer Vibes 2023, Playlist • boko")

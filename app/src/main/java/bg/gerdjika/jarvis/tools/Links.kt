@@ -21,7 +21,7 @@ object Links {
     @Synchronized
     private fun save(l: List<Link>) = file.writeText(JSONArray().apply { l.forEach { put(JSONObject().put("name", it.name).put("url", it.url).put("app", it.app)) } }.toString())
 
-    fun find(name: String): Link? = all().map { it to Music.sameName(name, it.name) }.filter { it.second > .82 }.maxByOrNull { it.second }?.first
+    fun find(name: String): Link? = all().map { it to Music.sameName(name, it.name) }.filter { it.second > .75 }.maxByOrNull { it.second }?.first
 
     fun forget(l: Link) = save(all().filter { it.url != l.url })
 

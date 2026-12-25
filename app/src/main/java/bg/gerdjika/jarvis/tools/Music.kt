@@ -280,13 +280,17 @@ object Music {
 
     // ------------------------------------------------------------------ his own playlists
 
+    const val SAME = .71
+
     /** Numbers have to be the same ones: Summer Vibes 2023 is not Summer Vibes 2022. */
     fun sameName(name: String, label: String): Double {
         val parts = label.split(Regex("\\s*[,•·|]\\s*|\\s+-\\s+")).filter { it.isNotBlank() }
         val nums = Regex("\\d+").findAll(name).map { it.value }.toList()
+        val words = Words.norm(name).split(' ').filter { w -> w.length > 1 && w.any { it.isLetter() } }
         fun fit(x: String): Double {
             val have = Regex("\\d+").findAll(x).map { it.value }.toList()
             if (nums.any { n -> have.none { it == n || it.endsWith(n) && n.length == 2 } }) return 0.0
+            if (words.any { w -> Words.score(w, x) < .55 }) return 0.0      // every word of it has to be there: Summer alone is another list
             return minOf(Words.score(name, x), Words.score(x, name) + .25)
         }
         return maxOf(parts.take(4).maxOfOrNull { fit(it) } ?: 0.0, fit(label) * .96)
@@ -314,7 +318,7 @@ object Music {
         fun row(): JarvisAccessibility.Item? {
             val l = h.scan(190).filter { it.kind != "field" && it.box.top > high * .08f && it.box.centerY() < high * .84f && it.label.length in 2..160 }
             l.filter { it.kind == "button" }.forEach { seen += it.label.substringBefore(",").take(50) }
-            return l.map { it to sameName(name, it.label) }.filter { it.second > .8 }.sortedByDescending { it.second + if (it.first.kind == "button") .05 else 0.0 }.firstOrNull()?.first
+            return l.map { it to sameName(name, it.label) }.filter { it.second > SAME }.sortedByDescending { it.second + if (it.first.kind == "button") .05 else 0.0 }.firstOrNull()?.first
         }
         fun tab() = h.scan(190).filter { i -> i.kind != "text" && i.box.centerY() > high * .8f && shelfWords.any { w -> i.label.lowercase().startsWith(w) } }.firstOrNull()
 

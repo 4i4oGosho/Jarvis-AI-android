@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Prompter
@@ -98,7 +100,7 @@ class SetActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
+            hide(WindowInsetsCompat.Type.statusBars())             // with the lower bar hidden too, Android covers the slate with a lesson about full screens
         }
         show()
     }
@@ -115,6 +117,11 @@ class SetActivity : ComponentActivity() {
         super.onNewIntent(i)
         intent = i
         show()
+    }
+
+    override fun finish() {
+        if (BuildConfig.QA) JLog.w("slate", "page closed", Throwable("by"))
+        super.finish()
     }
 
     override fun onStart() {
@@ -171,7 +178,7 @@ private fun Slate(close: () -> Unit) {
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
-        Column(Modifier.fillMaxSize().displayCutoutPadding().padding(horizontal = if (wide) 26.dp else 18.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxSize().displayCutoutPadding().navigationBarsPadding().padding(horizontal = if (wide) 26.dp else 18.dp, vertical = 14.dp)) {
             Sticks(shut, Modifier.fillMaxWidth().height(if (wide) 74.dp else 104.dp))
             Gap(if (wide) 10.dp else 18.dp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -292,7 +299,7 @@ private fun Verdict(i: Ico, label: String, on: Boolean, tint: Color, click: () -
 private fun Shelf(l: List<Takes.Take>, close: () -> Unit) {
     val ctx = LocalContext.current
     var voice by remember { mutableStateOf(Prefs.slateVoice) }
-    Column(Modifier.fillMaxSize().background(Color(0xF403060B)).displayCutoutPadding().padding(top = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xF403060B)).displayCutoutPadding().navigationBarsPadding().padding(top = 8.dp)) {
         TopBar("Дублите", close) {
             if (l.isNotEmpty()) Round(Ico.SEND, "Сподели", size = 44.dp) {
                 runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Takes.text()), "Дублите")) }
@@ -365,7 +372,7 @@ private fun Rolling(close: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Tools(speed: Int, mirror: Boolean, words: Int, close: () -> Unit, write: () -> Unit) = Column(
-    Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xF203060B)))).displayCutoutPadding().padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 18.dp),
+    Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xF203060B)))).displayCutoutPadding().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 18.dp),
     horizontalAlignment = Alignment.CenterHorizontally
 ) {
     val s = words * 60 / speed
@@ -393,7 +400,7 @@ private fun ColumnScope.Field(t: String, set: (String) -> Unit) = Box(Modifier.w
 private fun Writing(start: String, done: (String?) -> Unit) {
     val ctx = LocalContext.current
     var t by remember { mutableStateOf(start) }
-    Column(Modifier.fillMaxSize().displayCutoutPadding().imePadding().padding(top = 8.dp)) {
+    Column(Modifier.fillMaxSize().displayCutoutPadding().navigationBarsPadding().imePadding().padding(top = 8.dp)) {
         TopBar("Суфльор", { done(null) })
         Field(t) { t = it }
         Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
