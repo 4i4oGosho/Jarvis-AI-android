@@ -221,7 +221,7 @@ class Film : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        fun say(x: String) = Log.i("Stub", "film: $x")
+        fun say(x: String) { Log.i("Stub", "film: $x") }
         setContentView(TextView(this).apply { text = "The Mentalist on the television"; textSize = 24f; setPadding(60, 200, 60, 60) })
         session = MediaSession(this, "film")
         fun state(s: Int) = session.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SEEK_TO).setState(s, 600_000, 1f).build())

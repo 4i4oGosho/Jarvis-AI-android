@@ -355,7 +355,7 @@ private fun Taping(title: String, since: Long) {
 @Composable
 private fun Ideas(ready: Boolean) {
     val ctx = LocalContext.current
-    val all = if (ready) listOf("Пусни Back in Black на AC/DC", "Какво е времето?", "Какво можеш?", "Дай ми доклада за деня", "Кога е златният час днес?", "Прочети ми известията", "Запиши лекцията", "Напомни ми след час да пия вода")
+    val all = if (ready) listOf("Пусни Back in Black на AC/DC", "Какво е времето?", "Пусни БГ радио", "Дай ми доклада за деня", "Кога е златният час днес?", "Прочети ми известията", "Запиши лекцията", "Провери се")
     else listOf("Колко е часът?", "Пусни фенерчето", "Колко батерия имам?", "Какво е времето?")
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         for (t in all) Text(

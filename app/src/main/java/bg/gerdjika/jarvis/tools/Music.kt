@@ -217,9 +217,17 @@ object Music {
     private suspend fun pressPlay(whole: Boolean = false): Boolean {
         val h = JarvisAccessibility.self ?: return false
         val floor = ctx.resources.displayMetrics.heightPixels * (if (whole) .80f else 1f)
-        val b = h.scan(170).filter { i -> i.kind != "text" && isPlay(i.label) && i.box.centerY() < floor }.let { l -> if (whole) l.maxByOrNull { it.box.width() * it.box.height() } else l.firstOrNull() } ?: return false
-        JLog.i("music", "pressing \"${b.label.take(30)}\"")
-        return h.tap(b)
+        val b = h.scan(170).filter { i -> i.kind != "text" && isPlay(i.label) && i.box.centerY() < floor }.let { l -> if (whole) l.maxByOrNull { it.box.width() * it.box.height() } else l.firstOrNull() }
+            ?: h.named("button_play_and_pause", "play_button", "play_pause_button", "playlist_play_button")
+        if (b != null) {
+            JLog.i("music", "pressing \"${b.label.take(30)}\"")
+            return h.tap(b)
+        }
+        // a button without any name can still be seen
+        val (x, y) = (if (whole && !Apps.locked()) point(h, "the large round play button of this playlist or album, not the small one in the bar at the bottom") else null) ?: return false
+        if (y > ctx.resources.displayMetrics.heightPixels * .84f) return false
+        JLog.i("music", "pressing play where it is seen")
+        return h.touch(x, y, 60)
     }
 
     // ------------------------------------------------------------------ playing
@@ -354,7 +362,7 @@ object Music {
             last = now
         }
         val near = seen.filter { it.length > 2 }.map { it to Words.score(name, it) }.filter { it.second > .55 }.sortedByDescending { it.second }.take(3).joinToString { it.first }
-        hit ?: return Shelf(false, "There is no playlist called \"$name\" in his ${names[p]} library.${if (near.isEmpty()) "" else " The nearest names there: $near."}")
+        hit ?: return Shelf(false, "There is no playlist called \"$name\" in his ${names[p]} library.${if (near.isEmpty()) "" else " The nearest names there: $near."}${if (seen.size < 3) " The library itself could not be read; the screen shows:\n${h.describe().take(1500)}\nIf something is in the way, close it and look for the playlist with tap, scroll and type_text." else ""}")
 
         JLog.i("music", "found his list, opening it")
         h.tap(hit)
@@ -366,7 +374,7 @@ object Music {
                 sessions().firstOrNull { it.packageName == pkg }?.transportControls?.play()
                 return Shelf(true, "")
             }
-            if (l.any { it.kind != "text" && isPlay(it.label) && it.box.centerY() < high * .8f }) break
+            if (l.any { it.kind != "text" && isPlay(it.label) && it.box.centerY() < high * .8f } || h.named("button_play_and_pause", "play_button", "play_pause_button") != null) break
         }
         for (i in 0 until 2) if (pressPlay(whole = true) && (sounding(pkg, 5500, was, null) || busy(sessions().firstOrNull { it.packageName == pkg }))) return Shelf(true, "")
         return Shelf(false, "The playlist is open in ${names[p]}, but its play button did not answer. ${h.describe().take(1800)}\nIf the button is there under another name, tap it.")

@@ -118,6 +118,22 @@ class JarvisAccessibility : AccessibilityService() {
         return items
     }
 
+    /** Something to press by the name its makers gave it inside the app; that does not depend on the language of the phone. */
+    fun named(vararg tails: String): Item? {
+        val dm = resources.displayMetrics
+        fun walk(n: AccessibilityNodeInfo?): Item? {
+            if (n == null || !n.isVisibleToUser) return null
+            val id = n.viewIdResourceName?.substringAfter('/').orEmpty()
+            if (id in tails) {
+                val b = Rect().also { n.getBoundsInScreen(it) }
+                if (b.width() > 4 && b.centerY() < dm.heightPixels * .84f) return Item(n, id, "button", b, false)
+            }
+            for (i in 0 until n.childCount) walk(n.getChild(i))?.let { return it }
+            return null
+        }
+        return roots().take(2).firstNotNullOfOrNull { walk(it) }
+    }
+
     fun describe(): String {
         val l = scan()
         if (l.isEmpty()) return "Nothing readable on the screen."
