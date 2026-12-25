@@ -27,6 +27,7 @@ SPOKEN = {
     "call_maria": ("Обади се на Мария", [call("call", who="Мария")]),
     "no": ("Не, недей", "CONFIRM_NO"),
     "yes": ("Да, обади се", "CONFIRM_YES"),
+    "second": ("Втората, моля", [call("call", who="Рени")]),              # the way a light model does it: the name again, without saying which
     "television": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
 }
 COMMAND_AT = {"television": (10.2, 11.25)}                        # the rest of that recording is a film
@@ -50,6 +51,7 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("Звънни на Рени", [call("call", who="Рени")]),
     ("Щом включа зарядното", [call("when_happens", action="add", event="charger_on", say="Your coffee is ready, sir.", often="always", more=False)]),
     ("Когато ми пише Димитър", [call("when_happens", action="add", event="message", what="Димитър", command="Колко е 20 процента от 1450?", often="once", more=False)]),
     ("Какви правила", [call("when_happens", action="list", more=False)]),
@@ -158,12 +160,14 @@ def script(req):
         if shared:
             u = re.search(r"https?://\S+", shared)
             log("SHARED", shared[-120:].replace("\n", " "))
-            return [say("<heard>Обобщи ми го</heard>"), call("read_page", url=u.group(0) if u else "", question="")]
+            return [say("# Обобщи ми го\n"), call("read_page", url=u.group(0) if u else "", question="")]
         heard, ans = SPOKEN.get(name, ("(неясно)", [say("I'm afraid I didn't catch that, sir.")]))
         if isinstance(ans, str):
             m = re.search(r"\(id (a\d+)\)", req["systemInstruction"]["parts"][0]["text"])
-            return [say(f"<heard>{heard}</heard>"), call("confirm", id=m.group(1) if m else "?", approve=ans == "CONFIRM_YES")]
-        return [say("<heard>" + heard[:6]), say(heard[6:] + "</heard>")] + ans
+            return [say(f"# {heard}\n"), call("confirm", id=m.group(1) if m else "?", approve=ans == "CONFIRM_YES")]
+        if name == "open_settings":                                   # one that cannot let go of the old way
+            return [say("<heard>" + heard[:6]), say(heard[6:] + "</heard>")] + ans
+        return [say("# " + heard[:6]), say(heard[6:] + "\n")] + ans
     t = parts[0].get("text", "")
     for piece, answer in TYPED:
         if piece in t:
@@ -242,12 +246,25 @@ class H(BaseHTTPRequestHandler):
         if os.path.exists("spent"):                                      # a day on which every free model has been used up
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED",
                                               "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})
-        if m.group(1) == "gemini-3.5-flash-lite" and n == 1:            # the first one is used up: the app must move on by itself
+        if m.group(1) == "gemini-3.1-flash-lite" and n == 1:            # the first one is used up: the app must move on by itself
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED",
                                               "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})
         if any("googleSearch" in t for t in req.get("tools", [])):          # not part of the free plan
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota for Google Search", "status": "RESOURCE_EXHAUSTED"}})
         model = m.group(1)
+        if os.path.exists("slow"):                                      # "<model> <seconds>": today everybody wants that one
+            who, sec = open("slow").read().split()
+            if who == model:
+                log("SLOW", model)
+                time.sleep(float(sec))
+        odd = open("odd").read().split() if os.path.exists("odd") else []
+        if odd:                                                         # one answer that nobody can use, of the given kind
+            open("odd", "w").write(" ".join(odd[1:]))
+            log("ODD", odd[0], "from", model)
+            c = {"malformed": {"finishReason": "MALFORMED_FUNCTION_CALL", "index": 0, "finishMessage": "Malformed function call: call:default_api:flashlight{on:"},
+                 "empty": {"content": {"role": "model", "parts": [{"text": ""}]}, "finishReason": "STOP", "index": 0},
+                 "leak": {"content": {"role": "model", "parts": [{"text": "<call:default_api:flashlight{on:true}>"}]}, "finishReason": "STOP", "index": 0}}[odd[0]]
+            return self.reply(200, b"data: " + json.dumps({"candidates": [c], "modelVersion": model}).encode() + b"\r\n\r\n", "text/event-stream")
         for c in req["contents"]:                                       # the real one refuses unknown fields and signatures of other models
             if set(c) - {"role", "parts"}:
                 log("PROBLEM unknown field in contents", sorted(set(c) - {"role", "parts"}))
@@ -256,12 +273,19 @@ class H(BaseHTTPRequestHandler):
                 if g and g != "skip_thought_signature_validator" and not base64.b64decode(g).decode().endswith("@" + model):
                     log("PROBLEM signature of another model sent to", model, base64.b64decode(g))
         parts = [dict(p, thoughtSignature=base64.b64encode(base64.b64decode(p["thoughtSignature"]) + b"@" + model.encode()).decode()) if "thoughtSignature" in p else p for p in script(req)]
+        try:
+            self.stream(parts, m.group(1))
+        except (BrokenPipeError, ConnectionResetError):                 # he has already had his answer from another model
+            log("HUNG UP", model)
+            self.close_connection = True
+
+    def stream(self, parts, model):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Connection", "close")
         self.end_headers()
         for i, p in enumerate(parts):
-            ev = {"candidates": [{"content": {"role": "model", "parts": [p]}, "index": 0}], "modelVersion": m.group(1)}
+            ev = {"candidates": [{"content": {"role": "model", "parts": [p]}, "index": 0}], "modelVersion": model}
             if i == len(parts) - 1:
                 ev["candidates"][0]["finishReason"] = "STOP"
             self.wfile.write(b"data: " + json.dumps(ev, ensure_ascii=False).encode() + b"\r\n\r\n")

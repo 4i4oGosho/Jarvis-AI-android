@@ -202,6 +202,10 @@ object TvWire {
 
     private fun envelope() = Msg().num(1, 2).num(2, 200)
 
+    /** What the television calls itself, from no more than a look at its card; nothing appears on its screen. */
+    fun nameAt(host: String, me: Identity): String =
+        runCatching { connect(host, 6467, me, 2000).use { nameIn(it.session.peerCertificates[0] as X509Certificate) } }.getOrDefault("")
+
     /** While it is open, the television shows a code of six letters and digits. */
     class Pairing(host: String, private val me: Identity, port: Int = 6467) : Closeable {
         private val s = connect(host, port, me, 5000)

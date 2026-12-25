@@ -87,10 +87,7 @@ hands() {
   grep -q "POST gemini-3.8-flash" $OUT/server.log; check "thinks with the stronger model inside other apps" $?; ! grep "PROBLEM" $OUT/server.log; check "and the two models understand each other's history" $?
 
   begin "calls need a yes"
-  $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
-  RID=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
-  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'"Мария Иванова"' >/dev/null
-  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:0888123456 --bind data2:i:2 >/dev/null
+  person "Мария Иванова" 0888123456
   open_app; sleep 3
   clear; qa text "Обади се на Мария"; waitlog "guard: waiting for his yes" 25; check "asks before calling" $?
   sleep 1.5; shot confirm
@@ -98,6 +95,23 @@ hands() {
   sleep 3; ! $A shell dumpsys telecom | grep -q "0888123456"; check "no call was made" $?; shot after_no; sleep 4
   clear; qa text "Обади се на Мария"; waitlog "talk: listening for the answer" 30; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes yes for an answer" $?
   sleep 4; shot calling; front; $A shell dumpsys telecom | grep -q "0888123456\|tel:"; check "the call is made" $?; $A shell input keyevent 6; sleep 3
+
+  begin "which of them"
+  person "Рени Иванова" 0888111222; person "Рени Петрова" 0888333444; person "Рени Хотел" 0888555666; quiet_now
+  clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, asking which one" 25; check "asks which of three" $?
+  waitlog "talk: listening for the answer" 25; sleep 0.6; shot which_one; qa hear second.wav; waitlog "people: he means number 2 of 3" 25; check "understands the second one" $?
+  waitlog "talk: listening" 20; sleep 0.6; shot which_yes; waitlog "guard: waiting for his yes" 5; check "and still wants a yes" $?; clear; waitlog "talk: listening" 3; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes it" $?
+  sleep 4; $A shell dumpsys telecom > $OUT/hands_telecom.txt; grep -q "0888333444\|0888 333 444\|tel:" $OUT/hands_telecom.txt; check "and calls" $?; $A shell input keyevent 6; sleep 4; quiet_now
+  clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, he has chosen before" 25; check "does not ask the same thing twice" $?
+  waitlog "talk: listening for the answer" 25; qa hear no.wav; waitlog "tool: confirm ok" 25; quiet_now
+  clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, asking which one" 25; check "but does after a no" $?; sleep 2
+  eyes_on; tap_text "Рени Хотел" 1; waitlog "people: he means number" 10; check "a finger on the name is an answer too" $?; sleep 4; shot which_call
+  waitlog "guard: he says yes with a finger" 5; check "and needs no second yes" $?; $A shell input keyevent 6; sleep 4; quiet_now
+
+  begin "a slow model, and one that talks nonsense"
+  echo "gemini-3.1-flash-lite 7" > $OUT/slow; clear; T0=$(date +%s%N); qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "does not wait for a slow model" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with a slow model" | tee -a $OUT/hands_race.txt; logs | grep "keeps him waiting" | tee -a $OUT/hands_race.txt; quiet_now
+  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow
+  for k in malformed empty leak; do echo $k > $OUT/odd; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
 
   begin "reminder"
   open_app; sleep 1

@@ -113,6 +113,7 @@ object Kit {
         if (id.isNotEmpty() && p.id != id) return fail("That request is no longer waiting. The current one is ${p.id}: ${p.detail}")
         if (!byHand && turn <= p.bornTurn) return fail("The owner has not answered yet. Ask him and wait for his reply.")
         Bus.pending.value = null
+        JLog.i("guard", "he says ${if (approve) "yes" else "no"}${if (byHand) " with a finger" else ""}")
         if (!approve) return ok("Cancelled, nothing was done.", "Cancelled, sir.").also { p.no() }
         return runCatching { ok(p.run()) }.getOrElse { fail("It did not work: ${it.message}") }
     }

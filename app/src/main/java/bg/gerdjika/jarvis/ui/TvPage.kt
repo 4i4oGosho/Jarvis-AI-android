@@ -68,7 +68,7 @@ fun Television(back: () -> Unit) {
                     s is Tv.Step.Looking -> Say("Търся телевизора", "Трябва да е включен и в същата Wi-Fi мрежа.")
                     s is Tv.Step.Wait -> Say(s.text, "Сега ще покаже код на екрана си.")
                     s is Tv.Step.Pick -> {
-                        Say("Кой от тях?", "")
+                        Say("Кой от тях?", "Изберете го и на неговия екран ще излезе код.")
                         for (f in s.list) Pill("${f.name}  ${f.host.substringAfterLast('.')}", Modifier.fillMaxWidth()) { Tv.greet(f) }
                     }
                     mine -> {
@@ -123,6 +123,10 @@ private fun CodeBox(s: Tv.Step.Code) {
                 Box(Modifier.size(1.dp)) { it() }
             }
         )
+        if (Tv.choice) {
+            Gap(16.dp)
+            Pill("Кодът излезе другаде", tint = C.dim) { Tv.back() }
+        }
     }
 }
 

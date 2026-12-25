@@ -35,6 +35,7 @@ class Player : Activity() {
     private var track: AudioTrack? = null
     private val spotify get() = packageName == "com.spotify.music"
     private var title = ""
+    private var searches = 0
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -76,11 +77,17 @@ class Player : Activity() {
             val q = i?.getStringExtra("query") ?: u.substringAfter("spotify:search:", "")
             if (u.startsWith("spotify:playlist:")) return list("Summer Vibes 2023")
             if (q.isEmpty()) return home()
+            // on a cold start there is at first only what he has looked for before; what he wants now comes much later
             line("Search", "What do you want to listen to?")
             line("AC/DC", "Artist") { log("WRONG ROW artist") }
             line("Back In Black", "Album • AC/DC") { log("WRONG ROW album") }
-            line("Back In Black", "Song • AC/DC") { log("song pressed"); play("Back In Black", "AC/DC", 900) }
-            line("Back In Black Radio", "Playlist") { log("WRONG ROW playlist") }
+            val me = ++searches
+            hand.postDelayed({
+                if (me != searches) return@postDelayed
+                log("results are here")
+                line("Back In Black", "Song • AC/DC") { log("song pressed"); play("Back In Black", "AC/DC", 900) }
+                line("Back In Black Radio", "Playlist") { log("WRONG ROW playlist") }
+            }, if (me == 1) 9000 else 2500)
         } else {
             val id = i?.data?.getQueryParameter("v").orEmpty()
             val list = i?.data?.getQueryParameter("list").orEmpty()
