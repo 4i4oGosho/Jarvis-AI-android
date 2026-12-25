@@ -275,12 +275,12 @@ private fun VoicePicker(changed: () -> Unit) {
         Note("Британски мъжки гласове. Работят без интернет и без лимит. Докоснете, за да чуете.")
         for (a in Voice.actors) VoiceRow(a.name, a.about, engine == "local" && Prefs.voiceId == a.id) { pick("local", a.id) }
         if (Voice.hasPremium()) for (a in Voice.premium) VoiceRow(a.name, a.about, engine == "premium" && Prefs.premiumId == a.id) { pick("premium", a.id) }
-        if (!Voice.hasPremium() || Premium.outdated) {
+        else {
             Gap(8.dp)
             when (val p = prog) {
-                null -> Pill(if (Voice.hasPremium()) "По-бърз вариант на естествения глас (${Premium.megabytes} MB)" else "Изтегли по-естествен глас (около ${Premium.megabytes} MB)", Modifier.fillMaxWidth()) { Premium.start(ctx) }
+                null -> Pill("Изтегли по-естествен глас (около 105 MB)", Modifier.fillMaxWidth()) { Premium.start(ctx) }
                 else -> {
-                    Hud("${if (Voice.hasPremium()) "Изтеглям по-бързия вариант" else "Изтеглям"} ${(p * 100).toInt()}%", color = C.cyan)
+                    Hud("Изтеглям ${(p * 100).toInt()}%", color = C.cyan)
                     Gap(6.dp)
                     Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(C.glass)) { Box(Modifier.fillMaxWidth(p.coerceAtMost(1f)).fillMaxHeight().background(C.cyan)) }
                 }

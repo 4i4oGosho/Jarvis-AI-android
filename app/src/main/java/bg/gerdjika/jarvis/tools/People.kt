@@ -59,7 +59,7 @@ object People {
             .sortedWith(compareByDescending<Pair<Person, Double>> { it.second }.thenByDescending { it.first.starred }.thenByDescending { it.first.primary })
         if (scored.isEmpty()) return emptyList()
         val top = scored.first().second
-        return same(scored.filter { it.second >= top - 0.04 }.map { it.first }).take(8)
+        return same(scored.filter { it.second >= top - 0.04 }.map { it.first }).take(6)
     }
 
     /** Two entries with one number are one person, whatever Viber or the old phone has called the second. */
@@ -110,7 +110,10 @@ object People {
     private fun chosen() = runCatching { JSONObject(Prefs.chosen) }.getOrDefault(JSONObject())
 
     /** He has said no: next time he is asked again. */
-    fun forget(who: String) { Prefs.chosen = chosen().apply { remove(Words.norm(who)) }.toString() }
+    fun forget(who: String) {
+        Prefs.chosen = chosen().apply { remove(Words.norm(who)) }.toString()
+        asked = null
+    }
 
     private suspend fun take(q: Asked, name: String, go: suspend (List<Person>) -> Out = q.go): Out {
         asked = null

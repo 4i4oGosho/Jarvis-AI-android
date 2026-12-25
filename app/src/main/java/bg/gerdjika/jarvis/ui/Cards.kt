@@ -86,7 +86,7 @@ fun CardView(c: Card, modifier: Modifier = Modifier) {
 private fun RowsCard(c: Card.Rows, modifier: Modifier) = Column(modifier.fillMaxWidth().glass().padding(horizontal = 16.dp, vertical = 13.dp)) {
     Hud(c.title, color = C.cyan)
     Gap(6.dp)
-    val lead = if (c.rows.any { it.lead.length > 6 }) 96.dp else 62.dp              // one column for all of them
+    val lead = c.rows.maxOf { it.lead.length }.let { if (it > 6) 96.dp else if (it > 2) 62.dp else 30.dp }              // one column for all of them
     for (r in c.rows) Row(
         Modifier.fillMaxWidth().then(if (r.tap != null) Modifier.clickable(role = Role.Button) { r.tap.invoke() } else Modifier).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically
     ) {

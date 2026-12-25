@@ -9,16 +9,18 @@ get() { # url file sha256
   curl -fsSL --retry 5 --retry-all-errors -o "$2" "$1"
   echo "$3  $2" | sha256sum -c
 }
-# 1.13.8 is the last version that still pronounces English by itself (eSpeak NG built in). The static build carries
-# its own ONNX Runtime inside, so it cannot clash with the one the wake word uses.
-get $R/v1.13.8/sherpa-onnx-static-link-onnxruntime-1.13.8.aar build-cache/sherpa.aar b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471
+# 1.13.8 is the last version that still pronounces English by itself (eSpeak NG built in). It comes with ONNX Runtime 1.28,
+# which computes the natural voice five times slower than the 1.32 the wake word uses (measured on ARM, see THIRD_PARTY.md),
+# so its own copy is left out and it is joined to the newer one.
+get $R/v1.13.8/sherpa-onnx-1.13.8.aar build-cache/sherpa.aar 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
 # The full-precision voice, not the quantised one: that file is smaller, but on a phone it needs two to four times as
 # long for the same sentence. ci/slim.py halves this one without changing what it computes.
 get $R/tts-models/vits-piper-en_GB-southern_english_male-medium.tar.bz2 build-cache/voice-full.tar.bz2 f5525a6fd9a2fc0ab930ea70da6e3bcf207922a9f701acb0324ba2f59e4ca9ba
 
 mkdir -p app/libs
 cp build-cache/sherpa.aar app/libs/sherpa-onnx.aar
-zip -q -d app/libs/sherpa-onnx.aar 'jni/x86/*' 'jni/armeabi-v7a/*'      # phones are arm64, the test emulator is x86_64
+zip -q -d app/libs/sherpa-onnx.aar 'jni/x86/*' 'jni/armeabi-v7a/*' '*/libonnxruntime.so' '*/libsherpa-onnx-c*-api.so'      # phones are arm64, the test emulator is x86_64
+( cd app/libs && unzip -qo sherpa-onnx.aar 'jni/*/libsherpa-onnx-jni.so' && python3 ../../ci/engine.py jni/*/libsherpa-onnx-jni.so && zip -q sherpa-onnx.aar jni/*/libsherpa-onnx-jni.so && rm -rf jni )
 
 V=app/src/main/assets/voice
 if [ ! -f $V/en_GB.onnx ]; then

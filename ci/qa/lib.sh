@@ -31,7 +31,7 @@ notes_of() { $A shell cmd notification list 2>/dev/null | tr -d '\r' | grep "|$P
 person() { # name number: one more in the address book
   $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
   local r=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
-  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$r --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"'\"$1\"'" >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$r --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"\"$1\"" >/dev/null
   $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$r --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:$2 --bind data2:i:2 >/dev/null; }
 front() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/fails.txt; }
 begin() { echo "=== $1" | tee -a $OUT/fails.txt; tidy; }
@@ -108,7 +108,7 @@ open_app() { $A shell am start -W -n $P/.ui.MainActivity "$@" | grep TotalTime; 
 
 ready() { # everything given, first setup over, a key, the voice loaded
   open_app; waitlog "mic: open" 30
-  qa seed http://10.0.2.2:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
+  qa seed http://${HOST:-10.0.2.2}:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
   sleep 1; clips; clear; restart; settle 25; open_app              # he comes back by himself first and loads his voice
   waitlog "loaded in" 60; check "offline British voice loads" $?
   [ $PART = lite ] || waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }

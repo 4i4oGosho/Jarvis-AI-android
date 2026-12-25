@@ -76,7 +76,7 @@ object Voice {
     private var warming: Job? = null
     @Volatile private var generation = 0
     private var lastGapOf = -1
-    private fun tuned(kind: String) = if (kind == "premium" && Premium.outdated) 2 else 3        // raised when the model changes and has to be measured again
+    private const val TUNED = 3                                          // raised when the model or the engine changes and has to be measured again
     private var resting: Job? = null
     private const val FIRST_MS = 340f                                    // how long the first piece may take to prepare
     private const val MS_PER_LETTER = 62f
@@ -114,7 +114,7 @@ object Voice {
     }
 
     fun premiumDir() = File(ctx.filesDir, "premium")
-    fun hasPremium() = Premium.file() != null && File(premiumDir(), "voices.bin").exists()
+    fun hasPremium() = File(premiumDir(), "model.int8.onnx").exists() && File(premiumDir(), "voices.bin").exists()
 
     private fun english() = Prefs.replyLanguage != "bg"
 
@@ -200,7 +200,7 @@ object Voice {
                 config = OfflineTtsConfig(
                     model = OfflineTtsModelConfig(
                         kokoro = OfflineTtsKokoroModelConfig(
-                            model = Premium.file()!!.absolutePath, voices = "$d/voices.bin", tokens = "$d/tokens.txt", dataDir = data
+                            model = "$d/model.int8.onnx", voices = "$d/voices.bin", tokens = "$d/tokens.txt", dataDir = data
                         ),
                         numThreads = threads, debug = false, provider = "cpu"
                     )
@@ -238,12 +238,12 @@ object Voice {
         val kind = wanted()
         if (kind == "android") return
         effort = Prefs.sp.getFloat("effort_$kind", effort)
-        if (Prefs.sp.getInt("tuned_$kind", 0) == tuned(kind) || BuildConfig.QA && Prefs.qaCalm) return
+        if (Prefs.sp.getInt("tuned_$kind", 0) == TUNED || BuildConfig.QA && Prefs.qaCalm) return
         delay(5000)
         val cores = Runtime.getRuntime().availableProcessors()
         var best = 0
         var quickest = Double.MAX_VALUE
-        for (n in (if (kind == "premium") listOf(4, 5, 3, 2, 6) else listOf(4, 3, 2, 6)).filter { it < cores || it <= 2 }) {
+        for (n in listOf(4, 3, 2, 5).filter { it < cores || it <= 2 }) {
             while (Bus.panel.value || isSpeaking) delay(700)
             val r = withContext(studio) {
                 val t = engine(kind, n)
@@ -263,10 +263,10 @@ object Voice {
         while (Bus.panel.value || isSpeaking) delay(700)
         withContext(studio) { engine(kind, best) }
         effort = quickest.toFloat()
-        Prefs.sp.edit().putInt("threads_$kind", best).putFloat("effort_$kind", effort).putInt("tuned_$kind", tuned(kind)).apply()
+        Prefs.sp.edit().putInt("threads_$kind", best).putFloat("effort_$kind", effort).putInt("tuned_$kind", TUNED).apply()
         JLog.i("voice", "settled on $best threads")
         // it would leave him silent for seconds before every answer; but whoever takes it back after having been told knows what he wants
-        if (kind == "premium" && effort > 0.95f && !Premium.outdated && !Prefs.sp.getBoolean("warned_premium", false)) {
+        if (kind == "premium" && effort > 0.75f && !Prefs.sp.getBoolean("warned_premium", false)) {
             Prefs.sp.edit().putBoolean("warned_premium", true).apply()
             Prefs.voiceEngine = "local"
             Bus.voiceError.value = "по-естественият глас е твърде бавен за този телефон, затова върнах бързия"

@@ -58,7 +58,6 @@ import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.ui.AssistActivity
 import bg.gerdjika.jarvis.ui.MainActivity
 import bg.gerdjika.jarvis.ui.Overlay
-import bg.gerdjika.jarvis.voice.Premium
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -164,13 +163,6 @@ class JarvisService : Service() {
         }
         scope.launch(Dispatchers.Main) { Bus.mini.collectLatest { overlay.mini(it) } }
         scope.launch(Dispatchers.IO) { runCatching { Gemini.refreshModels() } }
-        scope.launch {
-            delay(40_000)
-            while (Premium.outdated) {
-                Premium.renew(this@JarvisService)
-                delay(20 * 60_000L)
-            }
-        }
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {

@@ -69,7 +69,7 @@ android {
             buildConfigField("boolean", "QA", "true")
             ndk {
                 abiFilters.clear()
-                abiFilters += "x86_64"
+                abiFilters += listOf("x86_64", "arm64-v8a")          // the emulator, and a real Android on a processor like that of a phone
             }
         }
     }
@@ -100,7 +100,7 @@ android {
 
 dependencies {
     implementation(files("libs/sherpa-onnx.aar"))
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
 
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")
@@ -118,6 +118,7 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.1")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("com.google.zxing:core:3.5.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 

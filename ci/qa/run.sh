@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps|arm
 set -u
 PART=$1
+[ $PART = arm ] && HOST=172.17.0.1          # the machine as seen from inside a container
 . ci/qa/lib.sh
 server
 phone
@@ -230,6 +231,34 @@ lite() { # the version for phones that refuse the full one
   clear; qa premium; waitlog "premium: installed" 300; check "downloads the natural voice" $?
   waitlog "premium loaded" 90; check "the natural voice loads" $?
   waitlog "ms of speech" 120; check "the natural voice speaks" $?
+}
+
+arm() { # a real Android on a processor of the same family as his; the emulator never runs a line of the code that his phone runs
+  $A shell getprop ro.product.cpu.abilist; $A shell grep -m1 Features /proc/cpuinfo | cut -c1-200
+  log_of() { $A shell cat /data/data/$P/files/jarvis.log 2>/dev/null; }
+  in_log() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do log_of | grep -qE -- "$1" && return 0; sleep 1; done; return 1; }
+  if [ -f out/Jarvis.apk ]; then
+    begin "the very file that he installs"
+    $A uninstall $P >/dev/null; $A install -r -g out/Jarvis.apk >/dev/null; check "installs" $?
+    open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
+    B=$($A shell pidof $P); sleep 20; [ -n "$B" ] && [ "$B" = "$($A shell pidof $P)" ]; check "and he stays on his feet" $?; shot release
+    log_of > $OUT/arm_release.log; grep -E "letters|loaded" $OUT/arm_release.log | tail -6; ! grep -qiE "crash|wake: model did not load" $OUT/arm_release.log; check "nothing went wrong" $?
+    $A uninstall $P >/dev/null; $A install -r -g out/qa.apk >/dev/null
+  fi
+  begin "wakes up and answers"
+  open_app; sleep 2; rights; ready calm
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
+  waitlog "talk: listening" 14; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?; sleep 3; shot settings; quiet_now
+  $A shell input keyevent 3; sleep 2; clear; qa hear television.wav; sleep 14; logs | grep "wake:" | tail -3
+  P1=$($A shell pidof $P); T1=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); qa hear speech.wav; sleep 30; T2=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); echo "$(( (T2-T1)*10 )) ms of work in 30 s, a third of them speech" | tee -a $OUT/arm_speed.txt
+
+  begin "how fast he speaks here"
+  qa calm 0; restart; open_app; in_log "voice: settled on" 150; check "measures the small voice" $?
+  clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
+  in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25; log_of > $OUT/arm_voice.log
+  grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
+  awk '/premium with 4 threads/ {ok=($0 ~ /: 0\.[0-3]/)} END {exit !ok}' $OUT/arm_voice.log; check "a second of the natural voice takes less than four tenths" $?
+  $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
 }
 
 music() { # "play this" has to end with the song playing
