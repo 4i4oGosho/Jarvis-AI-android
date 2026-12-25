@@ -9,8 +9,8 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
-import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.Principal
 import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.SecureRandom
@@ -23,10 +23,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
+import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509TrustManager
 
 /**
@@ -164,16 +165,25 @@ object TvWire {
         return (if (cn.size > 2) cn[cn.size - 2] else dn.last()).trim()
     }
 
+    /** Always shows the same card. The usual one keeps silent when the television names authorities it has never heard of. */
+    private class Card(val me: Identity) : X509ExtendedKeyManager() {
+        override fun chooseClientAlias(t: Array<out String>?, i: Array<out Principal>?, s: Socket?) = "me"
+        override fun chooseEngineClientAlias(t: Array<out String>?, i: Array<out Principal>?, e: SSLEngine?) = "me"
+        override fun getClientAliases(t: String?, i: Array<out Principal>?) = arrayOf("me")
+        override fun getCertificateChain(a: String?) = arrayOf(me.cert)
+        override fun getPrivateKey(a: String?) = me.key
+        override fun chooseServerAlias(t: String?, i: Array<out Principal>?, s: Socket?): String? = null
+        override fun getServerAliases(t: String?, i: Array<out Principal>?): Array<String>? = null
+    }
+
     private fun connect(host: String, port: Int, me: Identity, wait: Int): SSLSocket {
-        val ks = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null, null); setKeyEntry("me", me.key, CharArray(0), arrayOf(me.cert)) }
-        val km = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, CharArray(0)) }
         // Televisions sign their own certificates. Who is at the other end is proven by the code on its screen instead.
         val any = object : X509TrustManager {
             override fun checkClientTrusted(c: Array<out X509Certificate>?, a: String?) = Unit
             override fun checkServerTrusted(c: Array<out X509Certificate>?, a: String?) = Unit
             override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
         }
-        val ctx = SSLContext.getInstance("TLS").apply { init(km.keyManagers, arrayOf(any), SecureRandom()) }
+        val ctx = SSLContext.getInstance("TLS").apply { init(arrayOf(Card(me)), arrayOf(any), SecureRandom()) }
         val plain = socket().apply { connect(InetSocketAddress(host, port), wait); soTimeout = 12_000; tcpNoDelay = true }
         return (ctx.socketFactory.createSocket(plain, host, port, true) as SSLSocket).apply {
             useClientMode = true
