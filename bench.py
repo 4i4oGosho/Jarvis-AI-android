@@ -6,7 +6,7 @@ def conf(name,d,th):
     m=sherpa_onnx.OfflineTtsModelConfig
     if name.startswith('kokoro'):
         f=[x for x in ('model.int8.onnx','model.slim.onnx','model.onnx') if os.path.exists(f'{d}/{x}')]
-        f = 'model.slim.onnx' if name.endswith('slim') else f[-1] if 'int8' not in name else 'model.int8.onnx'
+        f = 'model.slim.onnx' if name.endswith('slim') else f'model.{name[7:]}.onnx' if name.startswith("kokoro-h") else f[-1] if 'int8' not in name else 'model.int8.onnx'
         lex=','.join(sorted(glob.glob(f'{d}/lexicon-gb-en.txt')))
         k=sherpa_onnx.OfflineTtsKokoroModelConfig(model=f'{d}/{f}',voices=f'{d}/voices.bin',tokens=f'{d}/tokens.txt',data_dir=f'{d}/espeak-ng-data',lexicon=lex)
         return m(kokoro=k,num_threads=th,provider='cpu')
@@ -30,7 +30,8 @@ def run(name,d,th,sid,save=None):
             x=(np.clip(np.array(a.samples),-1,1)*32767).astype(np.int16)
             with wave.open(f'{save}_{i}.wav','wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(a.sample_rate); f.writeframes(x.tobytes())
     rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
-    print(f'{name:28s} threads {th}  rtf {tot/dur:.3f}  load {load:.1f}s  peak {rss:.0f} MB  first {rows[0]}  {rows[1:]}',flush=True)
+    now=int(open('/proc/self/statm').read().split()[1])*4096/2**20
+    print(f'{name:28s} threads {th}  rtf {tot/dur:.3f}  load {load:.1f}s  peak {rss:.0f} now {now:.0f} MB  first {rows[0]}  {rows[1:]}',flush=True)
 if __name__=='__main__':
     name,d,th,sid=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
     run(name,d,th,sid,sys.argv[5] if len(sys.argv)>5 else None)
