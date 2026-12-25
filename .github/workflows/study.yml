@@ -17,4 +17,4 @@ jobs:
       - run: |
           ./ci/fetch.sh > /dev/null
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          gradle compileFullReleaseKotlin testFullReleaseUnitTest --no-daemon --console=plain 2>&1 | grep -E "^e: |^w: .*(deprecat|unused)|error:|FAILED|BUILD|LogicTest|AssertionError|What went wrong|at bg.gerdjika" | sed 's#file:///home/runner/work/Jarvis-AI-android/Jarvis-AI-android/app/src/##' | head -120
+          JARVIS_STUBS=1 gradle compileFullReleaseKotlin testFullReleaseUnitTest :stub:compileSpotifyDebugKotlin --no-daemon --console=plain 2>&1 | grep -E "^e: |^w: .*(deprecat|unused)|error:|FAILED|BUILD|LogicTest|AssertionError|What went wrong|at bg.gerdjika" | sed 's#file:///home/runner/work/Jarvis-AI-android/Jarvis-AI-android/##' | head -120

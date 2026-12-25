@@ -21,7 +21,7 @@ The wake word classifier was trained by the scripts in `wakeword/` on synthetic 
 [Speech Commands](https://arxiv.org/abs/1804.03209) (CC BY 4.0), [MUSAN](https://www.openslr.org/17/) and
 [RIRS_NOISES](https://www.openslr.org/28/) (Apache-2.0) as everything that is *not* the name.
 
-Online services: Google Gemini (with the owner's key), Open-Meteo, Google News RSS, Wikipedia, DuckDuckGo, open.er-api.com, YouTube's own
+Online services: Google Gemini (with the owner's key), Open-Meteo, radio-browser.info, Google News RSS, Wikipedia, DuckDuckGo, open.er-api.com, YouTube's own
 search (only to find the recording that is then opened in the official app), [Photon](https://photon.komoot.io) and [OSRM](https://project-osrm.org)
 with map data © OpenStreetMap contributors, ODbL.
 

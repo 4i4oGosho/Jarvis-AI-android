@@ -38,6 +38,17 @@ suspend fun arrive(done: String, pkg: String? = null): Out {
     return after(h, done, 0)
 }
 
+/** Where on the screen something is, found by its looks. For icons that carry no name. */
+suspend fun point(h: JarvisAccessibility, what: String): Pair<Float, Float>? {
+    val jpg = h.shot() ?: return null
+    val said = runCatching {
+        Gemini.quick("This is the screen of a phone. Find this and answer only with JSON, {\"box_2d\":[ymin,xmin,ymax,xmax]} with numbers from 0 to 1000, or {\"box_2d\":null} when it is not there: $what", jpg, smart = true)
+    }.getOrNull() ?: return null
+    val n = Regex("\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)").find(said)?.groupValues?.drop(1)?.map { it.toFloat() / 1000 } ?: return null
+    val size = android.graphics.Point().also { @Suppress("DEPRECATION") h.getSystemService(android.view.WindowManager::class.java).defaultDisplay.getRealSize(it) }
+    return (n[1] + n[3]) / 2 * size.x to (n[0] + n[2]) / 2 * size.y
+}
+
 val screenTools = listOf(
     Tool("read_screen", "List what is on the screen right now with numbers for tapping. Use before tapping inside another app.", schema()) {
         hands { h ->
@@ -63,13 +74,7 @@ val screenTools = listOf(
     ) { a ->
         hands { h ->
             val what = a.s("what")
-            val jpg = h.shot() ?: return@hands fail("The screen could not be captured; some apps forbid it.")
-            val said = Gemini.quick("This is the screen of a phone. Find this and answer only with JSON, {\"box_2d\":[ymin,xmin,ymax,xmax]} with numbers from 0 to 1000, or {\"box_2d\":null} when it is not there: $what", jpg, smart = true)
-            val n = Regex("\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)").find(said)?.groupValues?.drop(1)?.map { it.toFloat() / 1000 } ?: return@hands fail("That is not on the screen: $what")
-            val m = h.resources.displayMetrics
-            val size = android.graphics.Point().also { @Suppress("DEPRECATION") h.getSystemService(android.view.WindowManager::class.java).defaultDisplay.getRealSize(it) }
-            val x = (n[1] + n[3]) / 2 * (if (size.x > 0) size.x else m.widthPixels)
-            val y = (n[0] + n[2]) / 2 * (if (size.y > 0) size.y else m.heightPixels)
+            val (x, y) = point(h, what) ?: return@hands fail("That is not on the screen: $what")
             if (Guard.isRisky(what)) Kit.askFirst("That looks like a button that cannot be undone. Shall I press it, sir?", "Натискане по картинка: $what") { if (h.touch(x, y, 60)) "Pressed." else error("the tap did not register") }
             else if (h.touch(x, y, if (a.b("hold")) 700 else 60)) after(h, "Tapped where \"${what.take(60)}\" is.") else fail("The tap did not register.")
         }
