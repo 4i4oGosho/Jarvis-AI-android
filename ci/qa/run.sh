@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps
 set -u
 PART=$1
 . ci/qa/lib.sh
@@ -52,7 +52,7 @@ looks() {
   logs | grep -q "teach: peaks"; check "learns the owner's voice" $?
 
   begin "the diary leaves the phone"
-  $A install -r -g out/stub-film.apk >/dev/null; restart; open_app --es page SETTINGS; sleep 8; clear; B=$($A shell pidof $P)
+  restart; eyes_on; open_app --es page SETTINGS; sleep 8; clear; ui > $OUT/looks_ui.xml; B=$($A shell pidof $P)
   tap_text "Изпрати дневника"; check "the row is there" $?; sleep 4; shot diary_share
   $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/looks_diary_front.txt | grep -qiE "chooser|resolver"; check "pressing it opens the list of apps" $?
   tap_text "Test Inbox" 5; waitstub "inbox: got" 15; check "and another app can read the file" $?; stublog | grep "inbox:" | cut -c1-240 | tee -a $OUT/looks_diary_front.txt
@@ -199,7 +199,7 @@ lite() { # the version for phones that refuse the full one
 
   begin "hidden by the owner's own hand"
   notes_of | tee $OUT/lite_notes.txt | grep -q "|$P|4|"; check "without access to the notifications his own is still there" $?
-  open_app --es page SETTINGS; sleep 4; tap_text "Още се вижда?" 8; check "the settings say how to hide it" $?; sleep 3; shot channel; front | tail -1; on_screen "Джарвис е на линия"; check "and open the right page of the phone" $?
+  eyes_on; open_app --es page SETTINGS; sleep 4; tap_text "Още се вижда?" 8; check "the settings say how to hide it" $?; sleep 3; shot channel; front | tail -1; on_screen "Джарвис е на линия"; check "and open the right page of the phone" $?
   tap_text "android.widget.Switch" 1 || tap_text "Show notifications" 1; sleep 2; shot channel_off; ! notes_of | grep -q "|$P|4|"; check "one touch and it is gone" $?
   $A shell input keyevent 3; sleep 2; $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "he is at work all the same" $?
   clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "and hears his name" $?; sleep 3; qa stop; sleep 1
@@ -358,6 +358,17 @@ stage() { # the television, and the things for filming
   begin "a look at himself"
   $A shell input keyevent 3; sleep 1; clear; qa text "Провери се"; waitlog "tool: self_check ok" 40; check "self-check" $?; sleep 1.5; shot check; logs | grep "health:" | cut -c1-300; quiet_now
   open_app --es page SETTINGS; sleep 4; for i in 1 2 3; do $A shell input swipe 540 1800 540 450 500; sleep 1.5; done; shot settings
+}
+
+taps() { # every single thing that can be pressed, on a phone that has just met him and on one that knows him
+  begin "a stranger's phone: nothing is allowed yet"
+  $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
+  eyes_on; open_app; sleep 9; shot stranger
+  python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
+  $A install -r -g out/qa.apk >/dev/null
+  begin "every page"
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:200 SETTINGS:840 GUIDE:240 SLATE:120 SHELF:60 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:160; check "nothing at all makes him fall" $?
 }
 
 $PART
