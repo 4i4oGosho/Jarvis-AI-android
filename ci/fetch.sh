@@ -26,7 +26,7 @@ if [ ! -f $V/en_GB.onnx ]; then
   tar xjf build-cache/voice-full.tar.bz2 -C "$T"
   S=$T/vits-piper-en_GB-southern_english_male-medium
   mkdir -p $V/espeak-ng-data/lang/gmw
-  python3 -c 'import onnx, numpy' 2>/dev/null || pip install -q --break-system-packages onnx==1.17.0 numpy || pip install -q onnx==1.17.0 numpy
+  python3 -c 'import onnx, numpy' 2>/dev/null || pip install -q --break-system-packages onnx numpy || pip install -q onnx numpy
   python3 ci/slim.py "$S"/en_GB-southern_english_male-medium.onnx $V/en_GB.onnx
   cp "$S"/tokens.txt $V/
   for f in phondata phonindex phontab intonations en_dict; do cp "$S/espeak-ng-data/$f" $V/espeak-ng-data/; done
