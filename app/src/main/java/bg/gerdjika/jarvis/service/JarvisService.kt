@@ -414,6 +414,7 @@ class JarvisService : Service() {
             if (clip == null && heardText.isNullOrBlank()) return
             val r = answer(clip, heardText, followUp)
             clip = null
+            if (r != null && !r.ignored && !followUp) mic.itWasHim()
             if (r != null && Modes.interpreting != null && !r.end) {             // two people are talking: a silence or a cough does not end it
                 followUp = false
                 wait = 40_000

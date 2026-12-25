@@ -184,7 +184,9 @@ object TvWire {
             override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
         }
         val ctx = SSLContext.getInstance("TLS").apply { init(arrayOf(Card(me)), arrayOf(any), SecureRandom()) }
-        val plain = socket().apply { connect(InetSocketAddress(host, port), wait); soTimeout = 12_000; tcpNoDelay = true }
+        fun open(s: Socket) = s.apply { connect(InetSocketAddress(host, port), wait); soTimeout = 12_000; tcpNoDelay = true }
+        // a home network that has no way out at the moment sometimes refuses to be chosen by name; the ordinary way may still lead there
+        val plain = runCatching { open(socket()) }.getOrElse { if (it is java.net.ConnectException || it is java.net.NoRouteToHostException) open(Socket()) else throw it }
         return (ctx.socketFactory.createSocket(plain, host, port, true) as SSLSocket).apply {
             useClientMode = true
             try { startHandshake() } catch (e: SSLException) { plain.close(); throw Refused("it does not recognise Jarvis") }
