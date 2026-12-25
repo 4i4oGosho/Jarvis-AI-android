@@ -166,6 +166,10 @@ ear() {
   waitlog "talk: listening through Google" 15; check "and goes on listening with the other ears" $?; sleep 1; shot spent; sleep 6; qa stop; sleep 1
   P0=$(grep -c POST $OUT/server.log); clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "a simple command is carried out at once" $?; quiet_now
   clear; qa text "Превърти песента на минута и половина"; waitlog "tool: media" 6; check "one about the song too" $?; quiet_now
+  person "Рени Иванова" 0888111222; person "Рени Петрова" 0888333444
+  clear; qa text "Обади се на Рени"; waitlog "people: 2 of that name, asking which one" 10; check "asks which of two by himself" $?; quiet_now
+  clear; qa text "Петрова"; waitlog "people: he means number" 10; check "and understands the answer" $?; waitlog "guard: waiting for his yes" 5; quiet_now
+  clear; qa text "Не, недей"; waitlog "guard: he says no" 10; check "and the no after it" $?; quiet_now
   [ "$(grep -c POST $OUT/server.log)" = "$P0" ]; check "without asking the model in vain" $?; rm -f $OUT/spent
 }
 
@@ -253,13 +257,14 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   P1=$($A shell pidof $P); T1=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); qa hear speech.wav; sleep 30; T2=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); echo "$(( (T2-T1)*10 )) ms of work in 30 s, a third of them speech" | tee -a $OUT/arm_speed.txt
 
   begin "how fast he speaks here"
-  qa calm 0; sleep 2; restart; open_app; in_log "voice: settled on" 150; check "measures the small voice" $?
+  # with the launcher in front: this machine has no graphics chip, and the orb would be drawn by the very cores that are being measured
+  qa calm 0; sleep 2; restart; open_app; sleep 4; $A shell input keyevent 3; in_log "voice: settled on" 150; check "measures the small voice" $?
   clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
   in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25
   qa calm 1; sleep 1; clear; qa text "Какво можеш?"; waitlog "voice after" 30; check "and answers in it" $?; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt; log_of > $OUT/arm_voice.log
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
-  awk '/premium with 4 threads/ {ok=($0 ~ /: 0\.[0-3]/)} END {exit !ok}' $OUT/arm_voice.log; check "a second of the natural voice takes less than four tenths" $?
-  $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
+  grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?
+  $A shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
 }
 
 music() { # "play this" has to end with the song playing
