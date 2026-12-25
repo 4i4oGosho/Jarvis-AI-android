@@ -158,7 +158,8 @@ object Music {
         val l = sessions().filter { busy(it) }
         stage = l.map { it.packageName }
         if (l.isEmpty()) return false
-        val far = l.any { it.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE } || !am.isMusicActive || screenElsewhere()
+        val here = am.isMusicActive && !screenElsewhere() && l.any { it.playbackInfo?.playbackType != MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE }
+        val far = !here
         if (far) JLog.i("music", "playing on another screen, leaving it alone")
         return far
     }
@@ -338,7 +339,7 @@ object Music {
         if (hit == null) {                                                 // most libraries have a search of their own
             val glass = h.scan(190).firstOrNull { i ->
                 val l = i.label.lowercase()
-                i.kind != "text" && ("search" in l || "търс" in l) && ("library" in l || "библиотек" in l || p == SPOTIFY && i.box.centerY() < high * .2f)
+                i.kind != "text" && listOf("search", "find", "търс", "намер").any { it in l } && ("library" in l || "библиотек" in l || p == SPOTIFY && i.box.centerY() < high * .2f)
             }
             if (glass != null) {
                 h.tap(glass)
@@ -402,6 +403,7 @@ object Music {
                 if (pressPlay(whole = true) && sounding(link.app, 6000, was, null)) return done(link.app, "his playlist $shown", told)
             }
         }
+        if ("spot" in app && !Apps.has(SPOTIFY)) return fail("Spotify is not installed on this phone.")
         var why = ""
         for (p in order(app).filter { it != YT && (app == "auto" || it == order(app).first()) }) {
             val r = fromLibrary(p, name)
@@ -429,7 +431,9 @@ object Music {
     suspend fun play(q: String, kind: String, app: String): Out {
         if (kind == "liked") return liked(app)
         if (q.isBlank()) return anything(app)
-        if (kind == "my_playlist" || kind == "playlist") mine(q, app, kind == "my_playlist")?.let { return it }
+        // "my playlist" is his own, whatever the brain has made of it
+        val own = kind == "my_playlist" || kind != "video" && Regex("(^|\\s)(моя|моят|мой|моята|моите|мое|моето|my)\\s", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard) && Regex("плейлист|playlist|плей лист|списък", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard)
+        if (own || kind == "playlist") mine(q, app, own)?.let { return it }
         val t0 = System.currentTimeMillis()
         val order = if (kind == "video" && app == "auto") listOf(YT, YTM).filter { Apps.has(real(it)) } else order(app)
         val t = withTimeoutOrNull(7000) { runCatching { find(q, kind) }.onFailure { JLog.w("music", "search", it) }.getOrNull() }
@@ -670,6 +674,12 @@ object Music {
         val long = c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         val on = c.packageName in stage || busy(c)
         fun jump(to: Long): Out {
+            if ((c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO == 0L) {
+                if (to > 0) return fail("${names[c.packageName] ?: "This player"} does not let anybody wind this one; free accounts and advertisements are often locked.")
+                if (pos > 3000) t.skipToPrevious()                          // which in the middle of a song means its beginning
+                if (!on) t.play()
+                return Out(true, "From the beginning.", "", end = true)
+            }
             val x = maxOf(0L, if (long > 1000) minOf(to, long - 1000) else to)
             t.seekTo(x)
             if (!on) t.play()

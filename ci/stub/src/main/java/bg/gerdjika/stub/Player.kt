@@ -43,7 +43,7 @@ class Player : Activity() {
         session = MediaSession(this, "stub").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() { log("play pressed"); if (title.isNotEmpty()) sound() }
-                override fun onPause() { log("pause pressed"); state(PlaybackState.STATE_PAUSED) }
+                override fun onPause() { log("pause pressed"); state(PlaybackState.STATE_PAUSED); track?.pause() }
                 override fun onSkipToNext() { log("next pressed"); play("Thunderstruck", "AC/DC", 300) }
                 override fun onSeekTo(pos: Long) = log("seek to $pos")
                 override fun onPlayFromSearch(q: String?, e: Bundle?) = log("search from outside: $q")
@@ -194,8 +194,10 @@ class Player : Activity() {
         val at = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
         getSystemService(AudioManager::class.java).requestAudioFocus(AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(at).setOnAudioFocusChangeListener { f ->
             log("focus $f")
-            if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) state(PlaybackState.STATE_PAUSED) else if (f == AudioManager.AUDIOFOCUS_GAIN) state(PlaybackState.STATE_PLAYING)
+            if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || f == AudioManager.AUDIOFOCUS_LOSS) { state(PlaybackState.STATE_PAUSED); track?.pause() }
+            else if (f == AudioManager.AUDIOFOCUS_GAIN) { state(PlaybackState.STATE_PLAYING); track?.play() }
         }.build())
+        track?.play()
         log("playing $title")
         state(PlaybackState.STATE_PLAYING)
         if (track == null) track = AudioTrack.Builder().setAudioAttributes(at).setAudioFormat(AudioFormat.Builder().setSampleRate(22050).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())

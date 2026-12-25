@@ -77,6 +77,7 @@ class Agent {
         history += user
 
         var heard = text ?: ""
+        Kit.heard = heard
         var reply = ""
         var end = false
         var asks = false
@@ -91,6 +92,7 @@ class Agent {
                 val filter = Filter(
                     onHeard = { h ->
                         heard = h
+                        Kit.heard = h
                         Bus.say(true, h)
                     },
                     onSay = { d ->

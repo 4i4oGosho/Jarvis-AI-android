@@ -327,7 +327,9 @@ class JarvisService : Service() {
         if (!Bus.panel.value) {
             Bus.musicWasOn = am.isMusicActive
             Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
-            if (!Bus.far) am.requestAudioFocus(hush)         // music and videos on this phone wait until the conversation is over
+            // Only what sounds from this very phone has to wait. With nothing to be heard here, asking for silence would do no more
+            // than stop a film that the phone is sending to the television.
+            if (Bus.musicWasOn && !Bus.far) am.requestAudioFocus(hush)
         }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
@@ -462,7 +464,7 @@ class JarvisService : Service() {
     private fun handed() {
         val h = Handed.now ?: return
         begin { me ->
-            if (h.jpg == null && Links.parse(h.text) != null) {
+            if (h.jpg == null && Links.isList(h.text)) {
                 Handed.now = null
                 Bus.phase.value = Phase.THINKING
                 Bus.note.value = "Записвам плейлиста"
