@@ -25,6 +25,9 @@ fun int(name: String, about: String, need: Boolean = false) = Param(name, "INTEG
 fun num(name: String, about: String, need: Boolean = false) = Param(name, "NUMBER", about, need, null)
 fun flag(name: String, about: String, need: Boolean = false) = Param(name, "BOOLEAN", about, need, null)
 
+/** Without this the short way out would end a job at its first step. */
+val MORE = flag("more", "true when he asked for something beyond opening it and you will go on inside; false when opening it is all", true)
+
 fun schema(vararg p: Param): JSONObject {
     val props = JSONObject()
     val req = JSONArray()

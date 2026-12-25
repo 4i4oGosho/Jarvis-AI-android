@@ -223,13 +223,13 @@ val worldTools = listOf(
     Tool("navigate_to", "Start navigation to a place.", schema(str("place", "Address or name, original spelling, with the city", true), str("app", "Which app", false, listOf("waze", "maps")), str("mode", "How", false, listOf("drive", "walk", "bike", "transit")))) { a -> World.navigate(a.s("place"), a.s("app"), a.s("mode")) },
     Tool("where_am_i", "The owner's current location.", schema()) { World.here()?.let { ok("${it.name} (${it.lat}, ${it.lon})") } ?: Kit.lacks(Manifest.permission.ACCESS_COARSE_LOCATION) },
     Tool("convert_currency", "Exchange rates.", schema(num("amount", "Amount", true), str("from", "ISO code, e.g. USD", true), str("to", "ISO code, e.g. EUR", true))) { a -> World.convert(a.optDouble("amount", 1.0), a.s("from"), a.s("to")) },
-    Tool("open_url", "Open a web page.", schema(str("url", "Full https address", true))) { a ->
+    Tool("open_url", "Open a web page.", schema(str("url", "Full https address", true), MORE)) { a ->
         val u = a.s("url").let { if (it.startsWith("http")) it else "https://$it" }
-        if (Apps.view(u)) ok("Opened.", "Here you are, sir.") else fail("The page did not open.")
+        if (Apps.view(u)) ok("Opened.", if (a.b("more")) null else "Here you are, sir.") else fail("The page did not open.")
     },
     Tool(
         "search_in_app", "Open the search results for something inside an app.",
-        schema(str("app", "Where", true, listOf("google", "images", "youtube", "maps", "play_store", "spotify", "tiktok", "instagram", "amazon", "olx", "emag")), str("query", "What", true))
+        schema(str("app", "Where", true, listOf("google", "images", "youtube", "maps", "play_store", "spotify", "tiktok", "instagram", "amazon", "olx", "emag")), str("query", "What", true), MORE)
     ) { a ->
         val q = Uri.encode(a.s("query"))
         val u = when (a.s("app")) {
@@ -238,6 +238,6 @@ val worldTools = listOf(
             "instagram" -> "https://www.instagram.com/explore/search/keyword/?q=$q"; "amazon" -> "https://www.amazon.de/s?k=$q"; "olx" -> "https://www.olx.bg/ads/q-$q/"
             "emag" -> "https://www.emag.bg/search/$q"; else -> "https://www.google.com/search?q=$q"
         }
-        if (Apps.view(u)) ok("Opened the results.", "Here are the results, sir.") else fail("${a.s("app")} did not open.")
+        if (Apps.view(u)) ok("Opened the results.", if (a.b("more")) null else "Here are the results, sir.") else fail("${a.s("app")} did not open.")
     },
 )

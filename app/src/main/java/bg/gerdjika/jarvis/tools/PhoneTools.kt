@@ -44,15 +44,16 @@ object PhoneTools {
         private set
 
     val list = listOf(
-        Tool("open_app", "Open an installed app by name.", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true))) { a ->
+        Tool("open_app", "Open an installed app by name.", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true), MORE)) { a ->
             val name = a.s("name")
+            val more = a.b("more")
             val hit = Apps.find(name)
             val sure = hit.firstOrNull()
             val fallback = Apps.builtIn(name)
             when {
                 sure != null && (sure.second > 0.84 || fallback == null) ->
-                    if (Apps.launch(sure.first)) ok("Opened ${sure.first.label}.", "Opening ${sure.first.label}, sir.") else fail("${sure.first.label} did not open.")
-                fallback != null -> if (Apps.start(fallback)) ok("Opened $name.", "Right away, sir.") else fail("$name did not open.")
+                    if (Apps.launch(sure.first)) ok("Opened ${sure.first.label}.", if (more) null else "Opening ${sure.first.label}, sir.") else fail("${sure.first.label} did not open.")
+                fallback != null -> if (Apps.start(fallback)) ok("Opened $name.", if (more) null else "Right away, sir.") else fail("$name did not open.")
                 else -> fail("No app called \"$name\" is installed. Offer to search for it in the Play Store.")
             }
         },
@@ -192,7 +193,7 @@ object PhoneTools {
             )
         ) { a -> toggle(a.s("what"), a.b("on")) },
 
-        Tool("open_settings", "Open a page of the phone settings.", schema(str("page", "Which page", true, listOf("main", "wifi", "bluetooth", "battery", "display", "sound", "apps", "storage", "location", "security", "accessibility", "date", "language", "notifications", "about")))) { a ->
+        Tool("open_settings", "Open a page of the phone settings.", schema(str("page", "Which page", true, listOf("main", "wifi", "bluetooth", "battery", "display", "sound", "apps", "storage", "location", "security", "accessibility", "date", "language", "notifications", "about")), MORE)) { a ->
             val act = mapOf(
                 "wifi" to Settings.ACTION_WIFI_SETTINGS, "bluetooth" to Settings.ACTION_BLUETOOTH_SETTINGS, "battery" to Intent.ACTION_POWER_USAGE_SUMMARY,
                 "display" to Settings.ACTION_DISPLAY_SETTINGS, "sound" to Settings.ACTION_SOUND_SETTINGS, "apps" to Settings.ACTION_APPLICATION_SETTINGS,
@@ -200,7 +201,7 @@ object PhoneTools {
                 "accessibility" to Settings.ACTION_ACCESSIBILITY_SETTINGS, "date" to Settings.ACTION_DATE_SETTINGS, "language" to Settings.ACTION_LOCALE_SETTINGS,
                 "notifications" to "android.settings.NOTIFICATION_SETTINGS", "about" to Settings.ACTION_DEVICE_INFO_SETTINGS
             )[a.s("page")] ?: Settings.ACTION_SETTINGS
-            if (Apps.start(Intent(act)) || Apps.start(Intent(Settings.ACTION_SETTINGS))) ok("Opened.", "Here you are, sir.") else fail("Settings did not open.")
+            if (Apps.start(Intent(act)) || Apps.start(Intent(Settings.ACTION_SETTINGS))) ok("Opened.", if (a.b("more")) null else "Here you are, sir.") else fail("Settings did not open.")
         },
 
         Tool(

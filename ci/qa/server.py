@@ -59,6 +59,8 @@ def script(req):
         r = fr[-1]
         body = json.dumps(r["response"], ensure_ascii=False)
         n = r["name"]
+        if n == "open_app" and any("Влез" in p.get("text", "") for c0 in c[-3:] for p in c0["parts"]):
+            return [call("read_screen")]
         if n == "weather":
             return [say("Tomorrow in Plovdiv: "), say("mild, with a chance of rain. I would take the umbrella, sir.")]
         if n == "daily_briefing":
@@ -95,6 +97,8 @@ def script(req):
             import datetime
             at = (datetime.datetime.fromisoformat(now.group(1)) + datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
         return [call("set_reminder", text="drink some water", at=at, repeat="none")]
+    if "Влез" in t:
+        return [call("open_app", name="Settings", more=True)]
     if "обади" in t.lower():
         return [call("call", who="Мария")]
     if "изтрий" in t.lower():

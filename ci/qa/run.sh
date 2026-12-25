@@ -59,6 +59,8 @@ hands() {
   waitlog "tool: tap ok" 30; check "finds and taps an item in Settings" $?
   sleep 1.5; shot overlay_after_tap; front; sleep 6
   clear; qa text "Изтрий това"; waitlog "tool: tap" 15; check "looks for what he was told to press" $?; sleep 3; shot after_risky; sleep 5
+  $A shell am force-stop com.android.settings; $A shell input keyevent 3; sleep 1
+  clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on inside an app he has opened" $?; sleep 2; front; sleep 6
   $A shell am start -a android.intent.action.SHOW_ALARMS >/dev/null; sleep 5; qa panel mini; sleep 4; shot overlay_mini; qa panel off; sleep 1     # Settings hides everybody's floating windows, the clock does not
   $A shell input keyevent 3; sleep 2
   clear; qa text "Какво можеш?"; sleep 4; shot overlay_home; sleep 2; qa stop; sleep 2; shot overlay_gone
