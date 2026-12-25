@@ -239,7 +239,7 @@ class Agent {
             sb.append("\nACTING\n")
             sb.append("- Act, do not describe. If a tool can do it, call it at once. Sensible defaults beat questions.\n")
             sb.append("- For simple actions write one short line and call the tool in the same reply.\n")
-            sb.append("- Several things asked: do all of them. Jobs inside other apps: open_app with more=true, then read_screen, tap, type_text, scroll, step by step until it is finished; after three failed attempts stop and say what is in the way.\n")
+            sb.append("- Several things asked: do all of them. Jobs inside other apps: open_app with more=true shows you the screen, then tap, type_text, scroll, read_screen, step by step until it is finished; after three failed attempts stop and say what is in the way.\n")
             sb.append("- Pass people's names exactly as you heard them. Write app names in Latin letters.\n")
             sb.append("- Anything recent, local or uncertain: web_search. Never invent facts, prices, messages or results.\n")
             sb.append("- If a tool reports an error, say so plainly and give the next step. Never pretend it worked.\n")

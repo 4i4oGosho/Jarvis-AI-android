@@ -60,7 +60,7 @@ def script(req):
         body = json.dumps(r["response"], ensure_ascii=False)
         n = r["name"]
         if n == "open_app" and any("Влез" in p.get("text", "") for c0 in c[-3:] for p in c0["parts"]):
-            return [call("read_screen")]
+            n = "read_screen"                                      # it has already brought the screen with it
         if n == "weather":
             return [say("Tomorrow in Plovdiv: "), say("mild, with a chance of rain. I would take the umbrella, sir.")]
         if n == "daily_briefing":

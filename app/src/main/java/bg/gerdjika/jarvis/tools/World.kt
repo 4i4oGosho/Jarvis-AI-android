@@ -225,7 +225,7 @@ val worldTools = listOf(
     Tool("convert_currency", "Exchange rates.", schema(num("amount", "Amount", true), str("from", "ISO code, e.g. USD", true), str("to", "ISO code, e.g. EUR", true))) { a -> World.convert(a.optDouble("amount", 1.0), a.s("from"), a.s("to")) },
     Tool("open_url", "Open a web page.", schema(str("url", "Full https address", true), MORE)) { a ->
         val u = a.s("url").let { if (it.startsWith("http")) it else "https://$it" }
-        if (Apps.view(u)) ok("Opened.", if (a.b("more")) null else "Here you are, sir.") else fail("The page did not open.")
+        if (Apps.view(u)) { if (a.b("more")) arrive("Opened.") else ok("Opened.", "Here you are, sir.") } else fail("The page did not open.")
     },
     Tool(
         "search_in_app", "Open the search results for something inside an app.",
@@ -238,6 +238,6 @@ val worldTools = listOf(
             "instagram" -> "https://www.instagram.com/explore/search/keyword/?q=$q"; "amazon" -> "https://www.amazon.de/s?k=$q"; "olx" -> "https://www.olx.bg/ads/q-$q/"
             "emag" -> "https://www.emag.bg/search/$q"; else -> "https://www.google.com/search?q=$q"
         }
-        if (Apps.view(u)) ok("Opened the results.", if (a.b("more")) null else "Here are the results, sir.") else fail("${a.s("app")} did not open.")
+        if (Apps.view(u)) { if (a.b("more")) arrive("Opened the results.") else ok("Opened the results.", "Here are the results, sir.") } else fail("${a.s("app")} did not open.")
     },
 )

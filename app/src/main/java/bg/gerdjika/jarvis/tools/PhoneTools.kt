@@ -52,8 +52,8 @@ object PhoneTools {
             val fallback = Apps.builtIn(name)
             when {
                 sure != null && (sure.second > 0.84 || fallback == null) ->
-                    if (Apps.launch(sure.first)) ok("Opened ${sure.first.label}.", if (more) null else "Opening ${sure.first.label}, sir.") else fail("${sure.first.label} did not open.")
-                fallback != null -> if (Apps.start(fallback)) ok("Opened $name.", if (more) null else "Right away, sir.") else fail("$name did not open.")
+                    if (Apps.launch(sure.first)) { if (more) arrive("Opened ${sure.first.label}.", sure.first.pkg) else ok("Opened ${sure.first.label}.", "Opening ${sure.first.label}, sir.") } else fail("${sure.first.label} did not open.")
+                fallback != null -> if (Apps.start(fallback)) { if (more) arrive("Opened $name.") else ok("Opened $name.", "Right away, sir.") } else fail("$name did not open.")
                 else -> fail("No app called \"$name\" is installed. Offer to search for it in the Play Store.")
             }
         },
@@ -201,7 +201,7 @@ object PhoneTools {
                 "accessibility" to Settings.ACTION_ACCESSIBILITY_SETTINGS, "date" to Settings.ACTION_DATE_SETTINGS, "language" to Settings.ACTION_LOCALE_SETTINGS,
                 "notifications" to "android.settings.NOTIFICATION_SETTINGS", "about" to Settings.ACTION_DEVICE_INFO_SETTINGS
             )[a.s("page")] ?: Settings.ACTION_SETTINGS
-            if (Apps.start(Intent(act)) || Apps.start(Intent(Settings.ACTION_SETTINGS))) ok("Opened.", if (a.b("more")) null else "Here you are, sir.") else fail("Settings did not open.")
+            if (Apps.start(Intent(act)) || Apps.start(Intent(Settings.ACTION_SETTINGS))) { if (a.b("more")) arrive("Opened.") else ok("Opened.", "Here you are, sir.") } else fail("Settings did not open.")
         },
 
         Tool(
