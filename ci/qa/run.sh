@@ -32,6 +32,8 @@ looks() {
   clear; qa text "Покажи ми екрана"; waitlog "tool: read_screen ok" 20; check "reads the screen" $?
   sleep 8
 
+  waitlog "voice: settled on" 60; check "measures how many cores speak fastest" $?; logs | grep "s of work" | tail -4
+
   begin "no key, no network brain"
   clear; qa key ""; sleep 1; qa text "Колко е часът?"; waitlog "ms of speech" 20; check "basic commands work without a key" $?
   sleep 3; shot no_key; sleep 4

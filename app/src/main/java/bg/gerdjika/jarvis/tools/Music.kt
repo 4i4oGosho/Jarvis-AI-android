@@ -184,10 +184,11 @@ object Music {
     // ------------------------------------------------------------------ playing
 
     private fun order(app: String): List<String> {
-        val want = when (if (app == "auto") Prefs.musicApp else app) {
-            "spotify" -> SPOTIFY
-            "ytmusic", "youtube_music" -> YTM
-            "youtube" -> YT
+        val said = (if (app == "auto") Prefs.musicApp else app).lowercase()
+        val want = when {
+            "spot" in said -> SPOTIFY
+            "music" in said -> YTM
+            "tube" in said -> YT
             else -> Prefs.lastMusicApp.ifEmpty { YTM }
         }
         return listOf(want, YTM, YT, SPOTIFY).distinct().filter { Apps.has(real(it)) }

@@ -229,7 +229,7 @@ object Voice {
         val kind = wanted()
         if (kind == "android") return
         effort = Prefs.sp.getFloat("effort_$kind", effort)
-        if (Prefs.sp.getInt("tuned_$kind", 0) == TUNED) return
+        if (Prefs.sp.getInt("tuned_$kind", 0) == TUNED || BuildConfig.QA && Prefs.qaCalm) return
         delay(5000)
         val cores = Runtime.getRuntime().availableProcessors()
         var best = 0

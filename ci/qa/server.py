@@ -203,10 +203,12 @@ class H(BaseHTTPRequestHandler):
                     p["inlineData"]["data"] = "AAAA"
         REQ.write(json.dumps(slim, ensure_ascii=False) + "\n")
         n = H.hits[m.group(1)] = H.hits.get(m.group(1), 0) + 1
-        log("POST", m.group(1), "bytes", len(raw), "turns", len(req["contents"]), "tools", len(req["tools"][0]["functionDeclarations"]) if "tools" in req else 0)
+        log("POST", m.group(1), "bytes", len(raw), "turns", len(req["contents"]), "tools", len(req.get("tools", [{}])[0].get("functionDeclarations", [])))
         if m.group(1) == "gemini-3.5-flash-lite" and n == 1:            # the first one is used up: the app must move on by itself
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED",
                                               "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})
+        if any("googleSearch" in t for t in req.get("tools", [])):          # not part of the free plan
+            return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota for Google Search", "status": "RESOURCE_EXHAUSTED"}})
         parts = script(req)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")

@@ -322,6 +322,7 @@ class Agent {
             sb.append("- Act, do not describe. If a tool can do it, call it at once. Sensible defaults beat questions.\n")
             sb.append("- For simple actions write one short line and call the tool in the same reply.\n")
             sb.append("- Music and videos: play_music with the title and artist as their makers write them. It finds the recording and starts it; never open a player or its search instead.\n")
+            sb.append("- play_music, weather with plain=true and end_conversation speak for themselves: call them without writing any words of your own.\n")
             sb.append("- Several things asked: do all of them. Jobs inside other apps: open_app with more=true shows you the screen, then tap, type_text, scroll, read_screen, step by step until it is finished; after three failed attempts stop and say what is in the way.\n")
             sb.append("- Pass people's names exactly as you heard them. Write app names in Latin letters.\n")
             sb.append("- Anything recent, local or uncertain: web_search. Never invent facts, prices, messages or results.\n")
