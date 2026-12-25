@@ -15,6 +15,8 @@ env:
   # hours of ordinary speech and background noise (wakeword/neg.py, wakeword/noise.py) are turned into features once and reused from this run; empty = do it again
   NEG_RUN: '51694107727'
   NOISE_RUN: '51699531262'
+  # the name itself, said by a thousand voices in front of everything (wakeword/tts.py, wakeword/pos.py), and the television (wakeword/tv.py)
+  POS_RUN: '51798345622'
 
 concurrency:
   group: wakeword
@@ -23,6 +25,7 @@ concurrency:
 jobs:
   # Somebody is always talking on a television. He should be heard over it, so it is part of the training.
   television:
+    if: false            # set to true (and clear POS_RUN) to make the voices and the television anew
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -85,33 +88,39 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: 'neg-${{ strategy.job-index }}', path: neg, retention-days: 3}
 
-  # Other people talking in front of a television, so that two voices at once do not come to mean his name.
-  over_television:
-    needs: television
+  # Other people, in rooms and in front of a television, so that neither an echo nor two voices at once come to mean his name.
+  rooms:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         sets:
+          - rev_fleurs_bg_bg_train,rev_fleurs_bg_bg_test
+          - rev_fleurs_ru_ru_train,rev_fleurs_ru_ru_test
+          - rev_fleurs_en_us_train,rev_fleurs_en_us_test
+          - rev_fleurs_sr_rs_train,rev_fleurs_mk_mk_train
+          - rev_fleurs_de_de_train,rev_fleurs_ro_ro_train
+          - rev_fleurs_pl_pl_train,rev_fleurs_uk_ua_train
+          - rev_libri_dev-clean,rev_libri_dev-other,rev_libri_test-clean
+          - rev_musan
           - mix_fleurs_bg_bg_train,mix_fleurs_bg_bg_test
-          - mix_fleurs_ru_ru_train,mix_fleurs_ru_ru_test
           - mix_fleurs_en_us_train,mix_fleurs_en_us_test
-          - mix_libri_dev-clean,mix_libri_dev-other
-          - mix_fleurs_sr_rs_train,mix_fleurs_uk_ua_train
+          - mix_libri_dev-other,mix_libri_test-other
+          - mix_fleurs_ru_ru_train,mix_fleurs_hr_hr_train
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q numpy scipy soundfile onnxruntime
       - uses: actions/download-artifact@v4
-        with: {name: tv}
-      - run: python wakeword/neg.py --sets ${{ matrix.sets }} --out neg --max-hours 8 --tv tv.npz
+        with: {name: tv, run-id: '${{ env.POS_RUN }}', github-token: '${{ github.token }}'}
+      - run: python wakeword/neg.py --sets ${{ matrix.sets }} --out neg --max-hours 6 --tv tv.npz
       - uses: actions/upload-artifact@v4
-        with: {name: 'neg-mix-${{ strategy.job-index }}', path: neg, retention-days: 14}
+        with: {name: 'neg-room-${{ strategy.job-index }}', path: neg, retention-days: 14}
 
   train:
-    needs: [speech, over_television]
+    needs: [rooms]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -125,11 +134,11 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q numpy onnx && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
-        with: {pattern: 'pos-*', path: pos, merge-multiple: true}
+        with: {pattern: 'pos-*', path: pos, merge-multiple: true, run-id: '${{ env.POS_RUN }}', github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'neg-*', path: neg, merge-multiple: true, run-id: '${{ env.NEG_RUN }}', github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
-        with: {pattern: 'neg-mix-*', path: neg, merge-multiple: true}
+        with: {pattern: 'neg-room-*', path: neg, merge-multiple: true}
       - run: ls -la pos neg && python wakeword/train.py --pos pos --neg neg --out ww --seed ${{ matrix.seed }} | tee ww_${{ matrix.seed }}.log && mv ww_*.log ww/
       - uses: actions/upload-artifact@v4
         with: {name: 'net-${{ matrix.seed }}', path: ww, retention-days: 14}
@@ -145,11 +154,11 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q numpy onnx && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
-        with: {pattern: 'pos-*', path: pos, merge-multiple: true}
+        with: {pattern: 'pos-*', path: pos, merge-multiple: true, run-id: '${{ env.POS_RUN }}', github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'neg-*', path: neg, merge-multiple: true, run-id: '${{ env.NEG_RUN }}', github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
-        with: {pattern: 'neg-mix-*', path: neg, merge-multiple: true}
+        with: {pattern: 'neg-room-*', path: neg, merge-multiple: true}
       - uses: actions/download-artifact@v4
         with: {pattern: 'net-*', path: nets, merge-multiple: true}
       - run: mkdir -p ww && python wakeword/train.py --pos pos --neg neg --merge nets --out ww | tee ww/train.log && cat nets/*.log >> ww/train.log && ls -la ww

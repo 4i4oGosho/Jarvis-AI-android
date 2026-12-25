@@ -1,7 +1,7 @@
 """Turn hours of real speech, music and noise into embedding streams (negative data)."""
 import argparse, io, os, subprocess, sys, tarfile, zipfile, multiprocessing as mp, urllib.request
 import numpy as np
-from common import Embedder, load_wav, SR
+from common import Embedder, SR, channel
 
 HF = "https://huggingface.co/datasets/google/fleurs/resolve/main/data/{l}/audio/{s}.tar.gz"
 LS = "https://www.openslr.org/resources/12/{}.tar.gz"
@@ -15,8 +15,8 @@ for _s in ("dev-clean", "test-clean", "dev-other", "test-other"):
 SETS["musan"] = "https://www.openslr.org/resources/17/musan.tar.gz"
 SETS["commands"] = "http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz"
 
-for _k in [k for k in SETS if "fleurs" in k or "libri" in k]:      # the same speech with a television behind it
-    SETS["mix_" + _k] = SETS[_k]
+for _k in list(SETS):                       # the same speech in a room, and in a room with a television behind it
+    SETS["rev_" + _k] = SETS["mix_" + _k] = SETS[_k]
 
 _E = None
 TV = {}
@@ -39,7 +39,7 @@ def stream(url, name, max_h):
         for m in t:
             if not m.isfile() or not m.name.lower().endswith((".wav", ".flac")):
                 continue
-            if name == "musan" and "/speech/" in m.name:
+            if name.endswith("musan") and "/speech/" in m.name:
                 continue
             d = t.extractfile(m).read()
             try:
@@ -61,6 +61,8 @@ def segments(url, name, max_h, seed=0):
     buf, n = [], 0
     bank = TV["test" if "_test" in name else "train"] if name.startswith("mix_") else None
     for x in stream(url, name, max_h):
+        if name.startswith(("rev_", "mix_")) and rng.random() < .85:
+            x = channel(x, rng)
         p = np.abs(x).max() + 1e-6
         g = 10 ** (rng.uniform(-32, -1) / 20) / p          # random loudness, like a phone mic at any distance
         x = x * g

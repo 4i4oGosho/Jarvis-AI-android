@@ -68,6 +68,21 @@ def end_sample(t):
     return (8 * t + 75) * 160 + 512
 
 
+def channel(x, rng):
+    """From a mouth or a loudspeaker to the telephone: through a room, and often through a narrower band. Whoever hears this only
+    behind the name and never behind other words will take the echo itself for the name."""
+    import scipy.signal as ss
+    if rng.random() < .85:
+        n = int(SR * rng.uniform(.05, .5))
+        h = rng.normal(0, 1, n) * np.exp(-np.arange(n) / (n / rng.uniform(4, 9)))
+        h[0] = rng.uniform(2, 13)
+        x = ss.fftconvolve(x, h / np.sqrt((h ** 2).sum()))[:len(x)]
+    if rng.random() < .5:
+        b, a = ss.butter(2, [rng.uniform(80, 260) / (SR / 2), rng.uniform(2800, 7600) / (SR / 2)], "band")
+        x = ss.lfilter(b, a, x)
+    return x.astype(np.float32)
+
+
 def load_wav(path):
     import soundfile as sf
     x, sr = sf.read(path, dtype="float32", always_2d=False)
