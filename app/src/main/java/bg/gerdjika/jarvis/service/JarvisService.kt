@@ -239,7 +239,10 @@ class JarvisService : Service() {
     private fun onWake() {
         if (Bus.calibrating) return
         val mode = am.mode
-        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) return
+        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) {
+            JLog.i("talk", "he is on a call, staying quiet")
+            return
+        }
         beaconJob?.cancel()
         session?.let {
             it.hush()
@@ -395,14 +398,15 @@ class JarvisService : Service() {
                 mic.speaking = false
             } else delay(120)
         }
-        chat(me, clip, 7000)
+        chat(me, clip, 7000, sure = !byVoice || mic.sure)
     }
 
-    /** Question and answer in turn, until he has nothing more to say. [first] is what he has said already, if anything. */
-    private suspend fun chat(me: Int, first: ShortArray?, patience: Int) {
+    /** Question and answer in turn, until he has nothing more to say. [first] is what he has said already, if anything; [sure]: it was he who called. */
+    private suspend fun chat(me: Int, first: ShortArray?, patience: Int, sure: Boolean = true) {
         var clip = first
         var followUp = false
         var wait = patience
+        var again = sure
         while (round == me) {
             var heardText: String? = null
             if (clip == null) {
@@ -418,6 +422,17 @@ class JarvisService : Service() {
             if (r != null && Modes.interpreting != null && !r.end) {             // two people are talking: a silence or a cough does not end it
                 followUp = false
                 wait = 40_000
+                continue
+            }
+            if (r != null && r.ignored && !followUp && again && round == me) {   // he has said something and a silence would look like deafness
+                again = false
+                JLog.i("talk", "nothing in it, asking him once more")
+                Bus.phase.value = Phase.SPEAKING
+                mic.speaking = true
+                Bus.say(false, if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY)
+                Voice.say(if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY)
+                mic.speaking = false
+                wait = 6000
                 continue
             }
             if (r?.end == true) leave = true
@@ -498,6 +513,19 @@ class JarvisService : Service() {
             chat(me, null, 10_000)
             Handed.now = null
         }
+    }
+
+    /** What is waiting for his yes has been brought up by a finger; it is asked aloud, so that a word is enough. */
+    fun askAloud() = begin { me ->
+        val p = Bus.pending.value ?: return@begin
+        agent.note(p.question)
+        Bus.say(false, if (Prefs.replyLanguage == "bg") p.detail else p.question)
+        mic.hold("talk$me")
+        Bus.phase.value = Phase.SPEAKING
+        mic.speaking = true
+        Voice.say(if (Prefs.replyLanguage == "bg") "${p.detail}. Да го направя ли, сър?" else p.question)
+        mic.speaking = false
+        chat(me, null, 9000)
     }
 
     private suspend fun typed(me: Int, command: String) {
@@ -833,6 +861,7 @@ class JarvisService : Service() {
         const val SHOWN = 1
         const val SILENT = 4
         private const val END_MS = 900
+        private const val SORRY = "I'm afraid I didn't catch that, sir."
 
         @Volatile var live: JarvisService? = null
             private set

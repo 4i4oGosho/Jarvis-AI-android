@@ -379,6 +379,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         cool = 18
                         callLevel = nameLevel()
                         callAt = System.currentTimeMillis()
+                        sure = !tv || own || out >= 10f
                         JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}")
                         Bus.wakeHits.value++
                         onWake(maxOf(p, q))
@@ -416,6 +417,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
     @Volatile private var callLevel = SILENCE
     @Volatile private var callAt = 0L
+    /** The last call can hardly have come out of a television. */
+    @Volatile var sure = true
+        private set
 
     /** The last call was followed by something sensible, so it was his voice and not an actor's. */
     fun itWasHim() {

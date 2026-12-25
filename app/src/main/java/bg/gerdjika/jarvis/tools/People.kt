@@ -3,7 +3,18 @@ package bg.gerdjika.jarvis.tools
 import android.Manifest
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Card
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.ui.answer as press
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 object People {
     class Person(val name: String, val number: String, val starred: Boolean, val primary: Boolean)
@@ -34,16 +45,133 @@ object People {
     fun find(who: String): List<Person> {
         val digits = who.filter { it.isDigit() || it == '+' }
         if (digits.length >= 3 && digits.length >= who.count { it.isLetterOrDigit() } - 1) return listOf(Person(who, digits, false, true))
-        val people = all()
+        return among(who, all())
+    }
+
+    internal fun among(who: String, people: List<Person>): List<Person> {
         val asks = LinkedHashSet<String>().apply {
             add(who)
             family.values.firstOrNull { v -> v.split(' ').any { Words.norm(it) == Words.norm(who) } }?.split(' ')?.let { addAll(it) }
         }
+        // "Рени" is Рени and nobody else, however many people called Рени somebody there are
+        for (names in listOf(setOf(Words.norm(who)), asks.map { Words.norm(it) }.toSet())) people.filter { Words.norm(it.name) in names }.let { if (it.isNotEmpty()) return same(it) }
         val scored = people.map { p -> p to asks.maxOf { Words.score(it, p.name) } }.filter { it.second >= 0.78 }
             .sortedWith(compareByDescending<Pair<Person, Double>> { it.second }.thenByDescending { it.first.starred }.thenByDescending { it.first.primary })
         if (scored.isEmpty()) return emptyList()
         val top = scored.first().second
-        return scored.filter { it.second >= top - 0.04 }.map { it.first }.take(6)
+        return same(scored.filter { it.second >= top - 0.04 }.map { it.first }).take(8)
+    }
+
+    /** Two entries with one number are one person, whatever Viber or the old phone has called the second. */
+    private fun same(l: List<Person>): List<Person> {
+        val names = HashMap<String, String>()
+        return l.map { p ->
+            val n = names.getOrPut(p.number.filter { it.isDigit() }.takeLast(9)) { p.name }
+            if (n == p.name) p else Person(n, p.number, p.starred, p.primary)
+        }.distinctBy { it.name + it.number.filter { d -> d.isDigit() }.takeLast(9) }
+    }
+
+    // ------------------------------------------------------------------ which of them
+
+    /** "Which one, sir?" waits for an answer; [go] is what will be done with the one he means. */
+    private class Asked(val who: String, val names: List<String>, val at: Long, val go: suspend (List<Person>) -> Out)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @Volatile private var asked: Asked? = null
+    private val waiting get() = asked?.takeIf { System.currentTimeMillis() - it.at < 180_000 }
+
+    private fun stem(s: String) = "$s(и|ия|ият|а|ата|о|ото)"
+    /** In this order, because "the second one" is not the first. */
+    private val counted = listOf(
+        listOf("${stem("първ")}|first", "${stem("втор")}|second", "${stem("трет")}|third", "${stem("четвърт")}|fourth", "${stem("пет")}|fifth", "${stem("шест")}|sixth"),
+        listOf("1", "2", "3", "4", "5", "6"), listOf("едно|one", "две|two", "три|three", "четири|four", "пет|five", "шест|six")
+    ).map { l -> l.map { Regex(" ($it) ") } }
+    private val last = Regex(" (последн(ия|ият|ата|ото)|last) ")
+
+    /** "първата", "the second one", "номер 3": which of [n] that is. */
+    internal fun ordinal(s: String, n: Int): Int? {
+        val l = " " + s.lowercase().replace(Regex("[^\\p{L}\\d]+"), " ").trim() + " "
+        if (last.containsMatchIn(l)) return n
+        return counted.firstNotNullOfOrNull { k -> (k.indexOfFirst { it.containsMatchIn(l) } + 1).takeIf { it > 0 } }?.takeIf { it <= n }
+    }
+
+    /** What he has answered: a number, or any part of the name that only one of them has. */
+    internal fun answer(names: List<String>, said: String): String? {
+        val words = said.trim().split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }
+        if (words.isEmpty() || words.size > 9) return null
+        names.firstOrNull { Words.norm(it) == Words.norm(said) }?.let { return it }
+        if (words.size <= 5) ordinal(said, names.size)?.let { return names[it - 1] }
+        // the word they have in common says nothing
+        val telling = words.filter { w -> w.length > 2 && names.minOf { Words.score(w, it) } < .8 }
+        val l = names.map { n -> n to (telling.maxOfOrNull { Words.score(it, n) } ?: 0.0) }.sortedByDescending { it.second }
+        return l.firstOrNull()?.takeIf { it.second > .8 && (l.size < 2 || it.second - l[1].second > .07) }?.first
+    }
+
+    private fun chosen() = runCatching { JSONObject(Prefs.chosen) }.getOrDefault(JSONObject())
+
+    /** He has said no: next time he is asked again. */
+    fun forget(who: String) { Prefs.chosen = chosen().apply { remove(Words.norm(who)) }.toString() }
+
+    private suspend fun take(q: Asked, name: String, go: suspend (List<Person>) -> Out = q.go): Out {
+        asked = null
+        val p = all().filter { it.name == name }
+        if (p.isEmpty()) return fail("$name is not among the contacts any more.")
+        JLog.i("people", "he means number ${q.names.indexOf(name) + 1} of ${q.names.size}")
+        Prefs.chosen = chosen().put(Words.norm(q.who), name).toString()
+        return go(p)
+    }
+
+    /** What he has said to "which one?", for when there is no model to make sense of it. */
+    suspend fun reply(said: String): Out? = waiting?.let { q -> answer(q.names, said)?.let { take(q, it) } }
+
+    /**
+     * Finds the one person he means and goes on with [go], or asks him which one. His answer is remembered, so that the
+     * same question is not put to him tomorrow. A finger on the list is an answer too, and with [touch] also his yes.
+     */
+    suspend fun meant(who: String, pick: Int, title: String, touch: Boolean = false, go: suspend (List<Person>) -> Out): Out {
+        val l = find(who)
+        val names = l.map { it.name }.distinct()
+        val q = waiting
+        val again = q != null && Words.norm(q.who) == Words.norm(who)
+        if (q != null) {
+            // the number the model has made of his answer, then his own words; but he may mean somebody else altogether by now
+            val n = q.names.getOrNull(pick - 1)?.takeIf { again || names.isEmpty() || it in names }
+                ?: if (again) answer(q.names, Kit.heard) else if (names.size == 1) names[0].takeIf { it in q.names } else answer(q.names, who)
+            if (n != null) return take(q, n, go)
+        }
+        if (l.isEmpty()) return fail("No contact resembling \"$who\". Ask for the exact name or number.")
+        if (names.size == 1) {
+            asked = null
+            return go(l)
+        }
+        // whom he has meant before; and when he has not made himself clear, a name he can turn down gets further than the same question
+        val known = chosen().optString(Words.norm(who)).takeIf { it in names }
+        val guess = known ?: names[0].takeIf { again }
+        JLog.i("people", "${names.size} of that name, " + if (known != null) "he has chosen before" else if (guess != null) "proposing the first" else "asking which one")
+        val ask = Asked(who, names, System.currentTimeMillis(), go)
+        asked = ask
+        if (guess != null) return go(l.filter { it.name == guess })
+        val people = all()
+        Bus.card.value = Card.Rows(title, names.mapIndexed { i, n ->
+            Card.Row("${i + 1}", n, people.filter { it.name == n }.joinToString { it.number }.take(40)) {
+                scope.launch {
+                    val him = JarvisService.live
+                    him?.stopTalking()
+                    Bus.card.value = null
+                    val o = runCatching { take(ask, n) }.getOrElse { fail(it.message.orEmpty()) }
+                    val p = Bus.pending.value
+                    if (!o.ok) Bus.say(false, "Не стана: ${o.data}")
+                    else if (p != null && touch) press(p.id, true)
+                    else if (p != null) him?.askAloud()
+                }
+            }
+        })
+        val latin = names.map { Words.latin(it).filter { c -> c.isLetterOrDigit() || c in " .-'" }.trim().ifEmpty { "one without a name" } }
+        val said = latin.mapIndexed { i, n -> if (latin.count { it.equals(n, true) } < 2) n else "$n ending in ${l.first { it.name == names[i] }.number.filter { d -> d.isDigit() }.takeLast(2)}" }.take(4)
+        return ok(
+            "NOT DONE YET, several contacts match: ${names.mapIndexed { i, n -> "${i + 1} $n" }.joinToString()}. He sees this list and has just been asked which one. When he answers, call this again with pick = the number of the one he means.",
+            "Which one, sir: ${said.dropLast(1).joinToString(", ")} or ${said.last()}?"
+        )
     }
 
     class Line(val id: Long, val mime: String)

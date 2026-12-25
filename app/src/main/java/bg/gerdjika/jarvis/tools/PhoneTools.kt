@@ -56,25 +56,20 @@ object PhoneTools {
             "call", "Phone a contact or a number, or call them in Viber, WhatsApp, Telegram or Signal, also with video. Asks the owner first.",
             schema(
                 str("who", "Contact name exactly as heard, or a phone number", true), str("app", "Only if he names one; otherwise an ordinary call", false, listOf("phone", "viber", "whatsapp", "telegram", "signal")),
-                flag("video", "A video call"), flag("speaker", "Use the loudspeaker")
+                flag("video", "A video call"), flag("speaker", "Use the loudspeaker"), PICK
             )
         ) { a ->
             if (!Kit.may(Manifest.permission.CALL_PHONE)) return@Tool Kit.lacks(Manifest.permission.CALL_PHONE)
             val who = a.s("who")
             if (!who.any { it.isDigit() } && !Kit.may(Manifest.permission.READ_CONTACTS)) return@Tool Kit.lacks(Manifest.permission.READ_CONTACTS)
-            val p = People.find(who)
-            when {
-                p.isEmpty() -> fail("No contact resembling \"$who\". Ask for the exact name or number.")
-                p.map { it.name }.distinct().size > 1 -> ok("Several contacts match: ${p.joinToString { it.name }}. Ask which one.")
-                else -> {
-                    val t = p.firstOrNull { it.primary } ?: p.first()
-                    val app = a.s("app").ifEmpty { if (a.b("video")) "whatsapp" else "phone" }
-                    if (app != "phone") return@Tool chatCall(p, app, a.b("video"))
-                    Kit.askFirst("Shall I call ${Words.latin(t.name)}, sir?", "Обаждане до ${t.name} (${t.number})") {
-                        val x = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, a.b("speaker")) }
-                        ctx.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", t.number, null), x)
-                        "Calling ${t.name}."
-                    }
+            People.meant(who, a.i("pick", 0), "На кого да звънна?", touch = true) { p ->
+                val t = p.firstOrNull { it.primary } ?: p.first()
+                val app = a.s("app").ifEmpty { if (a.b("video")) "whatsapp" else "phone" }
+                if (app != "phone") chatCall(p, app, a.b("video"), who)
+                else Kit.askFirst("Shall I call ${Words.latin(t.name)}, sir?", "Обаждане до ${t.name} (${t.number})", no = { People.forget(who) }) {
+                    val x = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, a.b("speaker")) }
+                    ctx.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", t.number, null), x)
+                    "Calling ${t.name}."
                 }
             }
         },
@@ -91,9 +86,9 @@ object PhoneTools {
             schema(
                 str("to", "Contact name exactly as heard, or a number", true),
                 str("text", "The message, in the language the owner wants it written", true),
-                str("app", "Which app; sms if he did not say", false, listOf("sms", "whatsapp", "viber", "telegram", "messenger", "instagram"))
+                str("app", "Which app; sms if he did not say", false, listOf("sms", "whatsapp", "viber", "telegram", "messenger", "instagram")), PICK
             )
-        ) { a -> message(a.s("to"), a.s("text"), a.s("app").ifEmpty { "sms" }) },
+        ) { a -> message(a.s("to"), a.s("text"), a.s("app").ifEmpty { "sms" }, a.i("pick", 0)) },
 
         Tool(
             "read_notifications", "Read the messages and notifications currently on the phone.",
@@ -241,13 +236,13 @@ object PhoneTools {
         },
     )
 
-    private fun chatCall(people: List<People.Person>, app: String, video: Boolean): Out {
+    private fun chatCall(people: List<People.Person>, app: String, video: Boolean, said: String): Out {
         if (!Kit.may(Manifest.permission.READ_CONTACTS)) return Kit.lacks(Manifest.permission.READ_CONTACTS)
         val nice = app.replaceFirstChar { it.uppercase() }.replace("Whatsapp", "WhatsApp")
         val (who, line) = people.firstNotNullOfOrNull { p -> People.line(p, app, video)?.let { p to it } }
             ?: return fail("$nice has no ${if (video) "video " else ""}call button for ${people.first().name}: either that person does not use $nice, or $nice may not see the contacts. An ordinary call is possible.")
         val kind = if (video) "video call" else "call"
-        return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}") {
+        return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}", no = { People.forget(said) }) {
             val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.content.ContentUris.withAppendedId(android.provider.ContactsContract.Data.CONTENT_URI, line.id), line.mime)
             // straight into the app it belongs to, without a question which one to use
             val able = runCatching { ctx.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList())
@@ -377,7 +372,7 @@ object PhoneTools {
         return maxOf(Words.score(want, head), if (label.startsWith(want, true)) 0.95 else 0.0)
     }
 
-    private suspend fun message(to: String, text: String, app: String): Out {
+    private suspend fun message(to: String, text: String, app: String, pick: Int): Out {
         if (text.isEmpty()) return fail("What should the message say? Ask the owner.")
         if (app == "messenger" || app == "instagram") {
             JarvisNotifications.self?.findReplyable(to)?.let { n ->
@@ -389,12 +384,11 @@ object PhoneTools {
             return ok("$app has no direct way to send. Do it on the screen: open_app $app, read_screen, tap the search field, type_text the name, tap the person, tap the message field, type_text the message, then tap send.")
         }
         if (!to.any { it.isDigit() } && !Kit.may(Manifest.permission.READ_CONTACTS)) return Kit.lacks(Manifest.permission.READ_CONTACTS)
-        val p = People.find(to)
-        if (p.isEmpty()) return fail("No contact resembling \"$to\". Ask for the exact name or number.")
-        if (p.map { it.name }.distinct().size > 1) return ok("Several contacts match: ${p.joinToString { it.name }}. Ask which one.")
-        val t = p.firstOrNull { it.primary } ?: p.first()
         val nice = mapOf("sms" to "SMS", "whatsapp" to "WhatsApp", "viber" to "Viber", "telegram" to "Telegram")[app] ?: app
-        return Kit.askFirst("$nice to ${Words.latin(t.name)}: ${Words.latin(text)}. Shall I send it, sir?", "$nice до ${t.name}: „$text“") { deliver(t, text, app) }
+        return People.meant(to, pick, "На кого да го изпратя?") { p ->
+            val t = p.firstOrNull { it.primary } ?: p.first()
+            Kit.askFirst("$nice to ${Words.latin(t.name)}: ${Words.latin(text)}. Shall I send it, sir?", "$nice до ${t.name}: „$text“", no = { People.forget(to) }) { deliver(t, text, app) }
+        }
     }
 
     private suspend fun deliver(t: People.Person, text: String, app: String): String {

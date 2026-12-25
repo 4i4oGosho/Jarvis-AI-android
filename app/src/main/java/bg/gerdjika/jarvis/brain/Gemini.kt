@@ -6,12 +6,19 @@ import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -37,6 +44,7 @@ object Gemini {
         get() = if (BuildConfig.QA && Prefs.qaBase.isNotEmpty()) Prefs.qaBase else "https://generativelanguage.googleapis.com"
 
     class Failure(val code: Int, val status: String, message: String) : IOException(message) {
+        var model = ""
         val badKey get() = code == 400 && message!!.contains("API key", true) || code == 401 || code == 403 && !message!!.contains("quota", true)
         val quota get() = code == 429
     }
@@ -50,7 +58,8 @@ object Gemini {
 
     private val sp get() = App.self.getSharedPreferences("models", Context.MODE_PRIVATE)
 
-    private val FAST = listOf("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
+    /** The newest light model is not the best one here: with sound it is slower than the one before it and mishears more. */
+    private val FAST = listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
     private val SMART = listOf("gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash")
 
     private val known: List<Pair<String, Set<String>>>
@@ -168,53 +177,142 @@ object Gemini {
 
     // -------------------------------------------------------------- asking
 
+    // ---- who goes first today
+
+    private class Mark(val until: Long)
+
+    /** A model that began to answer while the usual one kept him waiting, and one whose answer could not be used. */
+    private val quick = java.util.concurrent.ConcurrentHashMap<String, Mark>()
+    private val shaky = java.util.concurrent.ConcurrentHashMap<String, Mark>()
+    private fun on(m: Map<String, Mark>, k: String) = (m[k]?.until ?: 0) > System.currentTimeMillis()
+
+    /** What came back from [model] made no sense: for a while the others are asked before it. */
+    fun distrust(model: String) { shaky[model] = Mark(System.currentTimeMillis() + 30 * 60_000) }
+
+    private class Lane(val model: String, val key: String, val blocked: Boolean, val second: Boolean = false)
+    private class Beaten : Exception()
+    private sealed class News(val lane: Lane) {
+        class Began(l: Lane) : News(l)
+        class Done(l: Lane, val r: Result<Reply>) : News(l)
+    }
+
     /**
      * Sends [body] (without model) and streams the answer. Moves on to the next model or key by itself when one is
-     * used up, overloaded or gone. [onText] gets only new text; it is never called again for a retried request.
+     * used up, overloaded or gone. With [rush] it does not wait for a slow one either: when nobody has begun to answer after
+     * a moment, the next model is asked as well, and whoever speaks first goes on alone. [onText] only ever gets that one's words.
      * An [extra] request uses something the free plan may lack, so its refusal says nothing about the models themselves.
      * [effort] is how hard it should think (LOW, MEDIUM); the light models think as little as possible by default, which
      * is quick, but makes them stop half-way through work that takes several steps.
+     * [avoid] are the models that have just failed at this very question.
      */
-    suspend fun ask(body: JSONObject, smart: Boolean = false, extra: Boolean = false, effort: String? = null, onText: (String) -> Unit = {}): Reply = withContext(Dispatchers.IO) {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    suspend fun ask(
+        body: JSONObject, smart: Boolean = false, extra: Boolean = false, effort: String? = null, rush: Boolean = false, avoid: Set<String> = emptySet(), onText: (String) -> Unit = {}
+    ): Reply = withContext(Dispatchers.IO) {
         val keys = Vault.geminiKeys.ifEmpty { throw Failure(401, "NO_KEY", "API key missing") }
-        var last: Exception? = null
-        var spoken = false
-        val out = { s: String -> spoken = true; onText(s) }
-        val models = chain(smart).let { if (extra) it.take(2) else it }
-        for (pass in 0..1) {
-            for (m in models) for (k in keys) {
-                if (pass == 0 && blocked(m, k)) continue
-                if (pass == 1 && !blocked(m, k)) continue
-                try {
-                    return@withContext once(m, k, body, if (smart && "lite" !in m) "LOW" else effort ?: if ("lite" in m) null else "LOW", out).also { lostAt = 0 }
-                } catch (e: Failure) {
-                    last = e
-                    if (spoken) throw e
-                    JLog.w("gemini", "$m said ${e.code} ${e.status}: ${e.message?.take(260)}")
-                    when {
-                        extra -> Unit
-                        e.badKey -> if (keys.size == 1) throw e
-                        e.quota -> {
-                            val daily = e.message!!.contains("PerDay", true) || e.message!!.contains("per day", true)
-                            block(m, k, if (daily) nextReset() else System.currentTimeMillis() + 60_000)
+        val models = chain(smart).let { l ->
+            if (extra) l.take(2) else l.sortedBy { (if (it in avoid) 8 else 0) + (if (on(shaky, it)) 4 else 0) + (if (on(quick, it)) 0 else 1) }
+        }
+        val all = models.flatMap { m -> keys.map { k -> Lane(m, k, blocked(m, k)) } }
+        val queue = ArrayDeque(all.filter { !it.blocked })
+        if (!extra) queue.addAll(all.filter { it.blocked })                        // those that are resting come last
+        if (queue.isEmpty()) throw Failure(429, "ALL_BUSY", "every free model is used up for now")
+
+        val first = java.util.concurrent.atomic.AtomicReference<Lane?>(null)
+        val spoken = java.util.concurrent.atomic.AtomicBoolean(false)
+        val news = Channel<News>(Channel.UNLIMITED)
+        val began = System.currentTimeMillis()
+        supervisorScope {
+            val running = LinkedHashMap<Lane, Job>()
+            fun start() {
+                val l = queue.removeFirst()
+                running[l] = launch {
+                    val r = runCatching {
+                        once(l.model, l.key, body, if (smart && "lite" !in l.model) "LOW" else effort ?: if ("lite" in l.model) null else "LOW", begin = {
+                            if (first.compareAndSet(null, l)) news.trySend(News.Began(l)) else if (first.get() !== l) throw Beaten()
+                        }) {
+                            spoken.set(true)
+                            onText(it)
                         }
-                        e.code == 404 -> block(m, k, System.currentTimeMillis() + 24 * 3600_000L)
-                        e.code == 400 -> throw e
-                        else -> block(m, k, System.currentTimeMillis() + 20_000)
                     }
-                } catch (e: IOException) {
-                    if (!extra) lost()
-                    throw e
+                    news.trySend(News.Done(l, r))
                 }
             }
-            if (extra) break
-            if (last is Failure && !(last as Failure).quota && pass == 0) continue
-            if (last != null) break
+            fun stop() { running.values.forEach { it.cancel() }; running.clear() }
+
+            start()
+            var last: Exception = Failure(429, "ALL_BUSY", "every free model is used up for now")
+            var patience = began + if (smart) 7000 else 1300                         // by then a healthy light model has begun
+            var helpers = 0
+            while (true) {
+                val mayHelp = rush && !extra && first.get() == null && helpers < 2 && queue.firstOrNull()?.blocked == false
+                val now = System.currentTimeMillis()
+                val until = if (mayHelp) patience else if (rush && first.get() == null) began + 28_000 else Long.MAX_VALUE
+                val n = select<News?> {                                                // unlike a timeout around receive() this cannot lose what comes at the last moment
+                    news.onReceive { it }
+                    if (until != Long.MAX_VALUE) onTimeout(maxOf(1L, until - now)) { null }
+                }
+                if (n == null) {
+                    if (first.get() != null) continue
+                    if (!mayHelp) { stop(); lost(); throw IOException("nobody answered in time") }
+                    helpers++
+                    patience = System.currentTimeMillis() + if (smart) 7000 else 3000
+                    JLog.i("gemini", "${running.keys.joinToString { it.model }} keeps him waiting, asking ${queue.first().model} too")
+                    start()
+                    continue
+                }
+                val l = n.lane
+                if (n is News.Began) {
+                    val slow = running.keys.firstOrNull()?.takeIf { it !== l && it.model != l.model }
+                    if (slow != null) { quick[l.model] = Mark(System.currentTimeMillis() + 10 * 60_000); quick.remove(slow.model) }
+                    running.filter { it.key !== l }.forEach { (o, j) -> j.cancel(); running.remove(o) }
+                    continue
+                }
+                if (running.remove(l) == null) continue                              // one that has been sent away already
+                val r = (n as News.Done).r
+                r.getOrNull()?.let { stop(); lostAt = 0; return@supervisorScope it }
+                val e = r.exceptionOrNull()
+                if (e is Beaten) continue
+                if (e !is Exception || e is CancellationException) { stop(); throw e!! }
+                last = e
+                if (e is Failure) {
+                    e.model = l.model
+                    JLog.w("gemini", "${l.model} said ${e.code} ${e.status}: ${e.message?.take(260)}")
+                    when {
+                        extra -> Unit
+                        e.badKey -> if (keys.size == 1) { stop(); throw e }
+                        e.quota -> {
+                            val daily = e.message!!.contains("PerDay", true) || e.message!!.contains("per day", true)
+                            block(l.model, l.key, if (daily) nextReset() else System.currentTimeMillis() + 60_000)
+                        }
+                        e.code == 404 -> block(l.model, l.key, System.currentTimeMillis() + 24 * 3600_000L)
+                        e.code == 400 -> { stop(); throw e }
+                        else -> {
+                            block(l.model, l.key, System.currentTimeMillis() + 20_000)
+                            if (!l.second) queue.addLast(Lane(l.model, l.key, blocked = true, second = true))        // overloaded for a moment only, usually
+                        }
+                    }
+                } else if (e is IOException && !extra && running.isEmpty() && first.get() == null) {
+                    lost()
+                    throw e
+                }
+                if (first.get() === l) {
+                    if (spoken.get()) { stop(); throw e }
+                    first.set(null)
+                }
+                if (running.isEmpty()) {
+                    // when the free allowance is what is missing, the ones that rest for the same reason have nothing to add
+                    if ((last as? Failure)?.quota == true && queue.none { !it.blocked || it.second } && all.any { !it.blocked }) queue.clear()
+                    if (queue.isEmpty()) throw last
+                    if (queue.first().second) delay(500)
+                    start()
+                }
+            }
+            @Suppress("UNREACHABLE_CODE") throw last
         }
-        throw last ?: Failure(429, "ALL_BUSY", "every free model is used up for now")
     }
 
-    private suspend fun once(model: String, key: String, body: JSONObject, effort: String?, onText: (String) -> Unit): Reply {
+    private suspend fun once(model: String, key: String, body: JSONObject, effort: String?, begin: () -> Unit = {}, onText: (String) -> Unit): Reply {
         val req = JSONObject(body.toString())
         // Every model signs its own thoughts and does not accept another's signature; for those there is an agreed word instead.
         req.optJSONArray("contents")?.let { c ->
@@ -227,14 +325,14 @@ object Gemini {
         val think = effort != null && version(model) >= 3.0
         if (think) (req.optJSONObject("generationConfig") ?: JSONObject().also { req.put("generationConfig", it) }).put("thinkingConfig", JSONObject().put("thinkingLevel", effort))
         try {
-            return send(model, key, req, onText)
+            return send(model, key, req, begin, onText)
         } catch (e: Failure) {
             if (!think || e.code != 400 || !e.message!!.contains("thinking", true)) throw e
-            return once(model, key, body, null, onText)                    // a model without this setting
+            return once(model, key, body, null, begin, onText)             // a model without this setting
         }
     }
 
-    private suspend fun send(model: String, key: String, req: JSONObject, onText: (String) -> Unit): Reply {
+    private suspend fun send(model: String, key: String, req: JSONObject, begin: () -> Unit, onText: (String) -> Unit): Reply {
         val t0 = System.currentTimeMillis()
         val r = Request.Builder().url("$base/v1beta/models/$model:streamGenerateContent?alt=sse")
             .header("x-goog-api-key", key).post(req.toString().toRequestBody(JSON)).build()
@@ -258,6 +356,7 @@ object Gemini {
                 }
                 c.optString("finishReason").takeIf { it.isNotEmpty() }?.let { finish = it }
                 val ps = c.optJSONObject("content")?.optJSONArray("parts") ?: continue
+                if (ps.length() > 0) begin()
                 for (i in 0 until ps.length()) {
                     val p = ps.getJSONObject(i)
                     parts.put(p)
@@ -272,6 +371,7 @@ object Gemini {
                     }
                 }
             }
+            begin()
             JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (first word $first), ${calls.size} calls, $finish")
             Reply(JSONObject().put("role", "model").put("parts", merge(parts)).put(BY, model), text.toString(), calls, finish, model)
         }

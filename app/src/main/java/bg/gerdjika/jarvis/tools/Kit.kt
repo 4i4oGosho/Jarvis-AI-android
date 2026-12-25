@@ -29,6 +29,8 @@ fun flag(name: String, about: String, need: Boolean = false) = Param(name, "BOOL
 
 /** Without this the short way out would end a job at its first step. */
 val MORE = flag("more", "true when he asked for something beyond opening it and you will go on inside; false when opening it is all", true)
+/** For everything that is done to a person. */
+val PICK = int("pick", "Only after the question which of several contacts: the number of the one he means")
 /** The same for everything else that is usually the whole job. */
 val ALSO = flag("more", "true when he asked for something else as well that is still to be done; false when this is all", true)
 
@@ -94,9 +96,9 @@ object Kit {
      * Holds an action back until the owner agrees. The model cannot confirm on his behalf: an approval only counts
      * when it comes after the owner has spoken again.
      */
-    fun askFirst(question: String, detail: String, run: suspend () -> String): Out {
+    fun askFirst(question: String, detail: String, no: () -> Unit = {}, run: suspend () -> String): Out {
         val id = "a" + (System.currentTimeMillis() % 100000)
-        Bus.pending.value = Pending(id, question, detail, turn, run)
+        Bus.pending.value = Pending(id, question, detail, turn, no, run)
         JLog.i("guard", "waiting for his yes")
         return Out(
             true,
@@ -111,7 +113,7 @@ object Kit {
         if (id.isNotEmpty() && p.id != id) return fail("That request is no longer waiting. The current one is ${p.id}: ${p.detail}")
         if (!byHand && turn <= p.bornTurn) return fail("The owner has not answered yet. Ask him and wait for his reply.")
         Bus.pending.value = null
-        if (!approve) return ok("Cancelled, nothing was done.", "Cancelled, sir.")
+        if (!approve) return ok("Cancelled, nothing was done.", "Cancelled, sir.").also { p.no() }
         return runCatching { ok(p.run()) }.getOrElse { fail("It did not work: ${it.message}") }
     }
 }

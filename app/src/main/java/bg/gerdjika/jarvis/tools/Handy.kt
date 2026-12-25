@@ -90,14 +90,13 @@ object Handy {
         val what = if (l.size == 1) "the picture" else "${l.size} pictures"
         if (app == "whatsapp" && to.isNotEmpty()) {
             if (!Kit.may(Manifest.permission.READ_CONTACTS)) return Kit.lacks(Manifest.permission.READ_CONTACTS)
-            val p = People.find(to)
-            if (p.isEmpty()) return fail("No contact resembling \"$to\". Ask for the exact name.")
-            if (p.map { it.name }.distinct().size > 1) return ok("Several contacts match: ${p.joinToString { it.name }}. Ask which one.")
-            val t = p.firstOrNull { it.primary } ?: p.first()
-            i.putExtra("jid", People.e164(t.number) + "@s.whatsapp.net")
-            return Kit.askFirst("Send $what to ${Words.latin(t.name)} on WhatsApp, sir?", "${if (l.size == 1) "Последната снимка" else "Последните ${l.size} снимки"} до ${t.name} в WhatsApp") {
-                if (!Apps.start(i)) error("WhatsApp did not open")
-                PhoneTools.pressSend("WhatsApp")
+            return People.meant(to, 0, "На кого да изпратя снимката?") { p ->
+                val t = p.firstOrNull { it.primary } ?: p.first()
+                i.putExtra("jid", People.e164(t.number) + "@s.whatsapp.net")
+                Kit.askFirst("Send $what to ${Words.latin(t.name)} on WhatsApp, sir?", "${if (l.size == 1) "Последната снимка" else "Последните ${l.size} снимки"} до ${t.name} в WhatsApp", no = { People.forget(to) }) {
+                    if (!Apps.start(i)) error("WhatsApp did not open")
+                    PhoneTools.pressSend("WhatsApp")
+                }
             }
         }
         val opened = Apps.start(if (pkg != null) i else Intent.createChooser(i, "Сподели"))
