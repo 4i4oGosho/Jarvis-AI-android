@@ -6,6 +6,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.security.KeyStore
+import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -15,6 +16,7 @@ import javax.crypto.spec.GCMParameterSpec
 object Vault {
     private const val ALIAS = "jarvis_vault"
     private lateinit var sp: SharedPreferences
+    private val open = ConcurrentHashMap<String, String>()
 
     fun init(ctx: Context) {
         sp = ctx.getSharedPreferences("vault", Context.MODE_PRIVATE)
@@ -35,6 +37,7 @@ object Vault {
     }
 
     fun put(name: String, value: String) {
+        open.remove(name)
         if (value.isBlank()) {
             sp.edit().remove(name).apply()
             return
@@ -48,12 +51,13 @@ object Vault {
     }
 
     fun get(name: String): String {
+        open[name]?.let { return it }
         val raw = sp.getString(name, null) ?: return ""
         return runCatching {
             val b = Base64.decode(raw, Base64.NO_WRAP)
             val c = Cipher.getInstance("AES/GCM/NoPadding")
             c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, b, 0, 12))
-            String(c.doFinal(b, 12, b.size - 12))
+            String(c.doFinal(b, 12, b.size - 12)).also { open[name] = it }
         }.onFailure { JLog.w("vault", "get failed", it) }.getOrDefault("")
     }
 

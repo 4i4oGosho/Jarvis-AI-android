@@ -22,6 +22,7 @@ class Qa : BroadcastReceiver() {
             "talk" -> s.talk(false)
             "stop" -> s.stopTalking()
             "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
+            "calm" -> Bus.calm = i.getStringExtra("v") == "1"
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "hear" -> {
                 val b = File(ctx.getExternalFilesDir(null), i.getStringExtra("v") ?: return).readBytes()

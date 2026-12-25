@@ -25,7 +25,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     /** A command being recorded. */
     class Capture(
         private val vad: Vad,
-        pre: ShortArray,
+        internal val preMs: Int,
         private val waitMs: Int,
         private val endMs: Int,
         private val needMs: Int = 160,
@@ -40,13 +40,15 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private var total = 0
         var started = false
             private set
+        var begun = false
+            private set
 
-        init {
+        /** The first piece: what was heard just before, so that nothing is lost between the name and the command. */
+        fun begin(pre: ShortArray) {
+            begun = true
             append(pre)
-            if (pre.isNotEmpty()) {
-                vad.reset()
-                pre.toList().chunked(WakeWord.HOP).forEach { vad.feed(it.toShortArray()) }
-            }
+            vad.reset()
+            for (i in 0..pre.size - WakeWord.HOP step WakeWord.HOP) vad.feed(pre.copyOfRange(i, i + WakeWord.HOP))
         }
 
         private fun append(a: ShortArray) {
@@ -94,7 +96,10 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         }
     }
 
-    @Volatile private var running = false
+    /** One opening of the microphone. A slow old one can never come back to life next to a new one. */
+    private class Ear { @Volatile var on = true }
+
+    @Volatile private var ear: Ear? = null
     @Volatile private var capture: Capture? = null
     @Volatile var wakeOn = true
     @Volatile var liveSink: ((ShortArray) -> Unit)? = null
@@ -110,13 +115,13 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     private val injected = ConcurrentLinkedQueue<ShortArray>()
     private val holders = HashSet<String>()
 
-    val isRunning get() = running
+    val isRunning get() = ear != null
 
     /** Several features can need the microphone; it stays open while at least one of them does. */
     @Synchronized
     fun hold(who: String) {
         holders += who
-        if (!running) start()
+        if (ear == null) start()
     }
 
     @Synchronized
@@ -131,25 +136,30 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             holders.clear()
             return
         }
-        running = true
+        val before = worker
+        val e = Ear()
+        ear = e
         worker = thread(name = "jarvis-mic") {
+            before?.join()
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
-            loop()
+            loop(e)
         }
     }
 
     private fun stop() {
-        running = false
+        ear?.on = false
+        ear = null
         capture?.cancel()
         worker?.join(1200)
-        worker = null
     }
 
     fun shutdown() {
-        synchronized(this) {
+        val t = synchronized(this) {
             holders.clear()
             stop()
+            worker
         }
+        t?.join()
         wake?.close()
         wake = null
     }
@@ -170,7 +180,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         return null
     }
 
-    private fun loop() {
+    private fun loop(ear: Ear) {
         if (wake == null) {
             wake = runCatching { WakeWord(ctx) }.onFailure { JLog.w("wake", "model did not load", it) }.getOrNull()
         }
@@ -182,7 +192,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         var p2 = 0f
         var fails = 0
         JLog.i("mic", "open")
-        while (running) {
+        while (ear.on) {
             val inj = injected.poll()
             if (inj != null) {                                       // test audio replaces the microphone
                 System.arraycopy(inj, 0, f, 0, f.size)
@@ -198,7 +208,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 }
                 var got = 0
                 val r = rec
-                while (r != null && got < f.size && running) {
+                while (r != null && got < f.size && ear.on) {
                     val n = r.read(f, got, f.size - got)
                     if (n <= 0) {
                         JLog.w("mic", "read $n, reopening")
@@ -216,7 +226,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             val c = capture
             if (c != null) {
                 Bus.level = loud(f)
-                c.feed(f)
+                if (c.begun) c.feed(f) else c.begin(if (c.preMs > 0) lastMs(c.preMs) else f)
                 if (c.result.isCompleted && capture === c) capture = null
             }
             liveSink?.invoke(f.copyOf())
@@ -263,8 +273,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     /** Record one utterance. [preMs] of already heard sound is put in front of it. */
     fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160): Capture {
         capture?.cancel()
-        vad.reset()
-        val c = Capture(vad, if (preMs > 0) lastMs(preMs) else ShortArray(0), waitMs, endMs, needMs)
+        val c = Capture(vad, preMs, waitMs, endMs, needMs)
         capture = c
         return c
     }

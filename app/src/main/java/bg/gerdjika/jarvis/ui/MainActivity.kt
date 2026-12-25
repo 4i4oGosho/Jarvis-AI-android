@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -110,7 +111,7 @@ class MainActivity : ComponentActivity() {
     private val resumes = mutableIntStateOf(0)
 
     override fun onCreate(b: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(b)
         Voice.prepare()
         setContent { JarvisTheme { Root(resumes.intValue, intent?.getStringExtra("page")) } }
@@ -120,7 +121,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         resumes.intValue++
         // the microphone may only be opened from a visible screen, so every visit is a chance to bring him back
-        if (JarvisService.live == null) JarvisService.start(this) else JarvisService.live?.applyListening()
+        if (JarvisService.live?.hearing != true) JarvisService.start(this) else JarvisService.live?.applyListening()
     }
 
     override fun onStart() {

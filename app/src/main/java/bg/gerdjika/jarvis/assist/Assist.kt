@@ -22,7 +22,7 @@ class JarvisInteractionService : VoiceInteractionService() {
     override fun onReady() {
         super.onReady()
         JLog.i("assist", "ready as the default assistant")
-        if (Prefs.listening && JarvisService.live == null) JarvisService.start(this)
+        if (Prefs.listening && JarvisService.live?.hearing != true) JarvisService.start(this)
     }
 
     override fun onLaunchVoiceAssistFromKeyguard() {

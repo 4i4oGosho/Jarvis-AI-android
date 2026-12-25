@@ -214,7 +214,7 @@ fun Teach(back: () -> Unit) {
 
     DisposableEffect(Unit) {
         Bus.calibrating = true
-        if (JarvisService.live == null) JarvisService.start(ctx)
+        if (JarvisService.live?.hearing != true) JarvisService.start(ctx)
         JarvisService.live?.mic?.let { it.wakeOn = true; it.hold("teach") }
         onDispose {
             Bus.calibrating = false

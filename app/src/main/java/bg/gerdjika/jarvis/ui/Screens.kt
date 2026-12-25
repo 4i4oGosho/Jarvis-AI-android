@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -59,7 +60,7 @@ import java.io.ByteArrayOutputStream
 /** Jarvis over the lock screen, and what the side button, the tile and the widget open. */
 class AssistActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(b)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
@@ -133,7 +134,7 @@ class AssistActivity : ComponentActivity() {
 /** Looks through the camera for a second and hands the picture back. */
 class EyeActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(b)
         setShowWhenLocked(true)
         setTurnScreenOn(true)

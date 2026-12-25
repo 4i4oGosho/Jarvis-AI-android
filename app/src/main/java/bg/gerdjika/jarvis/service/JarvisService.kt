@@ -78,6 +78,9 @@ class JarvisService : Service() {
     private var beaconJob: Job? = null
     private var liveBroken = 0L
     private var lastAnnounce = HashMap<String, Long>()
+    /** False when Android let the service run but not listen. */
+    @Volatile var hearing = false
+        private set
 
     private val power = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) = applyListening()
@@ -87,6 +90,7 @@ class JarvisService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        foreground()
         mic = Mic(this) { onWake() }
         overlay = Overlay(this)
         Voice.prepare()
@@ -107,10 +111,7 @@ class JarvisService : Service() {
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
-        if (!foreground()) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
+        foreground()
         Bus.serviceUp.value = true
         when (i?.action) {
             TALK -> talk(byVoice = false)
@@ -124,20 +125,30 @@ class JarvisService : Service() {
         return START_STICKY
     }
 
-    private fun foreground(): Boolean {
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
-        var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-        for (t in listOf(type, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)) {
+    /**
+     * Android wants the notification within seconds and gives the microphone only when he was started from a visible
+     * screen or as the default assistant. Refused the microphone, he stays up for reminders and the button, and says so.
+     */
+    private fun foreground() {
+        val may = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val place = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val micType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        val tries = ArrayList<Int>()
+        if (may && place) tries += micType or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        if (may) tries += micType
+        if (Build.VERSION.SDK_INT >= 34) tries += ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        for (t in tries) {
             try {
                 ServiceCompat.startForeground(this, 1, notice(), t)
-                return true
+                hearing = t and micType != 0
+                if (hearing) getSystemService(NotificationManager::class.java).cancel(2) else if (may) asleep(this)
+                return
             } catch (e: Exception) {
-                JLog.w("service", "foreground refused for type $t", e)
+                JLog.w("service", "foreground refused for type $t: ${e.message}")
             }
         }
+        hearing = false
         asleep(this)
-        return false
     }
 
     // ------------------------------------------------------------------ the ear
@@ -146,7 +157,7 @@ class JarvisService : Service() {
     fun applyListening() {
         val charging = !Prefs.onlyCharging || PhoneTools.battery().second
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
-        val want = Prefs.listening && charging && !paused
+        val want = Prefs.listening && charging && !paused && hearing
         scope.launch(Dispatchers.IO) {
             if (want) mic.hold("wake") else mic.release("wake")
             mic.wakeOn = want
@@ -280,6 +291,7 @@ class JarvisService : Service() {
             var heardText: String? = null
             if (clip == null) {
                 Bus.phase.value = Phase.LISTENING
+                JLog.i("talk", "listening")
                 if (viaGoogle) {
                     heardText = dictation(me)
                 } else clip = mic.record(preMs = 0, waitMs = wait, endMs = END_MS).result.await()
@@ -501,7 +513,7 @@ class JarvisService : Service() {
 
     private fun notice(): Notification {
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
-        val on = Prefs.listening && !paused
+        val on = Prefs.listening && !paused && hearing
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val b = NotificationCompat.Builder(this, App.CH_LISTEN)
             .setSmallIcon(R.drawable.ic_orb).setColor(0xFF1FB6FF.toInt()).setOngoing(true).setShowWhen(false).setContentIntent(open)
@@ -510,6 +522,7 @@ class JarvisService : Service() {
                 when {
                     paused -> "Включва се пак в ${SimpleDateFormat("HH:mm", Locale.US).format(Date(Prefs.pausedUntil))}"
                     !Prefs.listening -> "Викането по име е изключено. Бутонът работи."
+                    !hearing -> "Докоснете, за да започне пак да слуша"
                     Prefs.onlyCharging && !PhoneTools.battery().second -> "Слуша по име само докато се зарежда"
                     else -> "Кажете „Джарвис“"
                 }

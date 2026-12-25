@@ -104,6 +104,7 @@ class Live(private val mic: Mic) {
 
     private fun begin() {
         ready = true
+        JLog.i("live", "ready")
         Kit.turn++
         ws?.send(
             JSONObject().put(

@@ -1,5 +1,5 @@
 """Stand-in for Gemini during the emulator test. Speaks the same protocol, follows a script, checks every request."""
-import asyncio, base64, json, math, re, struct, sys, threading, time, wave
+import asyncio, base64, json, math, os, re, struct, threading, time, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LOG = open("server.log", "a", buffering=1)
@@ -16,22 +16,36 @@ def say(t):
     return {"text": t}
 
 
-def call(name, **args):
-    return {"functionCall": {"name": name, "args": args}, "thoughtSignature": base64.b64encode(b"sig-" + name.encode()).decode()}
+def call(fn, **args):
+    return {"functionCall": {"name": fn, "args": args}, "thoughtSignature": base64.b64encode(b"sig-" + fn.encode()).decode()}
 
 
-# what the "model" answers, by what was asked; typed text and the order of spoken clips
-SPOKEN = [
-    ("Джарвис, отвори настройките", [call("open_app", name="Settings")]),
-    ("Какво време ще е утре?", [call("weather", place="Plovdiv", days=2)]),
-    ("Обади се на Мария", [call("call", who="Мария")]),
-    ("Не, недей", "CONFIRM_NO"),
-]
-spoken_i = 0
+# what the "model" answers to each spoken clip; the clip is recognised by an exact piece of its sound
+SPOKEN = {
+    "open_settings": ("Джарвис, отвори настройките", [call("open_app", name="Settings")]),
+    "one_breath": ("Какво време ще е утре?", [call("weather", place="Plovdiv", days=2)]),
+    "call_maria": ("Обади се на Мария", [call("call", who="Мария")]),
+    "no": ("Не, недей", "CONFIRM_NO"),
+    "yes": ("Да, обади се", "CONFIRM_YES"),
+}
+HERE = os.path.dirname(os.path.abspath(__file__))
+PIECES = {}
+for name in SPOKEN:
+    w = wave.open(f"{HERE}/{name}.wav")
+    pcm = w.readframes(w.getnframes())
+    v = struct.unpack(f"<{len(pcm) // 2}h", pcm)
+    top = max(range(0, len(v) - 1600, 400), key=lambda i: sum(map(abs, v[i:i + 1600])))
+    PIECES[name] = pcm[top * 2:top * 2 + 1600]
+
+
+def which(raw):
+    for name, p in PIECES.items():
+        if p in raw:
+            return name
+    return ""
 
 
 def script(req):
-    global spoken_i
     c = req["contents"]
     last = c[-1]
     parts = last["parts"]
@@ -60,15 +74,12 @@ def script(req):
     audio = [p for p in parts if "inlineData" in p]
     if audio:
         raw = base64.b64decode(audio[0]["inlineData"]["data"])
-        i = spoken_i
-        open(f"clip_{i}.wav", "wb").write(raw)
-        w = wave.open(f"clip_{i}.wav")
-        log("CLIP", i, "seconds", round(w.getnframes() / w.getframerate(), 2), "rate", w.getframerate())
-        spoken_i += 1
-        heard, ans = SPOKEN[min(i, len(SPOKEN) - 1)]
-        if ans == "CONFIRM_NO":
+        name = which(raw)
+        log("CLIP", name or "unknown", "seconds", round((len(raw) - 44) / 32000, 2))
+        heard, ans = SPOKEN.get(name, ("(неясно)", [say("I'm afraid I didn't catch that, sir.")]))
+        if isinstance(ans, str):
             m = re.search(r"\(id (a\d+)\)", req["systemInstruction"]["parts"][0]["text"])
-            return [say(f"<heard>{heard}</heard>"), call("confirm", id=m.group(1) if m else "?", approve=False)]
+            return [say(f"<heard>{heard}</heard>"), call("confirm", id=m.group(1) if m else "?", approve=ans == "CONFIRM_YES")]
         return [say("<heard>" + heard[:6]), say(heard[6:] + "</heard>")] + ans
     t = parts[0].get("text", "")
     if "фенер" in t:
@@ -84,6 +95,8 @@ def script(req):
             import datetime
             at = (datetime.datetime.fromisoformat(now.group(1)) + datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
         return [call("set_reminder", text="drink some water", at=at, repeat="none")]
+    if "обади" in t.lower():
+        return [call("call", who="Мария")]
     if "изтрий" in t.lower():
         return [call("tap", target="Delete")]
     if "състояние" in t.lower():

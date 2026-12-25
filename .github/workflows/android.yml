@@ -72,10 +72,13 @@ jobs:
         with: {name: apk, path: out, retention-days: 14}
 
   phone:
-    name: Test on a virtual phone
+    name: Virtual phone (${{ matrix.part }})
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {part: [looks, hands, ear, life]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -94,22 +97,36 @@ jobs:
           cores: 4
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash ci/qa/run.sh
+          script: bash ci/qa/run.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'qa-${{ matrix.part }}', path: qa-out, retention-days: 3}
+
+  report:
+    name: Test report
+    needs: phone
+    if: always() && needs.phone.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'qa-*', path: qa-out, merge-multiple: true}
       - name: Check the requests against Google's published API description
-        if: always()
-        run: python3 ci/qa/validate.py qa-out/requests.jsonl | tee qa-out/schema.txt
-      - name: Keep the pictures and logs on the qa-results branch
-        if: always()
         run: |
-          mkdir -p qa-out && cat qa-out/results.txt >> $GITHUB_STEP_SUMMARY || true
-          cd qa-out && rm -f clip_*.wav && git init -q -b qa-results
+          cat qa-out/*_requests.jsonl > /tmp/all.jsonl || true
+          python3 ci/qa/validate.py /tmp/all.jsonl | tee qa-out/schema.txt
+          cat qa-out/*_results.txt | tee -a $GITHUB_STEP_SUMMARY
+      - name: Keep the pictures and logs on the qa-results branch
+        run: |
+          cd qa-out && git init -q -b qa-results
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -q -m "Virtual phone test, run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
 
   release:
     name: Publish the app
-    needs: phone
+    needs: [build, report]
     if: contains(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     timeout-minutes: 10

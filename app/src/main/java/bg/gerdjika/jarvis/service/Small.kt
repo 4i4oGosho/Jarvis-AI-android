@@ -25,7 +25,7 @@ class WakeReceiver : BroadcastReceiver() {
         JLog.i("boot", i.action ?: "")
         Reminders.rearm()
         // As the default assistant the phone starts us itself, with the microphone allowed. Otherwise this may be refused.
-        if (Prefs.listening && JarvisService.live == null) JarvisService.start(ctx)
+        if (Prefs.listening && JarvisService.live?.hearing != true) JarvisService.start(ctx)
     }
 }
 

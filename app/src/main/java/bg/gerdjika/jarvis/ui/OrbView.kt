@@ -14,6 +14,7 @@ import android.opengl.EGLDisplay
 import android.opengl.EGLSurface
 import android.opengl.GLES30
 import android.view.TextureView
+import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
@@ -52,13 +53,12 @@ class OrbView(
         Phase.OFF to Look(floatArrayOf(.12f, .19f, .26f), floatArrayOf(.36f, .44f, .52f), .03f, .22f, 0f, .62f, .05f, .0f),
     )
 
-    @Volatile private var alive = false
     @Volatile private var tiltX = 0f
     @Volatile private var tiltY = 0f
     private var baseX = 0f
     private var baseY = 0f
     private var haveBase = false
-    private var loop: Thread? = null
+    private var painter: Painter? = null
     private val sensors = ctx.getSystemService(SensorManager::class.java)
 
     init {
@@ -73,7 +73,7 @@ class OrbView(
 
     override fun onDetachedFromWindow() {
         sensors.unregisterListener(this)
-        stop()
+        painter?.alive = false
         super.onDetachedFromWindow()
     }
 
@@ -94,39 +94,54 @@ class OrbView(
     override fun onAccuracyChanged(s: Sensor?, a: Int) = Unit
 
     override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = start(st, w, h)
-    override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {
-        stop()
-        start(st, w, h)
-    }
+    override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) = start(st, w, h)
     override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-        stop()
-        return true
+        val free = painter?.leave() ?: true
+        painter = null
+        return free
     }
     override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
 
-    private fun stop() {
-        alive = false
-        loop?.join(700)
-        loop = null
-    }
-
     private fun start(st: SurfaceTexture, w: Int, h: Int) {
+        val old = painter?.also { it.alive = false }
         val k = min(1f, 860f / w)                   // sharp enough on any phone, light enough for any GPU
-        val rw = max(2, (w * k).toInt())
-        val rh = max(2, (h * k).toInt())
-        st.setDefaultBufferSize(rw, rh)
-        alive = true
-        loop = Thread({
-            runCatching { Renderer(st, rw, rh).run() }.onFailure { JLog.w("orb", "renderer stopped", it) }
-        }, "jarvis-orb").apply {
+        painter = Painter(st, max(2, (w * k).toInt()), max(2, (h * k).toInt()), old).apply {
             priority = Thread.NORM_PRIORITY + 1
             start()
         }
     }
 
+    /** Draws on its own thread and lets go of the surface by itself, so the screen never waits for the last frame. */
+    private inner class Painter(private val st: SurfaceTexture, private val w: Int, private val h: Int, private val before: Thread?) : Thread("jarvis-orb") {
+        @Volatile var alive = true
+        private var orphan = false
+        private var over = false
+
+        override fun run() {
+            before?.join()
+            runCatching {
+                if (alive) {
+                    st.setDefaultBufferSize(w, h)
+                    Renderer(this, st, w, h).run()
+                }
+            }.onFailure { JLog.w("orb", "renderer stopped", it) }
+            synchronized(this) {
+                over = true
+                if (orphan) st.release()
+            }
+        }
+
+        /** True when nothing uses the surface any more; otherwise this thread throws it away after the last frame. */
+        fun leave(): Boolean = synchronized(this) {
+            alive = false
+            orphan = !over
+            over
+        }
+    }
+
     // ------------------------------------------------------------------ OpenGL
 
-    private inner class Renderer(private val st: SurfaceTexture, private val w: Int, private val h: Int) {
+    private inner class Renderer(private val by: Painter, private val st: SurfaceTexture, private val w: Int, private val h: Int) {
         private lateinit var dpy: EGLDisplay
         private lateinit var egl: EGLContext
         private lateinit var srf: EGLSurface
@@ -336,15 +351,17 @@ class OrbView(
             var last = System.nanoTime()
             val born = last
 
-            while (alive) {
+            while (by.alive) {
                 val now = System.nanoTime()
-                val dt = ((now - last) / 1e9f).coerceIn(.001f, .05f)
+                val gone = (now - last) / 1e9f
+                val dt = gone.coerceIn(.001f, .05f)
                 last = now
                 look = looks.getValue(Bus.phase.value)
                 val k = 1 - exp(-dt * 4.2f)
+                val kc = 1 - exp(-gone.coerceIn(.001f, .3f) * 6.5f)     // colours change fast: blue and amber meet in grey
                 for (i in 0..2) {
-                    ca[i] += (look.a[i] - ca[i]) * k
-                    cb[i] += (look.b[i] - cb[i]) * k
+                    ca[i] += (look.a[i] - ca[i]) * kc
+                    cb[i] += (look.b[i] - cb[i]) * kc
                 }
                 turb += (look.turb - turb) * k
                 speed += (look.speed - speed) * k
@@ -442,6 +459,7 @@ class OrbView(
                 quad()
 
                 if (!EGL14.eglSwapBuffers(dpy, srf)) break
+                if (BuildConfig.QA && Bus.calm) Thread.sleep(260)          // the emulator draws on the processor
                 // a resting orb does not need sixty frames a second
                 if (Bus.phase.value == Phase.IDLE || Bus.phase.value == Phase.OFF) {
                     val used = (System.nanoTime() - now) / 1_000_000
