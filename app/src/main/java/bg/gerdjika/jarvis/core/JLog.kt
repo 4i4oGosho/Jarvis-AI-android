@@ -15,12 +15,12 @@ import java.util.concurrent.Executors
 object JLog {
     private const val TAG = "Jarvis"
     private const val LIMIT = 400_000L
-    private lateinit var file: File
+    private lateinit var out: File
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "jlog").apply { isDaemon = true } }
     private val stamp = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
 
     fun init(ctx: Context) {
-        file = File(ctx.filesDir, "jarvis.log")
+        out = File(ctx.filesDir, "jarvis.log")
         i("app", "start ${BuildConfig.VERSION_NAME} sdk ${android.os.Build.VERSION.SDK_INT} ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
     }
 
@@ -32,21 +32,21 @@ object JLog {
         e.printStackTrace(PrintWriter(sw))
         val line = "${stamp.format(Date())} CRASH [$thread] ${clean(sw.toString()).take(6000)}\n"
         Log.e(TAG, line)
-        runCatching { file.appendText(line) }
+        runCatching { out.appendText(line) }
     }
 
     private fun write(level: String, where: String, msg: String) {
         val text = clean(msg).take(1500)
         if (level == "W") Log.w(TAG, "$where: $text") else Log.i(TAG, "$where: $text")
-        if (!::file.isInitialized) return
+        if (!::out.isInitialized) return
         val now = Date()
         io.execute {
             runCatching {
-                if (file.length() > LIMIT) {
-                    val tail = file.readText().takeLast((LIMIT / 2).toInt())
-                    file.writeText(tail)
+                if (out.length() > LIMIT) {
+                    val tail = out.readText().takeLast((LIMIT / 2).toInt())
+                    out.writeText(tail)
                 }
-                file.appendText("${stamp.format(now)} $level $where: $text\n")
+                out.appendText("${stamp.format(now)} $level $where: $text\n")
             }
         }
     }
@@ -57,7 +57,7 @@ object JLog {
             .replace(Regex("AQ\\.[0-9A-Za-z_\\-]{10,}"), "AQ.***")
             .replace(Regex("(?i)(key=)[^&\\s\"]+"), "$1***")
 
-    fun file(): File = file
-    fun tail(chars: Int = 12_000): String = runCatching { file.readText().takeLast(chars) }.getOrDefault("")
-    fun clear() { io.execute { runCatching { file.writeText("") } } }
+    fun file(): File = out
+    fun tail(chars: Int = 12_000): String = runCatching { out.readText().takeLast(chars) }.getOrDefault("")
+    fun clear() { io.execute { runCatching { out.writeText("") } } }
 }

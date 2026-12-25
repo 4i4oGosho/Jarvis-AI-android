@@ -53,7 +53,8 @@ class Live(private val mic: Mic) {
     fun start() {
         val key = Vault.geminiKeys.firstOrNull() ?: return close("NO_KEY")
         val model = Gemini.liveModel() ?: return close("no live model for this key")
-        val url = Gemini.base.replaceFirst("http", "ws") + "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=$key"
+        val host = if (bg.gerdjika.jarvis.BuildConfig.QA) Gemini.base.replace(":8085", ":8086") else Gemini.base
+        val url = host.replaceFirst("http", "ws") + "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=$key"
         ws = Gemini.http.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(20, TimeUnit.SECONDS).build()
             .newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
                 override fun onOpen(w: WebSocket, r: Response) {
