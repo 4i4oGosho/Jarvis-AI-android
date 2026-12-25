@@ -79,9 +79,10 @@ class Data:
         files = sorted(glob.glob(f"{o.neg}/*.npz"))
         te = [f for f in files if "_test" in f and "fleurs" in f or "_dev" in f and "fleurs" in f]
         self.T = None if o.merge else Streams([f for f in files if f not in te])
-        self.V = {"plain": Streams([f for f in te if "mix_" not in f])}
-        if any("mix_" in f for f in te):
-            self.V["over a television"] = Streams([f for f in te if "mix_" in f])
+        self.V = {}
+        for tag, own in (("plain", lambda f: "mix_" not in f and "rev_" not in f), ("in a room", lambda f: "rev_" in f), ("over a television", lambda f: "mix_" in f)):
+            if any(own(f) for f in te):
+                self.V[tag] = Streams([f for f in te if own(f)])
         self.places = {}
         for i, v in enumerate(vinfo):
             self.places.setdefault(v, []).append(i)
@@ -156,8 +157,9 @@ def train(o, d):
             sch.step()
             tot += float(l)
         if ep % 3 == 2 and ep < o.epochs - 1:                   # look for what still fools it
-            s = score(net, mu, sd, lambda i, j: T.get(T.ok[i:j]), len(T.ok))
-            hard = T.ok[torch.topk(s, min(50000, len(s) // 20)).indices]
+            some = T.ok[torch.randperm(len(T.ok))[:int(len(T.ok) * o.look)]]
+            s = score(net, mu, sd, lambda i, j: T.get(some[i:j]), len(some))
+            hard = some[torch.topk(s, min(50000, len(s) // 20)).indices]
         print("net", o.seed, "epoch", ep, "loss", round(tot / steps, 4), "s", round(time.time() - t0), flush=True)
     torch.save(dict(net=net.state_dict(), mu=mu, sd=sd), f"{o.out}/net_{o.seed}.pt")
     evaluate(d, [net], mu, sd, f"net {o.seed}")
@@ -184,6 +186,7 @@ def main():
     a.add_argument("--epochs", type=int, default=14)
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--merge", default="")
+    a.add_argument("--look", type=float, default=.4, help="how much of the other speech is searched for mistakes each time")
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
     d = Data(o)
