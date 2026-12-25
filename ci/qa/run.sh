@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills
 set -u
 PART=$1
 . ci/qa/lib.sh
@@ -164,6 +164,81 @@ lite() { # the version for phones that refuse the full one
   clear; qa premium; waitlog "premium: installed" 300; check "downloads the natural voice" $?
   waitlog "premium loaded" 90; check "the natural voice loads" $?
   waitlog "ms of speech" 120; check "the natural voice speaks" $?
+}
+
+music() { # "play this" has to end with the song playing
+  open_app; sleep 2; rights; ready calm; stubs
+  begin "a song by name"
+  $A shell input keyevent 3; sleep 2
+  clear; qa text "Пусни Back in Black"; sleep 1.5; shot searching
+  waitlog "music: found it" 15; check "finds the recording on YouTube Music itself" $?
+  waitlog "music: playing" 25; check "the song is playing" $?
+  stublog | grep "opened with" | tail -1; stublog | grep -q "watch?v="; check "the player is given the exact recording" $?
+  stublog | grep -q "play pressed"; check "presses play when the player hesitates" $?
+  sleep 1; shot playing; sleep 4
+  ! logs | sed -n '/music: playing/,$p' | grep -q "talk: listening"; check "does not go on listening while the music plays" $?
+  $A shell dumpsys media_session | grep -A 12 "bg.gerdjika.stub.music" | grep -q "state=PLAYING"; check "the music goes on after the conversation" $?
+
+  begin "the same in Spotify, which only shows results"
+  clear; qa text "Пусни я в Spotify"; waitlog "music: pressing a search result" 25; check "looks through the results" $?
+  waitstub "song pressed" 10; check "presses the song, not the album" $?
+  waitlog "music: playing" 20; check "Spotify is playing" $?; ! stublog | grep -q "WRONG ROW"; check "no wrong row was pressed" $?
+  sleep 1; shot spotify; sleep 3
+
+  begin "the buttons of the player"
+  clear; qa text "Следващата"; waitstub "next pressed" 15; check "next song" $?; sleep 4
+  open_app; sleep 2; clear; qa text "Каква е тази песен?"; waitlog "tool: media ok" 15; check "says what is playing" $?; sleep 2.5; shot now_playing; sleep 5
+
+  begin "a real player that wants an account"
+  qa stub 0; $A shell am force-stop bg.gerdjika.stub.music; $A shell pm uninstall com.spotify.music >/dev/null
+  clear; qa text "Пусни Back in Black"; waitlog "tool: play_music" 75; logs | grep -E "music:" | tail -6
+  logs | grep -q "tool: play_music FAILED"; check "admits it when the song does not start" $?; sleep 2; shot refused; sleep 4
+}
+
+skills() {
+  open_app; sleep 2; rights; ready calm; stubs
+  ( for _ in $(seq 1 400); do $A emu geo fix 24.7453 42.1354 >/dev/null 2>&1; sleep 3; done ) & GEO=$!
+  begin "answers with something to look at"
+  open_app; sleep 6
+  clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 30; check "weather" $?; waitlog "speed: first sound" 15; check "the weather is said aloud without a second question to the model" $?
+  sleep 1.5; shot weather; quiet_now
+  clear; qa text "Как ще е тази седмица?"; waitlog "tool: weather ok" 20; check "weather for the week" $?; waitlog "speed: first sound" 15; sleep 2; shot week; quiet_now
+  clear; qa text "Колко е 20 процента от 1450?"; waitlog "tool: calculate ok" 15; check "arithmetic" $?; sleep 2; shot sum; quiet_now
+  clear; qa text "Кога е златният час днес?"; waitlog "tool: golden_hour ok" 20; check "golden hour" $?; sleep 2; shot golden; quiet_now
+  clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "travel time" $?; sleep 2; shot travel; quiet_now
+  clear; qa text "Къде е най-близката бензиностанция?"; waitlog "tool: places ok" 30; check "nearest places" $?; sleep 2; shot nearest; quiet_now
+  $A shell input keyevent 3; sleep 1
+  clear; qa text "Покажи QR код за Instagram"; waitlog "tool: show_qr ok" 15; check "QR code" $?; sleep 2; shot qr; quiet_now
+  clear; qa text "Какви са новини за горивата?"; waitlog "tool: web_search ok" 40; check "web search without Google's own" $?; logs | grep "world:" | tail -3; quiet_now
+
+  begin "a lecture"
+  open_app; sleep 1; clear; qa text "Запиши лекцията"; waitlog "tape: recording" 15; check "starts recording" $?; quiet_now
+  qa hear speech.wav; sleep 9; shot recording; sleep 12
+  clear; qa text "Спри записа"; waitlog "tape: stopped" 15; check "stops recording" $?
+  waitlog "tape: notes ready" 60; check "writes up the notes" $?; quiet_now; sleep 1
+  $A shell am start -n $P/.ui.MainActivity --es page NOTES >/dev/null; sleep 3; shot notes; $A shell input tap 540 420; sleep 2; shot note; $A shell input keyevent 4; $A shell input keyevent 4
+  clear; qa text "Какво пише в последния конспект?"; waitlog "tool: recorder ok" 15; check "answers from the notes" $?; quiet_now
+
+  begin "studying in peace"
+  clear; qa text "Искам да уча 25 минути"; waitlog "modes: focus for 25" 15; check "focus mode starts" $?; sleep 2; shot focus; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; $A shell monkey -p com.google.android.youtube 1 >/dev/null 2>&1; waitlog "modes: sent" 20; check "YouTube is turned away" $?; sleep 2.5; shot turned_away; front; quiet_now
+  clear; qa text "Спри режима за учене"; waitlog "tool: mode ok" 15; check "focus mode ends" $?; quiet_now
+
+  begin "interpreting"
+  clear; qa text "Превеждай ми"; waitlog "modes: interpreting en" 15; check "interpreter starts" $?; waitlog "talk: listening" 20; sleep 1
+  clear; qa hear open_settings.wav; waitlog "speed: first sound" 25; check "the translation is spoken" $?; sleep 1.5; shot interpreting; waitlog "talk: listening" 15; check "and he goes on listening" $?; qa stop; sleep 2
+
+  begin "a message on the road"
+  $A shell input keyevent 3; clear; qa text "Режим шофиране"; waitlog "modes: driving on" 15; check "driving mode starts" $?; quiet_now
+  clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads the message and asks" $?; shot message; qa stop; sleep 1
+  clear; qa text "Отговори на Димитър"; waitlog "guard: waiting" 15; waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "answer received: Идвам след десет минути" 25; check "the answer reaches the friend" $?; sleep 2; quiet_now
+
+  begin "good morning"
+  open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
+  $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
+  kill $GEO 2>/dev/null
+  for f in $OUT/tape_*.aac; do [ -f "$f" ] && ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -show_entries format=duration -of csv=p=0 "$f"; done | tee $OUT/skills_tape.txt
+  ls $OUT/tape_*.aac >/dev/null 2>&1 && grep -q "aac,16000,1" $OUT/skills_tape.txt; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
 }
 
 $PART

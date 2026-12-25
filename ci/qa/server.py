@@ -23,7 +23,7 @@ def call(fn, **args):
 # what the "model" answers to each spoken clip; the clip is recognised by an exact piece of its sound
 SPOKEN = {
     "open_settings": ("Джарвис, отвори настройките", [call("open_app", name="Settings")]),
-    "one_breath": ("Какво време ще е утре?", [call("weather", place="Plovdiv", days=2)]),
+    "one_breath": ("Какво време ще е утре?", [call("weather", place="Plovdiv", day="tomorrow", plain=True)]),
     "call_maria": ("Обади се на Мария", [call("call", who="Мария")]),
     "no": ("Не, недей", "CONFIRM_NO"),
     "yes": ("Да, обади се", "CONFIRM_YES"),
@@ -45,10 +45,52 @@ def which(raw):
     return ""
 
 
+# typed commands: a piece of the words -> what the "model" does
+TYPED = [
+    ("Back in Black", [call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]),
+    ("в Spotify", [call("play_music", query="Back in Black AC/DC", kind="song", app="spotify", more=False)]),
+    ("Следващата", [call("media", action="next")]),
+    ("тази песен", [call("media", action="whats_playing")]),
+    ("тази седмица", [call("weather", day="week", plain=False)]),
+    ("времето", [call("weather", day="today", plain=True)]),
+    ("Бургас", [call("places", action="travel_time", place="Бургас")]),
+    ("бензиностанция", [call("places", action="nearest", kind="petrol")]),
+    ("паркирах", [call("places", action="save_parking")]),
+    ("златният час", [call("golden_hour")]),
+    ("процента", [call("calculate", expression="1450*20%", label="20% от 1450 €")]),
+    ("QR", [call("show_qr", text="https://instagram.com/visionaryproductions25", title="Visionary Productions")]),
+    ("Запиши лекцията", [call("recorder", action="start", kind="lecture", title="")]),
+    ("Спри записа", [call("recorder", action="stop")]),
+    ("конспект", [call("recorder", action="read")]),
+    ("да уча", [call("mode", which="focus", on=True, minutes=25, what="Микроикономика")]),
+    ("режима за учене", [call("mode", which="focus", on=False)]),
+    ("Превеждай", [call("mode", which="interpreter", on=True, language="English")]),
+    ("шофиране", [call("mode", which="driving", on=True)]),
+    ("Отговори", [call("reply_to_message", who="Димитър", text="Идвам след десет минути")]),
+    ("новини за", [say("Certainly."), call("web_search", query="diesel price Bulgaria today")]),
+]
+AFTER = {
+    "places": "Burgas is about two and a half hours away, sir, traffic permitting.",
+    "golden_hour": "The evening light turns golden shortly after four, sir, though I would keep an eye on the clouds.",
+    "calculate": "That is two hundred and ninety euros, sir.",
+    "recorder": "The lecture was about elasticity of demand, sir. Shall I quiz you on it?",
+    "web_search": "Diesel is holding steady this week, sir.",
+}
+
+
 def script(req):
     c = req["contents"]
     last = c[-1]
     parts = last["parts"]
+    system = req.get("systemInstruction", {}).get("parts", [{}])[0].get("text", "")
+    for p in parts:                                                # a piece of a recorded lecture
+        if p.get("inlineData", {}).get("mimeType") == "audio/aac":
+            raw = base64.b64decode(p["inlineData"]["data"])
+            open(f"tape_{int(time.time() * 1000)}.aac", "wb").write(raw)
+            log("TAPE", len(raw), "bytes, header", raw[:7].hex())
+            return [say("Лекторът обясни еластичността на търсенето: с колко процента се променя търсеното количество, когато цената се промени с един процент. Пример: хлябът е с нееластично търсене.")]
+    if "These are rough notes" in parts[-1].get("text", ""):
+        return [say("Еластичност на търсенето\n\nНакратко:\nКак търсеното количество реагира на промяна в цената и защо това решава дали поскъпването носи повече приходи.\n\nОсновни точки:\n- Еластичността сравнява процентни промени.\n- При нееластично търсене по-високата цена увеличава приходите.\n\nПонятия:\n- Нееластично търсене: количеството се променя по-слабо от цената.\n\nВъзможни въпроси на изпита:\n- Защо хлябът е с нееластично търсене? Защото няма близък заместител.")]
     fr = [p["functionResponse"] for p in parts if "functionResponse" in p]
     if fr:
         # every signature must come back untouched
@@ -62,7 +104,9 @@ def script(req):
         if n == "open_app" and any("Влез" in p.get("text", "") for c0 in c[-3:] for p in c0["parts"]):
             n = "read_screen"                                      # it has already brought the screen with it
         if n == "weather":
-            return [say("Tomorrow in Plovdiv: "), say("mild, with a chance of rain. I would take the umbrella, sir.")]
+            return [say("A mixed week, sir. "), say("The best day for being outdoors looks to be the one after tomorrow.")]
+        if n in AFTER and "result" in r["response"]:
+            return [say(AFTER[n])]
         if n == "daily_briefing":
             return [say("Good evening, sir. Your day is clear and the battery is healthy.")]
         if n == "read_screen":
@@ -78,12 +122,17 @@ def script(req):
         raw = base64.b64decode(audio[0]["inlineData"]["data"])
         name = which(raw)
         log("CLIP", name or "unknown", "seconds", round((len(raw) - 44) / 32000, 2))
+        if system.startswith("You are JARVIS, interpreting"):
+            return [say("<heard>Джарвис, отвори"), say(" настройките</heard><to "), say("en>Would you open the settings, please?")]
         heard, ans = SPOKEN.get(name, ("(неясно)", [say("I'm afraid I didn't catch that, sir.")]))
         if isinstance(ans, str):
             m = re.search(r"\(id (a\d+)\)", req["systemInstruction"]["parts"][0]["text"])
             return [say(f"<heard>{heard}</heard>"), call("confirm", id=m.group(1) if m else "?", approve=ans == "CONFIRM_YES")]
         return [say("<heard>" + heard[:6]), say(heard[6:] + "</heard>")] + ans
     t = parts[0].get("text", "")
+    for piece, answer in TYPED:
+        if piece in t:
+            return answer
     if "фенер" in t:
         return [call("flashlight", on=True)]
     if "доклад" in t:
@@ -133,6 +182,11 @@ class H(BaseHTTPRequestHandler):
             {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": g},
             {"name": "models/gemini-3.1-flash-lite", "supportedGenerationMethods": g}, {"name": "models/gemini-3.8-flash-tts", "supportedGenerationMethods": g},
             {"name": "models/gemini-3.8-live", "supportedGenerationMethods": ["bidiGenerateContent"]}]})
+
+    def do_HEAD(self):
+        self.send_response(404)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     hits = {}
 

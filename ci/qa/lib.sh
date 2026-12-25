@@ -39,6 +39,15 @@ phone() {
   $A install -r -g out/$([ $PART = lite ] && echo qa-lite || echo qa).apk >/dev/null; check "installs" $?
 }
 
+stubs() { # stand-ins for a music player with an account, for Spotify, and for a friend who writes
+  $A install -r -g out/stub-music.apk >/dev/null && $A install -r -g out/stub-spotify.apk >/dev/null; check "stand-in apps install" $?
+  sleep 2; qa stub 1
+}
+stublog() { $A logcat -d -s Stub:V 2>/dev/null; }
+waitstub() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do if stublog | grep -qF -- "$1"; then return 0; fi; sleep 0.4; done; return 1; }
+quiet_now() { # nothing is being said and nobody is listening for an answer
+  local end=$(( $(date +%s) + ${1:-20} )); while [ $(date +%s) -le $end ]; do qa ping; sleep 0.5; logs | grep "qa: ping" | tail -1 | grep -qE "phase=(IDLE|OFF)" && return 0; done; return 1; }
+
 rights() { # what the owner gives by hand
   $A shell appops set $P SYSTEM_ALERT_WINDOW allow
   $A shell appops set $P WRITE_SETTINGS allow

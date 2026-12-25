@@ -55,6 +55,89 @@ class LogicTest {
         assertEquals(listOf("Right away, sir.", "Next."), Speech.sentences(StringBuilder("Right away, sir.\nNext.\n"), true))
     }
 
+    private fun speak(effort: Float, vararg parts: String): List<String> {
+        val b = StringBuilder()
+        val out = ArrayList<String>()
+        var limit = (340 / (effort * 62f)).toInt().coerceIn(18, 64)
+        fun cut(end: Boolean) {
+            while (true) {
+                val s = Speech.next(b, end, limit) ?: break
+                limit = (s.length / effort * .8f).toInt().coerceIn(18, Speech.LONG)
+                out += s
+            }
+        }
+        for (p in parts) { b.append(p); cut(false) }
+        cut(true)
+        return out
+    }
+
+    @Test fun theFirstPieceIsShortAndNothingIsLost() {
+        val long = "It is currently four degrees and overcast in Plovdiv, sir, with a high of nine this afternoon and no rain expected before tomorrow evening. Do take a coat."
+        assertEquals(listOf("It is four degrees and overcast in Plovdiv, sir."), speak(.1f, "It is four degrees and overcast in Plovdiv, sir."))
+        assertEquals("It is currently four degrees and overcast in Plovdiv, sir,", speak(.09f, long).first())
+        assertEquals(listOf("Certainly, sir.", "The museum opens at ten."), speak(.1f, "Certainly, sir. The museum opens at ten."))
+        for (e in listOf(.06f, .1f, .2f, .35f, .7f)) for (n in listOf(1, 3, 17, 40, 400)) {
+            val l = speak(e, *long.chunked(n).toTypedArray())
+            assertEquals("effort $e, crumbs of $n", long.filter { it.isLetter() }, l.joinToString("").filter { it.isLetter() })
+            assertTrue("effort $e, crumbs of $n: $l", l.first().length <= 60)
+        }
+    }
+
+    @Test fun theInterpreterNamesTheVoice() {
+        fun run(vararg d: String): Triple<String, String, String> {
+            var h = ""
+            var s = ""
+            var l = ""
+            val f = Agent.Filter({ h = it }, { s += it }, { l = it })
+            d.forEach { f.feed(it) }
+            f.end()
+            return Triple(h, l, s.trim())
+        }
+        assertEquals(Triple("Колко струва?", "it", "Quanto costa?"), run("<heard>Колко струва?</he", "ard>\n<", "to it", ">Quanto ", "costa?"))
+        assertEquals(Triple("Dieci euro", "bg", "Десет евро"), run("<heard>Dieci euro</heard><to bg>Десет евро"))
+    }
+
+    @Test fun songsAreReadOutOfTheAnswer() {
+        val song = """{"contents":[{"shelf":{"items":[{"musicResponsiveListItemRenderer":{"thumbnail":{"musicThumbnailRenderer":{"thumbnail":{"thumbnails":[{"url":"https://x/a=w60-h60-l90-rj"},{"url":"https://x/a=w120-h120-l90-rj"}]}}},
+            "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Back In Black","navigationEndpoint":{"watchEndpoint":{"videoId":"9vWNauaZAgg"}}}]}}},
+            {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"AC/DC"},{"text":" \u2022 "},{"text":"Back In Black"},{"text":" \u2022 "},{"text":"4:16"}]}}}]}},
+            {"musicResponsiveListItemRenderer":{"flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Back In Black"}]}}},{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Album"},{"text":" \u2022 "},{"text":"AC/DC"}]}}}],
+            "overlay":{"x":{"playNavigationEndpoint":{"watchPlaylistEndpoint":{"playlistId":"OLAK5uy_1"}}}}}}]}}]}"""
+        val l = bg.gerdjika.jarvis.tools.Music.parse(org.json.JSONObject(song))
+        assertEquals(2, l.size)
+        assertEquals(listOf("9vWNauaZAgg", "Back In Black", "AC/DC", "https://x/a=w544-h544-l90-rj", ""), l[0].let { listOf(it.id, it.title, it.artist, it.art, it.list) })
+        assertEquals(listOf("", "AC/DC", "OLAK5uy_1"), l[1].let { listOf(it.id, it.artist, it.list) })
+        fun t(title: String, by: String) = bg.gerdjika.jarvis.tools.Music.Track("x", title, by, "")
+        assertEquals("Queen", bg.gerdjika.jarvis.tools.Music.choose("bohemian rhapsody", listOf(t("Bohemian Rhapsody", "Queen"), t("Bohemian Rhapsody", "Panic! At The Disco")))?.artist)
+        assertEquals("Лили Иванова", bg.gerdjika.jarvis.tools.Music.choose("Vetrove Lili Ivanova", listOf(t("Something else", "Nobody"), t("ВЕТРОВЕ", "Лили Иванова")))?.artist)
+    }
+
+    @Test fun sumsAreExact() {
+        fun v(e: String) = bg.gerdjika.jarvis.tools.Sums.text(bg.gerdjika.jarvis.tools.Sums.of(e))
+        assertEquals("290", v("1450*20%"))
+        assertEquals("0.3", v("0.1+0.2"))
+        assertEquals("1260.5", v("1,250.50 + 10"))
+        assertEquals("300", v("max(100,200,300)"))
+        assertTrue(runCatching { v("1/0") }.isFailure)
+        assertTrue(runCatching { v("two plus two") }.isFailure)
+    }
+
+    @Test fun theSunIsWhereItShouldBe() {
+        val l = bg.gerdjika.jarvis.tools.Places.light(42.1354, 24.7453, java.time.LocalDate.of(2026, 12, 25), java.time.ZoneId.of("Europe/Sofia"))
+        fun near(h: Int, m: Int, t: java.time.LocalDateTime?) = assertTrue("$t should be about $h:$m", kotlin.math.abs(java.time.Duration.between(java.time.LocalTime.of(h, m), t!!.toLocalTime()).toMinutes()) <= 3)
+        near(7, 48, l.sunrise)
+        near(16, 55, l.sunset)
+        assertTrue(l.goldEvening!!.isBefore(l.sunset) && l.blueEveningEnd!!.isAfter(l.sunset))
+        assertEquals(17_000.0, bg.gerdjika.jarvis.tools.Places.metres(42.1354, 24.7453, 42.0, 24.85), 700.0)
+    }
+
+    @Test fun timeIsToldLikeAPersonWould() {
+        fun c(h: Int, m: Int) = bg.gerdjika.jarvis.service.Herald.clock(java.time.LocalTime.of(h, m))
+        assertEquals("seven o'clock", c(7, 0))
+        assertEquals("half past eight", c(8, 30))
+        assertEquals("a quarter to one", c(12, 45))
+    }
+
     @Test fun textIsMadeSpeakable() {
         assertEquals("It is 6 degrees with 40 percent rain", Speech.clean("It is **6°C** with 40% rain ☔", true))
         assertEquals("Calling Dimitar, sir.", Speech.clean("Calling Димитър, sir.", true))
