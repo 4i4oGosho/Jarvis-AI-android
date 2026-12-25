@@ -1,0 +1,17 @@
+name: Trigger rule study
+on:
+  push:
+    branches: [study]
+permissions: {contents: read, actions: read}
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy onnx onnxruntime
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'neg-*', path: neg, merge-multiple: true, run-id: '51694107727', github-token: '${{ github.token }}'}
+      - run: python rule.py
