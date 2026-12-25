@@ -1,0 +1,13 @@
+name: Radio
+on:
+  push:
+    branches: [study]
+    paths: [radio.py, .github/workflows/radio.yml]
+permissions: {contents: read}
+jobs:
+  radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 radio.py
