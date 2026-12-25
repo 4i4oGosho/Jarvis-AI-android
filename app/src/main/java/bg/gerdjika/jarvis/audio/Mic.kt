@@ -168,6 +168,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var speaking = false
     @Volatile var silenced = false
 
+    private val am by lazy { ctx.getSystemService(AudioManager::class.java) }
     private var worker: Thread? = null
     private var wake: WakeWord? = null
     private val vad by lazy { Vad(ctx) }
@@ -249,7 +250,6 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
      * what they are playing themselves; it is switched on only for those moments, because in silence it costs clarity.
      */
     private inner class Echo(session: Int) {
-        private val am = ctx.getSystemService(AudioManager::class.java)
         private val fx = if (Prefs.sp.getBoolean("noEcho", false)) null else runCatching { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(session) else null }.getOrNull()
         private var on = false
         private var ticks = 0
@@ -297,6 +297,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         val f = ShortArray(WakeWord.HOP)
         var cool = 0
         var p1 = 0f
+        var q1 = 0f
         var fails = 0
         JLog.i("mic", "open")
         while (ear.on) {
@@ -356,19 +357,28 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     JLog.w("wake", "process", it)
                     0f
                 }
-                Bus.wakeScore.value = p
+                val q = wake?.calm ?: 0f
+                Bus.wakeScore.value = maxOf(p, q)
                 if (cool > 0) cool--
                 val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
                 // Two frames in a row. In 18.7 hours of recordings he had never heard this halved the false calls and cost
                 // hardly any real ones; 6.4 hours of Bulgarian and Russian among them did not wake him once.
-                val hit = p >= need && p1 >= need * 0.7f
-                if (hit && cool == 0) {
-                    cool = 18
+                if (maxOf(p, q) >= need && maxOf(p1, q1) >= need * 0.7f && cool == 0) {
+                    val out = standsOut()
                     if (capture == null) lookRound(called = true)
-                    JLog.i("wake", "heard, score ${"%.2f".format(p)} after ${"%.2f".format(p1)}${room?.let { if (it.noisy) ", somebody is talking in the room (${it.db.toInt()} dB, he ${it.voice.toInt()})" else "" } ?: ""}")
-                    Bus.wakeHits.value++
-                    onWake(p)
+                    // In front of a talking television only the ear that was trained there counts, and nearness: a word on the
+                    // screen is as loud as the screen has been all along, while he sits closer. Over twelve hours of speech
+                    // from a loudspeaker across the room this took the false calls from fifteen an hour to two.
+                    val tv = room?.noisy == true && !am.isMusicActive
+                    fun sure(x: Float) = p >= x && p1 >= x * 0.7f
+                    if (!tv || out >= NEARER && sure(maxOf(0.6f, need + 0.12f)) || out >= 0f && sure(SURE)) {
+                        cool = 18
+                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${room?.let { if (it.noisy) ", somebody is talking (${it.db.toInt()} dB, he ${it.voice.toInt()})" else "" } ?: ""}")
+                        Bus.wakeHits.value++
+                        onWake(maxOf(p, q))
+                    } else JLog.i("wake", "taken for the television: ${"%.2f".format(p)}, ${"%.1f".format(out)} dB above the rest of it")
                 }
+                q1 = q
                 p1 = p
             }
         }
@@ -378,7 +388,26 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         JLog.i("mic", "closed")
     }
 
+    /** The loudness of the last half minute, one number for every 80 ms, and which of them were part of a conversation with him. */
+    private val levels = FloatArray(HALF_MINUTE + NAME)
+    private val ours = BooleanArray(HALF_MINUTE + NAME)
+    private var lp = 0
+    private var ln = 0
+
+    /** By how much the last second was louder than nearly everything in the half minute before it. */
+    private fun standsOut(): Float {
+        fun at(i: Int) = (lp - 1 - i + 2 * levels.size) % levels.size           // 0 is the newest
+        var name = SILENCE
+        for (i in 0 until minOf(NAME, ln)) name = maxOf(name, levels[at(i)])
+        val before = (NAME until ln).map { at(it) }.filter { !ours[it] }.map { levels[it] }.sorted()
+        return if (before.size < 40) 99f else name - before[(before.size - 1) * 95 / 100]        // has only just begun to listen
+    }
+
     private fun remember(f: ShortArray) {
+        levels[lp] = db(f)
+        ours[lp] = capture != null || speaking || Voice.isSpeaking || System.currentTimeMillis() - ownVoiceAt < 600
+        lp = (lp + 1) % levels.size
+        if (ln < levels.size) ln++
         synchronized(history) {
             for (v in f) {
                 history[hp] = v
@@ -456,6 +485,10 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         @Volatile var noisy = false
             private set
         const val SILENCE = -90f
+        private const val HALF_MINUTE = 375
+        private const val NAME = 18                // frames in which his "Джарвис" lies when it is recognised
+        private const val NEARER = 4f
+        private const val SURE = .99f
         private const val PAUSE_MS = 400
 
         fun db(f: ShortArray): Float {

@@ -29,7 +29,7 @@ SPOKEN = {
     "yes": ("Да, обади се", "CONFIRM_YES"),
     "television": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
 }
-COMMAND_AT = {"television": (9.97, 11.07)}                        # the rest of that recording is a film
+COMMAND_AT = {"television": (10.2, 11.25)}                        # the rest of that recording is a film
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIECES = {}
 for name in SPOKEN:

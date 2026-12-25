@@ -12,7 +12,8 @@ import java.nio.FloatBuffer
  * Hears "Джарвис" / "Jarvis" entirely on the phone.
  *
  * Every 80 ms of sound becomes 8 mel frames; a frozen speech embedding network turns the last 760 ms of them
- * into 96 numbers, and a small classifier trained for this one word looks at the last 16 such vectors.
+ * into 96 numbers, and two small classifiers trained for this one word look at the last 16 such vectors: one has learnt
+ * in front of talking televisions, the other knows quiet rooms better.
  * While the room is quiet only the mel step runs, which is what keeps the battery cost low.
  */
 class WakeWord(ctx: Context) : AutoCloseable {
@@ -42,6 +43,10 @@ class WakeWord(ctx: Context) : AutoCloseable {
     var lastEnergy = 0f
         private set
 
+    /** What the ear for quiet rooms makes of the same second. */
+    var calm = 0f
+        private set
+
     private fun direct(n: Int): FloatBuffer = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
 
     fun reset() {
@@ -53,8 +58,9 @@ class WakeWord(ctx: Context) : AutoCloseable {
         warm = false
     }
 
-    /** Feed exactly [HOP] samples; returns 0..1, how much the last second sounded like the name. */
+    /** Feed exactly [HOP] samples; returns 0..1, how much the last second sounded like the name, also behind other voices. */
     fun process(pcm: ShortArray): Float {
+        calm = 0f
         raw.rewind()
         raw.put(tail)
         for (i in 0 until HOP) raw.put(pcm[i].toFloat())
@@ -106,7 +112,11 @@ class WakeWord(ctx: Context) : AutoCloseable {
         vecBuf.put(vecs)
         vecBuf.rewind()
         OnnxTensor.createTensor(env, vecBuf, longArrayOf(1, WIN.toLong(), DIM.toLong())).use { t ->
-            clf.run(mapOf(clfIn to t)).use { r -> return (r[0] as OnnxTensor).floatBuffer.get(0) }
+            clf.run(mapOf(clfIn to t)).use { r ->
+                val b = (r[0] as OnnxTensor).floatBuffer
+                calm = b.get(b.limit() - 1)
+                return b.get(0)
+            }
         }
     }
 
