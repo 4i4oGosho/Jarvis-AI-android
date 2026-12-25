@@ -375,7 +375,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     // from a loudspeaker across the room this took the false calls from fifteen an hour to less than one.
                     val tv = (room?.noisy == true || talkAround() > .12f) && !am.isMusicActive
                     val own = Prefs.hisLevel != 0f && nameLevel() >= Prefs.hisLevel - 4f            // people next to him may be just as loud as he is
-                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || own && new(.95f) || new(SURE) else new(need) || old(strict)) {
+                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) else new(need) || old(strict)) {
                         cool = 18
                         callLevel = nameLevel()
                         callAt = System.currentTimeMillis()
@@ -524,6 +524,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private const val NAME = 18                // frames in which his "Джарвис" lies when it is recognised
         private const val NEARER = 4f
         private const val FAR = 10f
+        private const val FAINT = -3f              // below this it came from further away than whoever has been talking
         private const val SURE = .99f
         private const val PAUSE_MS = 400
 

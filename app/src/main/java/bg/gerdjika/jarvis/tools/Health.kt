@@ -6,6 +6,7 @@ import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
+import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
@@ -15,14 +16,22 @@ import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.ui.Steps
 import bg.gerdjika.jarvis.ui.Updates
 import bg.gerdjika.jarvis.voice.Voice
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
 /** "Run a diagnostic": measures himself on this very phone and says what is not as it should be. */
 object Health {
     private fun secs(ms: Long) = "%.1f".format(Locale("bg"), ms / 1000.0) + " сек."
+
+    suspend fun diary(how: String): Out? = when (how) {
+        "save" -> runCatching { withContext(Dispatchers.IO) { Diary.save(Kit.ctx) } }.fold({ ok("Saved in Downloads as $it.", "The log is in your downloads, sir.") }, { fail("The file could not be saved: ${it.message}") })
+        "send" -> runCatching { withContext(Dispatchers.IO) { Diary.share(Kit.ctx) } }.fold({ Out(true, "The list of apps to send it with is open.", "Choose where, sir.", end = true) }, { fail("It could not be sent: ${it.message}") })
+        else -> null
+    }
 
     suspend fun check(): Out = coroutineScope {
         Kit.tell("Running a diagnostic, sir.")
@@ -89,5 +98,7 @@ object Health {
 }
 
 val healthTools = listOf(
-    Tool("self_check", "Jarvis examines himself: how fast mind and voice answer, whether he hears, sees and may touch the screen, players, storage, version. For \"run a diagnostic\", \"провери се\", \"всичко наред ли е с теб\".", schema()) { Health.check() },
+    Tool("self_check", "Jarvis examines himself: how fast mind and voice answer, whether he hears, sees and may touch the screen, players, storage, version. For \"run a diagnostic\", \"провери се\", \"всичко наред ли е с теб\". With log it does none of that and only hands over his diary, the file in which he notes what went wrong: \"запази дневника\", \"запиши дневника\", \"изпрати дневника\".",
+        schema(str("log", "Only when he asks for the diary, the log: save puts the file into Downloads, send opens the list of apps to send it with", false, listOf("save", "send")))
+    ) { a -> Health.diary(a.s("log")) ?: Health.check() },
 )

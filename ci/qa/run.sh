@@ -39,6 +39,7 @@ looks() {
   clear; qa key ""; sleep 1; qa text "Колко е часът?"; waitlog "ms of speech" 20; check "basic commands work without a key" $?
   sleep 3; shot no_key; sleep 4
   clear; qa text "Настрой аларма за 7:30"; waitlog "tool: set_alarm ok" 20; check "offline alarm command" $?; sleep 5; shot offline_alarm; sleep 3
+  clear; qa text "Запази дневника"; waitlog "diary: saved as Jarvis-log.txt" 20; check "saves the diary when asked, without a key too" $?; sleep 4
   qa key $KEY
 
   begin "other pages"
@@ -49,6 +50,21 @@ looks() {
   for k in 1 2 3 4 5; do qa hear jarvis1.wav; sleep 3.4; done; sleep 3; shot teach
   logs | grep "teach:" | tail -2
   logs | grep -q "teach: peaks"; check "learns the owner's voice" $?
+
+  begin "the diary leaves the phone"
+  $A install -r -g out/stub-film.apk >/dev/null; restart; open_app --es page SETTINGS; sleep 8; clear; B=$($A shell pidof $P)
+  tap_text "Изпрати дневника"; check "the row is there" $?; sleep 4; shot diary_share
+  $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/looks_diary_front.txt | grep -qiE "chooser|resolver"; check "pressing it opens the list of apps" $?
+  tap_text "Test Inbox" 5; waitstub "inbox: got" 15; check "and another app can read the file" $?; stublog | grep "inbox:" | cut -c1-240 | tee -a $OUT/looks_diary_front.txt
+  open_app --es page SETTINGS; sleep 4; tap_text "Запиши дневника"; sleep 3; tap_text "Запиши дневника"; sleep 3; shot diary_saved
+  $A shell ls -la /sdcard/Download | tee -a $OUT/looks_diary_front.txt; [ "$($A shell ls /sdcard/Download | grep -c Jarvis-log)" = 1 ]; check "one copy of it is in Downloads" $?
+  $A shell cat /sdcard/Download/Jarvis-log.txt > $OUT/looks_diary.txt; grep -q "^phone: " $OUT/looks_diary.txt && grep -q "app: start" $OUT/looks_diary.txt; check "with the phone and the whole log in it" $?; ! grep -q "$KEY" $OUT/looks_diary.txt; check "and without the key" $?
+  [ "$B" = "$($A shell pidof $P)" ]; check "he did not close himself on the way" $?
+
+  begin "after a mistake of his own"
+  open_app; sleep 3; qa fall; sleep 8; open_app; sleep 7; shot fell; clear; tap_text "се затворих заради" 1; check "says that he fell" $?; sleep 4
+  $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -qiE "chooser|resolver"; check "and offers the diary" $?; $A shell input keyevent 4; sleep 1
+
   restart; open_app; sleep 6; $A shell input tap 916 2170; sleep 3; shot history
   $A shell input keyevent 4; sleep 1; $A shell input tap 164 2170; sleep 3; shot typing
   $A shell input text "hello"; $A shell input keyevent 66; sleep 1; $A shell input tap 974 1420; sleep 4; shot typed
@@ -137,6 +153,16 @@ life() {
   $A shell top -b -n 4 -d 4 -p $($A shell pidof $P) | grep -E "$P|%cpu" | tee $OUT/life_top.txt
   $A shell top -H -b -n 2 -d 5 -p $($A shell pidof $P) | tail -45 | head -20 | tee $OUT/life_threads.txt
   $A shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Graphics|Native Heap' | tee $OUT/life_mem.txt
+  begin "the notification that has nothing to say"
+  notes_of | tee $OUT/life_notes.txt; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "he is not among the notifications" $?
+  $A shell dumpsys activity services $P | grep -E "isForeground" | head -2 | tee -a $OUT/life_notes.txt | grep -q "isForeground=true"; check "and is at work all the same" $?
+  $A shell cmd statusbar expand-notifications; sleep 2.5; shot shade_clean; $A shell cmd statusbar collapse; sleep 1
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "hears his name without it" $?; sleep 3; qa stop; sleep 1; $A shell input keyevent 3
+  qa notice 0; sleep 2.5; notes_of | grep -q "|$P|1|"; check "it comes back when wanted" $?; $A shell cmd statusbar expand-notifications; sleep 2.5; shot shade_shown; $A shell cmd statusbar collapse; sleep 1
+  qa notice 1; sleep 2.5; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "and goes away again" $?
+  qa pause 1; sleep 2.5; notes_of | grep -q "|$P|1|"; check "a pause is shown, with a button to end it" $?; qa pause 0; sleep 2.5; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "until it is over" $?
+  $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "still at work after all that" $?; logs | grep -E "changing the notification|foreground refused|my own notification" | tail -5 | tee -a $OUT/life_notes.txt
+
   begin "swiped away from the list of recent apps"
   B=$($A shell pidof $P)
   $A shell input keyevent 187; sleep 3; shot recents; $A shell input swipe 540 1100 540 100 180; sleep 3
@@ -152,6 +178,7 @@ life() {
   sleep 40
   logs | grep -E 'boot:|assist:|mic:|service:' | tail -8
   logs | grep -q "mic: open"; check "listens again by itself after a restart" $?
+  notes_of | tee -a $OUT/life_notes.txt; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "and stays out of the notifications after a restart too" $?
   $A shell dumpsys activity services $P | grep -E 'isForeground|foregroundServiceType' | head -4
 }
 
@@ -169,6 +196,13 @@ lite() { # the version for phones that refuse the full one
   clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
   waitlog "talk: listening" 12; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
   sleep 4; shot opened_settings; sleep 6
+
+  begin "hidden by the owner's own hand"
+  notes_of | tee $OUT/lite_notes.txt | grep -q "|$P|4|"; check "without access to the notifications his own is still there" $?
+  open_app --es page SETTINGS; sleep 4; tap_text "Още се вижда?" 8; check "the settings say how to hide it" $?; sleep 3; shot channel; front | tail -1; on_screen "Джарвис е на линия"; check "and open the right page of the phone" $?
+  tap_text "android.widget.Switch" 1 || tap_text "Show notifications" 1; sleep 2; shot channel_off; ! notes_of | grep -q "|$P|4|"; check "one touch and it is gone" $?
+  $A shell input keyevent 3; sleep 2; $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "he is at work all the same" $?
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "and hears his name" $?; sleep 3; qa stop; sleep 1
 
   begin "the larger voice"
   clear; qa premium; waitlog "premium: installed" 300; check "downloads the natural voice" $?
@@ -241,7 +275,7 @@ skills() {
 
   begin "a lecture"
   open_app; sleep 1; clear; qa text "Запиши лекцията"; waitlog "tape: recording" 15; check "starts recording" $?; quiet_now
-  qa hear speech.wav; sleep 9; shot recording; sleep 12
+  qa hear speech.wav; sleep 9; shot recording; notes_of | grep -q "|$P|1|"; check "a recording is always shown" $?; sleep 12
   clear; qa text "Спри записа"; waitlog "tape: stopped" 15; check "stops recording" $?
   waitlog "tape: notes ready" 60; check "writes up the notes" $?; quiet_now; sleep 1
   $A shell am start -n $P/.ui.MainActivity --es page NOTES >/dev/null; sleep 3; shot notes; $A shell input tap 540 420; sleep 2; shot note; $A shell input keyevent 4; $A shell input keyevent 4

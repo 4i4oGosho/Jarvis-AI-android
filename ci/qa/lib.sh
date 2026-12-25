@@ -15,6 +15,14 @@ waitlog() { # text seconds
   while [ $(date +%s) -le $end ]; do if logs | grep -qF -- "$1"; then return 0; fi; sleep 0.4; done; return 1; }
 check() { # name result
   if [ "$2" = 0 ]; then echo "PASS  $1" | tee -a $OUT/results.txt; else echo "FAIL  $1" | tee -a $OUT/results.txt; FAIL=$((FAIL+1)); logs | tail -12 | cut -c1-240 | sed 's/^/      /' | tee -a $OUT/fails.txt; fi; }
+ui() { $A shell rm -f /sdcard/ui.xml; $A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $A shell cat /sdcard/ui.xml 2>/dev/null; }
+tap_text() { # text, screens to scroll: presses whatever carries it, as a finger would
+  local b; for _ in $(seq 1 ${2:-10}); do
+    b=$(ui | python3 ci/qa/where.py "$1") && { $A shell input tap $b; return 0; }
+    $A shell input swipe 540 1700 540 800 450; sleep 1.2
+  done; return 1; }
+on_screen() { ui | python3 ci/qa/where.py "$1" >/dev/null; }
+notes_of() { $A shell cmd notification list 2>/dev/null | tr -d '\r' | grep "|$P|"; }        # his notifications, as the phone lists them
 front() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/fails.txt; }
 begin() { echo "=== $1" | tee -a $OUT/fails.txt; tidy; }
 tidy() { # the slow emulator complains about its own launcher; that window is not ours to photograph
@@ -104,7 +112,7 @@ finish() {
   kill $SERVER $RECORDER $GEO 2>/dev/null; sleep 1
   mv $OUT/logcat.txt $OUT/${PART}_logcat.txt; grep -E " Jarvis  :|FATAL|AndroidRuntime|DEBUG   :|ANR in" $OUT/${PART}_logcat.txt > $OUT/${PART}_app.txt; gzip -f $OUT/${PART}_logcat.txt
   mv $OUT/server.log $OUT/${PART}_server.log 2>/dev/null; mv $OUT/requests.jsonl $OUT/${PART}_requests.jsonl 2>/dev/null; rm -f $OUT/clip_*.wav
-  local c=$(grep -cE "FATAL EXCEPTION|Fatal signal" $OUT/${PART}_app.txt)
+  local c=$(( $(grep -cE "FATAL EXCEPTION|Fatal signal" $OUT/${PART}_app.txt) - $(grep -c "AndroidRuntime.*QA CRASH" $OUT/${PART}_app.txt) ))      # one part falls over on purpose
   [ "$c" = 0 ]; check "no crash in the whole part ($c)" $?
   ! grep -q "ANR in $P" $OUT/${PART}_app.txt; check "never froze" $?
   grep -A 22 -E "FATAL EXCEPTION" $OUT/${PART}_app.txt | head -60

@@ -1,6 +1,5 @@
 package bg.gerdjika.jarvis.ui
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.animateContentSize
@@ -29,6 +28,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -48,9 +48,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
@@ -59,7 +59,10 @@ import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.tools.Tv
 import bg.gerdjika.jarvis.voice.Premium
 import bg.gerdjika.jarvis.voice.Voice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -104,6 +107,13 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
                         Row2("Личните неща и при заключен екран", "Съобщения, календар и списъци. Включено, всеки наблизо може да ги поиска на глас.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
                         Row2("Леко вибрира, когато Ви чуе", "", Prefs.vibrateOnWake) { Prefs.vibrateOnWake = it; changed() }
+                        Row2("Без постоянно известие", "„Джарвис е на линия“ не се вижда никъде. Появява се само при запис, на пауза или ако не може да слуша.", Prefs.hideNotice) { Prefs.hideNotice = it; JarvisService.live?.applyListening(); changed() }
+                        var seen by remember { mutableStateOf(false) }
+                        LaunchedEffect(resumes) {
+                            delay(900)                                   // it takes the phone a moment to put it away
+                            seen = Prefs.hideNotice && Prefs.listening && JarvisService.live != null && Steps.noticeSeen(ctx)
+                        }
+                        if (seen) Tap("Още се вижда?", "Това право Android дава само на Вас. На следващия екран изключете „Джарвис е на линия“.", C.amber) { Steps.noticePage(ctx) }
                     }
 
                     Heading("Обажда се сам")
@@ -155,7 +165,12 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Tap("Версия ${BuildConfig.VERSION_NAME}", st.ifEmpty { "Докоснете, за да проверите за нова" }, if (up != null) C.cyan else C.ink) {
                             up?.let { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: scope.launch { Updates.check(ctx, force = true) }
                         }
-                        Tap("Изпрати дневника", "Ако нещо не работи, пратете този файл на Claude. В него няма ключове и текстове на съобщения.") { shareLog(ctx) }
+                        var told by remember { mutableStateOf("") }
+                        fun diary(f: () -> String) {
+                            scope.launch { told = withContext(Dispatchers.IO) { runCatching(f).getOrElse { JLog.w("diary", "not handed over", it); "Не стана: ${it.message}" } } }
+                        }
+                        Tap("Изпрати дневника", "Ако нещо не работи, пратете този файл на Claude. В него няма ключове и текстове на съобщения.") { diary { Diary.share(ctx); "" } }
+                        Tap("Запиши дневника в Изтегляния", told.ifEmpty { "Същият файл. Оттам се прикачва във всеки чат." }, if (told.isEmpty()) C.ink else C.cyan) { diary { "Готово. Файлът се казва ${Diary.save(ctx)}" } }
                         Tap("Спри Джарвис напълно", "До следващото отваряне на приложението", C.red) { ctx.stopService(Intent(ctx, JarvisService::class.java)); Prefs.listening = false; changed() }
                     }
                     Gap(16.dp)
@@ -170,12 +185,6 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 
 @Composable
 private fun Fresh(v: Int, content: @Composable () -> Unit) = androidx.compose.runtime.key(v) { Column { content() } }
-
-private fun shareLog(ctx: Context) {
-    val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", JLog.file())
-    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, "Jarvis log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    ctx.startActivity(Intent.createChooser(i, "Изпрати дневника").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-}
 
 @Composable
 private fun Note(t: String) = Text(t, style = T.small, color = C.dim, modifier = Modifier.padding(vertical = 4.dp))

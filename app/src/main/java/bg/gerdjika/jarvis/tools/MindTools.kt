@@ -69,7 +69,7 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "yes_sir", "pause_listening", "navigation_app", "music_app")),
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app")),
             str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube", true)
         )
     ) { a ->
@@ -87,6 +87,7 @@ val mindTools = listOf(
             "announce_calls" -> Prefs.announceCalls = on
             "announce_messages" -> Prefs.announceMessages = on
             "yes_sir" -> Prefs.askYesSir = on
+            "hide_notification" -> { Prefs.hideNotice = on; JarvisService.live?.applyListening() }
             "pause_listening" -> JarvisService.live?.pause((v.filter { it.isDigit() }.toIntOrNull() ?: 60).coerceIn(1, 1440))
             "navigation_app" -> Prefs.navApp = if (v.contains("map")) "maps" else "waze"
             "music_app" -> Prefs.musicApp = if ("spot" in v) "spotify" else if ("music" in v) "ytmusic" else if ("tube" in v) "youtube" else "auto"

@@ -134,7 +134,11 @@ object Recorder {
         val done = File(dir(id), "part$n.txt")
         if (done.exists()) return true
         val f = file(id, n)
-        if (!f.exists() || f.length() < 2000 || Vault.geminiKeys.isEmpty()) return false
+        if (!f.exists() || f.length() < 2000) {                            // stopped just as a new piece had begun: there is nothing in it to wait for
+            done.writeText("")
+            return true
+        }
+        if (Vault.geminiKeys.isEmpty()) return false
         val kind = meta(id)?.optString("kind")
         val ask = "This is part ${n + 1} of a recorded ${if (kind == "memo") "voice memo by the owner" else kind}. Write detailed notes of everything that matters in it, in the order it was said: " +
             "statements, definitions, figures, names, dates, examples, questions and answers, ${if (kind == "meeting") "decisions and who promised to do what by when" else "formulas and anything the speaker stressed or repeated"}. " +
@@ -175,7 +179,11 @@ object Recorder {
             if (aloud) announce(id, "Няма как да напиша записките сега", "Звукът е запазен. Ще опитам пак, щом има интернет или лимит.", "I cannot reach my mind just now, sir. The recording is safe, and I shall write it up later.")
             return@withLock
         }
-        val raw = (0 until n).joinToString("\n\n") { File(dir(id), "part$it.txt").readText() }
+        val raw = (0 until n).map { File(dir(id), "part$it.txt").readText() }.filter { it.isNotBlank() }.joinToString("\n\n")
+        if (raw.isBlank()) {
+            delete(id)
+            return@withLock
+        }
         val kind = m.optString("kind")
         val text = runCatching {
             Gemini.quick(

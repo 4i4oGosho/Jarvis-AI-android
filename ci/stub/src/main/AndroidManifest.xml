@@ -32,6 +32,13 @@
                 <data android:mimeType="vnd.android.cursor.item/vnd.com.viber.voip.viber_number_call" />
             </intent-filter>
         </activity>
+        <activity android:name="bg.gerdjika.stub.Inbox" android:exported="true" android:label="Test Inbox">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <receiver android:name="bg.gerdjika.stub.Friend" android:exported="true" />
     </application>
 </manifest>
