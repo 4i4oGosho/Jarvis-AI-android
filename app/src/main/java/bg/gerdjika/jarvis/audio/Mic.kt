@@ -360,7 +360,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 val q = wake?.calm ?: 0f
                 Bus.wakeScore.value = maxOf(p, q)
                 if (cool > 0) cool--
-                val last = (lp - 1 + levels.size) % levels.size
+                val last = at(0)
                 if (wake?.awake == true) spoken[last] = roomVad.feed(f) > .5f else { if (spoken[last]) roomVad.reset(); spoken[last] = false }
                 val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
                 // two frames in a row, so that a single slip does not count
@@ -374,9 +374,12 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     // screen is as loud as the screen has been all along, while he sits closer. Over twelve hours of speech
                     // from a loudspeaker across the room this took the false calls from fifteen an hour to less than one.
                     val tv = (room?.noisy == true || talkAround() > .12f) && !am.isMusicActive
-                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= 1f && new(SURE) else new(need) || old(strict)) {
+                    val own = Prefs.hisLevel != 0f && nameLevel() >= Prefs.hisLevel - 4f            // people next to him may be just as loud as he is
+                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || own && new(.95f) || new(SURE) else new(need) || old(strict)) {
                         cool = 18
-                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}")
+                        callLevel = nameLevel()
+                        callAt = System.currentTimeMillis()
+                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}")
                         Bus.wakeHits.value++
                         onWake(maxOf(p, q))
                     } else JLog.i("wake", "taken for ${if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
@@ -401,11 +404,24 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
     /** By how much the last second was louder than nearly everything in the half minute before it. */
     private fun standsOut(): Float {
-        fun at(i: Int) = (lp - 1 - i + 2 * levels.size) % levels.size           // 0 is the newest
-        var name = SILENCE
-        for (i in 0 until minOf(NAME, ln)) name = maxOf(name, levels[at(i)])
         val before = (NAME until ln).map { at(it) }.filter { !ours[it] }.map { levels[it] }.sorted()
-        return if (before.size < 40) 99f else name - before[(before.size - 1) * 95 / 100]        // has only just begun to listen
+        return if (before.size < 40) 99f else nameLevel() - before[(before.size - 1) * 95 / 100]        // has only just begun to listen
+    }
+
+    /** Where the frame [i] frames ago is kept; 0 is the newest. */
+    private fun at(i: Int) = (lp - 1 - i + 2 * levels.size) % levels.size
+
+    /** The loudest moment of the last second and a half. */
+    private fun nameLevel(): Float = (0 until minOf(NAME, ln)).maxOfOrNull { levels[at(it)] } ?: SILENCE
+
+    @Volatile private var callLevel = SILENCE
+    @Volatile private var callAt = 0L
+
+    /** The last call was followed by something sensible, so it was his voice and not an actor's. */
+    fun itWasHim() {
+        if (callLevel <= SILENCE || System.currentTimeMillis() - callAt > 45_000) return
+        Prefs.hisLevel = if (Prefs.hisLevel == 0f) callLevel else Prefs.hisLevel * .75f + callLevel * .25f
+        callLevel = SILENCE
     }
 
     /** How much of the last half minute somebody else was talking, here or on a screen. A film falls silent now and then; it is still a film. */
@@ -413,7 +429,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         var n = 0
         var t = 0
         for (i in NAME until ln) {
-            val k = (lp - 1 - i + 2 * levels.size) % levels.size
+            val k = at(i)
             if (ours[k]) continue
             n++
             if (spoken[k]) t++

@@ -42,6 +42,7 @@ object Prefs {
     // listening
     var listening by bool(true)              // the always-on "Джарвис"
     var wakeThreshold by flt(0.68f)          // classifier score that counts as a call
+    var hisLevel by flt(0f)                  // how loud he usually is when he calls, in decibels; learnt from calls that were really his
     var wakeCalibrated by bool(false)
     var followUp by bool(true)               // keeps the ear open for a moment after an answer
     var askYesSir by bool(true)              // "Yes, sir?" before listening
