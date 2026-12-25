@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['wakeword/**', '.github/workflows/wakeword.yml']
+    paths: ['wakeword/**', '!wakeword/exam.py', '!wakeword/evening.py']
 
 permissions:
   contents: write
