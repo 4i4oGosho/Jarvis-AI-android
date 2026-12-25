@@ -82,7 +82,8 @@ class Agent {
             Bus.say(false, reply, live = true)
         }
         try {
-            for (step in 0 until 16) {
+            var deep = false                                                  // working inside another app: slower and wiser
+            for (step in 0 until 26) {
                 val filter = Filter(
                     onHeard = { h ->
                         heard = h
@@ -102,7 +103,7 @@ class Agent {
                 } catch (e: java.io.IOException) {
                     if (filter.touched || e is Gemini.Failure && !e.quota) throw e
                     null                                                      // it only stumbled; ask again in the ordinary way
-                } ?: Gemini.ask(body(history), effort = if (step == 0) null else if (Bus.mini.value) "MEDIUM" else "LOW") { filter.feed(it) }
+                } ?: Gemini.ask(body(history), smart = deep, effort = if (step == 0) null else if (deep) "MEDIUM" else "LOW") { filter.feed(it) }
                 filter.end()
                 history += r.content
                 if (filter.ignored && r.calls.isEmpty()) {
@@ -125,7 +126,9 @@ class Agent {
                 for (c in r.calls) {
                     val name = c.getString("name")
                     Bus.note.value = status(name)
-                    if (name in setOf("tap", "type_text", "scroll", "read_screen", "look_at_screen", "switch_setting", "navigate")) Bus.mini.value = true
+                    val opens = name in setOf("open_app", "open_url", "search_in_app", "open_settings") && c.optJSONObject("args")?.optBoolean("more") == true
+                    if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen", "look_at_screen", "switch_setting", "navigate") || opens) Bus.mini.value = true
+                    if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen") || opens) deep = true
                     val o = Toolbox.run(name, c.optJSONObject("args") ?: JSONObject())
                     if (name == "end_conversation" || o.end) end = true
                     outs += c to o
@@ -276,7 +279,7 @@ class Agent {
             "web_search", "news" -> "Търся в интернет"
             "weather" -> "Проверявам времето"
             "read_screen", "look_at_screen" -> "Гледам екрана"
-            "tap", "type_text", "scroll", "navigate", "switch_setting" -> "Работя по екрана"
+            "tap", "tap_picture", "type_text", "scroll", "navigate", "switch_setting" -> "Работя по екрана"
             "look_with_camera", "take_photo" -> "Гледам през камерата"
             "read_notifications" -> "Чета известията"
             "calendar_events", "create_event" -> "Отварям календара"
@@ -327,7 +330,9 @@ class Agent {
             sb.append("- For simple actions write one short line and call the tool in the same reply.\n")
             sb.append("- Music and videos: play_music with the title and artist as their makers write them. It finds the recording and starts it; never open a player or its search instead.\n")
             sb.append("- play_music, weather with plain=true and end_conversation speak for themselves: call them without writing any words of your own.\n")
-            sb.append("- Several things asked: do all of them. Jobs inside other apps: open_app with more=true shows you the screen, then tap, type_text, scroll, read_screen, step by step until it is finished; after three failed attempts stop and say what is in the way.\n")
+            sb.append("- Several things asked: do all of them.\n")
+            sb.append("- There is a way to do almost anything on this phone. When no tool fits, do it as he would, inside the app: open_app with more=true shows you the screen, then tap, type_text, scroll and read_screen, step by step until it is really finished. An icon without a name: tap_picture. Lost: navigate back or look_at_screen. Do not hand the job back to him half-way and do not stop at opening the app; after three failed attempts at the same thing say what is in the way.\n")
+            sb.append("- Never put something similar in the place of what he asked for. If his playlist, contact or file is not there, say so.\n")
             sb.append("- Pass people's names exactly as you heard them. Write app names in Latin letters.\n")
             sb.append("- Anything recent, local or uncertain: web_search. Never invent facts, prices, messages or results.\n")
             sb.append("- If a tool reports an error, say so plainly and give the next step. Never pretend it worked.\n")

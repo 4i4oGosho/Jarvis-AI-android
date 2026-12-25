@@ -127,18 +127,19 @@ object PhoneTools {
             "play_music", "Find a song, artist, album, playlist or video and start it playing at once. The only right way to play something: never open the player's search for it.",
             schema(
                 str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. Empty when he only wants some music", true),
-                str("kind", "song also for an artist; playlist for a mood, genre or occasion", true, listOf("song", "album", "playlist", "video")),
+                str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video")),
                 str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")), ALSO
             )
         ) { a -> Music.play(a.s("query"), a.s("kind").ifEmpty { "song" }, a.s("app").ifEmpty { "auto" }) },
 
         Tool(
-            "media", "Control whatever music or video is playing already.",
+            "media", "Control whatever is playing already, down to the second: from the beginning (restart), to a moment (seek_to), again and again, shuffled, liked, or off after a while. When he says that nothing should follow the song or that he is falling asleep: stop_after.",
             schema(
-                str("action", "What to do", true, listOf("play", "pause", "next", "previous", "stop", "restart", "forward", "rewind", "whats_playing")),
-                int("seconds", "For forward and rewind, default 15")
+                str("action", "What to do", true, listOf("play", "pause", "next", "previous", "stop", "restart", "seek_to", "forward", "rewind", "repeat_song", "repeat_all", "repeat_off", "shuffle_on", "shuffle_off", "like", "stop_after", "whats_playing")),
+                int("seconds", "forward and rewind: by how much, default 15; seek_to: the moment counted from the beginning, 1:30 is 90"), int("minutes", "stop_after: how long it may still play; 0 cancels"),
+                str("what", "Only if he says which: the song, or the film, series or video", false, listOf("music", "video"))
             )
-        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(1, 3600)) },
+        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(0, 6 * 3600), a.s("what"), a.i("minutes", 30).coerceIn(0, 600)) },
 
         Tool("identify_song", "Find out what song is sounding in the room, on a radio or in a shop.", schema()) { Music.listenToRoom() },
 

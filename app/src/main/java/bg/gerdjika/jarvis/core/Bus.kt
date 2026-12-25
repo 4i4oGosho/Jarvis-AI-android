@@ -31,6 +31,8 @@ object Bus {
 
     /** Something was playing when he was called; it is only waiting for the conversation to end. */
     @Volatile var musicWasOn = false
+    /** What is playing sounds in another room or on the television; he speaks without asking it to be quiet. */
+    @Volatile var far = false
     /** Loudness 0..1 of whoever is speaking; read by the orb every frame. */
     @Volatile var level = 0f
     /** Set to the time of the last wake up so the orb can send a ripple through itself. */

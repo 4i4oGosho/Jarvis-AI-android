@@ -46,6 +46,7 @@ import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Modes
+import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Reminders
@@ -65,8 +66,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -118,7 +121,11 @@ class JarvisService : Service() {
             Bus.settle()
         }
         if (!always && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) scope.launch(Dispatchers.Main) { runCatching { android.widget.Toast.makeText(this@JarvisService, shown.ifEmpty { line }, android.widget.Toast.LENGTH_LONG).show() } }
-        else scope.launch { Voice.say(line) }
+        else scope.launch {
+            Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
+            Voice.say(line)
+            if (!Bus.panel.value) Bus.far = false
+        }
     }
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -314,7 +321,8 @@ class JarvisService : Service() {
         if (round != me) return
         if (!Bus.panel.value) {
             Bus.musicWasOn = am.isMusicActive
-            am.requestAudioFocus(hush)                       // music and videos wait until the conversation is over
+            Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
+            if (!Bus.far) am.requestAudioFocus(hush)         // music and videos on this phone wait until the conversation is over
         }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
@@ -343,6 +351,7 @@ class JarvisService : Service() {
         Bus.phase.value = if (mic.wakeOn && Prefs.listening) Phase.IDLE else Phase.OFF
         am.abandonAudioFocusRequest(hush)
         Bus.musicWasOn = false
+        Bus.far = false
         wakeLock?.runCatching { if (isHeld) release() }
         wakeLock = null
     }
@@ -653,7 +662,17 @@ class JarvisService : Service() {
             Modes.unfocus(early = false)?.let { interject(it, "Фокусът свърши", always = Prefs.focusLoud) }
             return
         }
-        if (command) return text(text)
+        if (text == Music.NAP) {
+            scope.launch { Music.fade() }
+            return
+        }
+        scope.launch {
+            withTimeoutOrNull(90_000) { Bus.panel.first { !it } }            // he may be in the middle of a sentence
+            if (command) text(text) else sayReminder(text)
+        }
+    }
+
+    private fun sayReminder(text: String) {
         begin { me ->
             Bus.phase.value = Phase.SPEAKING
             Bus.say(false, "Напомняне: $text")
