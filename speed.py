@@ -4,7 +4,7 @@ def mk(d,th):
     m=glob.glob(d+"/*.onnx")[0]
     return so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=m,tokens=d+"/tokens.txt",data_dir=d+"/espeak-ng-data",noise_scale=.5,noise_scale_w=.6,length_scale=1.0),num_threads=th,provider="cpu")))
 if __name__=="__main__":
-    dirs=sorted(glob.glob("dl-*/*"))
+    dirs=sorted([d for d in glob.glob("dl-*/*") if "fp16" not in d])
     for d in dirs:
         g=onnx.load(glob.glob(d+"/*.onnx")[0]).graph
         c=collections.Counter(n.op_type for n in g.node)
