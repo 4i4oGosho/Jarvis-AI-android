@@ -18,10 +18,10 @@ for n in g.node:
     if n.op_type in kinds and all(i in init and init[i].data_type == T.FLOAT for i in n.input[1:] if i):
         x = n.input[0]
         if x not in casts_in:
-            casts_in[x] = x + '__h'; out.append(helper.make_node('Cast', [x], [x + '__h'], to=T.FLOAT16, name=x + '__down'))
+            casts_in[x] = x + '__in16'; out.append(helper.make_node('Cast', [x], [x + '__in16'], to=T.FLOAT16, name=x + '__down'))
         new = onnx.NodeProto(); new.CopyFrom(n); del new.input[:]
         new.input.extend([casts_in[x]] + [as_half(i) if i else '' for i in n.input[1:]])
-        new.output[0] = n.output[0] + '__h'; out.append(new)
+        new.output[0] = n.output[0] + '__out16'; out.append(new)
         out.append(helper.make_node('Cast', [new.output[0]], [n.output[0]], to=T.FLOAT, name=n.output[0] + '__up')); k += 1
     else: out.append(n)
 del g.node[:]; g.node.extend(out)
