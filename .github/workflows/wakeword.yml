@@ -1,0 +1,96 @@
+name: Train wake word
+
+# Builds the small "Jarvis / Джарвис" detector that runs inside the app.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['wakeword/**', '.github/workflows/wakeword.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wakeword
+  cancel-in-progress: true
+
+jobs:
+  noise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy soundfile
+      - run: python wakeword/noise.py noise.npz
+      - uses: actions/upload-artifact@v4
+        with: {name: noise, path: noise.npz, retention-days: 3}
+
+  speech:
+    needs: noise
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy scipy soundfile onnxruntime sherpa-onnx==1.13.8
+      - uses: actions/download-artifact@v4
+        with: {name: noise}
+      - run: WW_THREADS=4 python wakeword/tts.py --group ${{ matrix.group }} --out tts.npz 2>&1 | grep -v csrc
+      - run: python wakeword/pos.py --tts tts.npz --noise noise.npz --out pos_${{ matrix.group }}.npz --k 4
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pos-${{ matrix.group }}', path: 'pos_${{ matrix.group }}.npz', retention-days: 3}
+
+  negatives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sets:
+          - fleurs_bg_bg_train,fleurs_bg_bg_dev,fleurs_bg_bg_test
+          - fleurs_ru_ru_train,fleurs_ru_ru_dev,fleurs_ru_ru_test
+          - fleurs_sr_rs_train,fleurs_mk_mk_train
+          - fleurs_uk_ua_train,fleurs_pl_pl_train
+          - fleurs_en_us_train,fleurs_en_us_test,fleurs_hr_hr_train
+          - fleurs_tr_tr_train,fleurs_el_gr_train
+          - fleurs_ro_ro_train,fleurs_de_de_train
+          - libri_dev-clean,libri_dev-other,libri_test-clean,libri_test-other
+          - musan
+          - commands
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy scipy soundfile onnxruntime
+      - run: python wakeword/neg.py --sets ${{ matrix.sets }} --out neg --max-hours 14
+      - uses: actions/upload-artifact@v4
+        with: {name: 'neg-${{ strategy.job-index }}', path: neg, retention-days: 3}
+
+  train:
+    needs: [speech, negatives]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy onnx && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'pos-*', path: pos, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'neg-*', path: neg, merge-multiple: true}
+      - run: ls -la pos neg && python wakeword/train.py --pos pos --neg neg --out ww | tee train.log
+      - run: cp train.log ww/ && ls -la ww
+      - name: Publish the trained detector
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release view wakeword >/dev/null 2>&1 || gh release create wakeword --prerelease --title "Wake word model" --notes "Trained detector used by the app build. Not an installable app."
+          gh release upload wakeword ww/jarvis_ww.onnx ww/report.json ww/train.log --clobber
