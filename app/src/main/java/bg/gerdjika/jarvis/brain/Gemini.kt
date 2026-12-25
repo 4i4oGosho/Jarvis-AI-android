@@ -152,6 +152,20 @@ object Gemini {
         return Failure(code, e?.optString("status").orEmpty(), (e?.optString("message") ?: body.take(300)) + " " + detail.take(600))
     }
 
+    // -------------------------------------------------------------- when it is of no use
+
+    @Volatile private var lostAt = 0L
+
+    /** There was no way through to Google a moment ago. */
+    fun lost() { lostAt = System.currentTimeMillis() }
+
+    /** Asking now would only cost time: no key, no network, or every free model is used up. The phone's own ears and commands have to do. */
+    fun resting(): Boolean {
+        val keys = Vault.geminiKeys
+        if (keys.isEmpty() || System.currentTimeMillis() - lostAt < 40_000) return true
+        return chain(false).all { m -> keys.all { blocked(m, it) } }
+    }
+
     // -------------------------------------------------------------- asking
 
     /**
@@ -172,7 +186,7 @@ object Gemini {
                 if (pass == 0 && blocked(m, k)) continue
                 if (pass == 1 && !blocked(m, k)) continue
                 try {
-                    return@withContext once(m, k, body, if (smart && "lite" !in m) "LOW" else effort ?: if ("lite" in m) null else "LOW", out)
+                    return@withContext once(m, k, body, if (smart && "lite" !in m) "LOW" else effort ?: if ("lite" in m) null else "LOW", out).also { lostAt = 0 }
                 } catch (e: Failure) {
                     last = e
                     if (spoken) throw e
@@ -188,6 +202,9 @@ object Gemini {
                         e.code == 400 -> throw e
                         else -> block(m, k, System.currentTimeMillis() + 20_000)
                     }
+                } catch (e: IOException) {
+                    if (!extra) lost()
+                    throw e
                 }
             }
             if (extra) break

@@ -1,0 +1,153 @@
+Пусни фенерчето => flashlight on=true
+спри фенерчето => flashlight on=false
+изключи фенера => flashlight on=false
+колко е часът => clock
+Кой ден е днес => day
+коя дата сме днес => day
+колко батерия имам => battery
+как е батерията => battery
+следваща => media action=next
+следващата песен => media action=next
+Пусни следващата песен => media action=next
+смени песента => media action=next
+next song => media action=next
+предишната => media action=previous
+върни предишната песен => media action=previous
+пусни я отначало => media action=restart
+пусни песента от начало => media action=restart
+пусни песента от началото => media action=restart
+превърти песента => media action=forward seconds=15
+превърти песента напред с 30 секунди => media action=forward seconds=30
+превърти назад => media action=rewind seconds=15
+върни с 10 секунди => media action=rewind seconds=10
+превърти на минута и половина => media action=seek_to seconds=90
+превърти песента на 1:30 => media action=seek_to seconds=90
+превърти на 45 секунда => media action=seek_to seconds=45
+прескочи до втората минута => media action=seek_to seconds=60
+пауза => media action=pause
+спри музиката => media action=pause
+спри => media action=pause
+спри сериала => media action=pause what=video
+спри музиката след половин час => media action=stop_after minutes=30
+спри музиката след 20 минути => media action=stop_after minutes=20
+продължи => media action=play
+пусни музиката => media action=play
+пусни сериала => media action=play
+повтаряй песента => media action=repeat_song
+разбъркай => media action=shuffle_on
+харесай песента => media action=like
+каква е тази песен => media action=whats_playing
+коя е тази песен => media action=whats_playing
+по-силно => volume change=up which=media
+по силно => volume change=up which=media
+усили звука => volume change=up which=media
+намали => volume change=down which=media
+намали звука => volume change=down which=media
+звука на 40 => volume percent=40 which=media
+звук на петдесет процента => volume percent=50 which=media
+усили на 80 => volume percent=80 which=media
+изключи звука => volume change=mute
+включи звука => volume change=unmute
+намали яркостта => brightness change=down
+яркост 70 => brightness percent=70
+увеличи яркостта => brightness change=up
+режим без звук => sound_mode mode=silent
+сложи го на вибрация => sound_mode mode=vibrate
+не ме безпокой => do_not_disturb on=true
+включи wi-fi => switch_setting what=wifi on=true
+спри вайфая => switch_setting what=wifi on=false
+включи блутут => switch_setting what=bluetooth on=true
+изключи bluetooth => switch_setting what=bluetooth on=false
+Настрой аларма за 7:30 => set_alarm hour=7 minute=30
+събуди ме в 7 и половина => set_alarm hour=7 minute=30
+събуди ме в седем => set_alarm hour=7 minute=0
+събуди ме в осем без петнайсет => set_alarm hour=7 minute=45
+събуди ме в седем и двайсет => set_alarm hour=7 minute=20
+аларма за 6 и 45 => set_alarm hour=6 minute=45
+таймер за 10 минути => set_timer seconds=600
+таймер за минута и половина => set_timer seconds=90
+таймер половин час => set_timer seconds=1800
+засечи 45 секунди => set_timer seconds=45
+таймер за 2 часа => set_timer seconds=7200
+таймер за 1 минута и 30 секунди => set_timer seconds=90
+Обади се на Мария => call who=Мария
+обади се на Рени по Viber => call who=Рени app=viber
+звънни на мама във вайбър => call who=мама app=viber
+вдигни => call_control action=answer
+затвори телефона => call_control action=hang_up
+какво е времето => weather
+как ще е времето утре => weather
+ще вали ли => weather
+закарай ме вкъщи => navigate_to place=вкъщи
+навигация до Бачковския манастир => navigate_to place=Бачковския манастир
+заведи ме до Бургас => navigate_to place=Бургас
+прочети ми известията => read_notifications limit=3
+имам ли нови съобщения => read_notifications limit=3
+начален екран => navigate action=home
+назад => navigate action=back
+направи снимка на екрана => navigate action=screenshot
+заключи телефона => navigate action=lock_screen
+Пусни Back in Black => play_music query=Back in Black kind=song app=auto
+пусни Back in Black на AC/DC => play_music query=Back in Black на AC/DC kind=song app=auto
+Пусни моя плейлист Summer Vibes 2023 от Spotify => play_music query=Summer Vibes 2023 kind=my_playlist app=spotify
+пусни ми плейлиста summer vibes 2023 от спотифай => play_music query=summer vibes 2023 kind=my_playlist app=spotify
+пусни песента Shape of You в YouTube Music => play_music query=Shape of You kind=song app=youtube_music
+пусни някаква музика => play_music query= kind=song app=auto
+пусни музика => play_music query= kind=song app=auto
+пусни любимите ми песни в Spotify => play_music query= kind=liked app=spotify
+пусни БГ радио => radio action=play station=БГ радио
+пусни радио => radio action=play station=
+пусни радио Energy => radio action=play station=радио Energy
+спри радиото => radio action=stop
+друга радиостанция => radio action=next
+запиши лекцията => recorder action=start kind=lecture
+спри записа => recorder action=stop
+отвори Инстаграм => open_app name=Инстаграм
+отвори ютуб => open_app name=ютуб
+потърси обектив Sigma => search_in_app app=google query=обектив Sigma
+запази дневника => self_check log=save
+изпрати дневника => self_check log=send
+напомни ми след минута да пия вода => set_reminder text=пия вода at=2026-12-25T20:31
+напомни ми след 10 минути да изключа печката => set_reminder text=изключа печката at=2026-12-25T20:40
+напомни ми в 21:15 да се обадя на Димитър => set_reminder text=се обадя на Димитър at=2026-12-25T21:15
+напомни ми утре в 9 да взема обектива => set_reminder text=взема обектива at=2026-12-26T09:00
+напомни ми да пия вода след 10 минути => set_reminder text=пия вода at=2026-12-25T20:40
+напомни ми да пия вода => say When, sir?
+благодаря => say Always a pleasure, sir.
+TV:намали телевизора => tv action=volume_down
+TV:изключи телевизора => tv action=off
+TV:отвори Netflix на телевизора => tv action=open what=netflix
+TV:пусни трейлъра на Iron Man на телевизора => tv action=play what=трейлъра на iron man
+// what he must not pretend to understand
+напиши ми есе за Маргарет Тачър => lost
+какъв е смисълът на живота => lost
+колко е 20 процента от 1450 => lost
+преведи ми това => lost
+кажи на Димитър, че закъснявам => lost
+какво мислиш за тази снимка => lost
+включи климатика => lost
+напомни ми след два часа да проверя рендера => set_reminder text=проверя рендера at=2026-12-25T22:30
+напомни ми след час и половина да тръгна => set_reminder text=тръгна at=2026-12-25T22:00
+напомни ми след половин час да извадя прането => set_reminder text=извадя прането at=2026-12-25T21:00
+напомни ми да се обадя на мама в 9 => set_reminder text=се обадя на мама at=2026-12-26T09:00
+напомни ми да се обадя на мама в 9 вечерта => set_reminder text=се обадя на мама at=2026-12-25T21:00
+напомни ми утре => say Of what, sir?
+събуди ме утре в 6 и 30 => set_alarm hour=6 minute=30
+събуди ме в 7 вечерта => set_alarm hour=19 minute=0
+събуди ме => say For what time, sir?
+таймер => say For how long, sir?
+turn off the flashlight => flashlight on=false
+play Back in Black on Spotify => play_music query=Back in Black kind=song app=spotify
+play my playlist Summer Vibes => play_music query=Summer Vibes kind=my_playlist app=auto
+set an alarm for 7:15 => set_alarm hour=7 minute=15
+what time is it => clock
+спри фенера => flashlight on=false
+спри телефона да вибрира => sound_mode mode=normal
+спри клипа => media action=pause what=video
+пусни я => media action=play
+стоп => media action=pause
+превърти с една минута => media action=forward seconds=60
+превърти песента на втората минута => media action=seek_to seconds=60
+намали звука на звънене => volume change=down which=ring
+отвори камерата => open_app name=камерата
+отвори ми Spotify => open_app name=Spotify
