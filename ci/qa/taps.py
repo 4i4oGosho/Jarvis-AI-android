@@ -96,6 +96,13 @@ def down():
     time.sleep(1.1)
 
 
+def keyboard():
+    """Puts it away: over it a swipe writes words instead of moving the page."""
+    if 'mInputShown=true' in sh('dumpsys input_method | grep -m1 mInputShown'):
+        sh('input keyevent 4')
+        time.sleep(.9)
+
+
 def front():
     m = re.search(r'topResumedActivity=.*?u0 (\S+)', sh('dumpsys activity activities | grep -m1 topResumedActivity'))
     return m.group(1) if m else '?'
@@ -108,6 +115,8 @@ def crawl(page, budget):
     go(page)
     here = front()
     say(f'\n== {page} ({here})')
+    with open(sys.argv[1].replace('.txt', f'_{page.lower()}.png'), 'wb') as f:
+        f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
     items, words = screen()
     while time.time() - t0 < budget:
         todo = [i for i in items if key(i[0]) not in seen]
@@ -140,6 +149,7 @@ def crawl(page, budget):
         sh(f'input tap {x} {y}')
         total += 1
         time.sleep(1.3)
+        keyboard()
         f = fallen()
         if f:
             time.sleep(2)
