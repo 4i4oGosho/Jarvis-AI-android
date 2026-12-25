@@ -1,0 +1,119 @@
+package bg.gerdjika.jarvis.core
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+/** Everything the owner can change, plus the few things Jarvis has to remember between runs. */
+object Prefs {
+    lateinit var sp: SharedPreferences
+        private set
+
+    fun init(ctx: Context) {
+        sp = ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
+    }
+
+    private fun bool(d: Boolean) = object : ReadWriteProperty<Any?, Boolean> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getBoolean(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Boolean) = sp.edit().putBoolean(property.name, value).apply()
+    }
+
+    private fun str(d: String) = object : ReadWriteProperty<Any?, String> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getString(property.name, d) ?: d
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: String) = sp.edit().putString(property.name, value).apply()
+    }
+
+    private fun flt(d: Float) = object : ReadWriteProperty<Any?, Float> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getFloat(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Float) = sp.edit().putFloat(property.name, value).apply()
+    }
+
+    private fun int(d: Int) = object : ReadWriteProperty<Any?, Int> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getInt(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Int) = sp.edit().putInt(property.name, value).apply()
+    }
+
+    private fun long(d: Long) = object : ReadWriteProperty<Any?, Long> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getLong(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Long) = sp.edit().putLong(property.name, value).apply()
+    }
+
+    // listening
+    var listening by bool(true)              // the always-on "Джарвис"
+    var wakeThreshold by flt(0.68f)          // classifier score that counts as a call
+    var hisLevel by flt(0f)                  // how loud he usually is when he calls, in decibels; learnt from calls that were really his
+    var wakeCalibrated by bool(false)
+    var followUp by bool(true)               // keeps the ear open for a moment after an answer
+    var askYesSir by bool(true)              // "Yes, sir?" before listening
+    var onlyCharging by bool(false)          // battery saver: wake word only while charging
+    var vibrateOnWake by bool(true)
+
+    // voice
+    var voiceEngine by str("local")          // local | premium | android
+    var voiceId by int(7)                    // speaker inside the bundled British voice
+    var premiumId by int(9)
+    var voiceSpeed by flt(1.0f)
+    var hologram by bool(true)
+    var replyLanguage by str("en")           // en | bg
+
+    // brain
+    var recognizer by str("gemini")          // gemini | google
+    var liveMode by bool(false)              // real-time conversation instead of question - answer
+    var liveVoice by str("Charon")
+    var ownerName by str("")
+
+    // habits
+    var navApp by str("waze")                // waze | maps
+    var musicApp by str("auto")              // auto | spotify | ytmusic | youtube
+    var announceCalls by bool(true)
+    var announceMessages by bool(false)
+    var homeTown by str("")
+    var openWhenLocked by bool(false)        // private things even while the phone is locked
+    var lastMusicApp by str("")              // the package that really played last
+    var radio by str("")                     // the station he listened to last
+    var lastSong by str("")                  // its number on YouTube, the seed for "play some music"
+    var morning by bool(true)                // "Good morning, sir" when the phone is first unlocked
+    var morningDay by str("")
+    var lowBattery by bool(true)             // says it once when the battery is running out
+    var readMessages by bool(false)          // the text too, not only who it is from
+    var driving by bool(false)               // reads messages aloud and offers to answer
+
+    // working in peace
+    var focusUntil by long(0L)
+    var focusFrom by long(0L)
+    var focusWhat by str("")
+    var focusTries by int(0)
+    var focusDnd by bool(false)              // he turned "do not disturb" on himself, so he turns it off again
+    var focusLoud by bool(true)              // the phone was not silenced when it began, so he may speak up
+
+    // the television
+    var tvHost by str("")
+    var tvName by str("")
+    var tvPrint by str("")                   // fingerprint of its certificate, from the introduction
+
+    // on set
+    var slateVoice by bool(true)             // calls the scene and the take before the clap
+    var promptSpeed by int(120)
+    var promptSize by int(38)
+    var promptMirror by bool(false)
+
+    // where the car is
+    var carLat by flt(0f)
+    var carLon by flt(0f)
+    var carAt by long(0L)
+    var places by str("")                    // places he has given a name: home, the university
+
+    // bookkeeping
+    var setupSeen by bool(false)
+    var lastLat by flt(0f)
+    var lastLon by flt(0f)
+    var pausedUntil by long(0L)
+    var updateBuild by int(0)
+    var qaBase by str("")                    // test server, honoured only in QA builds
+    var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
+    var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow
+    var qaTv by str("")                      // QA builds: where the test television is, since the emulator's network has no neighbours
+    var qaPlace by str("")                   // QA builds: where the test phone is, "42.13,24.74"
+    var qaStub by bool(false)                // QA builds: a stand-in for YouTube Music, which wants an account
+}
