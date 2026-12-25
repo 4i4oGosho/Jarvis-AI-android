@@ -6,7 +6,7 @@ rng=np.random.default_rng(1)
 names=[i.name for i in s.get_inputs()]
 if len(sys.argv)<4: print('inputs',[(i.name,i.type,i.shape) for i in s.get_inputs()],ort.__version__)
 tok=np.concatenate([[0],rng.integers(43,150,60),[0]])[None].astype(np.int64)
-v=np.fromfile('/tmp/voices.bin',np.float32).reshape(-1,510,1,256)
+v=np.fromfile('/tmp/voices.bin',np.float32).reshape(-1,511,1,256)
 feed={names[0]:tok,names[1]:v[9][60].astype(np.float32),names[2]:np.array([1.0],np.float32)}
 s.run(None,feed)
 t=[]
