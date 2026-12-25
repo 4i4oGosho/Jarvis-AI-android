@@ -2,7 +2,7 @@
 # Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps|arm
 set -u
 PART=$1
-[ $PART = arm ] && HOST=172.17.0.1          # the machine as seen from inside a container
+[ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
 . ci/qa/lib.sh
 server
 phone
@@ -100,11 +100,11 @@ hands() {
   begin "which of them"
   person "Рени Иванова" 0888111222; person "Рени Петрова" 0888333444; person "Рени Хотел" 0888555666; quiet_now
   clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, asking which one" 25; check "asks which of three" $?
-  waitlog "talk: listening for the answer" 25; sleep 0.6; shot which_one; qa hear second.wav; waitlog "people: he means number 2 of 3" 25; check "understands the second one" $?
-  waitlog "talk: listening" 20; sleep 0.6; shot which_yes; waitlog "guard: waiting for his yes" 5; check "and still wants a yes" $?; clear; waitlog "talk: listening" 3; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes it" $?
+  waitlog "talk: listening for the answer" 25; sleep 0.6; shot which_one; reply second.wav "people: he means number 2 of 3"; check "understands the second one" $?
+  waitlog "guard: waiting for his yes" 5; check "and still wants a yes" $?; clear; waitlog "talk: listening" 20; shot which_yes; reply yes.wav "tool: confirm ok"; check "takes it" $?
   sleep 4; $A shell dumpsys telecom > $OUT/hands_telecom.txt; grep -q "0888333444\|0888 333 444\|tel:" $OUT/hands_telecom.txt; check "and calls" $?; $A shell input keyevent 6; sleep 4; quiet_now
   clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, he has chosen before" 25; check "does not ask the same thing twice" $?
-  waitlog "talk: listening for the answer" 25; qa hear no.wav; waitlog "tool: confirm ok" 25; quiet_now
+  waitlog "talk: listening for the answer" 25; reply no.wav "tool: confirm ok"; quiet_now
   clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, asking which one" 25; check "but does after a no" $?; sleep 2
   eyes_on; tap_text "Рени Хотел" 1; waitlog "people: he means number" 10; check "a finger on the name is an answer too" $?; sleep 4; shot which_call
   waitlog "guard: he says yes with a finger" 5; check "and needs no second yes" $?; $A shell input keyevent 6; sleep 4; quiet_now
@@ -415,7 +415,7 @@ stage() { # the television, and the things for filming
 taps() { # every single thing that can be pressed, on a phone that has just met him and on one that knows him
   begin "a stranger's phone: nothing is allowed yet"
   $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
-  eyes_on; open_app; sleep 9; shot stranger
+  eyes_on; open_app; qa calm 1; sleep 9; shot stranger
   python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"

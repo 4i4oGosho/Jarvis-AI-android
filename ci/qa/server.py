@@ -154,6 +154,8 @@ def script(req):
         raw = base64.b64decode(audio[0]["inlineData"]["data"])
         name = which(raw)
         log("CLIP", name or "unknown", "seconds", round((len(raw) - 44) / 32000, 2))
+        if not name:                                                  # what was that? kept for whoever reads the results
+            open(f"unknown_{int(time.time())}.wav", "wb").write(raw)
         if system.startswith("You are JARVIS, interpreting"):
             return [say("<heard>Джарвис, отвори"), say(" настройките</heard><to "), say("en>Would you open the settings, please?")]
         shared = " ".join(p.get("text", "") for p in parts if "shared this with you" in p.get("text", ""))

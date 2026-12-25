@@ -88,6 +88,12 @@ rights() { # what the owner gives by hand
   $A shell cmd role add-role-holder android.app.role.ASSISTANT $P 0; sleep 3
 }
 
+reply() { # clip text: answers his question, and says it once more if something else got in between
+  local n; for n in 1 2; do
+    waitlog "talk: listening" 25; sleep 0.4; qa hear "$1"; waitlog "$2" 14 && return 0
+    echo "said twice: $1" | tee -a $OUT/fails.txt; clear
+  done; return 1; }
+
 hands_on() { # a force stop takes this right away, as on a real phone
   $A shell settings put secure enabled_accessibility_services "''"; sleep 0.6
   $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
