@@ -1,0 +1,363 @@
+#!/usr/bin/env bash
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps
+set -u
+PART=$1
+. ci/qa/lib.sh
+server
+phone
+
+looks() {
+  begin "first start"
+  $A shell am start -W -n $P/.ui.MainActivity | grep -E 'TotalTime|Status'
+  sleep 8; shot setup
+  qa calm 1; sleep 1
+  ! logs | grep -q "renderer stopped"; check "3D orb draws" $?
+  rights
+  $A shell settings get secure voice_interaction_service
+  waitlog "ready as the default assistant" 10; check "becomes the default assistant" $?
+  waitlog "hands: connected" 10; check "screen control connects" $?
+  waitlog "notes: connected" 10; check "notification access connects" $?
+  open_app; sleep 3; shot setup_done
+  $A shell input swipe 540 1700 540 500 500; sleep 3; shot setup_scrolled
+  $A shell input swipe 540 1700 540 500 500; sleep 2; $A shell input swipe 540 1700 540 500 500; sleep 3; shot setup_end
+
+  begin "home"
+  ready; shot home
+
+  begin "typed commands"
+  clear; qa text "Какво можеш?"; sleep 1.2; shot thinking
+  waitlog "said 429" 10; check "moves to the next model when one is used up" $?
+  waitlog "ms of speech" 20; check "speaks the answer" $?
+  sleep 1; shot speaking; sleep 6
+  clear; qa text "Покажи ми екрана"; waitlog "tool: read_screen ok" 20; check "reads the screen" $?
+  sleep 8
+
+  for _ in $(seq 1 60); do $A shell grep -q "'voice: settled on'" /data/data/$P/files/jarvis.log && break; sleep 1; done
+  $A shell grep -E "'settled on|s of work'" /data/data/$P/files/jarvis.log | tail -5 | tee $OUT/looks_tuning.txt; grep -q "settled on" $OUT/looks_tuning.txt; check "measures how many cores speak fastest" $?
+
+  begin "no key, no network brain"
+  clear; qa key ""; sleep 1; qa text "Колко е часът?"; waitlog "ms of speech" 20; check "basic commands work without a key" $?
+  sleep 3; shot no_key; sleep 4
+  clear; qa text "Настрой аларма за 7:30"; waitlog "tool: set_alarm ok" 20; check "offline alarm command" $?; sleep 5; shot offline_alarm; sleep 3
+  clear; qa text "Запази дневника"; waitlog "diary: saved as Jarvis-log.txt" 20; check "saves the diary when asked, without a key too" $?; sleep 4
+  qa key $KEY
+
+  begin "other pages"
+  qa calm 1; sleep 1; restart
+  open_app --es page SETTINGS; sleep 8; shot settings
+  for i in 2 3 4 5 6 7; do $A shell input swipe 540 1800 540 450 500; sleep 2.2; shot settings; done
+  restart; clear; open_app --es page TEACH; waitlog "mic: open" 20; sleep 4
+  for k in 1 2 3 4 5; do qa hear jarvis1.wav; sleep 3.4; done; sleep 3; shot teach
+  logs | grep "teach:" | tail -2
+  logs | grep -q "teach: peaks"; check "learns the owner's voice" $?
+
+  begin "the diary leaves the phone"
+  restart; eyes_on; open_app --es page SETTINGS; sleep 8; clear; ui > $OUT/looks_ui.xml; B=$($A shell pidof $P)
+  tap_text "Изпрати дневника"; check "the row is there" $?; sleep 4; shot diary_share
+  $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/looks_diary_front.txt | grep -qiE "chooser|resolver"; check "pressing it opens the list of apps" $?
+  tap_text "Test Inbox" 5; waitstub "inbox: got" 15; check "and another app can read the file" $?; stublog | grep "inbox:" | cut -c1-240 | tee -a $OUT/looks_diary_front.txt
+  open_app --es page SETTINGS; sleep 4; tap_text "Запиши дневника"; sleep 3; tap_text "Запиши дневника"; sleep 3; shot diary_saved
+  $A shell ls -la /sdcard/Download | tee -a $OUT/looks_diary_front.txt; [ "$($A shell ls /sdcard/Download | grep -c Jarvis-log)" = 1 ]; check "one copy of it is in Downloads" $?
+  $A shell cat /sdcard/Download/Jarvis-log.txt > $OUT/looks_diary.txt; grep -q "^phone: " $OUT/looks_diary.txt && grep -q "app: start" $OUT/looks_diary.txt; check "with the phone and the whole log in it" $?; ! grep -q "$KEY" $OUT/looks_diary.txt; check "and without the key" $?
+  [ "$B" = "$($A shell pidof $P)" ]; check "he did not close himself on the way" $?
+
+  begin "after a mistake of his own"
+  open_app; sleep 3; qa fall; sleep 8; open_app; sleep 7; shot fell; clear; tap_text "се затворих заради" 1; check "says that he fell" $?; sleep 4
+  $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -qiE "chooser|resolver"; check "and offers the diary" $?; $A shell input keyevent 4; sleep 1
+
+  restart; open_app; sleep 6; $A shell input tap 916 2170; sleep 3; shot history
+  $A shell input keyevent 4; sleep 1; $A shell input tap 164 2170; sleep 3; shot typing
+  $A shell input text "hello"; $A shell input keyevent 66; sleep 1; $A shell input tap 974 1420; sleep 4; shot typed
+}
+
+hands() {
+  open_app; sleep 2; rights; ready calm
+  begin "works above other apps"
+  $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5
+  clear; qa text "Какво има на екрана?"; sleep 1; shot overlay_busy
+  waitlog "tool: tap ok" 30; check "finds and taps an item in Settings" $?
+  sleep 1.5; shot overlay_after_tap; front; sleep 6
+  clear; qa text "Изтрий това"; waitlog "tool: tap" 15; check "looks for what he was told to press" $?; sleep 3; shot after_risky; sleep 5
+  $A shell am force-stop com.android.settings; $A shell input keyevent 3; sleep 1
+  clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on inside an app he has opened" $?; sleep 2; front; sleep 6
+  $A shell am start -a android.intent.action.SHOW_ALARMS >/dev/null; sleep 5; qa panel mini; sleep 4; shot overlay_mini; qa panel off; sleep 1     # Settings hides everybody's floating windows, the clock does not
+  $A shell input keyevent 3; sleep 2
+  clear; qa text "Какво можеш?"; sleep 4; shot overlay_home; sleep 2; qa stop; sleep 2; shot overlay_gone
+
+  grep -q "POST gemini-3.8-flash" $OUT/server.log; check "thinks with the stronger model inside other apps" $?; ! grep "PROBLEM" $OUT/server.log; check "and the two models understand each other's history" $?
+
+  begin "calls need a yes"
+  $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
+  RID=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'"Мария Иванова"' >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:0888123456 --bind data2:i:2 >/dev/null
+  open_app; sleep 3
+  clear; qa text "Обади се на Мария"; waitlog "guard: waiting for his yes" 25; check "asks before calling" $?
+  sleep 1.5; shot confirm
+  waitlog "talk: listening for the answer" 20; qa hear no.wav; waitlog "tool: confirm ok" 25; check "takes no for an answer" $?
+  sleep 3; ! $A shell dumpsys telecom | grep -q "0888123456"; check "no call was made" $?; shot after_no; sleep 4
+  clear; qa text "Обади се на Мария"; waitlog "talk: listening for the answer" 30; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes yes for an answer" $?
+  sleep 4; shot calling; front; $A shell dumpsys telecom | grep -q "0888123456\|tel:"; check "the call is made" $?; $A shell input keyevent 6; sleep 3
+
+  begin "reminder"
+  open_app; sleep 1
+  clear; qa text "Напомни ми след минута да пия вода"; waitlog "tool: set_reminder ok" 20; check "sets a reminder" $?
+  sleep 6; $A shell input keyevent 3
+  waitlog "remind: reminder due" 95; check "the reminder goes off on time" $?
+  sleep 2.5; shot reminder; sleep 8
+
+  begin "little things"
+  clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight" 15; check "flashlight command arrives" $?; sleep 5
+  clear; qa text "Запомни, че пия кафето без захар"; waitlog "tool: remember ok" 15; check "remembers a fact" $?; sleep 5
+  clear; qa text "Дай ми доклада за деня"; waitlog "tool: daily_briefing ok" 25; check "daily briefing" $?; sleep 8
+  $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 3; $A shell input keyevent 3; sleep 1
+  $A shell cmd statusbar expand-notifications; sleep 2; shot notification; $A shell cmd statusbar collapse
+}
+
+ear() {
+  open_app; sleep 2; rights; ready calm
+  begin "the name"
+  $A shell input keyevent 3; sleep 2
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
+  waitlog "talk: listening" 12; qa hear open_settings.wav; shot listening
+  waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
+  sleep 4; shot opened_settings; front
+  sleep 8; clear
+  begin "not fooled by ordinary speech"
+  qa hear speech.wav; sleep 24; ! logs | grep -q "wake: heard"; check "ordinary speech does not wake him" $?
+  begin "a television talks in the room"
+  $A shell input keyevent 3; sleep 6; clear; T0=$(date +%s); qa hear television.wav; waitlog "wake: heard" 14; check "hears his name over the television" $?; logs | grep "wake: heard" | cut -c40-160
+  waitlog "talk: listening" 6; check "answers the name at once instead of recording the film" $?
+  waitlog "tool: open_app ok" 14; check "carries out the command while the television goes on" $?; echo "$(( $(date +%s) - T0 )) s after the beginning, of 26" | tee -a $OUT/ear_room.txt; logs | grep -E "talk:|speed:|tool:" | cut -c40-170 | tee -a $OUT/ear_room.txt
+  sleep 12; qa stop; sleep 2; $A shell input keyevent 3; sleep 1
+  begin "one breath: name and command together, screen off and locked"
+  clear; $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 4
+  $A shell dumpsys power | grep -m1 -E 'mWakefulness='
+  qa hear one_breath.wav; waitlog "wake: heard" 15; check "wakes up on a locked phone" $?
+  sleep 2.5; $A shell dumpsys power | grep -m1 -E 'mWakefulness='; shot locked
+  waitlog "tool: weather ok" 25; check "answers a one-breath question without greeting" $?
+  sleep 5; shot locked_answer; sleep 6
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 2
+
+  begin "live conversation"
+  open_app; sleep 2
+  clear; qa live 1; qa talk; waitlog "live: ready" 12; check "live mode connects" $?
+  sleep 4; qa hear open_settings.wav; waitlog "tool: device_status ok" 20; check "live mode uses the tools" $?
+  sleep 1; shot live; sleep 8; qa live 0; qa stop
+}
+
+life() {
+  open_app; sleep 2; rights; ready calm
+  begin "cost of listening"
+  $A shell input keyevent 3; sleep 14
+  $A shell top -b -n 4 -d 4 -p $($A shell pidof $P) | grep -E "$P|%cpu" | tee $OUT/life_top.txt
+  $A shell top -H -b -n 2 -d 5 -p $($A shell pidof $P) | tail -45 | head -20 | tee $OUT/life_threads.txt
+  $A shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Graphics|Native Heap' | tee $OUT/life_mem.txt
+  begin "the notification that has nothing to say"
+  notes_of | tee $OUT/life_notes.txt; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "he is not among the notifications" $?
+  $A shell dumpsys activity services $P | grep -E "isForeground" | head -2 | tee -a $OUT/life_notes.txt | grep -q "isForeground=true"; check "and is at work all the same" $?
+  $A shell cmd statusbar expand-notifications; sleep 2.5; shot shade_clean; $A shell cmd statusbar collapse; sleep 1
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "hears his name without it" $?; sleep 3; qa stop; sleep 1; $A shell input keyevent 3
+  qa notice 0; sleep 2.5; notes_of | grep -q "|$P|1|"; check "it comes back when wanted" $?; $A shell cmd statusbar expand-notifications; sleep 2.5; shot shade_shown; $A shell cmd statusbar collapse; sleep 1
+  qa notice 1; sleep 2.5; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "and goes away again" $?
+  qa pause 1; sleep 2.5; notes_of | grep -q "|$P|1|"; check "a pause is shown, with a button to end it" $?; qa pause 0; sleep 2.5; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "until it is over" $?
+  $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "still at work after all that" $?; logs | grep -E "changing the notification|foreground refused|my own notification" | tail -5 | tee -a $OUT/life_notes.txt
+
+  begin "swiped away from the list of recent apps"
+  B=$($A shell pidof $P)
+  $A shell input keyevent 187; sleep 3; shot recents; $A shell input swipe 540 1100 540 100 180; sleep 3
+  [ "$B" = "$($A shell pidof $P)" ]; check "stays alive when swiped away" $?
+  $A shell input keyevent 3; sleep 1
+  begin "his process dies"
+  restart; sleep 14
+  $A shell dumpsys activity services $P | grep -E 'isForeground|foregroundServiceType|types=' | head -4
+  $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "comes back by himself" $?
+  begin "after a reboot"
+  $A reboot; sleep 5; $A wait-for-device; until [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done; $A root >/dev/null 2>&1; sleep 2; $A wait-for-device
+  record
+  sleep 40
+  logs | grep -E 'boot:|assist:|mic:|service:' | tail -8
+  logs | grep -q "mic: open"; check "listens again by itself after a restart" $?
+  notes_of | tee -a $OUT/life_notes.txt; ! notes_of | grep -qE "\|$P\|(1|4)\|"; check "and stays out of the notifications after a restart too" $?
+  $A shell dumpsys activity services $P | grep -E 'isForeground|foregroundServiceType' | head -4
+}
+
+lite() { # the version for phones that refuse the full one
+  open_app; sleep 5; shot setup
+  $A shell appops set $P SYSTEM_ALERT_WINDOW allow; $A shell dumpsys deviceidle whitelist +$P >/dev/null
+  $A shell cmd role add-role-holder android.app.role.ASSISTANT $P 0
+  waitlog "ready as the default assistant" 10; check "becomes the default assistant" $?
+  ready calm
+  begin "hidden by the owner's own hand"
+  notes_of | tee $OUT/lite_notes.txt | grep -q "|$P|4|"; check "without access to the notifications his own is still there" $?
+  eyes_on; open_app --es page SETTINGS; sleep 4; tap_text "Още се вижда?" 8; check "the settings say how to hide it" $?; sleep 3; shot channel; front | tail -1; on_screen "Джарвис е на линия"; check "and open the right page of the phone" $?
+  tap_text "android.widget.Switch" 1 || tap_text "Show notifications" 1; sleep 2; shot channel_off; ! notes_of | grep -q "|$P|4|"; check "one touch and it is gone" $?
+  $A shell input keyevent 3; sleep 2; $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "he is at work all the same" $?
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "and hears his name" $?; sleep 3; qa stop; sleep 1
+
+}
+
+music() { # "play this" has to end with the song playing
+  open_app; sleep 2; rights; ready calm; stubs
+  begin "a song by name"
+  $A shell input keyevent 3; sleep 2
+  clear; qa text "Пусни Back in Black"; sleep 1.5; shot searching
+  waitlog "music: found it" 15; check "finds the recording on YouTube Music itself" $?
+  waitlog "music: playing" 25; check "the song is playing" $?
+  stublog | grep "opened with" | tail -1; stublog | grep -q "watch?v="; check "the player is given the exact recording" $?
+  stublog | grep -q "play pressed"; check "presses play when the player hesitates" $?
+  sleep 1; shot playing; sleep 4
+  ! logs | sed -n '/music: playing/,$p' | grep -q "talk: listening"; check "does not go on listening while the music plays" $?
+  $A shell dumpsys media_session | grep -A 12 "bg.gerdjika.stub.music" | grep -q "state=PLAYING"; check "the music goes on after the conversation" $?
+
+  begin "the same in Spotify, which only shows results"
+  clear; qa text "Пусни я в Spotify"; waitlog "music: pressing a search result" 25; check "looks through the results" $?
+  waitstub "song pressed" 10; check "presses the song, not the album" $?
+  waitlog "music: playing" 20; check "Spotify is playing" $?; ! stublog | grep -q "WRONG ROW"; check "no wrong row was pressed" $?
+  sleep 1; shot spotify; sleep 3
+
+  begin "his own playlist, and nothing instead of it"
+  $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1
+  clear; qa text "Пусни моя плейлист Summer Vibes 2023 от Spotify"; waitstub "list playing: Summer Vibes 2023" 60; check "finds his playlist in his library and plays it" $?
+  waitlog "music: playing" 20; check "it can be heard" $?; stublog | grep -E "library|list|WRONG" | cut -c60-200 | tee -a $OUT/music_library.txt; ! stublog | grep -q "WRONG"; check "without pressing anything else on the way" $?; sleep 1; shot my_playlist; quiet_now
+  clear; qa text "Пусни моя плейлист Summer Vibes 1999 от Spotify"; waitlog "tool: play_music FAILED" 90; check "says so when there is no such playlist" $?; logs | grep "play_music FAILED" | cut -c40-400 | tee -a $OUT/music_library.txt; ! stublog | grep -qE "playing|WRONG"; check "and puts nothing else on" $?; quiet_now
+  $A shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12'" -n $P/.ui.ShareActivity >/dev/null; waitlog "links: kept" 25; check "keeps a playlist that is shared with him" $?; sleep 2; shot shared; quiet_now
+
+  begin "a film on the television is left alone"
+  clear; qa text "Пусни я в Spotify"; waitlog "music: playing" 45; sleep 2; $A shell am start -n bg.gerdjika.stub.film/bg.gerdjika.stub.Film >/dev/null; sleep 3
+  clear; qa text "Пусни песента от началото"; waitstub "com.spotify.music: seek to 0" 20; check "the song starts again from the beginning" $?; quiet_now
+  clear; qa text "Превърти песента на минута и половина"; waitstub "com.spotify.music: seek to 90000" 20; check "to an exact moment" $?; quiet_now
+  qa talk; waitlog "talk: listening" 20; sleep 1; qa stop; sleep 1; $A logcat -d -s Stub:V | grep "film:" | tail -4; ! $A logcat -d -s Stub:V | grep -qE "INTERRUPTED|film: seek"; check "the film was neither stopped nor wound" $?
+  clear; qa text "Спри сериала"; waitstub "film: pause pressed" 20; check "the film stops when he says so" $?; quiet_now
+  clear; qa text "Спри музиката след половин час"; waitlog "tool: media ok" 15; check "sleep timer" $?; sleep 1.5; shot sleep_timer; quiet_now
+
+  begin "the buttons of the player"
+  clear; qa text "Следващата"; waitstub "next pressed" 15; check "next song" $?; sleep 4
+  open_app; sleep 2; clear; qa text "Каква е тази песен?"; waitlog "tool: media ok" 15; check "says what is playing" $?; sleep 2.5; shot now_playing; sleep 5
+
+  begin "just some music"
+  $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; sleep 1; $A shell input keyevent 3; sleep 1
+  clear; qa text "Пусни някаква музика"; waitlog "music: playing" 45; check "plays something when he names nothing" $?; stublog | tail -3; sleep 4
+
+  begin "a real player that wants an account"
+  qa stub 0; $A shell am force-stop bg.gerdjika.stub.music; $A shell pm uninstall com.spotify.music >/dev/null
+  clear; qa text "Пусни Back in Black"; waitlog "tool: play_music" 75; logs | grep -E "music:" | tail -6
+  logs | grep -q "tool: play_music FAILED"; check "admits it when the song does not start" $?; sleep 2; shot refused; sleep 4
+}
+
+skills() {
+  open_app; sleep 2; rights; ready calm; stubs
+  begin "answers with something to look at"
+  open_app; sleep 6
+  clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 30; check "weather" $?; waitlog "speed: first sound" 15; check "the weather is said aloud without a second question to the model" $?
+  sleep 1.5; shot weather; quiet_now
+  clear; qa text "Как ще е тази седмица?"; waitlog "tool: weather ok" 20; check "weather for the week" $?; waitlog "speed: first sound" 15; sleep 2; shot week; quiet_now
+  clear; qa text "Колко е 20 процента от 1450?"; waitlog "tool: calculate ok" 15; check "arithmetic" $?; sleep 2; shot sum; quiet_now
+  clear; qa text "Кога е златният час днес?"; waitlog "tool: golden_hour ok" 20; check "golden hour" $?; sleep 2; shot golden; quiet_now
+  clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "travel time" $?; logs | grep "places: way" | grep -qE "(1[89]|2[0-4])[0-9] km"; check "Burgas is the town by the sea and not a street round the corner" $?; sleep 2; shot travel; quiet_now
+  clear; qa text "Къде е най-близката бензиностанция?"; waitlog "tool: places ok" 30; check "nearest places" $?; sleep 2; shot nearest; quiet_now
+  $A shell input keyevent 3; sleep 1
+  clear; qa text "Покажи QR код за Instagram"; waitlog "tool: show_qr ok" 15; check "QR code" $?; sleep 2; shot qr; quiet_now
+  clear; qa text "Какви са новини за горивата?"; waitlog "tool: web_search ok" 40; check "web search without Google's own" $?; logs | grep "world:" | tail -3; quiet_now
+
+  begin "a lecture"
+  open_app; sleep 1; clear; qa text "Запиши лекцията"; waitlog "tape: recording" 15; check "starts recording" $?; quiet_now
+  qa hear speech.wav; sleep 9; shot recording; notes_of | grep -q "|$P|1|"; check "a recording is always shown" $?; sleep 12
+  clear; qa text "Спри записа"; waitlog "tape: stopped" 15; check "stops recording" $?
+  waitlog "tape: notes ready" 60; check "writes up the notes" $?; quiet_now; sleep 1
+  $A shell am start -n $P/.ui.MainActivity --es page NOTES >/dev/null; sleep 3; shot notes; $A shell input tap 540 420; sleep 2; shot note; $A shell input keyevent 4; $A shell input keyevent 4
+  clear; qa text "Какво пише в последния конспект?"; waitlog "tool: recorder ok" 15; check "answers from the notes" $?; quiet_now
+
+  begin "studying in peace"
+  clear; qa text "Искам да уча 25 минути"; waitlog "modes: focus for 25" 15; check "focus mode starts" $?; sleep 2; shot focus; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; $A shell monkey -p com.google.android.youtube 1 >/dev/null 2>&1; waitlog "modes: sent" 20; check "YouTube is turned away" $?; sleep 2.5; shot turned_away; front; quiet_now
+  clear; qa text "Спри режима за учене"; waitlog "tool: mode ok" 15; check "focus mode ends" $?; quiet_now
+
+  begin "when something happens"
+  clear; qa text "Щом включа зарядното, кажи ми, че кафето е готово"; waitlog "tool: when_happens ok" 15; check "keeps a rule" $?; sleep 1; shot rule; quiet_now
+  $A shell cmd battery unplug; sleep 4; clear; $A shell cmd battery set ac 1; waitlog "when: charger_on" 20; check "the charger wakes it" $?; waitlog "ms of speech" 20; check "and he says what he was told to" $?; $A shell cmd battery reset; sleep 9; qa stop; sleep 1
+  clear; qa text "Когато ми пише Димитър, пресметни ми процентите"; waitlog "tool: when_happens ok" 15; quiet_now; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend --es text "'Тук съм'" >/dev/null
+  waitlog "when: message" 25; check "a message wakes a rule" $?; waitlog "tool: calculate ok" 25; check "and its command is carried out" $?; quiet_now
+  clear; qa text "Какви правила имам?"; waitlog "tool: when_happens ok" 15; logs | grep -q "tool: when_happens ok"; check "lists the rules" $?; sleep 1; shot rules; quiet_now
+  clear; qa text "Запомни, че тук е вкъщи"; waitlog "tool: places ok" 15; check "knows where home is" $?; quiet_now
+  clear; qa text "Махни всички правила"; waitlog "tool: when_happens ok" 15; check "and forgets the rules when told" $?; quiet_now
+
+  begin "interpreting"
+  clear; qa text "Превеждай ми"; waitlog "modes: interpreting en" 15; check "interpreter starts" $?; waitlog "talk: listening" 20; sleep 1
+  clear; qa hear open_settings.wav; waitlog "speed: first sound" 25; check "the translation is spoken" $?; sleep 1.5; shot interpreting; waitlog "talk: listening" 15; check "and he goes on listening" $?; qa stop; sleep 2
+
+  begin "a message on the road"
+  $A shell input keyevent 3; clear; qa text "Режим шофиране"; waitlog "modes: driving on" 15; check "driving mode starts" $?; quiet_now
+  clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads the message and asks" $?; shot message; qa stop; sleep 1
+  clear; qa text "Отговори на Димитър"; waitlog "guard: waiting" 15; waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "answer received: Идвам след десет минути" 25; check "the answer reaches the friend" $?; sleep 2; quiet_now
+
+  begin "a call in Viber"
+  $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
+  RID=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'"Рени"' >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:0888765432 --bind data2:i:2 >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/vnd.com.viber.voip.viber_out_call_viber --bind data1:s:+359888765432 >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/vnd.com.viber.voip.viber_number_call --bind data1:s:+359888765432 >/dev/null
+  clear; qa text "Обади се на Рени по Viber"; waitlog "guard: waiting" 20; check "asks before a call in Viber" $?; ! stublog | grep -q "viber call"; check "and does not call before the yes" $?
+  waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "viber call to" 25; check "calls in Viber after the yes" $?; sleep 1; quiet_now
+
+  begin "radio, a page that somebody has shared"
+  $A shell input keyevent 3; clear; qa text "Пусни БГ радио"; waitlog "radio: playing" 60; check "Bulgarian radio without an app" $?; logs | grep "radio:" | cut -c40-160; sleep 2; shot radio; quiet_now
+  $A shell dumpsys media_session | grep -A 14 "bg.gerdjika.jarvis" | grep -q "state=PLAYING"; check "the station plays on after the conversation" $?
+  clear; qa text "Спри радиото"; waitlog "radio: off" 20; check "and stops when told" $?; quiet_now
+  $A shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'https://bg.wikipedia.org/wiki/Пловдив'" -n $P/.ui.ShareActivity >/dev/null; waitlog "talk: listening" 25; check "asks what to do with a shared page" $?; sleep 1; shot handed
+  qa hear open_settings.wav; waitlog "tool: read_page ok" 40; check "reads the page" $?; logs | grep "read_page"; sleep 3; quiet_now
+
+  begin "good morning"
+  open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
+  $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
+  python3 ci/qa/adts.py $OUT/tape_*.aac | tee $OUT/skills_tape.txt; [ "${PIPESTATUS[0]}" = 0 ]; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
+}
+
+stage() { # the television, and the things for filming
+  open_app; sleep 2; rights; ready calm
+  begin "the television"
+  pip install -q androidtvremote2 pyOpenSSL 2>/dev/null || pip install -q --break-system-packages androidtvremote2 pyOpenSSL
+  ( cd $OUT && exec python3 ../ci/qa/tv.py > stage_tv.txt 2>&1 < /dev/null ) & TV=$!
+  waittv() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do grep -qF -- "$1" $OUT/stage_tv.txt && return 0; sleep 0.4; done; return 1; }
+  waittv "TV ready" 20; check "the test television is up" $?
+  $A shell input keyevent 3; qa tv 10.0.2.2; clear; qa text "Пусни Back in Black на телевизора"; waittv "CODE" 40; check "finds the television and asks to be let in" $?
+  sleep 4; shot tv_code; $A shell input text AAAAAA; sleep 3; shot tv_wrong; ! grep -q "PAIRED" $OUT/stage_tv.txt; check "a wrong code is noticed" $?
+  $A shell input text "$(cat $OUT/tv_code.txt)"; waittv "PAIRED" 15; check "the code from the screen is accepted" $?; sleep 6; shot tv_remote; quiet_now
+  clear; qa text "Пусни Back in Black на телевизора"; waittv "LINK https://www.youtube.com/watch?v=" 40; check "plays a video on the television" $?; sleep 1.5; shot tv_playing; quiet_now
+  clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
+  clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/stage_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
+  clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
+  ! grep "PROBLEM" $OUT/stage_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
+
+
+  begin "the clapperboard"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Клапа, сцена 3, дубъл 2"; waitlog "slate: beep in" 40; check "claps after calling the scene" $?; sleep 0.5; shot slate_clap
+  waitlog "slate: scene 3 take 2" 10; check "writes the take down" $?; logs | grep "slate:" | tail -4 | tee -a $OUT/stage_sync.txt; sleep 4; shot slate
+  clear; qa text "Последният дубъл беше добър"; waitlog "tool: slate ok" 15; check "marks the good take" $?; quiet_now
+  clear; qa text "Покажи дублите"; waitlog "tool: slate ok" 15; check "lists the takes" $?; sleep 1.5; shot slate_list; quiet_now
+  $A emu rotate >/dev/null; sleep 3; shot slate_wide; for _ in 1 2 3; do $A emu rotate >/dev/null; sleep 1; done; sleep 2
+
+  begin "the teleprompter"
+  clear; qa text "Пусни го на суфльора"; waitlog "tool: prompter ok" 20; check "puts the text on the prompter" $?; quiet_now; sleep 1; shot prompter; front | tail -1; logs | grep "page closed" | cut -c1-900 | tee -a $OUT/stage_sync.txt
+  $A shell input tap 540 700; sleep 1; shot prompter_count; sleep 7; shot prompter_rolling; $A shell input tap 540 700; sleep 1; $A shell input keyevent 4; sleep 1; $A shell input keyevent 4; sleep 1
+
+  begin "a look at himself"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Провери се"; waitlog "tool: self_check ok" 40; check "self-check" $?; sleep 1.5; shot check; logs | grep "health:" | cut -c1-300; quiet_now
+  open_app --es page SETTINGS; sleep 4; for i in 1 2 3; do $A shell input swipe 540 1800 540 450 500; sleep 1.5; done; shot settings
+}
+
+taps() { # every single thing that can be pressed, on a phone that has just met him and on one that knows him
+  begin "a stranger's phone: nothing is allowed yet"
+  $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
+  eyes_on; open_app; sleep 9; shot stranger
+  python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
+  $A install -r -g out/qa.apk >/dev/null
+  begin "every page"
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:200 SETTINGS:840 GUIDE:240 SLATE:120 SHELF:60 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:160; check "nothing at all makes him fall" $?
+}
+
+$PART
+finish
+exit 0

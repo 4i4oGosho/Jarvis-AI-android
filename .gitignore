@@ -1,0 +1,17 @@
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.p12
+*.jks
+*.keystore
+.idea/
+.DS_Store
+__pycache__/
+/app/libs/*.aar
+/app/src/main/assets/voice/
+/lab/
+/build-cache/
+requests.jsonl
+server.log

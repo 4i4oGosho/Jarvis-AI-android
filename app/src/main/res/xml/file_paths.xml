@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- a folder, never a single file: for a file that is its own root the library cuts one letter too many and the app falls over -->
+    <cache-path name="share" path="share/" />
+</paths>

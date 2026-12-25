@@ -1,0 +1,58 @@
+package bg.gerdjika.jarvis.service
+
+import android.Manifest
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.tools.Agenda
+import bg.gerdjika.jarvis.tools.Kit
+import bg.gerdjika.jarvis.tools.PhoneTools
+import bg.gerdjika.jarvis.tools.World
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** The things a good butler says without being asked, and no more than those. Composed on the phone, without the model. */
+object Herald {
+
+    /** The first time the phone is unlocked in the morning. Null when it is not the moment, or has been said already. */
+    suspend fun morning(force: Boolean = false): String? {
+        val now = LocalTime.now()
+        val today = LocalDate.now().toString()
+        if (!force && (!Prefs.morning || Prefs.morningDay == today || now.hour !in 5..10)) return null
+        Prefs.morningDay = today
+        if (Prefs.replyLanguage != "en") return null
+        val out = StringBuilder("Good morning, sir. It is ${clock(now)}.")
+        runCatching { World.brief() }.getOrNull()?.let { out.append(' ').append(it) }
+        if (Kit.may(Manifest.permission.READ_CALENDAR)) runCatching {
+            val from = LocalDateTime.now()
+            val l = Agenda.upcoming(from, LocalDate.now().plusDays(1).atStartOfDay())
+            out.append(
+                when (l.size) {
+                    0 -> " Your calendar is clear today."
+                    1 -> " You have one engagement: ${title(l[0].second)} at ${clock(l[0].first.toLocalTime())}."
+                    else -> " You have ${l.size} engagements, the first being ${title(l[0].second)} at ${clock(l[0].first.toLocalTime())}."
+                }
+            )
+        }
+        PhoneTools.battery().let { (p, plugged, _) -> if (p in 1..30 && !plugged) out.append(" The battery is at $p percent; do charge it before you leave.") }
+        JLog.i("herald", "good morning")
+        return out.toString()
+    }
+
+    private fun title(t: String) = Words.latin(t).take(50)
+
+    /** 7:05 is "five past seven"; other times are read as numbers. */
+    fun clock(t: LocalTime): String {
+        val h = arrayOf("twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven")
+        val a = h[t.hour % 12]
+        val b = h[(t.hour + 1) % 12]
+        return when (t.minute) {
+            0 -> "$a o'clock"; 5 -> "five past $a"; 10 -> "ten past $a"; 15 -> "a quarter past $a"; 20 -> "twenty past $a"; 30 -> "half past $a"
+            40 -> "twenty to $b"; 45 -> "a quarter to $b"; 50 -> "ten to $b"; 55 -> "five to $b"
+            else -> t.format(DateTimeFormatter.ofPattern("h:mm a", Locale.UK))
+        }
+    }
+}
