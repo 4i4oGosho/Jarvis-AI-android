@@ -82,6 +82,7 @@ object Prefs {
     var focusWhat by str("")
     var focusTries by int(0)
     var focusDnd by bool(false)              // he turned "do not disturb" on himself, so he turns it off again
+    var focusLoud by bool(true)              // the phone was not silenced when it began, so he may speak up
 
     // where the car is
     var carLat by flt(0f)

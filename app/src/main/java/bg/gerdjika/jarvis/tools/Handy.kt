@@ -161,7 +161,7 @@ object Handy {
         val k = maxOf(1, 720 / m.width)
         val px = IntArray(m.width * k * m.height * k)
         for (y in 0 until m.height * k) for (x in 0 until m.width * k) px[y * m.width * k + x] = if (m.get(x / k, y / k)) 0xFF03060B.toInt() else 0xFFFFFFFF.toInt()
-        Bus.card.value = Card.Picture(Bitmap.createBitmap(px, m.width * k, m.height * k, Bitmap.Config.ARGB_8888), title.ifEmpty { text.take(60) })
+        Bus.card.value = Card.Picture(Bitmap.createBitmap(px, m.width * k, m.height * k, Bitmap.Config.ARGB_8888), title.ifEmpty { text.take(60) }, keep = true)
         return ok("The QR code is on the screen.", "Here is the code, sir.")
     }
 

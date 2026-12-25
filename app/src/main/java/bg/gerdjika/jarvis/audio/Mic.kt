@@ -3,9 +3,12 @@ package bg.gerdjika.jarvis.audio
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
 import android.os.Process
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
@@ -44,7 +47,6 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private var waited = 0
         private var total = 0
         private var paused = false
-        private var again = 0
         var started = false
             private set
         var begun = false
@@ -73,14 +75,12 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 spoke += ms
                 silence = 0
                 if (spoke >= needMs) started = true
-                again += ms
-                if (paused && again >= 160) {                       // a cough does not count
+                if (paused) {                                       // even a single short word may turn the answer round
                     paused = false
                     onMore?.invoke()
                 }
             } else if (p < 0.35f) {
                 silence += ms
-                again = 0
                 if (!started) spoke = 0
             }
             if (!started) {
@@ -199,12 +199,54 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         return null
     }
 
+    /**
+     * While music comes out of the phone's own loudspeaker the microphone hears little else. Most phones can subtract
+     * what they are playing themselves; it is switched on only for those moments, because in silence it costs clarity.
+     */
+    private inner class Echo(session: Int) {
+        private val am = ctx.getSystemService(AudioManager::class.java)
+        private val fx = if (Prefs.sp.getBoolean("noEcho", false)) null else runCatching { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(session) else null }.getOrNull()
+        private var on = false
+        private var ticks = 0
+        private var dead = 0
+
+        private fun loudspeaker() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).none {
+            it.type in setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLE_HEADSET)
+        }
+
+        fun tick(f: ShortArray) {
+            fx ?: return
+            if (on) {
+                dead = if (f.all { it.toInt() == 0 }) dead + 1 else 0
+                if (dead > 40) {                                               // this phone answers with silence: never again
+                    Prefs.sp.edit().putBoolean("noEcho", true).apply()
+                    JLog.w("mic", "echo cancelling makes this microphone deaf, leaving it off")
+                    set(false)
+                    dead = 0
+                    return
+                }
+            }
+            if (++ticks % 12 != 0 || capture != null || Voice.isSpeaking) return       // never in the middle of a command
+            val want = am.isMusicActive && !Prefs.sp.getBoolean("noEcho", false) && loudspeaker()
+            if (want != on) set(want)
+        }
+
+        private fun set(v: Boolean) {
+            val r = runCatching { fx?.setEnabled(v) }.getOrNull()
+            on = v && fx?.enabled == true
+            JLog.i("mic", "echo cancelling ${if (on) "on" else "off"}${if (r == android.media.audiofx.AudioEffect.SUCCESS) "" else " ($r)"}")
+        }
+
+        fun close() = runCatching { fx?.release() }
+    }
+
     private fun loop(ear: Ear) {
         if (wake == null) {
             wake = runCatching { WakeWord(ctx) }.onFailure { JLog.w("wake", "model did not load", it) }.getOrNull()
         }
         wake?.reset()
         var rec: AudioRecord? = null
+        var echo: Echo? = null
         val f = ShortArray(WakeWord.HOP)
         var cool = 0
         var p1 = 0f
@@ -222,6 +264,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         if (fails++ % 20 == 0) JLog.w("mic", "cannot open, try ${fails}")
                         Thread.sleep(500)
                         if (injected.isEmpty()) continue
+                    } else {
+                        echo?.close()
+                        echo = Echo(rec.audioSessionId)
                     }
                 }
                 var got = 0
@@ -238,6 +283,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 }
                 if (got < f.size) continue
                 fails = 0
+                echo?.tick(f)
             }
 
             remember(f)
@@ -270,6 +316,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 p1 = p
             }
         }
+        echo?.close()
         rec?.runCatching { stop(); release() }
         Bus.level = 0f
         JLog.i("mic", "closed")

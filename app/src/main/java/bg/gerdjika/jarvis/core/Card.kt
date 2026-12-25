@@ -18,7 +18,8 @@ sealed class Card {
     class Row(val lead: String, val text: String, val sub: String = "", val tap: (() -> Unit)? = null)
     class Rows(val title: String, val rows: List<Row>) : Card()
 
-    class Picture(val image: Bitmap, val title: String) : Card()
+    /** [keep] - somebody else has to be able to scan it, so it stays until he closes it. */
+    class Picture(val image: Bitmap, val title: String, val keep: Boolean = false) : Card()
 
     /** One large number or word with a line under it: a result, a distance, a moment. */
     class Figure(val title: String, val big: String, val sub: String, val tap: (() -> Unit)? = null) : Card()

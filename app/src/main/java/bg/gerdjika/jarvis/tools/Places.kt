@@ -52,7 +52,9 @@ object Places {
     suspend fun travel(to: String, from: String, mode: String): Out {
         val me = if (from.isBlank()) World.here() else World.find(from) ?: geocode(from, null)
         me ?: return fail("The starting point is unknown. Ask where he starts from.")
-        val there = (if (to.trim().split(' ').size <= 2) World.find(to) else null) ?: geocode(to, me) ?: return fail("No place called $to was found.")
+        // "Бургас" is the town, not the street of that name round the corner; an address or a landmark is looked for nearby
+        val there = (if (to.none { it.isDigit() } && to.trim().split(' ', ',').size <= 3) World.find(to) else null) ?: geocode(to, me) ?: return fail("No place called $to was found.")
+        JLog.i("places", "way to ${there.name}, ${(metres(me.lat, me.lon, there.lat, there.lon) / 1000).roundToInt()} km as the crow flies")
         val kind = when (mode) { "walk" -> "routed-foot" to "foot"; "bike" -> "routed-bike" to "bike"; else -> "routed-car" to "driving" }
         val way = "${me.lon},${me.lat};${there.lon},${there.lat}?overview=false"
         val urls = listOf("https://routing.openstreetmap.de/${kind.first}/route/v1/driving/$way") + if (kind.second == "driving") listOf("https://router.project-osrm.org/route/v1/driving/$way") else emptyList()

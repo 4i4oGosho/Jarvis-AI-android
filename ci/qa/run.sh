@@ -32,7 +32,8 @@ looks() {
   clear; qa text "Покажи ми екрана"; waitlog "tool: read_screen ok" 20; check "reads the screen" $?
   sleep 8
 
-  waitlog "voice: settled on" 60; check "measures how many cores speak fastest" $?; logs | grep "s of work" | tail -4
+  for _ in $(seq 1 60); do $A shell grep -q "'voice: settled on'" /data/data/$P/files/jarvis.log && break; sleep 1; done
+  $A shell grep -E "'settled on|s of work'" /data/data/$P/files/jarvis.log | tail -5 | tee $OUT/looks_tuning.txt; grep -q "settled on" $OUT/looks_tuning.txt; check "measures how many cores speak fastest" $?
 
   begin "no key, no network brain"
   clear; qa key ""; sleep 1; qa text "Колко е часът?"; waitlog "ms of speech" 20; check "basic commands work without a key" $?
@@ -100,8 +101,8 @@ ear() {
   begin "the name"
   $A shell input keyevent 3; sleep 2
   clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
-  sleep 1; shot answering; waitlog "talk: listening" 8; sleep 0.7; shot listening
-  qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
+  waitlog "talk: listening" 12; qa hear open_settings.wav; shot listening
+  waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
   sleep 4; shot opened_settings; front
   sleep 8; clear
   begin "not fooled by ordinary speech"
@@ -159,7 +160,7 @@ lite() { # the version for phones that refuse the full one
   clear; qa text "Напомни ми след минута да пия вода"; waitlog "tool: set_reminder ok" 20; check "sets a reminder" $?; sleep 6
   $A shell input keyevent 3; sleep 2
   clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
-  waitlog "talk: listening" 8; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
+  waitlog "talk: listening" 12; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
   sleep 4; shot opened_settings; sleep 6
 
   begin "the larger voice"
@@ -207,7 +208,7 @@ skills() {
   clear; qa text "Как ще е тази седмица?"; waitlog "tool: weather ok" 20; check "weather for the week" $?; waitlog "speed: first sound" 15; sleep 2; shot week; quiet_now
   clear; qa text "Колко е 20 процента от 1450?"; waitlog "tool: calculate ok" 15; check "arithmetic" $?; sleep 2; shot sum; quiet_now
   clear; qa text "Кога е златният час днес?"; waitlog "tool: golden_hour ok" 20; check "golden hour" $?; sleep 2; shot golden; quiet_now
-  clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "travel time" $?; sleep 2; shot travel; quiet_now
+  clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "travel time" $?; logs | grep "places: way" | grep -qE "(1[89]|2[0-4])[0-9] km"; check "Burgas is the town by the sea and not a street round the corner" $?; sleep 2; shot travel; quiet_now
   clear; qa text "Къде е най-близката бензиностанция?"; waitlog "tool: places ok" 30; check "nearest places" $?; sleep 2; shot nearest; quiet_now
   $A shell input keyevent 3; sleep 1
   clear; qa text "Покажи QR код за Instagram"; waitlog "tool: show_qr ok" 15; check "QR code" $?; sleep 2; shot qr; quiet_now
@@ -239,8 +240,7 @@ skills() {
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
   $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
   kill $GEO 2>/dev/null
-  for f in $OUT/tape_*.aac; do [ -f "$f" ] && ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -show_entries format=duration -of csv=p=0 "$f"; done | tee $OUT/skills_tape.txt
-  ls $OUT/tape_*.aac >/dev/null 2>&1 && grep -q "aac,16000,1" $OUT/skills_tape.txt; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
+  python3 ci/qa/adts.py $OUT/tape_*.aac | tee $OUT/skills_tape.txt; [ "${PIPESTATUS[0]}" = 0 ]; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
 }
 
 $PART

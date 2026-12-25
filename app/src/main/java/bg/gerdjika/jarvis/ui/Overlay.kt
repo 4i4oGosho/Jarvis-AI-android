@@ -102,6 +102,7 @@ class Overlay(private val ctx: Context) {
             setViewTreeLifecycleOwner(o)
             setViewTreeSavedStateRegistryOwner(o)
             setViewTreeViewModelStoreOwner(o)
+            keepScreenOn = true
             setContent { JarvisTheme { Sheet() } }
         }
         small = Bus.mini.value

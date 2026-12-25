@@ -9,6 +9,7 @@
 | Speech embedding and mel models from [openWakeWord](https://github.com/dscripka/openWakeWord) (originally by Google) | hearing the name | Apache-2.0 |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | telling speech from noise | MIT |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | runs the listening models | MIT |
+| [ZXing](https://github.com/zxing/zxing) core | QR codes | Apache-2.0 |
 | [OkHttp](https://github.com/square/okhttp), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), AndroidX, Kotlin | app plumbing | Apache-2.0 |
 | [Exo 2](https://github.com/google/fonts/tree/main/ofl/exo2), [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) | fonts | SIL OFL 1.1 |
 
@@ -20,6 +21,8 @@ The wake word classifier was trained by the scripts in `wakeword/` on synthetic 
 [Speech Commands](https://arxiv.org/abs/1804.03209) (CC BY 4.0), [MUSAN](https://www.openslr.org/17/) and
 [RIRS_NOISES](https://www.openslr.org/28/) (Apache-2.0) as everything that is *not* the name.
 
-Online services: Google Gemini (with the owner's key), Open-Meteo, Google News RSS, Wikipedia, DuckDuckGo Instant Answers, open.er-api.com.
+Online services: Google Gemini (with the owner's key), Open-Meteo, Google News RSS, Wikipedia, DuckDuckGo, open.er-api.com, YouTube's own
+search (only to find the recording that is then opened in the official app), [Photon](https://photon.komoot.io) and [OSRM](https://project-osrm.org)
+with map data © OpenStreetMap contributors, ODbL.
 
 This is a personal project. It is not made, endorsed by or connected to Marvel, Disney, Google or Samsung.

@@ -10,6 +10,11 @@ import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.voice.Voice
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -61,6 +66,7 @@ object Modes {
         Prefs.focusUntil = now + m * 60_000L
         Prefs.focusWhat = what
         Prefs.focusTries = 0
+        Prefs.focusLoud = Kit.ctx.getSystemService(android.media.AudioManager::class.java).ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
         Prefs.sp.edit().putString("focusAllow", allow).apply()
         val nm = Kit.ctx.getSystemService(NotificationManager::class.java)
         if (nm.isNotificationPolicyAccessGranted && nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL) {
@@ -96,6 +102,7 @@ object Modes {
         return if (early) "As you wish, sir. $done minutes is still better than none." else "Time is up, sir. $done minutes of honest work. $slips"
     }
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     @Volatile private var scolded = 0L
     private val remarks = listOf(
         "I believe we had an agreement, sir. %d minutes left.", "%s will survive without you for %d more minutes, sir.", "Not yet, sir. %d minutes to go.",
@@ -112,13 +119,20 @@ object Modes {
         if (pkg !in tempting && !game) return
         hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
         if (System.currentTimeMillis() - scolded < 4000) return                // one visit, however many windows it opens
+        scope.launch {                                                         // some come back with a question of their own
+            repeat(5) {
+                delay(500)
+                val a = hands.app()
+                if (focusing && (a == pkg || a.endsWith(".permissioncontroller"))) hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
+            }
+        }
         scolded = System.currentTimeMillis()
         Prefs.focusTries++
         JLog.i("modes", "sent $label away")
         val r = remarks[(Prefs.focusTries - 1) % remarks.size]
         val name = Words.latin(label)
         val line = if ("%s" in r && "%d" in r) r.replace("%s", name).replace("%d", "${left()}") else r.replace("%d", "${left()}").replace("%s", name)
-        JarvisService.live?.interject(line, "Фокус: още ${left()} мин")
+        JarvisService.live?.interject(line, "Фокус: още ${left()} мин", always = Prefs.focusLoud)
     }
 
     // ------------------------------------------------------------------ one tool for all of them
