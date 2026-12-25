@@ -1,0 +1,19 @@
+name: Study ear
+on: {push: {branches: [study-ear]}}
+permissions: {contents: read, actions: read}
+concurrency: {group: study-ear, cancel-in-progress: true}
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {sets: [fleurs_en_us_test, fleurs_en_us_dev, "fleurs_bg_bg_test,fleurs_bg_bg_dev", fleurs_de_de_test, fleurs_ru_ru_test, fleurs_hr_hr_test, fleurs_ro_ro_test]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q numpy scipy soundfile onnxruntime
+      - uses: actions/download-artifact@v4
+        with: {name: noise, run-id: '51699531262', github-token: '${{ github.token }}'}
+      - run: for m in exam_models/*.onnx; do echo "MODEL $m"; python wakeword/exam.py --model $m --noise noise.npz --sets ${{ matrix.sets }} --hours 1.7; done
