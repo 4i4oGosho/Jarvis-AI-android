@@ -47,6 +47,11 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("Netflix на телевизора", [call("tv", action="open", what="Netflix", more=False)]),
+    ("на телевизора", [say("Certainly. "), call("tv", action="play", what="Back in Black AC/DC", more=False)]),
+    ("Намали телевизора", [call("tv", action="volume_down", more=False)]),
+    ("Телевизорът на 30", [call("tv", action="volume", number=30, more=False)]),
+    ("Изключи телевизора", [call("tv", action="off", more=False)]),
     ("Back in Black", [call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]),
     ("в Spotify", [call("play_music", query="Back in Black AC/DC", kind="song", app="spotify", more=False)]),
     ("Следващата", [call("media", action="next")]),
