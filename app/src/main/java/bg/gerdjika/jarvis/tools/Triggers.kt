@@ -120,6 +120,18 @@ object Triggers {
 
     fun wants(on: String) = all().any { it.on == on }
 
+    @Volatile private var app = ""
+    private val homes by lazy { ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0).map { it.activityInfo.packageName }.toSet() }
+
+    /** A window of [p] has come to the front. A keyboard or a question of the system over an app does not mean that the app was opened anew. */
+    fun opened(p: String) {
+        if (p == app || !wants("app_opened")) return
+        if (p in homes) { app = ""; return }
+        val a = Apps.byPackage(p) ?: return
+        app = p
+        happened("app_opened", a.label, p)
+    }
+
     @Synchronized
     private fun fire(hits: List<Rule>, now: Long) {
         if (hits.isEmpty()) return
@@ -143,7 +155,7 @@ object Triggers {
     private val inside = HashMap<Int, Boolean>()
 
     private val ears = setOf(
-        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
         AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_HEARING_AID
     )
 

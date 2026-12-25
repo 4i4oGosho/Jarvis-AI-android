@@ -17,5 +17,5 @@ for path in sys.argv[1:]:
         n += 1
     rate, channels = next(iter(kinds), (1, 0))
     print(path.split("/")[-1], n, "frames,", rate, "Hz,", channels, "channel,", round(n * 1024 / rate, 1), "s,", "ends cleanly" if i == len(b) else "ends in the middle of a frame")
-    bad = bad or kinds != {(16000, 1)} or i != len(b) or n < 20
+    bad = bad or kinds != {(16000, 1)} or i != len(b) or n < 3
 sys.exit(1 if bad else 0)

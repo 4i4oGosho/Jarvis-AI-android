@@ -246,7 +246,7 @@ private fun Title(t: String, modifier: Modifier) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { writing = false })
             )
             LaunchedEffect(Unit) { f.requestFocus() }
-        } else Text(v.ifEmpty { "Име на проекта" }, Modifier.fillMaxWidth().clickable(onClickLabel = "Напиши името") { writing = true }, style = style, color = if (v.isEmpty()) C.faint else C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else Text(v.ifEmpty { "Име на проекта" }, Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Напиши името") { writing = true }, style = style, color = if (v.isEmpty()) C.faint else C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -386,7 +386,7 @@ private fun Rolling(close: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Tools(speed: Int, mirror: Boolean, words: Int, close: () -> Unit, write: () -> Unit) = Column(
-    Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xF203060B)))).displayCutoutPadding().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 18.dp),
+    Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, .2f to Color(0xE603060B), .42f to Color(0xFC03060B), 1f to C.void)).displayCutoutPadding().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 18.dp),
     horizontalAlignment = Alignment.CenterHorizontally
 ) {
     val s = words * 60 / speed

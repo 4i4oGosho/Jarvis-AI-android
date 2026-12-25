@@ -168,6 +168,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var speaking = false
     @Volatile var silenced = false
 
+    private val am by lazy { ctx.getSystemService(AudioManager::class.java) }
     private var worker: Thread? = null
     private var wake: WakeWord? = null
     private val vad by lazy { Vad(ctx) }
@@ -249,7 +250,6 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
      * what they are playing themselves; it is switched on only for those moments, because in silence it costs clarity.
      */
     private inner class Echo(session: Int) {
-        private val am = ctx.getSystemService(AudioManager::class.java)
         private val fx = if (Prefs.sp.getBoolean("noEcho", false)) null else runCatching { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(session) else null }.getOrNull()
         private var on = false
         private var ticks = 0
@@ -361,13 +361,18 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
                 // Two frames in a row. In 18.7 hours of recordings he had never heard this halved the false calls and cost
                 // hardly any real ones; 6.4 hours of Bulgarian and Russian among them did not wake him once.
-                val hit = p >= need && p1 >= need * 0.7f
+                var hit = p >= need && p1 >= need * 0.7f
                 if (hit && cool == 0) {
-                    cool = 18
+                    val out = standsOut()
                     if (capture == null) lookRound(called = true)
-                    JLog.i("wake", "heard, score ${"%.2f".format(p)} after ${"%.2f".format(p1)}${room?.let { if (it.noisy) ", somebody is talking in the room (${it.db.toInt()} dB, he ${it.voice.toInt()})" else "" } ?: ""}")
-                    Bus.wakeHits.value++
-                    onWake(p)
+                    // a word on the television is as loud as the television has been all along; he is nearer than that
+                    if (p < SURE && out < NEARER && room?.noisy == true && !am.isMusicActive) hit = false
+                    if (hit) {
+                        cool = 18
+                        JLog.i("wake", "heard, score ${"%.2f".format(p)} after ${"%.2f".format(p1)}, ${out.toInt()} dB above the room${room?.let { if (it.noisy) ", somebody is talking (${it.db.toInt()} dB, he ${it.voice.toInt()})" else "" } ?: ""}")
+                        Bus.wakeHits.value++
+                        onWake(p)
+                    } else JLog.i("wake", "that was the television: ${"%.2f".format(p)}, ${"%.1f".format(out)} dB above the rest of it")
                 }
                 p1 = p
             }
@@ -378,7 +383,24 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         JLog.i("mic", "closed")
     }
 
+    /** The loudness of the last half minute, one number for every 80 ms. */
+    private val levels = FloatArray(HALF_MINUTE + NAME)
+    private var lp = 0
+    private var ln = 0
+
+    /** By how much the last second was louder than nearly everything in the half minute before it. */
+    private fun standsOut(): Float {
+        if (ln < NAME + 40) return 99f                                         // has only just begun to listen
+        val l = FloatArray(ln) { levels[(lp - ln + it + 2 * levels.size) % levels.size] }
+        val before = l.copyOf(ln - NAME)
+        before.sort()
+        return l.copyOfRange(ln - NAME, ln).max() - before[(before.size - 1) * 95 / 100]
+    }
+
     private fun remember(f: ShortArray) {
+        levels[lp] = db(f)
+        lp = (lp + 1) % levels.size
+        if (ln < levels.size) ln++
         synchronized(history) {
             for (v in f) {
                 history[hp] = v
@@ -456,6 +478,10 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         @Volatile var noisy = false
             private set
         const val SILENCE = -90f
+        private const val HALF_MINUTE = 375
+        private const val NAME = 18                // frames in which his "Джарвис" lies when it is recognised
+        private const val NEARER = 4f
+        private const val SURE = .93f
         private const val PAUSE_MS = 400
 
         fun db(f: ShortArray): Float {

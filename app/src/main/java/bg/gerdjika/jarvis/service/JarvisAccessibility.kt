@@ -12,7 +12,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Words
-import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Triggers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -35,7 +34,7 @@ class JarvisAccessibility : AccessibilityService() {
         if (e?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val p = e.packageName?.toString() ?: return
             if (p != packageName && p != "com.android.systemui") {
-                if (p != front && Triggers.wants("app_opened")) Triggers.happened("app_opened", Apps.byPackage(p)?.label.orEmpty(), p)
+                Triggers.opened(p)
                 front = p
                 bg.gerdjika.jarvis.tools.Modes.appeared(p, this)
             }

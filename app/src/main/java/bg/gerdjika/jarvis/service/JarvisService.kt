@@ -722,7 +722,7 @@ class JarvisService : Service() {
             if (aloud) {
                 getSystemService(NotificationManager::class.java).notify(7001, NotificationCompat.Builder(this@JarvisService, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle("Напомняне").setContentText(command)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(command)).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build())
-                sayReminder(command)
+                sayReminder(command, times = 1)
             } else begin { me ->
                 Voice.hushed = quiet()
                 try { typed(me, command) } finally { Voice.hushed = false }
@@ -730,14 +730,14 @@ class JarvisService : Service() {
         }
     }
 
-    private fun sayReminder(text: String) {
+    private fun sayReminder(text: String, times: Int = 2) {
         begin { me ->
             Bus.phase.value = Phase.SPEAKING
             Bus.say(false, "Напомняне: $text")
             if (quiet()) delay(8000)                         // the notification has already vibrated
-            else repeat(2) {
+            else repeat(times) {
                 if (round == me) {
-                    Voice.say(if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, a reminder. $text")
+                    Voice.say(if (times == 1) text else if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, a reminder. $text")
                     delay(1200)
                 }
             }
