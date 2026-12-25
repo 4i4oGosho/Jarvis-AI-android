@@ -23,6 +23,8 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.service.JarvisAccessibility
+import bg.gerdjika.jarvis.service.JarvisNotifications
 import bg.gerdjika.jarvis.service.JarvisService
 import org.json.JSONArray
 import org.json.JSONObject
@@ -236,7 +238,7 @@ object Triggers {
     private fun minutes(s: String): Int = Regex("(\\d{1,2})[:.h ]?(\\d{2})?").find(s)?.let { (it.groupValues[1].toInt() % 24) * 60 + (it.groupValues[2].toIntOrNull() ?: 0) } ?: -1
     private fun clock(m: Int) = "%02d:%02d".format(m / 60, m % 60)
 
-    private val bg = mapOf(
+    private val shown = mapOf(
         "charger_on" to "Зарядното е включено", "charger_off" to "Зарядното е извадено", "battery_below" to "Батерия под", "headphones_on" to "Свързват се слушалки", "headphones_off" to "Махат се слушалки",
         "wifi_on" to "Свързва се с Wi-Fi", "wifi_off" to "Губи се Wi-Fi", "message" to "Съобщение от", "app_opened" to "Отваря се", "unlocked" to "Телефонът се отключва", "arrive" to "Стигате до", "leave" to "Тръгвате от"
     )
@@ -246,7 +248,7 @@ object Triggers {
 
     private fun show(l: List<Rule>, title: String) {
         Bus.card.value = Card.Rows(title, l.takeLast(5).map { r ->
-            Card.Row("", "${bg[r.on]} ${r.what}${if (r.on == "battery_below") "%" else ""}".trim() + if (r.from >= 0 && r.to >= 0) ", ${clock(r.from)}–${clock(r.to)}" else "", (if (r.aloud) "Казвам: " else "") + r.command)
+            Card.Row("", "${shown[r.on]} ${r.what}${if (r.on == "battery_below") "%" else ""}".trim() + if (r.from >= 0 && r.to >= 0) ", ${clock(r.from)}–${clock(r.to)}" else "", (if (r.aloud) "Казвам: " else "") + r.command)
         })
     }
 
@@ -260,8 +262,8 @@ object Triggers {
         var near = 170
         when (on) {
             "battery_below" -> w = (w.filter { it.isDigit() }.toIntOrNull()?.coerceIn(2, 99) ?: 20).toString()
-            "message" -> if (bg.gerdjika.jarvis.service.JarvisNotifications.self == null) return fail("Jarvis cannot see messages, because access to notifications is off. He can turn it on in the setup screen of Jarvis.")
-            "app_opened" -> if (w.isEmpty()) return fail("Which app?") else if (bg.gerdjika.jarvis.service.JarvisAccessibility.self == null) return fail("Jarvis cannot see which app is open, because screen control is off. He can turn it on in the setup screen of Jarvis.")
+            "message" -> if (JarvisNotifications.self == null) return fail("Jarvis cannot see messages, because access to notifications is off. He can turn it on in the setup screen of Jarvis.")
+            "app_opened" -> if (w.isEmpty()) return fail("Which app?") else if (JarvisAccessibility.self == null) return fail("Jarvis cannot see which app is open, because screen control is off. He can turn it on in the setup screen of Jarvis.")
             "wifi_on", "wifi_off" -> if (w.lowercase() in setOf("this", "here", "тази", "тази мрежа") || Places.isHome(w)) {
                 w = network().ifEmpty { return fail("The name of this network cannot be read. Location permission has to be allowed and location switched on; or ask him for the name of the network.") }
             }
@@ -285,7 +287,7 @@ object Triggers {
 
     fun delete(which: String): Out {
         val l = all()
-        val hit = if (which == "all") l else Words.best(which, l, .45) { listOf(it.command, "${bg[it.on]} ${it.what}", "${it.on.replace('_', ' ')} ${it.what}") }.map { it.first }.take(1)
+        val hit = if (which == "all") l else Words.best(which, l, .45) { listOf(it.command, "${shown[it.on]} ${it.what}", "${it.on.replace('_', ' ')} ${it.what}") }.map { it.first }.take(1)
         if (hit.isEmpty()) return fail(if (l.isEmpty()) "There are no rules." else "No such rule. There are:\n" + lines().joinToString("\n"))
         synchronized(this) { save(all().filter { r -> hit.none { it.id == r.id } }) }
         main.post { JarvisService.live?.let { arm(it) } }
