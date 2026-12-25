@@ -56,7 +56,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           cp signing/release.p12 app/release.p12
           export KS_PASS="$(cat signing/pass)"
-          gradle testFullReleaseUnitTest assembleFullRelease assembleLiteRelease assembleFullQa --no-daemon --console=plain 2>&1 | tee build.log | grep -vE '^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$'
+          gradle testFullReleaseUnitTest assembleFullRelease assembleLiteRelease assembleFullQa assembleLiteQa --no-daemon --console=plain 2>&1 | tee build.log | grep -vE '^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$'
           exit ${PIPESTATUS[0]}
       - name: Collect
         run: |
@@ -64,6 +64,7 @@ jobs:
           cp app/build/outputs/apk/full/release/*.apk out/Jarvis.apk
           cp app/build/outputs/apk/lite/release/*.apk out/Jarvis-Lite.apk
           cp app/build/outputs/apk/full/qa/*.apk out/qa.apk
+          cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk
           ls -la out
           B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
           $B/apksigner verify --print-certs out/Jarvis.apk | head -3
@@ -79,7 +80,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, ear, life]}
+      matrix: {part: [looks, hands, ear, life, lite]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -126,7 +127,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 4
+          test "$(ls qa-out/*_results.txt | wc -l)" = 5
           ! grep -H FAIL qa-out/*_results.txt
 
   release:

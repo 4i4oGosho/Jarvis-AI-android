@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite
 set -u
 PART=$1
 . ci/qa/lib.sh
@@ -141,6 +141,22 @@ life() {
   logs | grep -E 'boot:|assist:|mic:|service:' | tail -8
   logs | grep -q "mic: open"; check "listens again by itself after a restart" $?
   $A shell dumpsys activity services $P | grep -E 'isForeground|foregroundServiceType' | head -4
+}
+
+lite() { # the version for phones that refuse the full one
+  open_app; sleep 5; shot setup
+  $A shell appops set $P SYSTEM_ALERT_WINDOW allow; $A shell dumpsys deviceidle whitelist +$P >/dev/null
+  $A shell cmd role add-role-holder android.app.role.ASSISTANT $P 0
+  waitlog "ready as the default assistant" 10; check "becomes the default assistant" $?
+  ready calm
+  begin "without hands"
+  clear; qa text "Какво можеш?"; waitlog "ms of speech" 20; check "speaks the answer" $?; sleep 8
+  clear; qa text "Покажи ми екрана"; waitlog "tool: read_screen FAILED: This is the Lite" 20; check "says plainly what it cannot do" $?; sleep 8
+  clear; qa text "Напомни ми след минута да пия вода"; waitlog "tool: set_reminder ok" 20; check "sets a reminder" $?; sleep 6
+  $A shell input keyevent 3; sleep 2
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
+  waitlog "talk: listening" 8; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
+  sleep 4; shot opened_settings
 }
 
 $PART

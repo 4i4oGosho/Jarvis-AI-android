@@ -36,7 +36,7 @@ phone() {
   $A root >/dev/null 2>&1; sleep 2; $A wait-for-device
   $A logcat -G 16M
   record
-  $A install -r -g out/qa.apk >/dev/null; check "installs" $?
+  $A install -r -g out/$([ $PART = lite ] && echo qa-lite || echo qa).apk >/dev/null; check "installs" $?
 }
 
 rights() { # what the owner gives by hand
@@ -72,7 +72,7 @@ ready() { # everything given, first setup over, a key, the voice loaded
   qa seed http://10.0.2.2:8085; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
   sleep 1; clips; clear; restart; open_app
   waitlog "loaded in" 60; check "offline British voice loads" $?
-  waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }
+  [ $PART = lite ] || waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }
   sleep 5
 }
 
