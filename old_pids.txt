@@ -1,0 +1,2 @@
+before 6884, after 7244
+      topResumedActivity=ActivityRecord{50628d9 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}

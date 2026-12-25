@@ -1,0 +1,6 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  the row is there
+FAIL  he did not close himself
+FAIL  no crash in the whole part (1)
+PASS  never froze

@@ -1,0 +1,212 @@
+12-25 19:24:29.188  1051  1051 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 19:24:43.968   544   659 I WindowManager: ANR in ActivityRecord{50628d9 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-25 19:24:49.563  3614  3614 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 19:24:49.577  3614  3614 I AndroidRuntime: Using default boot image
+12-25 19:24:49.577  3614  3614 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:24:49.824  3614  3614 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-25 19:24:49.874  3614  3614 D AndroidRuntime: Shutting down VM
+12-25 19:24:53.279   544  3342 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-25 19:26:10.989  6271  6271 I Jarvis  : app: start 1.0.1 sdk 34 Google sdk_gphone64_x86_64
+12-25 19:26:14.244  6271  6340 I Jarvis  : mic: open
+12-25 19:26:16.740  6271  6271 I Jarvis  : qa: seed phase=IDLE hits=0
+12-25 19:26:16.876  6271  6271 I Jarvis  : qa: place phase=IDLE hits=0
+12-25 19:26:17.092  6271  6271 I Jarvis  : qa: key phase=IDLE hits=0
+12-25 19:26:17.143  6271  6271 I Jarvis  : qa: calm phase=IDLE hits=0
+12-25 19:26:17.670  6271  6316 I Jarvis  : voice: local loaded in 6218 ms, 8 speakers, 22050 Hz, 2 threads
+12-25 19:26:17.783  6271  6316 I Jarvis  : voice: 9 letters, 882 ms of speech in 104 ms and 9 ms of polish
+12-25 19:26:17.988  6271  6316 I Jarvis  : voice: 21 letters, 1096 ms of speech in 198 ms and 4 ms of polish
+12-25 19:26:18.095  6271  6316 I Jarvis  : voice: 4 letters, 592 ms of speech in 106 ms and 1 ms of polish
+12-25 19:26:18.353  6271  6316 I Jarvis  : voice: 16 letters, 963 ms of speech in 251 ms and 7 ms of polish
+12-25 19:26:18.874  6271  6316 I Jarvis  : voice: 16 letters, 965 ms of speech in 513 ms and 7 ms of polish
+12-25 19:26:20.461  6479  6479 I Jarvis  : app: start 1.0.1 sdk 34 Google sdk_gphone64_x86_64
+12-25 19:26:20.632  6479  6505 I Jarvis  : gemini: key ok, 5 models, chain [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.8-flash] live gemini-3.8-live
+12-25 19:26:20.658  6479  6509 I Jarvis  : mic: open
+12-25 19:26:23.111  6479  6518 I Jarvis  : voice: local loaded in 2357 ms, 8 speakers, 22050 Hz, 2 threads
+12-25 19:26:23.267  6479  6518 I Jarvis  : voice: 9 letters, 940 ms of speech in 146 ms and 10 ms of polish
+12-25 19:26:23.456  6479  6518 I Jarvis  : voice: 21 letters, 1242 ms of speech in 183 ms and 5 ms of polish
+12-25 19:26:23.545  6479  6518 I Jarvis  : voice: 4 letters, 568 ms of speech in 88 ms and 1 ms of polish
+12-25 19:26:23.699  6479  6518 I Jarvis  : voice: 16 letters, 1033 ms of speech in 151 ms and 2 ms of polish
+12-25 19:26:23.871  6479  6518 I Jarvis  : voice: 16 letters, 988 ms of speech in 169 ms and 2 ms of polish
+12-25 19:26:24.093  6479  6518 I Jarvis  : voice: 16 letters, 1151 ms of speech in 218 ms and 3 ms of polish
+12-25 19:26:24.246  6479  6518 I Jarvis  : voice: 10 letters, 801 ms of speech in 150 ms and 2 ms of polish
+12-25 19:26:24.475  6479  6518 I Jarvis  : voice: 17 letters, 1192 ms of speech in 226 ms and 3 ms of polish
+12-25 19:26:24.674  6479  6518 I Jarvis  : voice: 15 letters, 918 ms of speech in 195 ms and 3 ms of polish
+12-25 19:26:24.895  6479  6518 I Jarvis  : voice: 15 letters, 981 ms of speech in 219 ms and 2 ms of polish
+12-25 19:26:25.248  6479  6518 I Jarvis  : voice: 36 letters, 1982 ms of speech in 347 ms and 5 ms of polish
+12-25 19:26:25.442  6479  6518 I Jarvis  : voice: 18 letters, 1127 ms of speech in 190 ms and 3 ms of polish
+12-25 19:26:25.647  6479  6518 I Jarvis  : voice: 18 letters, 956 ms of speech in 196 ms and 9 ms of polish
+12-25 19:26:25.796  6479  6518 I Jarvis  : voice: 11 letters, 837 ms of speech in 143 ms and 3 ms of polish
+12-25 19:26:25.974  6479  6518 I Jarvis  : voice: 21 letters, 1158 ms of speech in 173 ms and 3 ms of polish
+12-25 19:27:09.016  6479  6479 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-25 19:27:18.476  6479  6479 I Jarvis  : hands: connected
+12-25 19:27:25.328  6884  6884 I Jarvis  : app: start 1.0.1 sdk 34 Google sdk_gphone64_x86_64
+12-25 19:27:25.373  6884  6884 I Jarvis  : hands: connected
+12-25 19:27:25.519  6884  6910 I Jarvis  : mic: open
+12-25 19:27:28.487  6884  6917 I Jarvis  : voice: local loaded in 2868 ms, 8 speakers, 22050 Hz, 2 threads
+12-25 19:27:28.594  6884  6917 I Jarvis  : voice: 9 letters, 801 ms of speech in 99 ms and 7 ms of polish
+12-25 19:27:28.711  6884  6917 I Jarvis  : voice: 21 letters, 1069 ms of speech in 113 ms and 3 ms of polish
+12-25 19:27:28.766  6884  6917 I Jarvis  : voice: 4 letters, 580 ms of speech in 54 ms and 1 ms of polish
+12-25 19:27:28.858  6884  6917 I Jarvis  : voice: 16 letters, 1033 ms of speech in 88 ms and 3 ms of polish
+12-25 19:27:28.987  6884  6917 I Jarvis  : voice: 16 letters, 1028 ms of speech in 127 ms and 2 ms of polish
+12-25 19:27:29.133  6884  6917 I Jarvis  : voice: 16 letters, 1029 ms of speech in 142 ms and 3 ms of polish
+12-25 19:27:29.977  6884  6917 I Jarvis  : voice: 10 letters, 797 ms of speech in 809 ms and 33 ms of polish
+12-25 19:27:30.562  6884  6917 I Jarvis  : voice: 17 letters, 1053 ms of speech in 574 ms and 10 ms of polish
+12-25 19:27:30.799  6884  6917 I Jarvis  : voice: 15 letters, 1008 ms of speech in 212 ms and 21 ms of polish
+12-25 19:27:31.032  6884  6917 I Jarvis  : voice: 15 letters, 914 ms of speech in 226 ms and 3 ms of polish
+12-25 19:27:32.172  6884  6917 I Jarvis  : voice: 36 letters, 1947 ms of speech in 1117 ms and 21 ms of polish
+12-25 19:27:32.396  6884  6917 I Jarvis  : voice: 18 letters, 1096 ms of speech in 213 ms and 7 ms of polish
+12-25 19:27:32.599  6884  6917 I Jarvis  : voice: 18 letters, 983 ms of speech in 189 ms and 10 ms of polish
+12-25 19:27:32.790  6884  6917 I Jarvis  : voice: 11 letters, 777 ms of speech in 162 ms and 27 ms of polish
+12-25 19:27:33.085  6884  6917 I Jarvis  : voice: 21 letters, 1183 ms of speech in 259 ms and 28 ms of polish
+12-25 19:29:06.499  6884  6884 E Jarvis  : 12-25 19:29:06.499 CRASH [main] java.lang.StringIndexOutOfBoundsException: length=46; index=47
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at java.lang.String.substring(String.java:2479)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at bg.gerdjika.jarvis.ui.SettingsPageKt.shareLog(Unknown Source:122)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at bg.gerdjika.jarvis.ui.SettingsPageKt.access$shareLog(Unknown Source:0)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at bg.gerdjika.jarvis.ui.SettingsPageKt$SettingsPage$1$1$2$1$10.invoke$lambda$7$lambda$6(Unknown Source:0)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at bg.gerdjika.jarvis.ui.SettingsPageKt$SettingsPage$1$1$2$1$10.$r8$lambda$r2R7jYsaCJ9dnVLf54vyD_D3pNY(Unknown Source:0)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at bg.gerdjika.jarvis.ui.SetupKt$$ExternalSyntheticLambda3.invoke(Unknown Source:17)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.collection.ObjectList$toString$1.invoke(Unknown Source:998)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.foundation.gestures.TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend(Unknown Source:130)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(Unknown Source:7)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at kotlinx.coroutines.JobKt.resume(Unknown Source:80)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at kotlinx.coroutines.CancellableContinuationImpl.dispatchResume(Unknown Source:100)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core(Unknown Source:32)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at kotlinx.coroutines.CancellableContinuationImpl.resumeWith(Unknown Source:16)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent(Unknown Source:50)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY(Unknown Source:31)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.foundation.ClickableNode.onPointerEvent-H0pRuoY(Unknown Source:110)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(Unknown Source:156)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(Unknown Source:135)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(Unknown Source:135)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.node.UiApplier.dispatchChanges(Unknown Source:35)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at okhttp3.internal.connection.Exchange.process-BIzXfog(Unknown Source:140)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.platform.AndroidComposeView.sendMotionEvent-8iAsVTc(Unknown Source:80)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.platform.AndroidComposeView.handleMotionEvent-8iAsVTc(Unknown Source:380)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at androidx.compose.ui.platform.AndroidComposeView.dispatchTouchEvent(Unknown Source:75)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:490)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1904)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.app.Activity.dispatchTouchEvent(Activity.java:4377)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:448)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.View.dispatchPointerEvent(View.java:15919)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7021)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6815)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6229)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6417)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6474)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-25 19:29:06.499  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:9211)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:9162)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:9131)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:9337)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:267)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.os.MessageQueue.nativePollOnce(Native Method)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.os.MessageQueue.next(MessageQueue.java:335)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.os.Looper.loopOnce(Looper.java:162)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.os.Looper.loop(Looper.java:294)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at java.lang.reflect.Method.invoke(Native Method)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-25 19:29:06.505  6884  6884 E Jarvis  : 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [androidx.compose.ui.platform.MotionDurationScaleImpl@950c385, androidx.compose.runtime.BroadcastFrameClock@d3f5da, StandaloneCoroutine{Cancelling}@fc44a0b, AndroidUiDispatcher@4a510e8]
+12-25 19:29:06.505  6884  6884 E Jarvis  : 
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: FATAL EXCEPTION: main
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: Process: bg.gerdjika.jarvis, PID: 6884
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: java.lang.StringIndexOutOfBoundsException: length=46; index=47
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at java.lang.String.substring(String.java:2479)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at bg.gerdjika.jarvis.ui.SettingsPageKt.shareLog(Unknown Source:122)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at bg.gerdjika.jarvis.ui.SettingsPageKt.access$shareLog(Unknown Source:0)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at bg.gerdjika.jarvis.ui.SettingsPageKt$SettingsPage$1$1$2$1$10.invoke$lambda$7$lambda$6(Unknown Source:0)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at bg.gerdjika.jarvis.ui.SettingsPageKt$SettingsPage$1$1$2$1$10.$r8$lambda$r2R7jYsaCJ9dnVLf54vyD_D3pNY(Unknown Source:0)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at bg.gerdjika.jarvis.ui.SetupKt$$ExternalSyntheticLambda3.invoke(Unknown Source:17)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.collection.ObjectList$toString$1.invoke(Unknown Source:998)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.foundation.gestures.TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend(Unknown Source:130)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(Unknown Source:7)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at kotlinx.coroutines.JobKt.resume(Unknown Source:80)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at kotlinx.coroutines.CancellableContinuationImpl.dispatchResume(Unknown Source:100)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core(Unknown Source:32)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at kotlinx.coroutines.CancellableContinuationImpl.resumeWith(Unknown Source:16)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent(Unknown Source:50)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY(Unknown Source:31)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.foundation.ClickableNode.onPointerEvent-H0pRuoY(Unknown Source:110)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(Unknown Source:156)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(Unknown Source:135)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.input.pointer.Node.dispatchMainEventPass(Unknown Source:135)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.node.UiApplier.dispatchChanges(Unknown Source:35)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at okhttp3.internal.connection.Exchange.process-BIzXfog(Unknown Source:140)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.platform.AndroidComposeView.sendMotionEvent-8iAsVTc(Unknown Source:80)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.platform.AndroidComposeView.handleMotionEvent-8iAsVTc(Unknown Source:380)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at androidx.compose.ui.platform.AndroidComposeView.dispatchTouchEvent(Unknown Source:75)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTransformedTouchEvent(ViewGroup.java:3120)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewGroup.dispatchTouchEvent(ViewGroup.java:2801)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at com.android.internal.policy.DecorView.superDispatchTouchEvent(DecorView.java:490)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at com.android.internal.policy.PhoneWindow.superDispatchTouchEvent(PhoneWindow.java:1904)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.app.Activity.dispatchTouchEvent(Activity.java:4377)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at com.android.internal.policy.DecorView.dispatchTouchEvent(DecorView.java:448)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.View.dispatchPointerEvent(View.java:15919)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$ViewPostImeInputStage.processPointerEvent(ViewRootImpl.java:7021)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6815)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6229)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6417)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6474)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-25 19:29:06.506  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl.deliverInputEvent(ViewRootImpl.java:9211)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl.doProcessInputEvents(ViewRootImpl.java:9162)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl.enqueueInputEvent(ViewRootImpl.java:9131)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.ViewRootImpl$WindowInputEventReceiver.onInputEvent(ViewRootImpl.java:9337)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.view.InputEventReceiver.dispatchInputEvent(InputEventReceiver.java:267)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.os.MessageQueue.nativePollOnce(Native Method)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.os.MessageQueue.next(MessageQueue.java:335)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:162)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-25 19:29:06.507  6884  6884 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [androidx.compose.ui.platform.MotionDurationScaleImpl@950c385, androidx.compose.runtime.BroadcastFrameClock@d3f5da, StandaloneCoroutine{Cancelling}@fc44a0b, AndroidUiDispatcher@4a510e8]
+12-25 19:29:07.873  7244  7244 I Jarvis  : app: start 1.0.1 sdk 34 Google sdk_gphone64_x86_64
+12-25 19:29:07.939  7244  7244 I Jarvis  : hands: connected
+12-25 19:29:08.123  7244  7271 I Jarvis  : mic: open
+12-25 19:29:10.297  7244  7274 I Jarvis  : voice: local loaded in 2149 ms, 8 speakers, 22050 Hz, 2 threads
+12-25 19:29:10.388  7244  7274 I Jarvis  : voice: 9 letters, 824 ms of speech in 85 ms and 6 ms of polish
+12-25 19:29:10.516  7244  7274 I Jarvis  : voice: 21 letters, 1121 ms of speech in 121 ms and 5 ms of polish
+12-25 19:29:10.574  7244  7274 I Jarvis  : voice: 4 letters, 568 ms of speech in 54 ms and 2 ms of polish
+12-25 19:29:10.687  7244  7274 I Jarvis  : voice: 16 letters, 954 ms of speech in 109 ms and 2 ms of polish
+12-25 19:29:10.820  7244  7274 I Jarvis  : voice: 16 letters, 972 ms of speech in 130 ms and 2 ms of polish
+12-25 19:29:10.956  7244  7274 I Jarvis  : voice: 16 letters, 1008 ms of speech in 131 ms and 3 ms of polish
+12-25 19:29:11.067  7244  7274 I Jarvis  : voice: 10 letters, 779 ms of speech in 108 ms and 2 ms of polish
+12-25 19:29:11.199  7244  7274 I Jarvis  : voice: 17 letters, 942 ms of speech in 128 ms and 2 ms of polish
+12-25 19:29:11.336  7244  7274 I Jarvis  : voice: 15 letters, 1004 ms of speech in 134 ms and 2 ms of polish
+12-25 19:29:11.469  7244  7274 I Jarvis  : voice: 15 letters, 999 ms of speech in 128 ms and 3 ms of polish
+12-25 19:29:11.695  7244  7274 I Jarvis  : voice: 36 letters, 2046 ms of speech in 221 ms and 4 ms of polish
+12-25 19:29:11.909  7244  7274 I Jarvis  : voice: 18 letters, 1141 ms of speech in 211 ms and 2 ms of polish
+12-25 19:29:12.098  7244  7274 I Jarvis  : voice: 18 letters, 965 ms of speech in 184 ms and 3 ms of polish
+12-25 19:29:12.259  7244  7274 I Jarvis  : voice: 11 letters, 847 ms of speech in 158 ms and 2 ms of polish
+12-25 19:29:12.457  7244  7274 I Jarvis  : voice: 21 letters, 1163 ms of speech in 189 ms and 7 ms of polish
