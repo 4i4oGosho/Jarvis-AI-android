@@ -236,6 +236,20 @@ skills() {
   clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads the message and asks" $?; shot message; qa stop; sleep 1
   clear; qa text "Отговори на Димитър"; waitlog "guard: waiting" 15; waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "answer received: Идвам след десет минути" 25; check "the answer reaches the friend" $?; sleep 2; quiet_now
 
+  begin "the television"
+  pip install -q androidtvremote2 pyOpenSSL 2>/dev/null || pip install -q --break-system-packages androidtvremote2 pyOpenSSL
+  ( cd $OUT && exec python3 ../ci/qa/tv.py > skills_tv.txt 2>&1 < /dev/null ) & TV=$!
+  waittv() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do grep -qF -- "$1" $OUT/skills_tv.txt && return 0; sleep 0.4; done; return 1; }
+  waittv "TV ready" 20; check "the test television is up" $?
+  $A shell input keyevent 3; qa tv 10.0.2.2; clear; qa text "Пусни Back in Black на телевизора"; waittv "CODE" 40; check "finds the television and asks to be let in" $?
+  sleep 4; shot tv_code; $A shell input text AAAAAA; sleep 3; shot tv_wrong; ! grep -q "PAIRED" $OUT/skills_tv.txt; check "a wrong code is noticed" $?
+  $A shell input text "$(cat $OUT/tv_code.txt)"; waittv "PAIRED" 15; check "the code from the screen is accepted" $?; sleep 6; shot tv_remote; quiet_now
+  clear; qa text "Пусни Back in Black на телевизора"; waittv "LINK https://www.youtube.com/watch?v=" 40; check "plays a video on the television" $?; sleep 1.5; shot tv_playing; quiet_now
+  clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
+  clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/skills_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
+  clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
+  ! grep "PROBLEM" $OUT/skills_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
+
   begin "good morning"
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
   $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide

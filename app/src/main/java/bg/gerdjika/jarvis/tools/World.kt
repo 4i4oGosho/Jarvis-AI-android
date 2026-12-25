@@ -355,13 +355,13 @@ val worldTools = listOf(
         if (Apps.view(u)) { if (a.b("more")) arrive("Opened.") else ok("Opened.", "Here you are, sir.") } else fail("The page did not open.")
     },
     Tool(
-        "search_in_app", "Open the search results for something inside an app.",
-        schema(str("app", "Where", true, listOf("google", "images", "youtube", "maps", "play_store", "spotify", "tiktok", "instagram", "amazon", "olx", "emag")), str("query", "What", true), MORE)
+        "search_in_app", "Open the search results for something inside an app, for him to look through. Never for playing: play_music and tv play.",
+        schema(str("app", "Where", true, listOf("google", "images", "youtube", "maps", "play_store", "tiktok", "instagram", "amazon", "olx", "emag")), str("query", "What", true), MORE)
     ) { a ->
         val q = Uri.encode(a.s("query"))
         val u = when (a.s("app")) {
             "images" -> "https://www.google.com/search?tbm=isch&q=$q"; "youtube" -> "https://www.youtube.com/results?search_query=$q"; "maps" -> "geo:0,0?q=$q"
-            "play_store" -> "market://search?q=$q"; "spotify" -> "spotify:search:$q"; "tiktok" -> "https://www.tiktok.com/search?q=$q"
+            "play_store" -> "market://search?q=$q"; "tiktok" -> "https://www.tiktok.com/search?q=$q"
             "instagram" -> "https://www.instagram.com/explore/search/keyword/?q=$q"; "amazon" -> "https://www.amazon.de/s?k=$q"; "olx" -> "https://www.olx.bg/ads/q-$q/"
             "emag" -> "https://www.emag.bg/search/$q"; else -> "https://www.google.com/search?q=$q"
         }

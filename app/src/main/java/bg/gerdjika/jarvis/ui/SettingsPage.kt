@@ -56,6 +56,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
+import bg.gerdjika.jarvis.tools.Tv
 import bg.gerdjika.jarvis.voice.Premium
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.launch
@@ -123,6 +124,9 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Choice("Навигация", listOf("waze" to "Waze", "maps" to "Google Maps"), Prefs.navApp) { Prefs.navApp = it; changed() }
                         Choice("Музика", listOf("auto" to "Каквото има", "spotify" to "Spotify", "ytmusic" to "YT Music", "youtube" to "YouTube"), Prefs.musicApp) { Prefs.musicApp = it; changed() }
                     }
+
+                    Heading("Телевизор")
+                    Panel { Tap(if (Tv.paired) Prefs.tvName.ifEmpty { "Свързан" } else "Свържи телевизора", if (Tv.paired) "Свързан. Тук е и дистанционното му." else "Android TV или Google TV в същата Wi-Fi мрежа. Джарвис ще пуска клипове и ще го управлява.") { go(Page.TV) } }
 
                     Heading("Памет")
                     Panel {

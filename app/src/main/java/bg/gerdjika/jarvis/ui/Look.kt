@@ -155,7 +155,7 @@ fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK }
+enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE }
 
 /** Icons drawn as strokes, so they match the hairlines of the hologram. */
 @Composable
@@ -207,6 +207,15 @@ fun Icon(i: Ico, modifier: Modifier = Modifier, size: Dp = 22.dp, color: Color =
                 drawPath(p, color, style = st)
                 line(19f, 3.5f, 19f, 7f); line(17.25f, 5.25f, 20.75f, 5.25f)
             }
+            Ico.TV -> { drawRoundRect(color, o(3f, 5f), androidx.compose.ui.geometry.Size(18 * u, 12 * u), androidx.compose.ui.geometry.CornerRadius(2.2f * u), style = st); line(8.5f, 20.5f, 15.5f, 20.5f) }
+            Ico.POWER -> { drawArc(color, -58f, 296f, false, o(4.5f, 5.5f), androidx.compose.ui.geometry.Size(15 * u, 15 * u), style = st); line(12f, 3f, 12f, 11.5f) }
+            Ico.HOUSE -> { line(3.5f, 11.5f, 12f, 4f, 20.5f, 11.5f); line(6f, 9.8f, 6f, 20f, 18f, 20f, 18f, 9.8f) }
+            Ico.PLUS -> { line(12f, 5f, 12f, 19f); line(5f, 12f, 19f, 12f) }
+            Ico.MINUS -> line(5f, 12f, 19f, 12f)
+            Ico.UP -> line(5f, 15f, 12f, 8f, 19f, 15f)
+            Ico.DOWN -> line(5f, 9f, 12f, 16f, 19f, 9f)
+            Ico.RETURN -> { line(8.5f, 4.5f, 4f, 9f, 8.5f, 13.5f); val p = Path(); p.moveTo(4 * u, 9 * u); p.lineTo(14.5f * u, 9 * u); p.cubicTo(21.5f * u, 9 * u, 21.5f * u, 19 * u, 14.5f * u, 19 * u); p.lineTo(9 * u, 19 * u); drawPath(p, color, style = st) }
+            Ico.MUTE -> { line(4f, 9.5f, 7.5f, 9.5f, 12f, 5.5f, 12f, 18.5f, 7.5f, 14.5f, 4f, 14.5f, 4f, 9.5f); line(15.5f, 9.5f, 20.5f, 14.5f); line(20.5f, 9.5f, 15.5f, 14.5f) }
             Ico.LINK -> { line(13f, 5f, 19f, 5f, 19f, 11f); line(19f, 5f, 11f, 13f); line(16f, 14f, 16f, 19f, 5f, 19f, 5f, 8f, 10f, 8f) }
         }
     }

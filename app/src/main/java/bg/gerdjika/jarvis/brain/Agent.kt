@@ -15,6 +15,7 @@ import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.tools.Toolbox
+import bg.gerdjika.jarvis.tools.Tv
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CoroutineScope
 import org.json.JSONArray
@@ -202,6 +203,7 @@ class Agent {
     private fun slow(c: JSONObject) = when (c.optString("name")) {
         "web_search", "news", "daily_briefing", "look_with_camera", "look_at_screen", "places", "photos", "convert_currency", "golden_hour" -> true
         "weather" -> c.optJSONObject("args")?.optBoolean("plain") != true
+        "tv" -> c.optJSONObject("args")?.optString("action") in setOf("play", "on")
         else -> false
     }
 
@@ -284,6 +286,7 @@ class Agent {
             "golden_hour" -> "Смятам светлината"
             "photos" -> "Гледам снимките"
             "recorder" -> "Отварям записките"
+            "tv" -> "Говоря с телевизора"
             else -> "Изпълнявам"
         }
 
@@ -340,6 +343,7 @@ class Agent {
             sb.append("- Battery $bat percent${if (chg) ", charging" else ""}. Phone ${if (Apps.locked()) "locked" else "unlocked"}.")
             val front = JarvisAccessibility.self?.app().orEmpty()
             if (front.isNotEmpty()) sb.append(" In front: ${Apps.byPackage(front)?.label ?: front}.")
+            if (Tv.paired) sb.append("\n- His television ${Prefs.tvName.ifEmpty { "" }} obeys the tool tv. Without \"on the television\" he means the phone.")
             sb.append("\n- Music ${Prefs.musicApp}, navigation ${Prefs.navApp}.${if (Prefs.homeTown.isNotEmpty()) " He lives in ${Prefs.homeTown}." else ""}\n")
             sb.append("- Protocols: ${Store.protocols().joinToString { if (it.local.isEmpty()) it.name else "${it.name} (${it.local})" }}.")
             val lists = if (shut) emptySet<String>() else Store.lists().keys

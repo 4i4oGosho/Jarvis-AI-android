@@ -146,7 +146,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES }
+enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV }
 
 @Composable
 fun Root(resumes: Int, start: String?, opened: String? = null) {
@@ -173,6 +173,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
                 Page.TEACH -> Teach { page = Page.SETTINGS }
                 Page.GUIDE -> Guide { page = Page.HOME }
                 Page.NOTES -> Notes(opened) { page = Page.HOME }
+                Page.TV -> Television { page = Page.HOME }
             }
         }
     }

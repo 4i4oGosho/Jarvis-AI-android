@@ -6,6 +6,7 @@ import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Out
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Toolbox
+import bg.gerdjika.jarvis.tools.Tv
 import org.json.JSONObject
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -58,6 +59,7 @@ object LocalBrain {
             rx("батери|battery|заряд").containsMatchIn(l) && !rx("пест|saver").containsMatchIn(l) -> PhoneTools.battery().let { Answer("The battery is at ${it.first} percent${if (it.second) " and charging" else ""}, sir.") }
             rx("фенер|фенерче|прожектор|flashlight|torch|светни|светлина").containsMatchIn(l) -> tool("flashlight", args("on" to on))
             rx("къде си|намери телефон|where are you|find my phone").containsMatchIn(l) -> tool("find_phone")
+            rx("телевизор|\\btv\\b").containsMatchIn(l) && Tv.paired && television(l) != null -> tool("tv", television(l)!!)
             rx("(усили|увеличи|по-силно|louder|volume up|turn it up)").containsMatchIn(l) && !rx("ярк|bright").containsMatchIn(l) -> tool("volume", args("change" to "up"))
             rx("(намали|по-тихо|quieter|volume down|turn it down)").containsMatchIn(l) && !rx("ярк|bright").containsMatchIn(l) -> tool("volume", args("change" to "down"))
             rx("(звук|volume|сила).*").containsMatchIn(l) && number(l) != null -> tool("volume", args("percent" to number(l)))
@@ -93,6 +95,19 @@ object LocalBrain {
                 if (Prefs.replyLanguage == "bg") "Това не мога без връзка с Gemini, сър." else "That is beyond me without my connection to Gemini, sir."
             )
         }
+    }
+
+    private fun television(l: String): JSONObject? = when {
+        rx("усили|увеличи|louder|volume up").containsMatchIn(l) -> args("action" to "volume_up")
+        rx("намали|по-тихо|quieter|volume down").containsMatchIn(l) -> args("action" to "volume_down")
+        rx("без звук|заглуши|mute").containsMatchIn(l) -> args("action" to "mute")
+        rx("изключ|изгас|спри|угас|turn off").containsMatchIn(l) -> args("action" to "off")
+        rx("включ|turn on").containsMatchIn(l) -> args("action" to "on")
+        rx("пауза|pause").containsMatchIn(l) -> args("action" to "pause")
+        rx("^(пусни|отвори|play|open)\\s").containsMatchIn(l) -> l.replace(rx("^(пусни|отвори|play|open)\\s+|\\s*(на|on) (the )?(телевизора?|tv)"), "").trim().let { w ->
+            if (w.isEmpty()) null else if (rx("^(отвори|open)").containsMatchIn(l)) args("action" to "open", "what" to w) else args("action" to "play", "what" to w)
+        }
+        else -> null
     }
 
     private suspend fun weather(): Answer {
