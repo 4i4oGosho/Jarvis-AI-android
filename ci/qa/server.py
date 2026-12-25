@@ -50,6 +50,11 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("Щом включа зарядното", [call("when_happens", action="add", event="charger_on", say="Your coffee is ready, sir.", often="always", more=False)]),
+    ("Когато ми пише Димитър", [call("when_happens", action="add", event="message", what="Димитър", command="Колко е 20 процента от 1450?", often="once", more=False)]),
+    ("Какви правила", [call("when_happens", action="list", more=False)]),
+    ("Махни всички правила", [call("when_happens", action="delete", which="all", more=False)]),
+    ("тук е вкъщи", [call("places", action="save_place", name="home", more=False)]),
     ("БГ радио", [call("radio", action="play", station="БГ Радио", more=False)]),
     ("Спри радиото", [call("media", action="stop", what="music")]),
     ("Summer Vibes 2023", [call("play_music", query="Summer Vibes 2023", kind="my_playlist", app="spotify", more=False)]),

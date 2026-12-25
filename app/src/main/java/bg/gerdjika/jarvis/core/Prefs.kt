@@ -101,6 +101,7 @@ object Prefs {
     var carLat by flt(0f)
     var carLon by flt(0f)
     var carAt by long(0L)
+    var places by str("")                    // places he has given a name: home, the university
 
     // bookkeeping
     var setupSeen by bool(false)
@@ -112,5 +113,6 @@ object Prefs {
     var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
     var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow
     var qaTv by str("")                      // QA builds: where the test television is, since the emulator's network has no neighbours
+    var qaPlace by str("")                   // QA builds: where the test phone is, "42.13,24.74"
     var qaStub by bool(false)                // QA builds: a stand-in for YouTube Music, which wants an account
 }

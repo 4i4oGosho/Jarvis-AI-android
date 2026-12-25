@@ -90,7 +90,7 @@ open_app() { $A shell am start -W -n $P/.ui.MainActivity "$@" | grep TotalTime; 
 
 ready() { # everything given, first setup over, a key, the voice loaded
   open_app; waitlog "mic: open" 30
-  qa seed http://10.0.2.2:8085; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
+  qa seed http://10.0.2.2:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
   sleep 1; clips; clear; restart; open_app
   waitlog "loaded in" 60; check "offline British voice loads" $?
   [ $PART = lite ] || waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }

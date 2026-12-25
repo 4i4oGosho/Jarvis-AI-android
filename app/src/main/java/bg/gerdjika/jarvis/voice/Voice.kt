@@ -80,6 +80,8 @@ object Voice {
         private set
     /** Until then the name that the microphone hears is the one he has just said himself. */
     @Volatile var deafUntil = 0L
+    /** Work nobody has asked for just now, on a silenced phone: his answers are only shown. */
+    @Volatile var hushed = false
         private set
 
     private val focus by lazy {
@@ -480,6 +482,7 @@ object Voice {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
+                    if (hushed) continue
                     val a = runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
                     if (a != null) ready.send(a to p.text.contains("jarvis", true))
                 }

@@ -252,6 +252,15 @@ skills() {
   $A shell input keyevent 3; sleep 1; clear; $A shell monkey -p com.google.android.youtube 1 >/dev/null 2>&1; waitlog "modes: sent" 20; check "YouTube is turned away" $?; sleep 2.5; shot turned_away; front; quiet_now
   clear; qa text "Спри режима за учене"; waitlog "tool: mode ok" 15; check "focus mode ends" $?; quiet_now
 
+  begin "when something happens"
+  clear; qa text "Щом включа зарядното, кажи ми, че кафето е готово"; waitlog "tool: when_happens ok" 15; check "keeps a rule" $?; sleep 1; shot rule; quiet_now
+  $A shell cmd battery unplug; sleep 4; clear; $A shell cmd battery set ac 1; waitlog "when: charger_on" 20; check "the charger wakes it" $?; waitlog "ms of speech" 20; check "and he says what he was told to" $?; $A shell cmd battery reset; sleep 9; qa stop; sleep 1
+  clear; qa text "Когато ми пише Димитър, пресметни ми процентите"; waitlog "tool: when_happens ok" 15; quiet_now; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend --es text "'Тук съм'" >/dev/null
+  waitlog "when: message" 25; check "a message wakes a rule" $?; waitlog "tool: calculate ok" 25; check "and its command is carried out" $?; quiet_now
+  clear; qa text "Какви правила имам?"; waitlog "tool: when_happens ok" 15; logs | grep -q "tool: when_happens ok"; check "lists the rules" $?; sleep 1; shot rules; quiet_now
+  clear; qa text "Запомни, че тук е вкъщи"; waitlog "tool: places ok" 15; check "knows where home is" $?; quiet_now
+  clear; qa text "Махни всички правила"; waitlog "tool: when_happens ok" 15; check "and forgets the rules when told" $?; quiet_now
+
   begin "interpreting"
   clear; qa text "Превеждай ми"; waitlog "modes: interpreting en" 15; check "interpreter starts" $?; waitlog "talk: listening" 20; sleep 1
   clear; qa hear open_settings.wav; waitlog "speed: first sound" 25; check "the translation is spoken" $?; sleep 1.5; shot interpreting; waitlog "talk: listening" 15; check "and he goes on listening" $?; qa stop; sleep 2
@@ -281,7 +290,6 @@ skills() {
   begin "good morning"
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
   $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
-  kill $GEO 2>/dev/null
   python3 ci/qa/adts.py $OUT/tape_*.aac | tee $OUT/skills_tape.txt; [ "${PIPESTATUS[0]}" = 0 ]; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
 }
 

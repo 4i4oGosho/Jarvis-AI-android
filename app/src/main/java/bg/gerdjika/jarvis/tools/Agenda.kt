@@ -142,9 +142,9 @@ val agendaTools = listOf(
             val hit = if (a.s("which") == "all") l else bg.gerdjika.jarvis.core.Words.best(a.s("which"), l, 0.6) { listOf(it.text) }.map { it.first }.take(1)
             hit.forEach { Reminders.remove(it.id) }
             if (hit.isEmpty()) fail("No such reminder.") else ok("Deleted: ${hit.joinToString { it.text }}", "Done, sir.")
-        } else ok(if (l.isEmpty()) "There are no reminders." else l.joinToString("\n") {
+        } else ok((if (l.isEmpty()) "There are no reminders." else l.joinToString("\n") {
             Agenda.say(LocalDateTime.ofInstant(Instant.ofEpochMilli(it.at), ZoneId.systemDefault())) + ": " + it.text + (if (it.repeat.isNotEmpty() && it.repeat != "none") " (${it.repeat})" else "") + if (it.command) " [command]" else ""
-        })
+        }) + Triggers.lines().let { t -> if (t.isEmpty()) "" else "\nRules that wait for an event (when_happens): " + t.joinToString("; ") })
     },
 )
 

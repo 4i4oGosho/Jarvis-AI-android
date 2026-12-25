@@ -12,6 +12,7 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Music
+import bg.gerdjika.jarvis.tools.Triggers
 
 /** Lets Jarvis read messages aloud, answer them, and announce who is calling. */
 class JarvisNotifications : NotificationListenerService() {
@@ -43,7 +44,9 @@ class JarvisNotifications : NotificationListenerService() {
         if (n.category == Notification.CATEGORY_CALL) {
             JarvisService.live?.onIncomingCall(describe(sbn), n)
         } else if (fresh && !sbn.isOngoing && n.flags and Notification.FLAG_GROUP_SUMMARY == 0 && replyAction(n) != null) {
-            JarvisService.live?.onMessage(describe(sbn))
+            val note = describe(sbn)
+            JarvisService.live?.onMessage(note)
+            if (Triggers.wants("message")) Triggers.happened("message", note.title, note.app, "${note.title} ${note.app}")
         }
     }
 
