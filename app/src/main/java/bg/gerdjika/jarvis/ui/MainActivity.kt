@@ -2,7 +2,6 @@ package bg.gerdjika.jarvis.ui
 
 import android.content.ClipboardManager
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -98,6 +97,7 @@ import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.World
@@ -249,12 +249,12 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
             pending?.let { p -> Ask(p.id, p.detail) }
             AnimatedVisibility(lines.isEmpty() && !typing && pending == null, enter = fadeIn(), exit = fadeOut()) { Ideas(missing.isEmpty()) }
             if (!typing && !panel) {
-                if (fell) Banner("Преди малко се затворих заради моя грешка. Дневникът ще покаже каква.", "Изпрати", C.amber) {
-                    Prefs.fellAt = 0
-                    fell = false
-                    scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
-                } else update?.let { u -> Banner("Има нова версия ${u.name}", "Изтегли", C.cyan) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-                    ?: if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else Unit
+                update?.let { u -> Banner("Има нова версия ${u.name}", "Изтегли", C.cyan) { Apps.view(u.url) } }
+                    ?: if (fell) Banner("Преди малко се затворих заради моя грешка. Дневникът ще покаже каква.", "Изпрати", C.amber) {
+                        Prefs.fellAt = 0
+                        fell = false
+                        scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
+                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else Unit
             }
 
             Gap(10.dp)

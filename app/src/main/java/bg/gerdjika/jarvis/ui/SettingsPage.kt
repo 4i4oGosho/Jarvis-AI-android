@@ -1,7 +1,6 @@
 package bg.gerdjika.jarvis.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +53,7 @@ import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.tools.Tv
@@ -163,7 +163,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         val st by Updates.status.collectAsState()
                         val up by Updates.found.collectAsState()
                         Tap("Версия ${BuildConfig.VERSION_NAME}", st.ifEmpty { "Докоснете, за да проверите за нова" }, if (up != null) C.cyan else C.ink) {
-                            up?.let { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: scope.launch { Updates.check(ctx, force = true) }
+                            up?.let { Apps.view(it.url) } ?: scope.launch { Updates.check(ctx, force = true) }
                         }
                         var told by remember { mutableStateOf("") }
                         fun diary(f: () -> String) {
