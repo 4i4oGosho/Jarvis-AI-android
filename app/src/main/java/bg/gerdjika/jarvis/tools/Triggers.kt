@@ -81,9 +81,10 @@ object Triggers {
     // ------------------------------------------------------------------ does it fit
 
     /** Words that say what kind of thing it is, but not which one. */
-    private val plain = setOf(
-        "slushalki", "slushalkite", "kolona", "kolonata", "kola", "kolata", "headphones", "headset", "earbuds", "speaker", "car", "the", "my", "mi", "moite", "moyata", "any", "wifi", "network", "app", "message", "from", "ot", "na"
-    )
+    private val plain = listOf(
+        "слушалки", "слушалките", "колона", "колонка", "колонката", "колата", "кола", "моите", "моята", "ми", "на", "от", "мрежата", "приложението", "съобщение",
+        "headphones", "headset", "earbuds", "speaker", "car", "the", "my", "any", "wifi", "network", "app", "message", "from"
+    ).map { Words.norm(it) }.toSet()
 
     /** A name as he says it against the name the phone knows: "слушалките ми JBL" and "JBL TUNE 760NC". */
     fun fits(wanted: String, name: String): Boolean {
