@@ -1,0 +1,35 @@
+package bg.gerdjika.jarvis.service
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.core.Vault
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/** Test levers for the emulator. Registered only in QA builds; the published app never contains a way in. */
+class Qa : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, i: Intent) {
+        val s = JarvisService.live ?: return
+        when (i.getStringExtra("do")) {
+            "base" -> Prefs.qaBase = i.getStringExtra("v").orEmpty()
+            "key" -> Vault.put("gemini", i.getStringExtra("v").orEmpty())
+            "text" -> s.text(i.getStringExtra("v").orEmpty())
+            "talk" -> s.talk(false)
+            "stop" -> s.stopTalking()
+            "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
+            "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
+            "hear" -> {
+                val b = File(ctx.getExternalFilesDir(null), i.getStringExtra("v") ?: return).readBytes()
+                val sh = ShortArray((b.size - 44) / 2)
+                ByteBuffer.wrap(b, 44, b.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(sh)
+                s.mic.inject(sh)
+            }
+        }
+        JLog.i("qa", "${i.getStringExtra("do")} phase=${Bus.phase.value} hits=${Bus.wakeHits.value}")
+    }
+}

@@ -12,3 +12,4 @@ __pycache__/
 /app/libs/*.aar
 /app/src/main/assets/voice/
 /lab/
+/build-cache/

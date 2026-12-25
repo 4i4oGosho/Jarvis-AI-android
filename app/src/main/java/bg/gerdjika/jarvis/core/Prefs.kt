@@ -1,0 +1,79 @@
+package bg.gerdjika.jarvis.core
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+/** Everything the owner can change, plus the few things Jarvis has to remember between runs. */
+object Prefs {
+    lateinit var sp: SharedPreferences
+        private set
+
+    fun init(ctx: Context) {
+        sp = ctx.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
+    }
+
+    private fun bool(d: Boolean) = object : ReadWriteProperty<Any?, Boolean> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getBoolean(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Boolean) = sp.edit().putBoolean(property.name, value).apply()
+    }
+
+    private fun str(d: String) = object : ReadWriteProperty<Any?, String> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getString(property.name, d) ?: d
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: String) = sp.edit().putString(property.name, value).apply()
+    }
+
+    private fun flt(d: Float) = object : ReadWriteProperty<Any?, Float> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getFloat(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Float) = sp.edit().putFloat(property.name, value).apply()
+    }
+
+    private fun int(d: Int) = object : ReadWriteProperty<Any?, Int> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getInt(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Int) = sp.edit().putInt(property.name, value).apply()
+    }
+
+    private fun long(d: Long) = object : ReadWriteProperty<Any?, Long> {
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = sp.getLong(property.name, d)
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: Long) = sp.edit().putLong(property.name, value).apply()
+    }
+
+    // listening
+    var listening by bool(true)              // the always-on "Джарвис"
+    var wakeThreshold by flt(0.60f)          // classifier score that counts as a call
+    var wakeCalibrated by bool(false)
+    var followUp by bool(true)               // keeps the ear open for a moment after an answer
+    var askYesSir by bool(true)              // "Yes, sir?" before listening
+    var onlyCharging by bool(false)          // battery saver: wake word only while charging
+    var vibrateOnWake by bool(true)
+
+    // voice
+    var voiceEngine by str("local")          // local | premium | android
+    var voiceId by int(7)                    // speaker inside the bundled British voice
+    var premiumId by int(9)
+    var voiceSpeed by flt(1.0f)
+    var hologram by bool(true)
+    var replyLanguage by str("en")           // en | bg
+
+    // brain
+    var recognizer by str("gemini")          // gemini | google
+    var liveMode by bool(false)              // real-time conversation instead of question - answer
+    var liveVoice by str("Charon")
+    var ownerName by str("")
+
+    // habits
+    var navApp by str("waze")                // waze | maps
+    var musicApp by str("auto")              // auto | spotify | ytmusic | youtube
+    var announceCalls by bool(true)
+    var announceMessages by bool(false)
+    var homeTown by str("")
+
+    // bookkeeping
+    var setupSeen by bool(false)
+    var lastLat by flt(0f)
+    var lastLon by flt(0f)
+    var pausedUntil by long(0L)
+    var updateBuild by int(0)
+    var qaBase by str("")                    // test server, honoured only in QA builds
+}

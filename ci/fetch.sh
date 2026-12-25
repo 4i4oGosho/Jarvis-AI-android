@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Brings the big files the app is built from. They are pinned by checksum and never committed.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+R=https://github.com/k2-fsa/sherpa-onnx/releases/download
+get() { # url file sha256
+  mkdir -p "$(dirname "$2")"
+  if [ -f "$2" ] && echo "$3  $2" | sha256sum -c --status; then return; fi
+  curl -fsSL --retry 5 --retry-all-errors -o "$2" "$1"
+  echo "$3  $2" | sha256sum -c
+}
+# 1.13.8 is the last version that still pronounces English by itself (eSpeak NG built in)
+get $R/v1.13.8/sherpa-onnx-1.13.8.aar build-cache/sherpa.aar 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+get $R/tts-models/vits-piper-en_GB-southern_english_male-medium-int8.tar.bz2 build-cache/voice.tar.bz2 d54091b468d935ed4f7b4e88dc6ea88565ab2ef8915b9ab95b50446428fd4508
+
+mkdir -p app/libs
+cp build-cache/sherpa.aar app/libs/sherpa-onnx.aar
+
+V=app/src/main/assets/voice
+if [ ! -f $V/en_GB.onnx ]; then
+  T=$(mktemp -d)
+  tar xjf build-cache/voice.tar.bz2 -C "$T"
+  S=$T/vits-piper-en_GB-southern_english_male-medium-int8
+  mkdir -p $V/espeak-ng-data/lang/gmw
+  cp "$S"/en_GB-southern_english_male-medium.onnx $V/en_GB.onnx
+  cp "$S"/tokens.txt $V/
+  for f in phondata phonindex phontab intonations en_dict; do cp "$S/espeak-ng-data/$f" $V/espeak-ng-data/; done
+  cp "$S"/espeak-ng-data/lang/gmw/en* $V/espeak-ng-data/lang/gmw/
+  rm -rf "$T"
+fi
+du -sh $V app/libs

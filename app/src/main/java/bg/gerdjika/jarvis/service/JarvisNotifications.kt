@@ -1,0 +1,97 @@
+package bg.gerdjika.jarvis.service
+
+import android.app.Notification
+import android.app.RemoteInput
+import android.content.Intent
+import android.os.Bundle
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.tools.Guard
+
+/** Lets Jarvis read messages aloud, answer them, and announce who is calling. */
+class JarvisNotifications : NotificationListenerService() {
+
+    class Note(val sbn: StatusBarNotification, val app: String, val title: String, val text: String, val at: Long)
+
+    override fun onListenerConnected() {
+        self = this
+        JLog.i("notes", "connected")
+    }
+
+    override fun onListenerDisconnected() {
+        self = null
+    }
+
+    override fun onDestroy() {
+        self = null
+        super.onDestroy()
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (sbn.packageName == packageName) return
+        val n = sbn.notification
+        val fresh = System.currentTimeMillis() - n.`when` < 60_000 || n.`when` == 0L
+        if (n.category == Notification.CATEGORY_CALL) {
+            JarvisService.live?.onIncomingCall(describe(sbn), n)
+        } else if (fresh && !sbn.isOngoing && n.flags and Notification.FLAG_GROUP_SUMMARY == 0 && replyAction(n) != null) {
+            JarvisService.live?.onMessage(describe(sbn))
+        }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (sbn.notification.category == Notification.CATEGORY_CALL) JarvisService.live?.onCallGone()
+    }
+
+    fun describe(s: StatusBarNotification): Note {
+        val e = s.notification.extras
+        val pm = packageManager
+        val app = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(s.packageName, 0)).toString() }.getOrDefault(s.packageName)
+        val title = (e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) ?: e.getCharSequence(Notification.EXTRA_TITLE))?.toString().orEmpty()
+        val big = e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+        val msgs = runCatching {
+            @Suppress("DEPRECATION")
+            Notification.MessagingStyle.Message.getMessagesFromBundleArray(e.getParcelableArray(Notification.EXTRA_MESSAGES))
+                .takeLast(4).joinToString(" / ") { m -> (m.senderPerson?.name?.let { "$it: " } ?: "") + m.text }
+        }.getOrDefault("")
+        val text = msgs.ifEmpty { big ?: e.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty() }
+        return Note(s, app, title, Guard.hideCodes(text).take(600), s.postTime)
+    }
+
+    fun list(): List<Note> = runCatching { activeNotifications.toList() }.getOrDefault(emptyList())
+        .filter { !it.isOngoing && it.packageName != packageName && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        .filter { !Guard.isPrivate(it.packageName) }
+        .map { describe(it) }.filter { it.title.isNotBlank() || it.text.isNotBlank() }
+        .sortedByDescending { it.at }
+
+    private fun replyAction(n: Notification): Notification.Action? =
+        n.actions?.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
+
+    fun findReplyable(who: String): Note? {
+        val l = list().filter { replyAction(it.sbn.notification) != null }
+        if (who.isBlank()) return l.firstOrNull()
+        return Words.best(who, l, 0.7) { listOf(it.title, it.app, "${it.title} ${it.app}") }.firstOrNull()?.first
+    }
+
+    fun reply(note: Note, text: String): Boolean {
+        val a = replyAction(note.sbn.notification) ?: return false
+        val inputs = a.remoteInputs
+        val i = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        val b = Bundle()
+        for (r in inputs) b.putCharSequence(r.resultKey, text)
+        RemoteInput.addResultsToIntent(inputs, i, b)
+        return runCatching { a.actionIntent.send(this, 0, i) }.onFailure { JLog.w("notes", "reply", it) }.isSuccess
+    }
+
+    fun clear(app: String): Int {
+        val l = list().filter { app.isBlank() || Words.score(app, it.app) > 0.75 || Words.score(app, it.title) > 0.8 }
+        for (n in l) runCatching { cancelNotification(n.sbn.key) }
+        return l.size
+    }
+
+    companion object {
+        @Volatile var self: JarvisNotifications? = null
+            private set
+    }
+}
