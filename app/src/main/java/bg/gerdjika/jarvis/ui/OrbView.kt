@@ -133,6 +133,15 @@ class OrbView(
     }
 
     /** Draws on its own thread and lets go of the surface by itself, so the screen never waits for the last frame. */
+    @Volatile private var placeY = centerY
+    @Volatile private var placeR = radius
+
+    /** Glides to another place and size. */
+    fun moveTo(y: Float, r: Float) {
+        placeY = y
+        placeR = r
+    }
+
     private inner class Painter(private val st: SurfaceTexture, private val w: Int, private val h: Int, private val before: Thread?) : Thread("jarvis-orb") {
         @Volatile var alive = true
         private var orphan = false
@@ -296,8 +305,8 @@ class OrbView(
             val dust = Prog("dust.vert", "points.frag")
 
             val cx = w / 2f
-            val cy = h * centerY
-            val rad = w * radius
+            var cy = h * placeY
+            var rad = w * placeR
             val count = if (rad < 90) 2600 else 7000
 
             var seed = 1L
@@ -360,9 +369,12 @@ class OrbView(
                 quad()
             }
 
-            val f = 5 * rad * 2 / h
-            val proj = floatArrayOf(f * h / w, 0f, 0f, 0f, 0f, f, 0f, 0f, -(cx / w * 2 - 1), -(cy / h * 2 - 1), -1.02f, -1f, 0f, 0f, -.2f, 0f)
-            val px = max(.45f, rad / 157f)
+            fun lens(): FloatArray {
+                val f = 5 * rad * 2 / h
+                return floatArrayOf(f * h / w, 0f, 0f, 0f, 0f, f, 0f, 0f, -(cx / w * 2 - 1), -(cy / h * 2 - 1), -1.02f, -1f, 0f, 0f, -.2f, 0f)
+            }
+            var proj = lens()
+            var px = max(.45f, rad / 157f)
 
             var look = looks.getValue(Bus.phase.value)
             val ca = look.a.copyOf()
@@ -401,6 +413,15 @@ class OrbView(
                 for (i in 0..2) {
                     ca[i] += (look.a[i] - ca[i]) * kc
                     cb[i] += (look.b[i] - cb[i]) * kc
+                }
+                val toY = h * placeY
+                val toR = w * placeR
+                if (kotlin.math.abs(toY - cy) > .3f || kotlin.math.abs(toR - rad) > .3f) {          // making room for something, or coming back
+                    val kp = 1 - exp(-dt * 5f)
+                    cy += (toY - cy) * kp
+                    rad += (toR - rad) * kp
+                    proj = lens()
+                    px = max(.45f, rad / 157f)
                 }
                 turb += (look.turb - turb) * k
                 speed += (look.speed - speed) * k

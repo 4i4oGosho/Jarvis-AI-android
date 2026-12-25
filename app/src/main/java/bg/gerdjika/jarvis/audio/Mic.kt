@@ -30,7 +30,11 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private val waitMs: Int,
         private val endMs: Int,
         private val needMs: Int = 160,
-        private val maxMs: Int = 25_000,
+        private val maxMs: Int = 45_000,
+        /** Told as soon as he falls silent for a moment, long before it is certain that he has finished... */
+        private val onPause: ((ShortArray) -> Unit)? = null,
+        /** ...and when it turns out that he had only drawn breath. */
+        private val onMore: (() -> Unit)? = null,
     ) {
         val result = CompletableDeferred<ShortArray?>()
         private var buf = ShortArray(16_000 * 8)
@@ -39,6 +43,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private var silence = 0
         private var waited = 0
         private var total = 0
+        private var paused = false
+        private var again = 0
         var started = false
             private set
         var begun = false
@@ -62,14 +68,19 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             if (result.isCompleted) return
             append(f)
             val ms = f.size / 16
-            total += ms
             val p = vad.feed(f)
             if (p > 0.5f) {
                 spoke += ms
                 silence = 0
                 if (spoke >= needMs) started = true
+                again += ms
+                if (paused && again >= 160) {                       // a cough does not count
+                    paused = false
+                    onMore?.invoke()
+                }
             } else if (p < 0.35f) {
                 silence += ms
+                again = 0
                 if (!started) spoke = 0
             }
             if (!started) {
@@ -82,11 +93,16 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 }
                 return
             }
-            if (silence >= endMs || total >= maxMs) {
-                val cut = maxOf(0, silence - 260) * 16
-                result.complete(buf.copyOf(maxOf(1600, n - cut)))
+            total += ms
+            if (silence >= PAUSE_MS && !paused && onPause != null) {
+                paused = true
+                onPause.invoke(clip())
             }
+            if (silence >= endMs || total >= maxMs) result.complete(clip())
         }
+
+        /** What he has said so far, without the silence after it. */
+        private fun clip(): ShortArray = buf.copyOf(maxOf(1600, n - maxOf(0, silence - 260) * 16))
 
         fun finishNow() {
             if (!result.isCompleted) result.complete(if (started || n > 16_000) buf.copyOf(n) else null)
@@ -104,6 +120,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile private var capture: Capture? = null
     @Volatile var wakeOn = true
     @Volatile var liveSink: ((ShortArray) -> Unit)? = null
+    /** A lecture or a meeting being recorded, for as long as it takes. */
+    @Volatile var tape: ((ShortArray) -> Unit)? = null
     /** While Jarvis talks the bar is higher, so that his own voice cannot call him. */
     @Volatile var speaking = false
     @Volatile var silenced = false
@@ -230,6 +248,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 if (c.result.isCompleted && capture === c) capture = null
             }
             liveSink?.invoke(f.copyOf())
+            tape?.invoke(f.copyOf())
 
             if (wakeOn) {
                 val p = runCatching { wake?.process(f) ?: 0f }.getOrElse {
@@ -271,9 +290,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     }
 
     /** Record one utterance. [preMs] of already heard sound is put in front of it. */
-    fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160): Capture {
+    fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160, onPause: ((ShortArray) -> Unit)? = null, onMore: (() -> Unit)? = null): Capture {
         capture?.cancel()
-        val c = Capture(vad, preMs, waitMs, endMs, needMs)
+        val c = Capture(vad, preMs, waitMs, endMs, needMs, onPause = onPause, onMore = onMore)
         capture = c
         return c
     }
@@ -297,6 +316,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
     companion object {
         const val RATE = 16_000
+        private const val PAUSE_MS = 400
 
         fun loud(f: ShortArray): Float {
             var s = 0.0

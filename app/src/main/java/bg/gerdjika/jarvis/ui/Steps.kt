@@ -103,6 +103,11 @@ object Steps {
         ),
         Step("cal", "Календар", "За графика и новите събития.", false, listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), done = { has(it, Manifest.permission.READ_CALENDAR) }),
         Step("loc", "Местоположение", "За времето навън и „къде съм“.", false, listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), done = { has(it, Manifest.permission.ACCESS_COARSE_LOCATION) }),
+        Step(
+            "pics", "Снимки", "За „какво мислиш за последната ми снимка“ и за да я изпрати вместо Вас.", false,
+            if (Build.VERSION.SDK_INT >= 34) listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) else if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.READ_MEDIA_IMAGES) else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
+            done = { has(it, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE) || Build.VERSION.SDK_INT >= 34 && has(it, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) }
+        ),
         Step("cam", "Камера", "За „какво виждаш?“ и снимки по команда.", false, listOf(Manifest.permission.CAMERA), done = { has(it, Manifest.permission.CAMERA) }),
         Step("write", "Яркост и завъртане", "Позволява да променя тези две настройки.", false, done = { Settings.System.canWrite(it) }, open = { go(it, Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg(it))) }),
         Step(

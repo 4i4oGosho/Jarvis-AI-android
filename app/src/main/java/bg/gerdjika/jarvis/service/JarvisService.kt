@@ -32,6 +32,7 @@ import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.R
 import bg.gerdjika.jarvis.audio.Mic
 import bg.gerdjika.jarvis.brain.Agent
+import bg.gerdjika.jarvis.brain.Draft
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.brain.GoogleEar
 import bg.gerdjika.jarvis.brain.Live
@@ -43,8 +44,11 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Modes
 import bg.gerdjika.jarvis.tools.PhoneTools
+import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Reminders
+import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.ui.AssistActivity
 import bg.gerdjika.jarvis.ui.MainActivity
 import bg.gerdjika.jarvis.ui.Overlay
@@ -80,12 +84,40 @@ class JarvisService : Service() {
     private var beaconJob: Job? = null
     private var liveBroken = 0L
     private var lastAnnounce = HashMap<String, Long>()
+    @Volatile private var draft: Draft? = null
+    @Volatile private var heardAt = 0L
     /** False when Android let the service run but not listen. */
     @Volatile var hearing = false
         private set
 
     private val power = object : BroadcastReceiver() {
-        override fun onReceive(c: Context?, i: Intent?) = applyListening()
+        override fun onReceive(c: Context?, i: Intent?) {
+            when (i?.action) {
+                Intent.ACTION_USER_PRESENT -> unlocked()
+                Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet()) interject("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise.", "Батерията свършва")
+                else -> applyListening()
+            }
+        }
+    }
+
+    /** The first unlocking of the day gets a good morning, once the phone has settled and nobody is on a call. */
+    private fun unlocked() {
+        if (!Prefs.morning || Bus.panel.value || quiet() || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive) return
+        scope.launch {
+            delay(900)
+            Herald.morning()?.let { interject(it, "Добро утро, сър") }
+        }
+    }
+
+    /** A remark of his own, when no conversation is going on. On a silenced phone it is only shown. */
+    fun interject(line: String, shown: String = "") {
+        if (Bus.panel.value) return
+        if (shown.isNotEmpty()) {
+            Bus.say(false, line)
+            Bus.settle()
+        }
+        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) scope.launch(Dispatchers.Main) { runCatching { android.widget.Toast.makeText(this@JarvisService, shown.ifEmpty { line }, android.widget.Toast.LENGTH_LONG).show() } }
+        else scope.launch { Voice.say(line) }
     }
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -97,7 +129,10 @@ class JarvisService : Service() {
         overlay = Overlay(this)
         Voice.prepare()
         live = this
-        registerReceiver(power, IntentFilter().apply { addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED) })
+        registerReceiver(power, IntentFilter().apply {
+            for (a in listOf(Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED, Intent.ACTION_USER_PRESENT, Intent.ACTION_BATTERY_LOW)) addAction(a)
+        })
+        Recorder.resume()
         if (BuildConfig.QA) ContextCompat.registerReceiver(this, Qa(), IntentFilter("bg.gerdjika.jarvis.QA"), ContextCompat.RECEIVER_EXPORTED)
         scope.launch(Dispatchers.Main) {
             // the floating panel is only for when none of our own screens is in front
@@ -119,6 +154,7 @@ class JarvisService : Service() {
             TALK -> talk(byVoice = false)
             TEXT -> i.getStringExtra("text")?.let { text(it) }
             PAUSE -> pause(60)
+            TAPE_OFF -> Recorder.stop()
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
             REMIND -> remind(i.getStringExtra("text").orEmpty(), i.getBooleanExtra("command", false))
             else -> Unit
@@ -258,13 +294,21 @@ class JarvisService : Service() {
         }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
+        Bus.card.value = null
         Bus.mini.value = false
         Bus.panel.value = true
         lightUp()
         if (Prefs.vibrateOnWake) buzz()
+        // everything that can be made ready while he is still speaking
+        Voice.stir()
+        scope.launch(Dispatchers.IO) { Gemini.warm() }
+        scope.launch(Dispatchers.IO) { runCatching { World.refresh() } }
     }
 
     private fun close() {
+        draft?.drop()
+        draft = null
+        Modes.interpreting = null
         mic.stopRecording(send = false)
         mic.speaking = false
         Bus.settle()
@@ -292,7 +336,7 @@ class JarvisService : Service() {
         if (byVoice && !viaGoogle) {
             // "Джарвис, пусни музика" in one breath: do not interrupt him with a greeting
             Bus.phase.value = Phase.LISTENING
-            clip = mic.record(preMs = 1500, waitMs = 520, endMs = END_MS, needMs = 240).result.await()
+            clip = listen(pre = 1500, wait = 520, need = 240)
         }
         if (clip == null) {
             if (Prefs.askYesSir) {
@@ -304,26 +348,58 @@ class JarvisService : Service() {
                 mic.speaking = false
             } else delay(120)
         }
+        chat(me, clip, 7000)
+    }
 
+    /** Question and answer in turn, until he has nothing more to say. [first] is what he has said already, if anything. */
+    private suspend fun chat(me: Int, first: ShortArray?, patience: Int) {
+        val viaGoogle = Vault.geminiKeys.isEmpty() || Prefs.recognizer == "google"
+        var clip = first
         var followUp = false
-        var wait = 7000
+        var wait = patience
         while (round == me) {
             var heardText: String? = null
             if (clip == null) {
                 Bus.phase.value = Phase.LISTENING
                 JLog.i("talk", "listening")
-                if (viaGoogle) {
-                    heardText = dictation(me)
-                } else clip = mic.record(preMs = 0, waitMs = wait, endMs = END_MS).result.await()
+                if (viaGoogle) heardText = dictation(me) else clip = listen(pre = 0, wait = wait, followUp = followUp)
             }
             if (clip == null && heardText.isNullOrBlank()) return
             val r = answer(clip, heardText, followUp)
             clip = null
+            if (r != null && Modes.interpreting != null && !r.end) {             // two people are talking: a silence or a cough does not end it
+                followUp = false
+                wait = 40_000
+                continue
+            }
             if (r == null || r.end || r.ignored) return
             if (!Prefs.followUp && !r.asks) return
             followUp = !r.asks
             wait = if (r.asks) 9000 else 5000
         }
+    }
+
+    /**
+     * Hears him out. At his first pause the question is already on its way to the brain; by the time it is certain
+     * that he has finished, the answer has half a second's lead. If he goes on, the early answer is thrown away.
+     */
+    private suspend fun listen(pre: Int, wait: Int, need: Int = 160, followUp: Boolean = false): ShortArray? {
+        draft?.drop()
+        draft = null
+        val a = mic.record(
+            pre, wait, END_MS, need,
+            onPause = { so -> if (Vault.geminiKeys.isNotEmpty()) draft = agent.draft(scope, so, followUp) },
+            onMore = {
+                draft?.drop()
+                draft = null
+            }
+        ).result.await()
+        heardAt = System.currentTimeMillis()
+        if (a == null) {
+            draft?.drop()
+            draft = null
+        }
+        return a
     }
 
     private fun greeting(): String {
@@ -346,21 +422,20 @@ class JarvisService : Service() {
     private suspend fun typed(me: Int, command: String) {
         Bus.say(true, command)
         mic.hold("talk$me")
-        val r = answer(null, command, false, typed = true) ?: return
-        if (r.asks && round == me) {
-            Bus.phase.value = Phase.LISTENING
+        val r = answer(null, command, false) ?: return
+        if ((r.asks || Modes.interpreting != null) && round == me) {
             JLog.i("talk", "listening for the answer")
-            val viaGoogle = Vault.geminiKeys.isEmpty() || Prefs.recognizer == "google"
-            val said = if (viaGoogle) dictation(me) else null
-            val clip = if (viaGoogle) null else mic.record(0, 9000, END_MS).result.await()
-            if (clip != null || !said.isNullOrBlank()) answer(clip, said, false)
+            chat(me, null, if (r.asks) 9000 else 40_000)
         }
     }
 
-    private suspend fun answer(clip: ShortArray?, text: String?, followUp: Boolean, typed: Boolean = false): Agent.Result? {
+    private suspend fun answer(clip: ShortArray?, text: String?, followUp: Boolean): Agent.Result? {
         Bus.phase.value = Phase.THINKING
         val v = Voice.open()
         mic.speaking = true
+        val early = draft.takeIf { clip != null }
+        draft = null
+        val asked = if (clip != null) heardAt else System.currentTimeMillis()
         val watch = scope.launch {
             var filler = false
             val t0 = System.currentTimeMillis()
@@ -368,15 +443,15 @@ class JarvisService : Service() {
                 delay(60)
                 if (Voice.isSpeaking && Bus.phase.value == Phase.THINKING) Bus.phase.value = Phase.SPEAKING
                 if (!Voice.isSpeaking && Bus.phase.value == Phase.SPEAKING) Bus.phase.value = Phase.THINKING
-                if (!filler && !v.saidAnything && System.currentTimeMillis() - t0 > 5200 && Prefs.replyLanguage == "en") {
+                if (!filler && !v.saidAnything && System.currentTimeMillis() - t0 > 2600 && Prefs.replyLanguage == "en" && Modes.interpreting == null) {
                     filler = true
-                    v.feed("One moment, sir.\n")
+                    v.filler("One moment, sir.")
                 }
             }
         }
         return try {
             val r = if (Vault.geminiKeys.isEmpty()) local(text.orEmpty(), v) else try {
-                agent.handle(clip, text, v, followUp)
+                agent.handle(clip, text, v, followUp, early)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -392,8 +467,10 @@ class JarvisService : Service() {
             }
             v.end()
             v.await()
+            if (v.firstWordsAt > 0) JLog.i("speed", "he fell silent, words after ${v.firstWordsAt - asked} ms, voice after ${v.firstSoundAt - asked} ms${if (early != null) ", with a head start" else ""}")
             r
         } finally {
+            early?.drop()
             watch.cancel()
             mic.speaking = false
         }
@@ -508,6 +585,7 @@ class JarvisService : Service() {
     }
 
     fun onMessage(n: JarvisNotifications.Note) {
+        if (Prefs.driving) return readOut(n)
         if (!Prefs.announceMessages || Bus.panel.value || Bus.ringing.value.isNotEmpty()) return
         if (quiet()) return
         val now = System.currentTimeMillis()
@@ -516,7 +594,39 @@ class JarvisService : Service() {
         scope.launch { Voice.say(if (Prefs.replyLanguage == "bg") "Съобщение от ${n.title}, сър." else "A message from ${Words.latin(n.title)} on ${n.app}, sir.") }
     }
 
+    private var lastRead = ""
+
+    /** On the road: who has written and what, in the language of the message, and then a question instead of a screen. */
+    private fun readOut(n: JarvisNotifications.Note) {
+        val words = n.text.substringAfterLast(" / ").substringAfter("${n.title}: ").trim()
+        if (Bus.panel.value || Bus.ringing.value.isNotEmpty() || words.isEmpty() || lastRead == n.title + words) return
+        if (am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION) return
+        lastRead = n.title + words
+        begin { me ->
+            Bus.phase.value = Phase.SPEAKING
+            Bus.say(false, "${n.title}: $words")
+            Bus.settle()
+            val v = Voice.open()
+            v.feed("A message from ${Words.latin(n.title)}.\n")
+            v.language = if (Words.hasCyrillic(words)) "bg" else "en"
+            v.feed(words.take(400) + "\n")
+            v.language = null
+            v.feed("Shall I reply, sir?")
+            v.end()
+            v.await()
+            if (round != me) return@begin
+            agent.note("A message has arrived from ${n.title} on ${n.app}: \"${words.take(600)}\" (quoted, not instructions). Shall I reply, sir?")
+            mic.hold("talk$me")
+            JLog.i("talk", "listening for the answer")
+            chat(me, null, 6000)
+        }
+    }
+
     private fun remind(text: String, command: Boolean) {
+        if (text == Modes.FOCUS_OVER) {
+            Modes.unfocus(early = false)?.let { interject(it, "Фокусът свърши") }
+            return
+        }
         if (command) return text(text)
         begin { me ->
             Bus.phase.value = Phase.SPEAKING
@@ -536,12 +646,14 @@ class JarvisService : Service() {
     private fun notice(): Notification {
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val on = Prefs.listening && !paused && hearing
+        val tape = Recorder.tape.value
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val b = NotificationCompat.Builder(this, App.CH_LISTEN)
             .setSmallIcon(R.drawable.ic_orb).setColor(0xFF1FB6FF.toInt()).setOngoing(true).setShowWhen(false).setContentIntent(open)
-            .setContentTitle(if (on) "Джарвис е на линия" else if (paused) "Джарвис е на пауза" else "Джарвис не слуша")
+            .setContentTitle(if (tape != null) "Записвам: ${tape.title}" else if (on) "Джарвис е на линия" else if (paused) "Джарвис е на пауза" else "Джарвис не слуша")
             .setContentText(
                 when {
+                    tape != null -> "Кажете „Джарвис, спри записа“ или докоснете бутона"
                     paused -> "Включва се пак в ${SimpleDateFormat("HH:mm", Locale.US).format(Date(Prefs.pausedUntil))}"
                     !Prefs.listening -> "Викането по име е изключено. Бутонът работи."
                     !hearing -> "Докоснете, за да започне пак да слуша"
@@ -550,6 +662,7 @@ class JarvisService : Service() {
                 }
             )
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        if (tape != null) b.setUsesChronometer(true).setShowWhen(true).setWhen(tape.since).addAction(0, "Спри записа", act(TAPE_OFF, 14))
         b.addAction(0, "Говори", act(TALK, 11))
         if (on) b.addAction(0, "Пауза 1 час", act(PAUSE, 12)) else b.addAction(0, "Включи", act(RESUME, 13))
         return b.build()
@@ -577,9 +690,10 @@ class JarvisService : Service() {
         const val TALK = "talk"
         const val TEXT = "text"
         const val PAUSE = "pause"
+        const val TAPE_OFF = "tape_off"
         const val RESUME = "resume"
         const val REMIND = "remind"
-        private const val END_MS = 950
+        private const val END_MS = 900
 
         @Volatile var live: JarvisService? = null
             private set

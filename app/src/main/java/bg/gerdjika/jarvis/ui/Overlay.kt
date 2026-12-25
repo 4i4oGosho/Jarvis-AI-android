@@ -154,8 +154,10 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
     val lines by Bus.lines.collectAsState()
     val note by Bus.note.collectAsState()
     val pending by Bus.pending.collectAsState()
+    val card by Bus.card.collectAsState()
     val scope = rememberCoroutineScope()
     val tint by animateColorAsState(C.of(phase), tween(450), label = "tint")
+    val orb = if (card != null) 176.dp else 248.dp                        // steps back when there is something to look at
     var since by remember { mutableStateOf(System.currentTimeMillis() - 1500) }
     LaunchedEffect(Unit) { since = System.currentTimeMillis() - 1500 }
     val now = lines.filter { it.at >= since }
@@ -168,7 +170,7 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Gap(38.dp)                                                    // room for the darkness to fade out before the window ends
             Box(
-                Modifier.size(248.dp).offset(y = 6.dp).drawBehind {
+                Modifier.size(orb).offset(y = 6.dp).drawBehind {
                     // a pool of darkness behind the light, whatever wallpaper or page lies underneath
                     drawCircle(Brush.radialGradient(0f to Color(0xF703060B), .58f to Color(0xE603060B), 1f to Color.Transparent, radius = size.width * .66f), size.width * .66f)
                 }
@@ -181,8 +183,12 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
                 }
                 if (his != null) {
                     Gap(6.dp)
-                    Text(his.text, color = C.ink, style = T.title.copy(fontWeight = FontWeight.Normal, lineHeight = 25.sp), textAlign = TextAlign.Center, maxLines = 7, overflow = TextOverflow.Ellipsis)
+                    Text(his.text, color = C.ink, style = T.title.copy(fontWeight = FontWeight.Normal, lineHeight = 25.sp), textAlign = TextAlign.Center, maxLines = if (card != null) 4 else 7, overflow = TextOverflow.Ellipsis)
                 }
+            }
+            card?.let {
+                Gap(14.dp)
+                CardView(it)
             }
             pending?.let { p ->
                 Gap(14.dp)

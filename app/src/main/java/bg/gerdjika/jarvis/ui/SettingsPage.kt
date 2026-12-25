@@ -54,6 +54,7 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.voice.Premium
 import bg.gerdjika.jarvis.voice.Voice
@@ -106,6 +107,9 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 
                     Heading("Обажда се сам")
                     Panel {
+                        Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
+                        Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
+                        Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
                         Row2("Казва кой звъни", "„Sir, Dimitar is calling.“", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
                         Row2("Казва от кого е съобщението", "Само името и приложението, не и текста.", Prefs.announceMessages) { Prefs.announceMessages = it; changed() }
                     }
@@ -122,6 +126,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 
                     Heading("Памет")
                     Panel {
+                        Tap("Записки", Recorder.notes().size.let { if (it == 0) "Лекции и срещи, които Джарвис е записал" else if (it == 1) "1 запис" else "$it записа" }) { go(Page.NOTES) }
                         val facts = Store.facts()
                         if (facts.isEmpty()) Note("Още нищо. Кажете например „Запомни, че пия кафето без захар“.")
                         for (f in facts.reversed()) Tap(f, end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.forgetExact(f); changed() }
@@ -270,12 +275,13 @@ private fun VoicePicker(changed: () -> Unit) {
             if (pmsg.isNotEmpty()) Text(pmsg, style = T.small, color = C.red)
         }
         VoiceRow("Системният глас", "Гласът на телефона", engine == "android") { pick("android", 0) }
-        if (err.isNotEmpty()) Text("Гласът не се зареди: $err", style = T.small, color = C.red)
+        if (err.isNotEmpty()) Text(if (err.startsWith("по-ест")) err.replaceFirstChar { it.uppercase() } + "." else "Гласът не се зареди: $err", style = T.small, color = C.amber)
         Gap(10.dp)
         Text("Скорост ${"%.2f".format(Locale.US, speed)}×", style = T.small, color = C.dim)
         Bar(speed, .75f..1.35f, done = { Prefs.voiceSpeed = speed; Voice.refresh(); scope.launch { Voice.say("This is how fast I shall speak, sir.") } }) { speed = it }
         Row2("Ефект „холограма“", "По-плътен глас с лек отзвук на зала.", Prefs.hologram) { Prefs.hologram = it; Voice.refresh(); changed(); scope.launch { Voice.say("Is this more to your liking, sir?") } }
         Choice("Отговаря на", listOf("en" to "Английски, британски", "bg" to "Български"), Prefs.replyLanguage) { Prefs.replyLanguage = it; Voice.refresh(); changed() }
+        if (Voice.lastGap > 0) Note("Последният отговор прозвуча ${if (Voice.lastGap < 100) "веднага след" else "${"%.1f".format(Locale("bg"), Voice.lastGap / 1000f)} сек. след"} написания.")
         if (Prefs.replyLanguage == "bg") Note("На български говори системният глас на телефона. По-роботски е от английския.")
     }
 }

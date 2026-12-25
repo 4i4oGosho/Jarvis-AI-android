@@ -131,6 +131,15 @@ object Gemini {
         if (System.currentTimeMillis() - sp.getLong("listed", 0) > 3 * 24 * 3600_000L) check(k)
     }
 
+    /** Shakes hands with the server before there is anything to ask, so that the question itself does not have to wait for that. */
+    fun warm() {
+        if (Vault.geminiKeys.isEmpty() || System.currentTimeMillis() - warmed < 60_000) return
+        warmed = System.currentTimeMillis()
+        runCatching { http.newCall(Request.Builder().url("$base/").head().build()).execute().close() }
+    }
+
+    @Volatile private var warmed = 0L
+
     fun failure(code: Int, body: String): Failure {
         val e = runCatching {
             val t = body.trim()

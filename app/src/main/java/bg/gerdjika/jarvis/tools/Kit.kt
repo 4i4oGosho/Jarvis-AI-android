@@ -7,14 +7,16 @@ import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Pending
+import bg.gerdjika.jarvis.core.Prefs
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * What one tool call produced. [speak] is a ready line for simple actions, so that "turn on the light" does not need
- * a second trip to the model just to say "done".
+ * a second trip to the model just to say "done". [end] closes the conversation at once: music is playing, for example,
+ * and an open ear would only hear the singer.
  */
-class Out(val ok: Boolean, val data: String, val speak: String? = null)
+class Out(val ok: Boolean, val data: String, val speak: String? = null, val end: Boolean = false)
 
 class Tool(val name: String, val about: String, val params: JSONObject, val run: suspend (JSONObject) -> Out)
 
@@ -27,6 +29,8 @@ fun flag(name: String, about: String, need: Boolean = false) = Param(name, "BOOL
 
 /** Without this the short way out would end a job at its first step. */
 val MORE = flag("more", "true when he asked for something beyond opening it and you will go on inside; false when opening it is all", true)
+/** The same for everything else that is usually the whole job. */
+val ALSO = flag("more", "true when he asked for something else as well that is still to be done; false when this is all", true)
 
 fun schema(vararg p: Param): JSONObject {
     val props = JSONObject()
@@ -69,6 +73,16 @@ object Kit {
             else -> "Missing permission $p. It can be given in the Jarvis setup screen."
         }
     )
+
+    /** Lets a tool say something while it is still at work. Null when there is no conversation. */
+    @Volatile var teller: ((String) -> Unit)? = null
+    /** False when it has not been said, because nobody is listening or he speaks another language with his owner. */
+    fun tell(s: String): Boolean {
+        val t = teller ?: return false
+        if (Prefs.replyLanguage != "en") return false
+        t(s)
+        return true
+    }
 
     /** Counts what the owner has said, so that a question asked now can only be answered by him later. */
     @Volatile var turn = 0

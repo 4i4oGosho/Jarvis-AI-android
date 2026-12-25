@@ -54,13 +54,13 @@ val mindTools = listOf(
     },
     Tool("daily_briefing", "Collect weather, today's calendar, reminders, battery, unread messages and headlines in one go.", schema()) {
         val o = JSONObject()
-        val w = World.weather("", 1)
+        val w = World.weather("", "today")
         o.put("weather", if (w.ok) JSONObject(w.data) else w.data)
         if (Kit.may(android.Manifest.permission.READ_CALENDAR)) {
             val t = LocalDate.now()
             o.put("calendar_today", JSONArray(Agenda.events(t.atStartOfDay(), t.plusDays(1).atStartOfDay())))
         }
-        o.put("reminders", JSONArray(Reminders.all().take(5).map { it.text }))
+        o.put("reminders", JSONArray(Reminders.mine().take(5).map { it.text }))
         PhoneTools.battery().let { o.put("battery_percent", it.first).put("charging", it.second) }
         PhoneTools.unreadJson()?.let { o.put("unread", it) }
         runCatching { World.headlines("", 4) }.getOrNull()?.let { o.put("news", it) }
@@ -69,7 +69,7 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "yes_sir", "pause_listening", "navigation_app", "music_app")),
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "yes_sir", "pause_listening", "navigation_app", "music_app")),
             str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube", true)
         )
     ) { a ->
@@ -89,19 +89,30 @@ val mindTools = listOf(
             "yes_sir" -> Prefs.askYesSir = on
             "pause_listening" -> JarvisService.live?.pause((v.filter { it.isDigit() }.toIntOrNull() ?: 60).coerceIn(1, 1440))
             "navigation_app" -> Prefs.navApp = if (v.contains("map")) "maps" else "waze"
-            "music_app" -> Prefs.musicApp = v
+            "music_app" -> Prefs.musicApp = if ("spot" in v) "spotify" else if ("music" in v) "ytmusic" else if ("tube" in v) "youtube" else "auto"
+            "morning_greeting" -> Prefs.morning = on
         }
         ok("Done.", "Very well, sir.")
+    },
+    Tool("update_jarvis", "Look for a newer version of Jarvis himself and start downloading it.", schema()) {
+        bg.gerdjika.jarvis.ui.Updates.check(Kit.ctx, force = true)
+        val u = bg.gerdjika.jarvis.ui.Updates.found.value
+        when {
+            u == null -> ok(if (bg.gerdjika.jarvis.ui.Updates.status.value.startsWith("Имате")) "This is the latest version." else "The check did not succeed; there may be no network.", "I am already at my best, sir.".takeIf { bg.gerdjika.jarvis.ui.Updates.status.value.startsWith("Имате") })
+            Apps.view(u.url) -> Out(true, "Version ${u.name} is downloading in the browser. The owner has to open the file and tap install.", "A better version of me is on its way, sir. Open the file when it arrives and tap install.", end = true)
+            else -> fail("The browser did not open.")
+        }
     },
     Tool("end_conversation", "The owner is finished: he said thanks, goodbye, that is all, never mind.", schema(str("farewell", "Optional last words, at most five"))) { a -> ok("Ended.", a.s("farewell")) },
 )
 
 object Toolbox {
-    val all: List<Tool> = PhoneTools.list + worldTools + agendaTools + screenTools + mindTools
+    val all: List<Tool> = PhoneTools.list + worldTools + placeTools + agendaTools + screenTools + handyTools + recorderTools + modeTools + mindTools
     private val byName = all.associateBy { it.name }
 
-    fun declarations(): JSONArray = JSONArray().apply {
+    fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {
         for (t in all) {
+            if (only != null && t.name !in only) continue
             val o = JSONObject().put("name", t.name).put("description", t.about)
             if (t.params.getJSONObject("properties").length() > 0) o.put("parameters", t.params)
             put(o)
@@ -111,7 +122,8 @@ object Toolbox {
     /** Anyone within earshot can say the name; on a locked phone these would hand them the owner's private life. */
     private val personal = setOf(
         "read_notifications", "reply_to_message", "clear_notifications", "send_message", "calendar_events", "create_event", "lists", "reminders", "daily_briefing",
-        "read_screen", "look_at_screen", "tap", "type_text", "scroll", "remember", "forget", "protocol", "schedule_command", "copy_text", "adjust_jarvis"
+        "read_screen", "look_at_screen", "tap", "type_text", "scroll", "remember", "forget", "protocol", "schedule_command", "copy_text", "adjust_jarvis",
+        "photos", "send_email", "contact"
     )
 
     suspend fun run(name: String, args: JSONObject): Out {

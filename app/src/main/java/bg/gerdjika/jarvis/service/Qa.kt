@@ -7,11 +7,14 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.launch
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /** Test levers for the emulator. Registered only in QA builds; the published app never contains a way in. */
+@OptIn(DelicateCoroutinesApi::class)
 class Qa : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
         val s = JarvisService.live ?: return
@@ -26,6 +29,9 @@ class Qa : BroadcastReceiver() {
             "panel" -> { Bus.mini.value = i.getStringExtra("v") == "mini"; Bus.panel.value = i.getStringExtra("v") != "off" }
             "premium" -> bg.gerdjika.jarvis.voice.Premium.start(ctx)
             "seed" -> { Prefs.setupSeen = true; Prefs.homeTown = "Plovdiv"; Prefs.qaBase = i.getStringExtra("v").orEmpty() }
+            "stub" -> Prefs.qaStub = i.getStringExtra("v") == "1"
+            "morning" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.service.Herald.morning(force = true)?.let { s.interject(it, "Добро утро, сър") } }
+            "card" -> Bus.card.value = null
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "hear" -> {
                 val b = File(ctx.filesDir, i.getStringExtra("v") ?: return).takeIf { it.exists() }?.readBytes() ?: return JLog.w("qa", "no such clip")

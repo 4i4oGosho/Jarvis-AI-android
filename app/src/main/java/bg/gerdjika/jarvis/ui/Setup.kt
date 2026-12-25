@@ -161,6 +161,7 @@ private fun Card(s: Step, ok: Boolean, act: () -> Unit) {
 }
 
 /** Paste, check, done. The key is encrypted on the phone and sent only to Google. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun KeyBox(onDone: () -> Unit = {}) {
     val ctx = LocalContext.current
@@ -198,7 +199,7 @@ fun KeyBox(onDone: () -> Unit = {}) {
                 visualTransformation = if (k.length > 12) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (k.isBlank()) Pill("Постави", strong = !good, enabled = !busy) { clipboard(ctx).let { k = it; save(it) } } else Pill("Провери", strong = true, enabled = !busy) { save(k) }
             Pill("Вземи безплатен ключ") { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }

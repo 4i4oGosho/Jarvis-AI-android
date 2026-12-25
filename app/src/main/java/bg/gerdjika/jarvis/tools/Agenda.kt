@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.ContentUris
 import android.content.ContentValues
 import android.provider.CalendarContract
+import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Card
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -44,6 +46,23 @@ object Agenda {
                 val whole = c.getInt(4) == 1
                 out += (if (whole) b.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)) + " all day" else b.format(nice) + "-" + e.toLocalTime().toString().take(5)) +
                     ": " + (c.getString(0) ?: "(no title)") + (c.getString(3)?.takeIf { it.isNotBlank() }?.let { " at $it" } ?: "")
+            }
+        }
+        return out.distinct()
+    }
+
+    /** What is still ahead, with exact times; whole-day entries are left out. */
+    fun upcoming(from: LocalDateTime, to: LocalDateTime): List<Pair<LocalDateTime, String>> {
+        val u = CalendarContract.Instances.CONTENT_URI.buildUpon()
+        ContentUris.appendId(u, from.atZone(zone).toInstant().toEpochMilli())
+        ContentUris.appendId(u, to.atZone(zone).toInstant().toEpochMilli())
+        val out = ArrayList<Pair<LocalDateTime, String>>()
+        Kit.ctx.contentResolver.query(
+            u.build(), arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY), null, null, CalendarContract.Instances.BEGIN + " ASC"
+        )?.use { c ->
+            while (c.moveToNext() && out.size < 25) {
+                val b = LocalDateTime.ofInstant(Instant.ofEpochMilli(c.getLong(1)), zone)
+                if (c.getInt(2) == 0 && !b.isBefore(from)) out += b to (c.getString(0) ?: "something without a title")
             }
         }
         return out.distinct()
@@ -94,6 +113,10 @@ val agendaTools = listOf(
         val f = Agenda.time(a.s("from"))?.toLocalDate() ?: LocalDate.now()
         val n = a.i("days", 1).coerceIn(1, 60)
         val l = Agenda.events(f.atStartOfDay(), f.plusDays(n.toLong()).atStartOfDay())
+        Bus.card.value = Card.Rows(if (n == 1) f.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("bg"))) else "Календар", l.take(6).map { e ->
+            val at = e.substringBefore(": ")
+            Card.Row(if (n == 1) at.substringAfterLast(' ').substringBefore('-').let { if (it == "day") "цял ден" else it } else at.substringBeforeLast(' '), e.substringAfter(": "))
+        }.ifEmpty { listOf(Card.Row("", "Няма нищо записано")) })
         ok(if (l.isEmpty()) "The calendar is empty for that time." else l.joinToString("\n"))
     },
     Tool(
@@ -114,7 +137,7 @@ val agendaTools = listOf(
         schema(str("command", "The command in plain words", true), str("at", "YYYY-MM-DDTHH:MM local time", true), str("repeat", "Repetition", false, listOf("none", "hourly", "daily", "weekdays", "weekly")))
     ) { a -> remind(a.s("command"), a.s("at"), a.s("repeat"), true) },
     Tool("reminders", "List or delete reminders and scheduled commands.", schema(str("action", "What", true, listOf("list", "delete")), str("which", "For delete: words from the reminder, or \"all\""))) { a ->
-        val l = Reminders.all()
+        val l = Reminders.mine()
         if (a.s("action") == "delete") {
             val hit = if (a.s("which") == "all") l else bg.gerdjika.jarvis.core.Words.best(a.s("which"), l, 0.6) { listOf(it.text) }.map { it.first }.take(1)
             hit.forEach { Reminders.remove(it.id) }

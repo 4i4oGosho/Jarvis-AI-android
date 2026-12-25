@@ -6,6 +6,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.os.Process
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import bg.gerdjika.jarvis.BuildConfig
@@ -24,11 +25,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -36,8 +36,9 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 
-/** The voice. Speaks offline with a British male voice; sentence by sentence, so the first words come at once. */
+/** The voice. Speaks offline with a British male voice; clause by clause, so the first words come at once. */
 object Voice {
     class Pcm(val data: ShortArray, val rate: Int)
     class Actor(val id: Int, val name: String, val about: String, val pace: Float)
@@ -55,15 +56,31 @@ object Voice {
 
     private lateinit var ctx: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val lock = Mutex()
+    /** One thread owns the model. Its rank passes on to the model's own helpers, so that he is not kept waiting by background work. */
+    private val studio = Executors.newSingleThreadExecutor { r ->
+        Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY)
+            r.run()
+        }, "jarvis-voice")
+    }.asCoroutineDispatcher()
     private var tts: OfflineTts? = null
     private var loaded = ""
+    /** How long one second of speech takes to prepare; well below 1 on any recent phone. */
+    @Volatile var effort = 0.3f
+        private set
+    /** From the first written words of the last answer to the first sound, for the settings page and the log. */
+    @Volatile var lastGap = 0L
+        private set
     private var droid: TextToSpeech? = null
     private var droidReady = CompletableDeferred<Boolean>()
     private val cache = ConcurrentHashMap<String, Pcm>()
     private var job: Job? = null
     private var warming: Job? = null
     @Volatile private var generation = 0
+    private var lastGapOf = -1
+    private const val TUNED = 2                                          // raised when the model changes and has to be measured again
+    private const val FIRST_MS = 340f                                    // how long the first piece may take to prepare
+    private const val MS_PER_LETTER = 62f
     @Volatile var isSpeaking = false
         private set
     /** Until then the name that the microphone hears is the one he has just said himself. */
@@ -78,11 +95,14 @@ object Voice {
     private val attrs = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
 
+    /** Said while he is fetching something, so that nobody has to wonder whether he has heard. */
+    val fillers = listOf("Let me check, sir.", "Checking now, sir.", "Let me see.", "Looking into it, sir.")
+
     /** Heard so often that they are prepared in advance and start without any delay. */
     val stock = listOf(
         "Yes, sir?", "At your service, sir.", "Sir?", "For you, always.", "One moment, sir.", "Right away, sir.", "Done, sir.",
         "As you wish, sir.", "Very well, sir.", "Cancelled, sir.", "I'm afraid I didn't catch that, sir.",
-    )
+    ) + fillers
 
     /** Cheap: only remembers where the files are. The model itself loads in [prepare]. */
     fun init(c: Context) {
@@ -118,7 +138,8 @@ object Voice {
             synth("Yes, sir?")
             Bus.voiceReady.value = true
             Bus.voiceError.value = ""
-            for (s in stock) phrase(s)
+            for (s in stock) synth(s)
+            tune()
         }.onFailure {
             if (it is CancellationException) throw it
             JLog.w("voice", "warm up failed", it)
@@ -155,12 +176,14 @@ object Voice {
         }
     }
 
-    private fun engine(kind: String): OfflineTts {
-        tts?.let { if (loaded == kind) return it }
+    /** [helpers] is only given while measuring; otherwise whatever is loaded will do. */
+    private fun engine(kind: String, helpers: Int = 0): OfflineTts {
+        tts?.let { if (loaded == kind && helpers == 0) return it }
         tts?.release()
         tts = null
         val t0 = System.currentTimeMillis()
-        val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
+        val cores = Runtime.getRuntime().availableProcessors()
+        val threads = if (helpers > 0) helpers else Prefs.sp.getInt("threads_$kind", 0).takeIf { it in 1..cores } ?: (cores / 2).coerceIn(2, 4)
         val data = dataDir().absolutePath
         val t = if (kind == "premium") {
             val d = premiumDir().absolutePath
@@ -191,18 +214,73 @@ object Voice {
         }
         tts = t
         loaded = kind
-        JLog.i("voice", "$kind loaded in ${System.currentTimeMillis() - t0} ms, ${t.numSpeakers()} speakers, ${t.sampleRate()} Hz")
+        JLog.i("voice", "$kind loaded in ${System.currentTimeMillis() - t0} ms, ${t.numSpeakers()} speakers, ${t.sampleRate()} Hz, $threads threads")
         return t
     }
 
-    private suspend fun synth(raw: String): Pcm? {
-        val en = english()
+    private fun id(kind: String): Actor =
+        if (kind == "premium") premium.firstOrNull { it.id == Prefs.premiumId } ?: premium[0] else actors.firstOrNull { it.id == Prefs.voiceId } ?: actors[0]
+
+    /**
+     * Phones differ in how many of their cores are fast, and one helper too many on a slow core holds everybody up.
+     * So the best number is measured once, on this very phone, when nobody is talking to him.
+     */
+    private suspend fun tune() {
+        val kind = wanted()
+        if (kind == "android") return
+        effort = Prefs.sp.getFloat("effort_$kind", effort)
+        if (Prefs.sp.getInt("tuned_$kind", 0) == TUNED || BuildConfig.QA && Prefs.qaCalm) return
+        delay(5000)
+        val cores = Runtime.getRuntime().availableProcessors()
+        var best = 0
+        var quickest = Double.MAX_VALUE
+        for (n in listOf(4, 3, 2, 6).filter { it < cores || it <= 2 }) {
+            while (Bus.panel.value || isSpeaking) delay(700)
+            val r = withContext(studio) {
+                val t = engine(kind, n)
+                val a = id(kind)
+                var q = Double.MAX_VALUE
+                repeat(4) {
+                    val t0 = System.nanoTime()
+                    val g = t.generate("It is quite a pleasant day outside, sir.", a.id.coerceIn(0, maxOf(0, t.numSpeakers() - 1)), a.pace)
+                    if (it > 0) q = minOf(q, (System.nanoTime() - t0) / 1e9 / (g.samples.size.toDouble() / g.sampleRate))
+                }
+                q
+            }
+            JLog.i("voice", "$kind with $n threads: ${"%.3f".format(Locale.US, r)} s of work for a second of speech")
+            if (r < quickest) { quickest = r; best = n }
+            if (kind != wanted()) return
+        }
+        while (Bus.panel.value || isSpeaking) delay(700)
+        withContext(studio) { engine(kind, best) }
+        effort = quickest.toFloat()
+        Prefs.sp.edit().putInt("threads_$kind", best).putFloat("effort_$kind", effort).putInt("tuned_$kind", TUNED).apply()
+        JLog.i("voice", "settled on $best threads")
+        if (kind == "premium" && effort > 0.75f) {                       // it would leave him silent for seconds before every answer
+            Prefs.voiceEngine = "local"
+            Bus.voiceError.value = "по-естественият глас е твърде бавен за този телефон, затова върнах бързия"
+            JLog.i("voice", "the natural voice is too slow here")
+            refresh()
+        }
+    }
+
+    /** The moment he is wanted: brings the model back from wherever Android has put it and wakes the fast cores, while the owner is still talking. */
+    fun stir() {
+        if (!Bus.voiceReady.value || isSpeaking || wanted() == "android") return
+        scope.launch { runCatching { neural(wanted(), "Very well then.", quiet = true) } }
+    }
+
+
+    private suspend fun synth(raw: String, language: String? = null): Pcm? {
+        val own = language.isNullOrEmpty() || language == Prefs.replyLanguage
+        val en = if (own) english() else language == "en"
         val text = Speech.clean(raw, en)
         if (text.none { it.isLetterOrDigit() }) return null
-        val key = "${voiceKey()}|$text"
+        val key = "${if (own) voiceKey() else language}|$text"
         cache[key]?.let { return it }
-        val kind = wanted()
-        val pcm = if (kind == "android") droid(text, en) ?: (if (en) neural("local", text) else null) else neural(kind, text)
+        val kind = if (own) wanted() else if (en) "local" else "android"
+        val pcm = if (kind == "android") droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!)) ?: (if (en) neural("local", text) else null)
+        else neural(kind, text)
         if (pcm != null && text.length < 60) {
             if (cache.size > 120) cache.clear()
             cache[key] = pcm
@@ -210,27 +288,37 @@ object Voice {
         return pcm
     }
 
-    private suspend fun neural(kind: String, text: String): Pcm? = lock.withLock {
-        withContext(Dispatchers.Default) {
-            val t = engine(kind)
-            val a = if (kind == "premium") premium.firstOrNull { it.id == Prefs.premiumId } ?: premium[0]
-            else actors.firstOrNull { it.id == Prefs.voiceId } ?: actors[0]
-            val t0 = System.currentTimeMillis()
-            val g = t.generate(text, a.id.coerceIn(0, maxOf(0, t.numSpeakers() - 1)), a.pace * Prefs.voiceSpeed)
-            if (g.samples.isEmpty()) return@withContext null
-            val ms = g.samples.size * 1000L / g.sampleRate
-            JLog.i("voice", "${text.length} letters, $ms ms of speech in ${System.currentTimeMillis() - t0} ms")
-            Pcm(Hologram.apply(g.samples, g.sampleRate, Prefs.hologram), g.sampleRate)
-        }
+    private suspend fun neural(kind: String, text: String, quiet: Boolean = false): Pcm? = withContext(studio) {
+        val t = engine(kind)
+        val a = id(kind)
+        val t0 = System.currentTimeMillis()
+        val g = t.generate(text, a.id.coerceIn(0, maxOf(0, t.numSpeakers() - 1)), a.pace * Prefs.voiceSpeed)
+        if (g.samples.isEmpty()) return@withContext null
+        val ms = g.samples.size * 1000L / g.sampleRate
+        val took = System.currentTimeMillis() - t0
+        if (ms > 900) effort = effort * .7f + took.toFloat() / ms * .3f
+        val p = Pcm(Hologram.apply(g.samples, g.sampleRate, Prefs.hologram), g.sampleRate)
+        if (!quiet) JLog.i("voice", "${text.length} letters, $ms ms of speech in $took ms and ${System.currentTimeMillis() - t0 - took} ms of polish")
+        p
     }
 
-    private suspend fun droid(text: String, en: Boolean): Pcm? {
+    /** Whether the phone itself can speak that language; the answer may take a moment the first time. */
+    suspend fun speaks(language: String): Boolean {
+        if (language == "en") return true
+        val t = droid ?: withContext(Dispatchers.Main) {
+            droidReady = CompletableDeferred()
+            TextToSpeech(ctx) { ok -> droidReady.complete(ok == TextToSpeech.SUCCESS) }.also { droid = it }
+        }
+        return withTimeoutOrNull(6000) { droidReady.await() } == true && t.isLanguageAvailable(Locale.forLanguageTag(language)) >= TextToSpeech.LANG_AVAILABLE
+    }
+
+    private suspend fun droid(text: String, loc: Locale): Pcm? {
+        val en = loc.language == "en"
         val t = droid ?: withContext(Dispatchers.Main) {
             droidReady = CompletableDeferred()
             TextToSpeech(ctx) { ok -> droidReady.complete(ok == TextToSpeech.SUCCESS) }.also { droid = it }
         }
         if (withTimeoutOrNull(6000) { droidReady.await() } != true) return null
-        val loc = if (en) Locale.UK else Locale("bg", "BG")
         if (t.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) {
             JLog.w("voice", "system voice has no $loc")
             return null
@@ -241,7 +329,7 @@ object Voice {
                 ?.minByOrNull { v -> men.indexOfFirst { "-x-$it-" in v.name } * 10 + if (v.isNetworkConnectionRequired) 1 else 0 }
                 ?.let { t.voice = it }
             t.setPitch(0.86f)
-        } else t.setPitch(0.9f)
+        } else t.setPitch(0.92f)
         t.setSpeechRate(0.98f * Prefs.voiceSpeed)
         val f = File.createTempFile("tts", ".wav", ctx.cacheDir)
         val done = CompletableDeferred<Boolean>()
@@ -276,31 +364,60 @@ object Voice {
         null
     }.getOrNull()
 
-    private suspend fun phrase(s: String) = synth(s)
-
     // ---------------------------------------------------------------- speaking
 
-    /** An answer that is still being written. Whole sentences are spoken as soon as they are complete. */
+    class Piece(val text: String, val language: String?)
+
+    /**
+     * An answer that is still being written. The first clause is spoken as soon as it is there, the rest sentence by
+     * sentence: while one is heard, the next is being prepared.
+     */
     class Stream internal constructor(private val gen: Int) {
         private val buf = StringBuilder()
-        internal val pieces = Channel<String>(Channel.UNLIMITED)
+        internal val pieces = Channel<Piece>(Channel.UNLIMITED)
+        /** Two letters when what follows is not in his own language: a translation, or a message being read out. */
+        @Volatile var language: String? = null
         internal val finished = CompletableDeferred<Unit>()
+        /** When the first words of the real answer arrived, and when there was something to hear. */
+        internal var written = 0L
+        internal var heard = 0L
+        val firstWordsAt get() = written
+        val firstSoundAt get() = heard
         var saidAnything = false
             private set
+        /** Letters that fit into the time he may stay silent; each piece may be as long as the one before it gives time for. */
+        private var limit = (FIRST_MS / (effort * MS_PER_LETTER)).toInt().coerceIn(18, 64)
 
+        @Synchronized
         fun feed(delta: String) {
+            if (written == 0L && delta.any { it.isLetterOrDigit() }) written = System.currentTimeMillis()
             buf.append(delta)
-            for (s in Speech.sentences(buf, false)) push(s)
+            cut(false)
         }
 
+        /** Something to hear while the real answer is on its way; it does not count as the answer. */
+        @Synchronized
+        fun filler(s: String) {
+            if (buf.isBlank()) push(s)
+        }
+
+        @Synchronized
         fun end() {
-            for (s in Speech.sentences(buf, true)) push(s)
+            cut(true)
             pieces.close()
+        }
+
+        private fun cut(flush: Boolean) {
+            while (true) {
+                val s = Speech.next(buf, flush, limit) ?: break
+                limit = (s.length / effort * .8f).toInt().coerceIn(18, Speech.LONG)
+                push(s)
+            }
         }
 
         private fun push(s: String) {
             saidAnything = true
-            pieces.trySend(s)
+            pieces.trySend(Piece(s, language))
         }
 
         suspend fun await() = finished.await()
@@ -342,6 +459,15 @@ object Voice {
         isSpeaking = false
     }
 
+    private fun speaker(rate: Int): AudioTrack = AudioTrack.Builder().setAudioAttributes(attrs)
+        .setAudioFormat(
+            AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
+        )
+        .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT), rate / 5 * 2))
+        .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)          // otherwise media goes through the deep, slow buffer
+        .setTransferMode(AudioTrack.MODE_STREAM).build()
+
     private suspend fun play(st: Stream, gen: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)
         val ready = Channel<Pair<Pcm, Boolean>>(4)
@@ -349,35 +475,29 @@ object Voice {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
-                    val a = runCatching { synth(p) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
-                    if (a != null) ready.send(a to p.contains("jarvis", true))
+                    val a = runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
+                    if (a != null) ready.send(a to p.text.contains("jarvis", true))
                 }
             } finally {
                 ready.close()
             }
         }
-        var track: AudioTrack? = null
-        var rate = 0
+        var rate = if (wanted() == "premium") 24_000 else 22_050
+        var track: AudioTrack? = runCatching { speaker(rate) }.getOrNull()      // opened while the first words are still being prepared
         var written = 0L
         try {
             for ((pcm, own) in ready) {
                 if (gen != generation) break
                 if (own) deafUntil = System.currentTimeMillis() + pcm.data.size * 1000L / pcm.rate + 1500
                 if (track == null || rate != pcm.rate) {
-                    track?.let { drain(it, written, gen) }
+                    track?.let { if (written > 0) drain(it, written, gen) }
                     track?.release()
                     rate = pcm.rate
                     written = 0
+                    track = speaker(rate)
+                }
+                if (written == 0L) {
                     if (!isSpeaking) am.requestAudioFocus(focus)
-                    track = AudioTrack.Builder().setAudioAttributes(attrs)
-                        .setAudioFormat(
-                            AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
-                        )
-                        .setBufferSizeInBytes(
-                            maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT), rate / 5 * 2)
-                        )
-                        .setTransferMode(AudioTrack.MODE_STREAM).build()
                     track.play()
                     isSpeaking = true
                 }
@@ -387,12 +507,18 @@ object Voice {
                     val n = minOf(chunk, pcm.data.size - i)
                     val w = track.write(pcm.data, i, n)
                     if (w <= 0) break
+                    if (st.heard == 0L) st.heard = System.currentTimeMillis()
                     Bus.level = Mic.loud(pcm.data.copyOfRange(i, i + n))
                     i += w
                     written += w
                 }
+                if (st.written > 0 && st.heard > 0 && lastGapOf != gen) {
+                    lastGapOf = gen
+                    lastGap = maxOf(0, st.heard - st.written)
+                    JLog.i("speed", "first sound $lastGap ms after the first words")
+                }
             }
-            track?.let { drain(it, written, gen) }
+            track?.let { if (written > 0) drain(it, written, gen) }
         } finally {
             maker.cancel()
             track?.runCatching { pause(); flush(); release() }

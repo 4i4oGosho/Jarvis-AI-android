@@ -69,6 +69,24 @@ object Prefs {
     var announceMessages by bool(false)
     var homeTown by str("")
     var openWhenLocked by bool(false)        // private things even while the phone is locked
+    var lastMusicApp by str("")              // the package that really played last
+    var morning by bool(true)                // "Good morning, sir" when the phone is first unlocked
+    var morningDay by str("")
+    var lowBattery by bool(true)             // says it once when the battery is running out
+    var readMessages by bool(false)          // the text too, not only who it is from
+    var driving by bool(false)               // reads messages aloud and offers to answer
+
+    // working in peace
+    var focusUntil by long(0L)
+    var focusFrom by long(0L)
+    var focusWhat by str("")
+    var focusTries by int(0)
+    var focusDnd by bool(false)              // he turned "do not disturb" on himself, so he turns it off again
+
+    // where the car is
+    var carLat by flt(0f)
+    var carLon by flt(0f)
+    var carAt by long(0L)
 
     // bookkeeping
     var setupSeen by bool(false)
@@ -79,4 +97,5 @@ object Prefs {
     var qaBase by str("")                    // test server, honoured only in QA builds
     var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
     var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow
+    var qaStub by bool(false)                // QA builds: a stand-in for YouTube Music, which wants an account
 }

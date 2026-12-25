@@ -96,7 +96,7 @@ object LocalBrain {
     }
 
     private suspend fun weather(): Answer {
-        val o = Toolbox.run("weather", args("days" to 1))
+        val o = Toolbox.run("weather", args("day" to "today", "plain" to false))
         if (!o.ok) return Answer("I cannot get the weather, sir. ${plain(o.data)}")
         val j = JSONObject(o.data)
         val n = j.getJSONObject("now")

@@ -2,15 +2,10 @@ package bg.gerdjika.jarvis.tools
 
 import android.Manifest
 import android.app.NotificationManager
-import android.app.SearchManager
-import android.content.ComponentName
 import android.content.Intent
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
-import android.media.MediaMetadata
-import android.media.session.MediaSessionManager
-import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
@@ -22,7 +17,6 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.telecom.TelecomManager
 import android.telephony.SmsManager
-import android.view.KeyEvent
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
@@ -125,25 +119,23 @@ object PhoneTools {
         },
 
         Tool(
-            "media", "Control whatever music or video is playing.",
-            schema(str("action", "What to do", true, listOf("play", "pause", "next", "previous", "stop", "forward", "rewind", "whats_playing")))
-        ) { a ->
-            when (a.s("action")) {
-                "whats_playing" -> ok(nowPlaying() ?: "Nothing is playing, or access to notifications is off.")
-                "play" -> key(KeyEvent.KEYCODE_MEDIA_PLAY)
-                "pause" -> key(KeyEvent.KEYCODE_MEDIA_PAUSE)
-                "next" -> key(KeyEvent.KEYCODE_MEDIA_NEXT)
-                "previous" -> key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-                "stop" -> key(KeyEvent.KEYCODE_MEDIA_STOP)
-                "forward" -> key(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)
-                else -> key(KeyEvent.KEYCODE_MEDIA_REWIND)
-            }
-        },
+            "play_music", "Find a song, artist, album, playlist or video and start it playing at once. The only right way to play something: never open the player's search for it.",
+            schema(
+                str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC", true),
+                str("kind", "song also for an artist; playlist for a mood, genre or occasion", true, listOf("song", "album", "playlist", "video")),
+                str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")), ALSO
+            )
+        ) { a -> Music.play(a.s("query"), a.s("kind").ifEmpty { "song" }, a.s("app").ifEmpty { "auto" }) },
 
         Tool(
-            "play_music", "Find and play a song, artist, playlist or video.",
-            schema(str("query", "What to play, original spelling", true), str("app", "Where", false, listOf("auto", "spotify", "youtube_music", "youtube")))
-        ) { a -> play(a.s("query"), a.s("app").ifEmpty { "auto" }) },
+            "media", "Control whatever music or video is playing already.",
+            schema(
+                str("action", "What to do", true, listOf("play", "pause", "next", "previous", "stop", "restart", "forward", "rewind", "whats_playing")),
+                int("seconds", "For forward and rewind, default 15")
+            )
+        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(1, 3600)) },
+
+        Tool("identify_song", "Find out what song is sounding in the room, on a radio or in a shop.", schema()) { Music.listenToRoom() },
 
         Tool(
             "volume", "Set or change the volume.",
@@ -273,44 +265,6 @@ object PhoneTools {
     )
 
     private fun policy() = fail("Access to do not disturb is off. It is one switch in the Jarvis setup screen.")
-
-    private fun key(code: Int): Out {
-        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
-        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
-        return ok("Done.", "")
-    }
-
-    fun nowPlaying(): String? = runCatching {
-        val c = ComponentName(ctx, JarvisNotifications::class.java)
-        ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(c).firstOrNull { it.metadata != null }?.let {
-            val m = it.metadata!!
-            val on = it.playbackState?.state == PlaybackState.STATE_PLAYING || Bus.musicWasOn
-            "${m.getString(MediaMetadata.METADATA_KEY_TITLE)} by ${m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: "unknown"} (${if (on) "playing" else "paused"})"
-        }
-    }.getOrNull()
-
-    private suspend fun play(q: String, app: String): Out {
-        val order = when (if (app == "auto") Prefs.musicApp else app) {
-            "spotify" -> listOf("com.spotify.music")
-            "ytmusic", "youtube_music" -> listOf("com.google.android.apps.youtube.music")
-            "youtube" -> listOf("com.google.android.youtube")
-            else -> listOf("com.spotify.music", "com.google.android.apps.youtube.music", "com.google.android.youtube")
-        }
-        for (p in order + listOf("com.google.android.youtube")) {
-            if (!Apps.has(p)) continue
-            if (p == "com.google.android.youtube") {
-                if (!Apps.start(Intent(Intent.ACTION_SEARCH).setPackage(p).putExtra(SearchManager.QUERY, q))) continue
-                val hands = JarvisAccessibility.self ?: return ok("Opened the YouTube results for \"$q\". Tapping the first one needs screen control.", "Here are the results, sir.")
-                delay(3200)
-                val first = hands.scan().firstOrNull { it.kind == "button" && it.label.length > 25 && it.box.height() > 200 }
-                return if (first != null && hands.tap(first)) ok("Playing \"${first.label.take(60)}\" on YouTube.", "Playing, sir.") else ok("Opened the YouTube results for \"$q\".", "Here are the results, sir.")
-            }
-            val i = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(p)
-                .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*").putExtra(SearchManager.QUERY, q)
-            if (Apps.start(i)) return ok("Asked ${Apps.byPackage(p)?.label ?: "the music app"} to play \"$q\".", "Excellent choice, sir.")
-        }
-        return if (Apps.view("https://www.youtube.com/results?search_query=" + Uri.encode(q))) ok("Opened YouTube results.") else fail("No music app is installed.")
-    }
 
     private fun volume(a: JSONObject): Out {
         val st = when (a.s("which")) {
@@ -444,7 +398,7 @@ object PhoneTools {
     }
 
     /** The owner has already said yes to this exact message, so the last tap may be made for him. */
-    private suspend fun pressSend(where: String): String {
+    suspend fun pressSend(where: String): String {
         val hands = JarvisAccessibility.self ?: return "The message is written in $where; the owner has to tap send himself."
         repeat(14) {
             delay(450)
@@ -497,7 +451,7 @@ object PhoneTools {
         o.put("hours_since_restart", android.os.SystemClock.elapsedRealtime() / 3_600_000)
         o.put("phone", "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
         ctx.getSystemService(android.app.AlarmManager::class.java).nextAlarmClock?.let { o.put("next_alarm", java.text.SimpleDateFormat("EEE HH:mm", java.util.Locale.US).format(it.triggerTime)) }
-        nowPlaying()?.let { o.put("media", it) }
+        Music.now()?.let { o.put("media", it) }
         return o.toString()
     }
 

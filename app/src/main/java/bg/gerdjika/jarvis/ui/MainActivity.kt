@@ -98,6 +98,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.PhoneTools
+import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.delay
@@ -114,7 +115,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(b)
         Voice.prepare()
-        setContent { JarvisTheme { Root(resumes.intValue, intent?.getStringExtra("page")) } }
+        show()
+    }
+
+    private fun show() = setContent { JarvisTheme { androidx.compose.runtime.key(intent) { Root(resumes.intValue, intent?.getStringExtra("page"), intent?.getStringExtra("note")) } } }
+
+    /** A notification may ask for one particular page while the app is already open. */
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        if (!i.hasExtra("page")) return
+        intent = i
+        show()
     }
 
     override fun onResume() {
@@ -135,17 +146,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Page { HOME, SETUP, SETTINGS, TEACH }
+enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES }
 
 @Composable
-fun Root(resumes: Int, start: String?) {
+fun Root(resumes: Int, start: String?, opened: String? = null) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(if (start != null) Page.valueOf(start) else if (!Prefs.setupSeen) Page.SETUP else Page.HOME) }
     BackHandler(page != Page.HOME) { page = if (page == Page.TEACH) Page.SETTINGS else Page.HOME }
     BoxWithConstraints(Modifier.fillMaxSize().background(C.void)) {
         val narrow = maxHeight < 680.dp
-        AndroidView({ OrbView(it, opaque = true, centerY = if (narrow) .63f else .615f, radius = if (narrow) .23f else .262f) }, Modifier.fillMaxSize(), update = { it.covered = page != Page.HOME })
+        val card by Bus.card.collectAsState()
+        AndroidView({ OrbView(it, opaque = true, centerY = if (narrow) .63f else .615f, radius = if (narrow) .23f else .262f) }, Modifier.fillMaxSize(), update = {
+            it.covered = page != Page.HOME
+            if (card != null) it.moveTo(if (narrow) .74f else .735f, .165f) else it.moveTo(if (narrow) .63f else .615f, if (narrow) .23f else .262f)
+        })
         AnimatedContent(page, transitionSpec = { (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 18 }) togetherWith fadeOut(tween(160)) }, label = "page") { p ->
             when (p) {
                 Page.HOME -> Home(resumes) { page = it }
@@ -156,6 +171,8 @@ fun Root(resumes: Int, start: String?) {
                 }
                 Page.SETTINGS -> SettingsPage(resumes, go = { page = it })
                 Page.TEACH -> Teach { page = Page.SETTINGS }
+                Page.GUIDE -> Guide { page = Page.HOME }
+                Page.NOTES -> Notes(opened) { page = Page.HOME }
             }
         }
     }
@@ -171,6 +188,8 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
     val pending by Bus.pending.collectAsState()
     val panel by Bus.panel.collectAsState()
     val update by Updates.found.collectAsState()
+    val card by Bus.card.collectAsState()
+    val tape by Recorder.tape.collectAsState()
     var typing by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(false) }
     val missing = remember(resumes) { Steps.missing(ctx) }
@@ -185,6 +204,8 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
                 GapW(10.dp)
                 Text("J.A.R.V.I.S.", style = T.hud.copy(fontFamily = Exo, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 3.2.sp), color = C.ink)
                 Spacer(Modifier.weight(1f))
+                Round(Ico.SPARK, "Какво умее", size = 44.dp, tint = C.dim) { go(Page.GUIDE) }
+                GapW(9.dp)
                 Round(Ico.GEAR, "Настройки", size = 44.dp, tint = C.dim) { go(Page.SETTINGS) }
             }
             if (!keyboard) Telemetry(resumes)
@@ -205,8 +226,14 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
             }
             Gap(12.dp)
 
-            Words(lines, Modifier.padding(horizontal = 24.dp).heightIn(max = if (keyboard) 180.dp else 210.dp)) { history = true }
+            Words(lines, Modifier.padding(horizontal = 24.dp).heightIn(max = if (keyboard) 180.dp else if (card != null) 112.dp else 210.dp)) { history = true }
+            if (!keyboard) AnimatedVisibility(card != null, enter = fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 6 }, exit = fadeOut(tween(140))) {
+                var kept by remember { mutableStateOf(card) }
+                if (card != null) kept = card
+                kept?.let { CardView(it, Modifier.padding(horizontal = 20.dp).padding(top = 12.dp)) }
+            }
 
+            tape?.let { Taping(it.title, it.since) }
             pending?.let { p -> Ask(p.id, p.detail) }
             AnimatedVisibility(lines.isEmpty() && !typing && pending == null, enter = fadeIn(), exit = fadeOut()) { Ideas(missing.isEmpty()) }
             if (!typing && !panel) {
@@ -246,7 +273,7 @@ private fun Telemetry(resumes: Int) {
             delay(20_000)
         }
     }
-    LaunchedEffect(resumes) { sky = runCatching { World.weather("", 1).takeIf { it.ok }?.let { JSONObject(it.data) } }.getOrNull() }
+    LaunchedEffect(resumes) { sky = runCatching { World.weather("", show = false).takeIf { it.ok }?.let { JSONObject(it.data) } }.getOrNull() }
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
             Hud(day)
@@ -301,10 +328,26 @@ private fun Ask(id: String, detail: String) {
 
 private fun kotlinx.coroutines.CoroutineScope.launchIt(f: suspend () -> Unit) { launch(block = { f() }) }
 
+/** A red light and a clock while a lecture or a meeting is being recorded. */
+@Composable
+private fun Taping(title: String, since: Long) {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(since) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
+    val s = (now - since) / 1000
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).glass(RoundedCornerShape(18.dp), tint = C.red).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Dot(if (s % 2 == 0L) C.red else C.red.copy(alpha = .35f), 10.dp)
+        GapW(11.dp)
+        Text(title, Modifier.weight(1f), style = T.small, color = C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%02d:%02d".format(s / 60, s % 60), style = T.hud.copy(fontSize = 13.sp), color = C.ink)
+        GapW(8.dp)
+        Round(Ico.STOP, "Спри записа", size = 42.dp, tint = C.red) { Recorder.stop() }
+    }
+}
+
 @Composable
 private fun Ideas(ready: Boolean) {
     val ctx = LocalContext.current
-    val all = if (ready) listOf("Какво можеш?", "Дай ми доклада за деня", "Пусни фенерчето", "Прочети ми известията", "Какво ще е времето утре?", "Напомни ми след час да пия вода")
+    val all = if (ready) listOf("Пусни Back in Black на AC/DC", "Какво е времето?", "Какво можеш?", "Дай ми доклада за деня", "Кога е златният час днес?", "Прочети ми известията", "Запиши лекцията", "Напомни ми след час да пия вода")
     else listOf("Колко е часът?", "Пусни фенерчето", "Колко батерия имам?", "Какво е времето?")
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         for (t in all) Text(

@@ -2,26 +2,33 @@ package bg.gerdjika.jarvis.service
 
 import android.app.Notification
 import android.app.RemoteInput
+import android.content.ComponentName
 import android.content.Intent
+import android.media.session.MediaSessionManager
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Guard
+import bg.gerdjika.jarvis.tools.Music
 
 /** Lets Jarvis read messages aloud, answer them, and announce who is calling. */
 class JarvisNotifications : NotificationListenerService() {
 
     class Note(val sbn: StatusBarNotification, val app: String, val title: String, val text: String, val at: Long)
 
+    private val players = MediaSessionManager.OnActiveSessionsChangedListener { runCatching { Music.learn() } }
+
     override fun onListenerConnected() {
         self = this
         JLog.i("notes", "connected")
+        runCatching { getSystemService(MediaSessionManager::class.java).addOnActiveSessionsChangedListener(players, ComponentName(this, JarvisNotifications::class.java)) }
     }
 
     override fun onListenerDisconnected() {
         self = null
+        runCatching { getSystemService(MediaSessionManager::class.java).removeOnActiveSessionsChangedListener(players) }
     }
 
     override fun onDestroy() {

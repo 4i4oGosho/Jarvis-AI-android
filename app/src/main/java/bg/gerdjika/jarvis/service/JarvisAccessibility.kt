@@ -32,7 +32,10 @@ class JarvisAccessibility : AccessibilityService() {
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
         if (e?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val p = e.packageName?.toString() ?: return
-            if (p != packageName && p != "com.android.systemui") front = p
+            if (p != packageName && p != "com.android.systemui") {
+                front = p
+                bg.gerdjika.jarvis.tools.Modes.appeared(p, this)
+            }
         }
     }
 

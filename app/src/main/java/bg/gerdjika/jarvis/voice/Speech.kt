@@ -25,34 +25,69 @@ object Speech {
 
     private val abbr = Regex("(?i)\\b(mr|mrs|ms|dr|st|vs|e\\.g|i\\.e|etc|no|a\\.m|p\\.m|j\\.a\\.r\\.v\\.i\\.s|г|ул|бул|т\\.е|др)\\.$")
 
-    /** Cuts complete sentences off the front of [buf]; what is left is still being written. */
-    fun sentences(buf: StringBuilder, flush: Boolean): List<String> {
-        val out = ArrayList<String>()
-        var start = 0
-        var i = 0
-        while (i < buf.length) {
+    /** Words before which a speaker may draw breath without a comma. */
+    private val joints = Regex("\\s(?=(?:and|but|with|while|because|which|though|although|и|но|а|като|докато|защото)\\s)", RegexOption.IGNORE_CASE)
+    const val LONG = 170
+
+    /** Everything in [buf] that can already be spoken, in whole sentences; what is left is still being written. */
+    fun sentences(buf: StringBuilder, flush: Boolean): List<String> = generateSequence { next(buf, flush, LONG) }.toList()
+
+    /**
+     * Takes the next piece to be spoken off the front of [buf], or returns null when there is nothing complete yet.
+     * A sentence as a rule; one longer than [limit] letters is parted where a person would breathe, because the owner
+     * is waiting for a sound and a short piece takes a fraction of the time to prepare.
+     */
+    fun next(buf: StringBuilder, flush: Boolean, limit: Int): String? {
+        while (buf.isNotEmpty()) {
+            val end = ending(buf, flush)
+            val whole = end != null
+            val s = if (end != null) buf.substring(0, end) else buf.toString()
+            val lead = s.length - s.trimStart().length
+            val body = s.trim()
+            if (body.length > limit) breath(body, whole, limit)?.let { at ->
+                buf.delete(0, lead + at)
+                return voiced(body.substring(0, at))
+            }
+            if (end == null) return null
+            buf.delete(0, end)
+            if (body.any { it.isLetterOrDigit() }) return body
+        }
+        return null
+    }
+
+    /** The end of the first sentence, if it is known to be over. */
+    private fun ending(buf: StringBuilder, flush: Boolean): Int? {
+        for (i in buf.indices) {
             val ch = buf[i]
             val next = if (i + 1 < buf.length) buf[i + 1] else ' '
-            val endMark = ch == '\n' || ((ch == '.' || ch == '!' || ch == '?' || ch == '…') && (next.isWhitespace() || next == '"' || next == '\''))
-            val known = i + 1 < buf.length || flush
-            if (endMark && known) {
-                val piece = buf.substring(start, i + 1).trim()
-                val decimal = ch == '.' && i > 0 && buf[i - 1].isDigit() && next.isDigit()
-                if (!decimal && !abbr.containsMatchIn(piece) && piece.length > 1) {
-                    out += piece
-                    start = i + 1
-                }
-            } else if ((ch == ',' || ch == ';' || ch == ':') && i - start > 170) {
-                out += buf.substring(start, i + 1).trim()
-                start = i + 1
-            }
-            i++
+            val mark = ch == '\n' || ((ch == '.' || ch == '!' || ch == '?' || ch == '…') && (next.isWhitespace() || next == '"' || next == '\''))
+            if (!mark || i + 1 >= buf.length && !flush) continue
+            val piece = buf.substring(0, i + 1).trim()
+            if (piece.length > 1 && (ch == '\n' || !abbr.containsMatchIn(piece))) return i + 1
         }
-        buf.delete(0, start)
-        if (flush && buf.isNotBlank()) {
-            out += buf.toString().trim()
-            buf.setLength(0)
+        return if (flush) buf.length else null
+    }
+
+    /** A piece that ends without a mark would sound like the end of the story; a comma keeps the voice up. */
+    private fun voiced(s: String): String {
+        val t = s.trim().trimEnd('—', '–', '-', ' ')
+        return if (t.isNotEmpty() && t.last().isLetterOrDigit()) "$t," else t
+    }
+
+    /** Where [s] can be parted so that both halves sound natural, or null. [whole] - nothing more will be added to it. */
+    private fun breath(s: String, whole: Boolean, limit: Int): Int? {
+        val reach = limit * 13 / 10
+        val commas = ArrayList<Int>()
+        for (i in 12 until s.length - 12) {
+            val mark = (s[i] == ',' || s[i] == ';' || s[i] == ':') && s[i + 1].isWhitespace() || (s[i] == '—' || s[i] == '–') && s[i - 1].isWhitespace()
+            if (!mark) continue
+            val then = s.substring(i + 1).trimStart()
+            if (!then.startsWith("sir", true) && !then.startsWith("сър", true)) commas += i + 1        // "in Plovdiv, sir" belongs together
         }
-        return out.filter { s -> s.any { it.isLetterOrDigit() } }
+        (commas.lastOrNull { it <= limit } ?: commas.firstOrNull { it <= reach })?.let { return it }
+        val gaps = joints.findAll(s).map { it.range.first }.filter { it >= 14 && s.length - it > 14 }.toList()
+        (gaps.lastOrNull { it <= limit } ?: gaps.firstOrNull { it <= reach })?.let { return it }
+        if (!whole && s.length < reach + 30) return null                                              // a better place may still come
+        return (commas + gaps).minOrNull()?.takeIf { it in commas || s.length >= 62 }
     }
 }

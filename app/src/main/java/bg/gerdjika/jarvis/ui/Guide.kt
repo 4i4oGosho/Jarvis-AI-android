@@ -1,0 +1,136 @@
+package bg.gerdjika.jarvis.ui
+
+import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Recorder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private class Skill(val title: String, val about: String, val say: List<String>)
+
+/** What he can do, in the words one would say to him. Touching a line is the same as saying it. */
+private val skills = listOf(
+    Skill("Музика", "Намира точното изпълнение, пуска го и проверява дали свири.", listOf("Пусни Back in Black на AC/DC", "Пусни ми спокойна музика за учене", "Следващата", "Превърти 30 секунди напред", "Каква е тази песен?")),
+    Skill("Обаждания и съобщения", "Винаги пита, преди да звънне или да изпрати.", listOf("Прочети ми известията", "Обади се на мама", "Прати на Рени във Viber, че закъснявам", "Отговори на последното съобщение, че идвам", "Напиши имейл до клиента, че видеото е готово")),
+    Skill("Лекции и срещи", "Записва звука и после пише конспект: основни точки, понятия, въпроси за изпита или задачи.", listOf("Запиши лекцията по микроикономика", "Спри записа", "Какво пише в последния конспект?", "Изпитай ме по записките")),
+    Skill("Снимане", "Светлина, пътуване и бърз поглед към кадъра.", listOf("Кога е златният час днес?", "Кога залязва слънцето в Несебър утре?", "Какво мислиш за последната ми снимка?", "Отвори камерата на видео", "Снимачна площадка")),
+    Skill("Път и места", "Без трафик, но с посока.", listOf("За колко време се стига до Бургас?", "Къде е най-близката бензиностанция?", "Закарай ме до Стария град", "Запомни къде паркирах", "Къде ми е колата?")),
+    Skill("Режими", "Траят, докато ги спрете.", listOf("Режим шофиране", "Искам да уча 50 минути", "Превеждай ми с един италианец", "Спри режима за учене")),
+    Skill("Времето и светът", "Отговаря веднага, а останалото търси в интернет.", listOf("Какво е времето?", "Как ще е тази седмица?", "Какви са новините?", "Колко е 20 процента от 1450?", "Колко лева са 300 евро?")),
+    Skill("Телефонът", "Настройки, приложения и всичко на екрана.", listOf("Пусни фенерчето", "Намали яркостта на 30 процента", "Изключи Wi-Fi", "Отвори Instagram", "Какво пише на екрана?", "Къде си, Джарвис?")),
+    Skill("Ден и задачи", "Календар, напомняния, списъци и доклад.", listOf("Дай ми доклада за деня", "Какво имам утре?", "Напомни ми в шест да заредя батериите", "Добави мляко в списъка за пазаруване", "Всяка сутрин в осем ми казвай времето")),
+    Skill("Очи", "През камерата, на екрана или в галерията.", listOf("Какво виждаш?", "Какво е това пред мен?", "Преведи ми това меню", "Покажи QR код за моя Instagram")),
+    Skill("Памет и протоколи", "Помни каквото му кажете и изпълнява цели поредици с едно изречение.", listOf("Запомни, че пия кафето без захар", "Протокол Учене", "Протокол Лека нощ", "Създай протокол Кино: изключи звука, намали яркостта, пусни Netflix")),
+)
+
+@Composable
+fun Guide(back: () -> Unit) {
+    val ctx = LocalContext.current
+    Sheet {
+        Column(Modifier.fillMaxSize()) {
+            TopBar("Какво умее", back)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Text("Кажете „Джарвис“ и после каквото искате, със свои думи. Това са само примери. Докоснете някой, за да го опитате.", Modifier.padding(horizontal = 6.dp, vertical = 4.dp), style = T.body.copy(fontSize = 15.sp), color = C.dim)
+                for (s in skills) Column(Modifier.fillMaxWidth().glass().padding(horizontal = 17.dp, vertical = 14.dp)) {
+                    Text(s.title, style = T.title.copy(fontSize = 17.sp), color = C.ink)
+                    Text(s.about, style = T.small, color = C.dim)
+                    Gap(6.dp)
+                    for (l in s.say) Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                            back()
+                            JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", l) }
+                        }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("„$l“", Modifier.weight(1f), style = T.body.copy(fontSize = 15.sp, lineHeight = 20.sp), color = C.cyan)
+                        Icon(Ico.PLAY, size = 14.dp, color = C.faint)
+                    }
+                }
+                Gap(20.dp)
+            }
+        }
+    }
+}
+
+/** The shelf of lectures, meetings and memos. */
+@Composable
+fun Notes(opened: String?, back: () -> Unit) {
+    val ctx = LocalContext.current
+    val moved by Recorder.shelf.collectAsState()
+    val all = remember(moved) { Recorder.notes() }
+    var id by remember { mutableStateOf(opened) }
+    val note = all.firstOrNull { it.id == id }
+    LaunchedEffect(Unit) { Recorder.resume() }
+    BackHandler(note != null) { id = null }
+    val day = remember { SimpleDateFormat("d MMMM, HH:mm", Locale("bg")) }
+    Sheet {
+        Column(Modifier.fillMaxSize()) {
+            TopBar(if (note == null) "Записки" else Recorder.kind(note.kind), { if (note != null) id = null else back() }) {
+                if (note != null && note.text.isNotEmpty()) Round(Ico.SEND, "Сподели", size = 44.dp) {
+                    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, note.title).putExtra(Intent.EXTRA_TEXT, note.text)
+                    runCatching { ctx.startActivity(Intent.createChooser(i, note.title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding().animateContentSize(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                if (note != null) {
+                    Hud("${day.format(Date(note.at))}, ${note.minutes} мин", Modifier.padding(start = 6.dp), C.dim)
+                    SelectionContainer { Paper(note.text.ifEmpty { "Още се пише. Нужни са интернет и свободен лимит на Gemini; звукът е запазен." }) }
+                    Pill("Изтрий записа и конспекта", tint = C.red) { Recorder.delete(note.id); id = null }
+                } else if (all.isEmpty()) Box(Modifier.fillMaxWidth().padding(top = 90.dp), contentAlignment = Alignment.Center) {
+                    Text("Още няма записи.\nКажете „Джарвис, запиши лекцията“ и после „спри записа“. Конспектът се появява тук.", style = T.body, color = C.dim, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 26.dp))
+                } else for (n in all) Column(Modifier.fillMaxWidth().glass().clickable(role = Role.Button) { id = n.id }.padding(horizontal = 17.dp, vertical = 14.dp)) {
+                    Text(n.title, style = T.title.copy(fontSize = 16.5.sp), color = C.ink)
+                    Text("${Recorder.kind(n.kind)}, ${day.format(Date(n.at))}, ${n.minutes} мин" + if (n.ready) "" else ". Пише се", style = T.small, color = if (n.ready) C.dim else C.amber)
+                }
+                Gap(20.dp)
+            }
+        }
+    }
+}
+
+/** Plain notes with their section names made to stand out. */
+@Composable
+private fun Paper(text: String) = Column(Modifier.fillMaxWidth().glass().padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    var first = true
+    for (raw in text.lines()) {
+        val l = raw.trim()
+        if (l.isEmpty()) { Gap(4.dp); continue }
+        val head = first || l.length < 46 && l.endsWith(":") && !l.startsWith("-")
+        Text(
+            if (l.startsWith("- ")) "•  " + l.drop(2) else l,
+            style = if (first) T.title.copy(fontSize = 19.sp, lineHeight = 25.sp) else if (head) T.title.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold) else T.body.copy(fontSize = 15.5.sp),
+            color = if (head && !first) C.cyan else C.ink, modifier = Modifier.padding(top = if (head && !first) 6.dp else 0.dp)
+        )
+        first = false
+    }
+}

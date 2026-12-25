@@ -155,7 +155,7 @@ fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK }
+enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK }
 
 /** Icons drawn as strokes, so they match the hairlines of the hologram. */
 @Composable
@@ -200,6 +200,13 @@ fun Icon(i: Ico, modifier: Modifier = Modifier, size: Dp = 22.dp, color: Color =
                 line(16f, 4.5f, 6.5f, 4.5f, 4.5f, 6.5f, 4.5f, 16f)
             }
             Ico.TRASH -> { line(4.5f, 7f, 19.5f, 7f); line(9f, 7f, 10f, 4f, 14f, 4f, 15f, 7f); line(6.5f, 7f, 7.5f, 20f, 16.5f, 20f, 17.5f, 7f) }
+            Ico.NOTE -> { line(6f, 3.5f, 14.5f, 3.5f, 19f, 8f, 19f, 20.5f, 6f, 20.5f, 6f, 3.5f); line(14f, 4f, 14f, 8.5f, 18.5f, 8.5f); line(9.5f, 12.5f, 15.5f, 12.5f); line(9.5f, 16f, 15.5f, 16f) }
+            Ico.SPARK -> {
+                val p = Path()
+                p.moveTo(11 * u, 3.5f * u); p.quadraticTo(11.8f * u, 11.2f * u, 19 * u, 12 * u); p.quadraticTo(11.8f * u, 12.8f * u, 11 * u, 20.5f * u); p.quadraticTo(10.2f * u, 12.8f * u, 3 * u, 12 * u); p.quadraticTo(10.2f * u, 11.2f * u, 11 * u, 3.5f * u); p.close()
+                drawPath(p, color, style = st)
+                line(19f, 3.5f, 19f, 7f); line(17.25f, 5.25f, 20.75f, 5.25f)
+            }
             Ico.LINK -> { line(13f, 5f, 19f, 5f, 19f, 11f); line(19f, 5f, 11f, 13f); line(16f, 14f, 16f, 19f, 5f, 19f, 5f, 8f, 10f, 8f) }
         }
     }

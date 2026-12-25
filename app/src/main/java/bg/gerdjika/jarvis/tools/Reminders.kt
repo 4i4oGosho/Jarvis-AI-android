@@ -24,6 +24,9 @@ object Reminders {
         (0 until a.length()).map { a.getJSONObject(it).let { o -> Item(o.getInt("id"), o.getString("text"), o.getLong("at"), o.optString("repeat"), o.optBoolean("command")) } }
     }.getOrDefault(emptyList()).sortedBy { it.at }
 
+    /** Without the alarms he sets for his own purposes. */
+    fun mine() = all().filter { !it.text.startsWith("#") }
+
     @Synchronized
     private fun save(l: List<Item>) = file.writeText(
         JSONArray().apply { l.forEach { put(JSONObject().put("id", it.id).put("text", it.text).put("at", it.at).put("repeat", it.repeat).put("command", it.command)) } }.toString()
