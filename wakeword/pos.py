@@ -1,10 +1,11 @@
 """Place every synthetic clip in realistic audio (room, noise, speech around it) and embed it."""
 import argparse, glob, multiprocessing as mp, os
 import numpy as np
-from common import Embedder, SR, end_sample
+from common import Embedder, SR, end_sample, held
 
 W = 16                       # classifier window: 16 embeddings (1.28 s hop span, ~2 s of audio)
 _E = _A = None
+_T = {}
 
 
 def rir(rng):
@@ -14,10 +15,13 @@ def rir(rng):
     return h / np.sqrt((h ** 2).sum())
 
 
-def init(noise_file):
-    global _E, _A
+def init(noise_file, tv_file):
+    global _E, _A, _T
     _E = Embedder(1)
     _A = np.load(noise_file)["audio"] if noise_file and os.path.exists(noise_file) else None
+    if tv_file and os.path.exists(tv_file):
+        d = np.load(tv_file)
+        _T = {k: d[k] for k in d.files}
 
 
 def warp(x, rng):
@@ -30,9 +34,9 @@ def warp(x, rng):
 
 def one(job):
     import scipy.signal as ss
-    clip, lab, seed, k, follow = job
+    clip, lab, seed, k, follow, hold = job
     rng = np.random.default_rng(seed)
-    out, pl = [], []
+    out, pl, sn = [], [], []
     for kk in range(k):
         x = warp(clip.astype(np.float32) / 32768, rng)
         pre = int(SR * rng.uniform(1.3, 2.4))
@@ -56,7 +60,15 @@ def one(job):
             b, a = ss.butter(2, rng.uniform(1200, 3500) / (SR / 2))
             y = ss.lfilter(b, a, y)
         p = np.sqrt((y[pre:end] ** 2).mean()) + 1e-9
-        if _A is not None and rng.random() < 0.75:
+        snr = 99.0
+        if _T and rng.random() < 0.5:                       # a television goes on talking before, during and after it
+            bank = _T["test" if hold else "train"]
+            s = rng.integers(0, len(bank) - len(y) - 1)
+            n = bank[s:s + len(y)].astype(np.float32) / 32768
+            snr = float(rng.uniform(1, 28))
+            y = y + n / (np.sqrt((n ** 2).mean()) + 1e-6) * p / 10 ** (snr / 20)
+            y = y + rng.normal(0, p / 10 ** (rng.uniform(20, 50) / 20), len(y))
+        elif _A is not None and rng.random() < 0.75:
             s = rng.integers(0, len(_A) - len(y) - 1)
             n = _A[s:s + len(y)].astype(np.float32) / 32768
             y = y + n / (np.sqrt((n ** 2).mean()) + 1e-6) * p / 10 ** (rng.uniform(-1, 25) / 20)
@@ -70,13 +82,15 @@ def one(job):
             if t >= W - 1:
                 out.append(e[t - W + 1:t + 1].astype(np.float16))
                 pl.append(kk)
-    return lab, (np.stack(out) if out else np.zeros((0, W, 96), np.float16)), pl
+                sn.append(snr)
+    return lab, (np.stack(out) if out else np.zeros((0, W, 96), np.float16)), pl, sn
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--tts", required=True)
     a.add_argument("--noise", default="")
+    a.add_argument("--tv", default="")
     a.add_argument("--out", required=True)
     a.add_argument("--k", type=int, default=4)
     o = a.parse_args()
@@ -89,19 +103,20 @@ def main():
         for i in range(len(lab)):
             j = int(rng.choice(negs)) if len(negs) else None
             f = au[off[j]:off[j + 1]] if j is not None else None
-            yield au[off[i]:off[i + 1]], int(lab[i]), int(rng.integers(1 << 31)), o.k if lab[i] else max(1, o.k // 2), f
+            yield au[off[i]:off[i + 1]], int(lab[i]), int(rng.integers(1 << 31)), o.k if lab[i] else max(1, o.k // 2), f, held(model[i], sid[i])
 
     Embedder(1)
-    X, y, g, q = [], [], [], []
-    with mp.Pool(os.cpu_count(), initializer=init, initargs=(o.noise,)) as pool:
-        for i, (l, w, pl) in enumerate(pool.imap(one, jobs(), chunksize=8)):
+    X, y, g, q, z = [], [], [], [], []
+    with mp.Pool(os.cpu_count(), initializer=init, initargs=(o.noise, o.tv)) as pool:
+        for i, (l, w, pl, sn) in enumerate(pool.imap(one, jobs(), chunksize=8)):
             X.append(w)
             y += [l] * len(w)
             g += [i] * len(w)
             q += [i * 16 + v for v in pl]
+            z += sn
     X = np.concatenate(X)
     np.savez(o.out, x=X, y=np.array(y, np.int8), clip=np.array(g, np.int32), place=np.array(q, np.int32),
-             model=model, sid=sid)
+             model=model, sid=sid, snr=np.array(z, np.float32))
     print(o.tts, X.shape, "positive windows", int(sum(y)))
 
 

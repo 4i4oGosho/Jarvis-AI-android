@@ -15,7 +15,11 @@ for _s in ("dev-clean", "test-clean", "dev-other", "test-other"):
 SETS["musan"] = "https://www.openslr.org/resources/17/musan.tar.gz"
 SETS["commands"] = "http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz"
 
+for _k in [k for k in SETS if "fleurs" in k or "libri" in k]:      # the same speech with a television behind it
+    SETS["mix_" + _k] = SETS[_k]
+
 _E = None
+TV = {}
 
 
 def init():
@@ -55,10 +59,17 @@ def stream(url, name, max_h):
 def segments(url, name, max_h, seed=0):
     rng = np.random.default_rng(seed)
     buf, n = [], 0
+    bank = TV["test" if "_test" in name else "train"] if name.startswith("mix_") else None
     for x in stream(url, name, max_h):
         p = np.abs(x).max() + 1e-6
         g = 10 ** (rng.uniform(-32, -1) / 20) / p          # random loudness, like a phone mic at any distance
-        x = x * g + rng.normal(0, 10 ** (rng.uniform(-80, -55) / 20), len(x))
+        x = x * g
+        if bank is not None:
+            s = rng.integers(0, len(bank) - len(x) - 1)
+            t = bank[s:s + len(x)].astype(np.float32) / 32768
+            x = x + t / (np.sqrt((t ** 2).mean()) + 1e-6) * (np.sqrt((x ** 2).mean()) + 1e-7) / 10 ** (rng.uniform(-3, 25) / 20)
+            x = x / max(1.0, np.abs(x).max())
+        x = x + rng.normal(0, 10 ** (rng.uniform(-80, -55) / 20), len(x))
         buf.append(np.clip(x * 32767, -32768, 32767).astype(np.int16))
         n += len(x)
         if n > 40 * SR:
@@ -73,7 +84,11 @@ def main():
     a.add_argument("--sets", required=True)
     a.add_argument("--out", required=True)
     a.add_argument("--max-hours", type=float, default=12)
+    a.add_argument("--tv", default="")
     o = a.parse_args()
+    if o.tv:
+        d = np.load(o.tv)
+        TV.update({k: d[k] for k in d.files})
     os.makedirs(o.out, exist_ok=True)
     Embedder(1)
     with mp.Pool(os.cpu_count(), initializer=init) as pool:
