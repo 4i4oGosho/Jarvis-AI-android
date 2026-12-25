@@ -203,7 +203,7 @@ music() { # "play this" has to end with the song playing
   $A shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12'" -n $P/.ui.ShareActivity >/dev/null; waitlog "links: kept" 25; check "keeps a playlist that is shared with him" $?; sleep 2; shot shared; quiet_now
 
   begin "a film on the television is left alone"
-  clear; qa text "Пусни я в Spotify"; waitlog "music: playing" 45; sleep 2; $A shell am start -n bg.gerdjika.stub.music/bg.gerdjika.stub.Film >/dev/null; sleep 3
+  clear; qa text "Пусни я в Spotify"; waitlog "music: playing" 45; sleep 2; $A shell am start -n bg.gerdjika.stub.film/bg.gerdjika.stub.Film >/dev/null; sleep 3
   clear; qa text "Пусни песента от началото"; waitstub "com.spotify.music: seek to 0" 20; check "the song starts again from the beginning" $?; quiet_now
   clear; qa text "Превърти песента на минута и половина"; waitstub "com.spotify.music: seek to 90000" 20; check "to an exact moment" $?; quiet_now
   qa talk; waitlog "talk: listening" 20; sleep 1; qa stop; sleep 1; $A logcat -d -s Stub:V | grep "film:" | tail -4; ! $A logcat -d -s Stub:V | grep -qE "INTERRUPTED|film: seek"; check "the film was neither stopped nor wound" $?

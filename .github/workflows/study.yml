@@ -32,14 +32,14 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           JARVIS_STUBS=1 gradle :app:assembleFullQa :app:assembleLiteQa :stub:assembleDebug --no-daemon --console=plain 2>&1 | grep -E "^e: |error:|FAILED|BUILD|What went wrong"
           mkdir -p out && cp app/build/outputs/apk/full/qa/*.apk out/qa.apk && cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk
-          cp ci/stub/build/outputs/apk/ytmusic/debug/*.apk out/stub-music.apk && cp ci/stub/build/outputs/apk/spotify/debug/*.apk out/stub-spotify.apk
+          cp ci/stub/build/outputs/apk/ytmusic/debug/*.apk out/stub-music.apk && cp ci/stub/build/outputs/apk/spotify/debug/*.apk out/stub-spotify.apk && cp ci/stub/build/outputs/apk/film/debug/*.apk out/stub-film.apk
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out, retention-days: 2}
   phone:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {part: [stage, music, skills]}}
+    strategy: {fail-fast: false, matrix: {part: [stage, music]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

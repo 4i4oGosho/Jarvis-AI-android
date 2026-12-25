@@ -52,7 +52,7 @@ phone() {
 }
 
 stubs() { # stand-ins for a music player with an account, for Spotify, and for a friend who writes
-  $A install -r -g out/stub-music.apk >/dev/null && $A install -r -g out/stub-spotify.apk >/dev/null; check "stand-in apps install" $?
+  $A install -r -g out/stub-music.apk >/dev/null && $A install -r -g out/stub-spotify.apk >/dev/null && $A install -r -g out/stub-film.apk >/dev/null; check "stand-in apps install" $?
   sleep 2; qa stub 1
 }
 stublog() { $A logcat -d -s Stub:V 2>/dev/null; }

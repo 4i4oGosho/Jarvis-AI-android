@@ -190,13 +190,18 @@ class Player : Activity() {
             .setState(s, 42_000, if (s == PlaybackState.STATE_PLAYING) 1f else 0f).build()
     )
 
-    private fun sound() {
-        val at = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
-        getSystemService(AudioManager::class.java).requestAudioFocus(AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(at).setOnAudioFocusChangeListener { f ->
+    private val at = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+    private val focus by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(at).setOnAudioFocusChangeListener { f ->
             log("focus $f")
+            if (isDestroyed) return@setOnAudioFocusChangeListener
             if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || f == AudioManager.AUDIOFOCUS_LOSS) { state(PlaybackState.STATE_PAUSED); track?.pause() }
             else if (f == AudioManager.AUDIOFOCUS_GAIN) { state(PlaybackState.STATE_PLAYING); track?.play() }
-        }.build())
+        }.build()
+    }
+
+    private fun sound() {
+        getSystemService(AudioManager::class.java).requestAudioFocus(focus)
         track?.play()
         log("playing $title")
         state(PlaybackState.STATE_PLAYING)
@@ -209,7 +214,9 @@ class Player : Activity() {
     }
 
     override fun onDestroy() {
+        getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
         track?.release()
+        track = null
         session.release()
         super.onDestroy()
     }

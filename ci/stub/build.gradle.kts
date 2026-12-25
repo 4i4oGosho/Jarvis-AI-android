@@ -17,6 +17,7 @@ android {
     productFlavors {
         create("ytmusic") { dimension = "who"; applicationId = "bg.gerdjika.stub.music"; resValue("string", "name", "Test Music") }
         create("spotify") { dimension = "who"; applicationId = "com.spotify.music"; resValue("string", "name", "Spotify") }
+        create("film") { dimension = "who"; applicationId = "bg.gerdjika.stub.film"; resValue("string", "name", "Web Video") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

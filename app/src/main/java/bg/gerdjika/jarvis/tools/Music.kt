@@ -232,6 +232,28 @@ object Music {
         return h.touch(x, y, 60)
     }
 
+    private fun pauses(l: String) = l.trim().lowercase().let { x -> x == "pause" || x.startsWith("pause ") || x.startsWith("пауза") || x.startsWith("паузир") }
+
+    /**
+     * On the open page of a list: presses its large play button and sees to it that something is heard. When that button
+     * says "pause", this very list is on already, and pressing it would only stop the music.
+     */
+    private suspend fun startPage(h: JarvisAccessibility, pkg: String, was: String): Boolean {
+        val high = ctx.resources.displayMetrics.heightPixels
+        for (i in 0 until 16) {                                            // the page needs a moment
+            delay(350)
+            val l = h.scan(190).filter { it.kind != "text" && it.box.centerY() < high * .8f }
+            if (l.any { pauses(it.label) }) {
+                JLog.i("music", "it is on already")
+                sessions().firstOrNull { it.packageName == pkg }?.transportControls?.play()
+                return true
+            }
+            if (l.any { isPlay(it.label) } || h.named("button_play_and_pause", "play_button", "play_pause_button") != null) break
+        }
+        for (i in 0 until 2) if (pressPlay(whole = true) && (sounding(pkg, 5500, was, null) || busy(sessions().firstOrNull { it.packageName == pkg }))) return true
+        return false
+    }
+
     // ------------------------------------------------------------------ playing
 
     private fun order(app: String): List<String> {
@@ -368,17 +390,7 @@ object Music {
 
         JLog.i("music", "found his list, opening it")
         h.tap(hit)
-        for (i in 0 until 16) {                                            // the page needs a moment
-            delay(350)
-            val l = h.scan(190)
-            if (l.any { it.kind != "text" && it.box.centerY() < high * .8f && it.label.trim().lowercase().let { x -> x == "pause" || x.startsWith("pause ") || x.startsWith("пауза") || x.startsWith("паузир") } }) {
-                JLog.i("music", "it is on already")
-                sessions().firstOrNull { it.packageName == pkg }?.transportControls?.play()
-                return Shelf(true, "")
-            }
-            if (l.any { it.kind != "text" && isPlay(it.label) && it.box.centerY() < high * .8f } || h.named("button_play_and_pause", "play_button", "play_pause_button") != null) break
-        }
-        for (i in 0 until 2) if (pressPlay(whole = true) && (sounding(pkg, 5500, was, null) || busy(sessions().firstOrNull { it.packageName == pkg }))) return Shelf(true, "")
+        if (startPage(h, pkg, was)) return Shelf(true, "")
         return Shelf(false, "The playlist is open in ${names[p]}, but its play button did not answer. ${h.describe().take(1800)}\nIf the button is there under another name, tap it.")
     }
 
@@ -399,9 +411,8 @@ object Music {
             Bus.mini.value = true
             if (Apps.view(link.url, link.app)) {
                 unlocked()
-                if (sounding(link.app, 3000, was, null)) return done(link.app, "his playlist $shown", told)
-                delay(500)
-                if (pressPlay(whole = true) && sounding(link.app, 6000, was, null)) return done(link.app, "his playlist $shown", told)
+                if (sounding(link.app, if (JarvisAccessibility.self == null) 6000 else 2500, was, null)) return done(link.app, "his playlist $shown", told)
+                if (JarvisAccessibility.self?.let { startPage(it, link.app, was) } == true) return done(link.app, "his playlist $shown", told)
             }
         }
         if ("spot" in app && !Apps.has(SPOTIFY)) return fail("Spotify is not installed on this phone.")
@@ -433,7 +444,7 @@ object Music {
             Bus.mini.value = true
             if (!Apps.view(if (p == SPOTIFY) "spotify:collection:tracks" else "https://music.youtube.com/watch?list=LM", pkg)) continue
             unlocked()
-            if (sounding(pkg, 3500, was, null) || pressPlay(whole = true) && sounding(pkg, 6000, was, null)) return done(p, "his liked songs", told)
+            if (sounding(pkg, if (p == SPOTIFY && JarvisAccessibility.self != null) 1200 else 4000, was, null) || JarvisAccessibility.self?.let { startPage(it, pkg, was) } == true) return done(p, "his liked songs", told)
         }
         return fail("The liked songs did not start. ${if (JarvisAccessibility.self == null) "Jarvis may not press play, because screen control is off." else ""}")
     }
@@ -601,9 +612,9 @@ object Music {
         am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
 
-    /** The player he means. Without a word from him: what was sounding when he called, and a song before a film. */
     private fun remote(c: MediaController) = c.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
 
+    /** The player he means. Without a word from him: what was sounding when he called, and a song before a film. */
     private fun player(what: String = ""): MediaController? {
         // what is sent to the television from here is a film, whichever app sends it
         fun film(c: MediaController) = c.packageName !in songApps || remote(c)
@@ -614,7 +625,8 @@ object Music {
                 (if (what.isEmpty() && song) 45 else 0) + (if (real(Prefs.lastMusicApp) == c.packageName) 6 else 0) + (if (title(c).isNotEmpty()) 4 else 0)
         }
         return sessions().filter { busy(it) || it.metadata != null && (what != "video" || film(it) && (title(it).isNotEmpty() || it.packageName in stage)) }
-            .filter { what != "video" || film(it) }.maxByOrNull { rank(it) }
+            .filter { if (what == "video") film(it) else what != "music" || it.packageName in songApps || !remote(it) }       // "wind the song on" must never wind the film
+            .maxByOrNull { rank(it) }
     }
 
     /** Where the song is now; players report it only when something changes. */

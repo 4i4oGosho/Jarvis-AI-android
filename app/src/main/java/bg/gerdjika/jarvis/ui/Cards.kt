@@ -86,10 +86,11 @@ fun CardView(c: Card, modifier: Modifier = Modifier) {
 private fun RowsCard(c: Card.Rows, modifier: Modifier) = Column(modifier.fillMaxWidth().glass().padding(horizontal = 16.dp, vertical = 13.dp)) {
     Hud(c.title, color = C.cyan)
     Gap(6.dp)
+    val lead = if (c.rows.any { it.lead.length > 6 }) 96.dp else 62.dp              // one column for all of them
     for (r in c.rows) Row(
         Modifier.fillMaxWidth().then(if (r.tap != null) Modifier.clickable(role = Role.Button) { r.tap.invoke() } else Modifier).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        if (r.lead.isNotEmpty()) Text(r.lead, Modifier.width(if (r.lead.length > 6) 96.dp else 62.dp), style = T.hud.copy(fontSize = 12.sp), color = C.cyan, maxLines = 1)
+        if (r.lead.isNotEmpty()) Text(r.lead, Modifier.width(lead), style = T.hud.copy(fontSize = 12.sp), color = C.cyan, maxLines = 1)
         Column(Modifier.weight(1f)) {
             Text(r.text, style = T.body.copy(fontSize = 15.sp, lineHeight = 20.sp), color = C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (r.sub.isNotEmpty()) Text(r.sub, style = T.small.copy(fontSize = 12.5.sp, lineHeight = 16.sp), color = C.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)

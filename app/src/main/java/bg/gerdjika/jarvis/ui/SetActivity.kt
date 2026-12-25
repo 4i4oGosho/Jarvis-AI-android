@@ -373,7 +373,7 @@ private fun Rolling(close: () -> Unit) {
             Canvas(Modifier.fillMaxWidth().height(high * .46f)) {
                 val y = this.size.height
                 val u = 11.dp.toPx()
-                for (s in listOf(0f to 1f, this.size.width to -1f)) drawPath(Path().apply { moveTo(s.first, y - u); lineTo(s.first + s.second * u * 1.3f, y); lineTo(s.first, y + u); close() }, C.cyan)
+                for (s in listOf(0f to 1f, this.size.width to -1f)) drawPath(Path().apply { moveTo(s.first, y - u); lineTo(s.first + s.second * u * 1.3f, y); lineTo(s.first, y + u); this.close() }, C.cyan)
             }
         }
         if (count > 0) Text("$count", Modifier.align(Alignment.Center), style = T.hero.copy(fontWeight = FontWeight.Bold, fontSize = 150.sp, lineHeight = 160.sp), color = C.cyan)

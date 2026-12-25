@@ -506,7 +506,7 @@ object Voice {
                     track = speaker(rate)
                 }
                 if (written == 0L) {
-                    if (!isSpeaking && !Bus.far) am.requestAudioFocus(focus)
+                    if (!isSpeaking && !Bus.far && am.isMusicActive) am.requestAudioFocus(focus)          // with nothing to be heard here there is nobody to ask
                     track.play()
                     isSpeaking = true
                 }
