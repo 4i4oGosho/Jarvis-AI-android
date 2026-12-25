@@ -1,0 +1,48 @@
+12-25 19:14:26.092 I app: start 1.0.1-lite sdk 34 Google sdk_gphone64_x86_64
+12-25 19:14:29.447 I mic: open
+12-25 19:14:33.152 I voice: local loaded in 6324 ms, 8 speakers, 22050 Hz, 2 threads
+12-25 19:14:33.311 I voice: 9 letters, 917 ms of speech in 150 ms and 9 ms of polish
+12-25 19:14:33.728 I voice: 21 letters, 1051 ms of speech in 395 ms and 18 ms of polish
+12-25 19:14:33.936 I voice: 4 letters, 534 ms of speech in 202 ms and 2 ms of polish
+12-25 19:14:34.262 I assist: ready as the default assistant
+12-25 19:14:34.273 I voice: 16 letters, 1079 ms of speech in 333 ms and 3 ms of polish
+12-25 19:14:34.614 I voice: 16 letters, 935 ms of speech in 331 ms and 2 ms of polish
+12-25 19:14:34.917 I voice: 16 letters, 1091 ms of speech in 291 ms and 2 ms of polish
+12-25 19:14:36.125 I qa: seed phase=IDLE hits=0
+12-25 19:14:36.142 I voice: 10 letters, 850 ms of speech in 1218 ms and 5 ms of polish
+12-25 19:14:36.250 I qa: place phase=IDLE hits=0
+12-25 19:14:36.307 I qa: key phase=IDLE hits=0
+12-25 19:14:36.409 I qa: calm phase=IDLE hits=0
+12-25 19:14:36.450 I voice: 17 letters, 1005 ms of speech in 303 ms and 2 ms of polish
+12-25 19:14:36.645 I voice: 15 letters, 1090 ms of speech in 192 ms and 2 ms of polish
+12-25 19:14:36.820 I voice: 15 letters, 945 ms of speech in 172 ms and 2 ms of polish
+12-25 19:14:37.149 I voice: 36 letters, 1887 ms of speech in 324 ms and 3 ms of polish
+12-25 19:14:37.426 I voice: 18 letters, 1062 ms of speech in 256 ms and 20 ms of polish
+12-25 19:14:37.721 I voice: 18 letters, 982 ms of speech in 290 ms and 3 ms of polish
+12-25 19:14:39.183 I app: start 1.0.1-lite sdk 34 Google sdk_gphone64_x86_64
+12-25 19:14:39.334 I assist: ready as the default assistant
+12-25 19:14:39.536 I gemini: key ok, 5 models, chain [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.8-flash] live gemini-3.8-live
+12-25 19:14:39.538 I mic: open
+12-25 19:14:43.074 I voice: local loaded in 3563 ms, 8 speakers, 22050 Hz, 2 threads
+12-25 19:14:43.269 I voice: 9 letters, 917 ms of speech in 180 ms and 15 ms of polish
+12-25 19:14:43.487 I voice: 21 letters, 1055 ms of speech in 203 ms and 11 ms of polish
+12-25 19:14:43.602 I voice: 4 letters, 568 ms of speech in 113 ms and 2 ms of polish
+12-25 19:14:43.802 I voice: 16 letters, 931 ms of speech in 194 ms and 4 ms of polish
+12-25 19:14:43.967 I voice: 16 letters, 910 ms of speech in 161 ms and 2 ms of polish
+12-25 19:14:44.152 I voice: 16 letters, 1018 ms of speech in 182 ms and 3 ms of polish
+12-25 19:14:44.272 I voice: 10 letters, 769 ms of speech in 117 ms and 2 ms of polish
+12-25 19:14:44.458 I voice: 17 letters, 1020 ms of speech in 183 ms and 2 ms of polish
+12-25 19:14:44.741 I voice: 15 letters, 929 ms of speech in 281 ms and 1 ms of polish
+12-25 19:14:44.969 I voice: 15 letters, 1145 ms of speech in 223 ms and 3 ms of polish
+12-25 19:14:45.464 I voice: 36 letters, 1955 ms of speech in 489 ms and 3 ms of polish
+12-25 19:14:45.663 I voice: 18 letters, 1080 ms of speech in 194 ms and 4 ms of polish
+12-25 19:14:45.875 I voice: 18 letters, 1533 ms of speech in 207 ms and 4 ms of polish
+12-25 19:14:46.009 I voice: 11 letters, 998 ms of speech in 125 ms and 4 ms of polish
+12-25 19:14:46.174 I voice: 21 letters, 1157 ms of speech in 161 ms and 3 ms of polish
+12-25 19:15:27.337 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-25 19:16:15.121 I qa: hear phase=IDLE hits=0
+12-25 19:16:18.153 I qa: hear phase=IDLE hits=0
+12-25 19:16:19.022 I wake: heard, score 0.94 and 0.99, 40 dB above the room, at -18 dB
+12-25 19:16:20.503 I speed: first sound 55 ms after the first words
+12-25 19:16:20.690 I talk: listening
+12-25 19:16:22.252 I qa: stop phase=IDLE hits=1

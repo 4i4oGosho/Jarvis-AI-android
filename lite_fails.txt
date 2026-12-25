@@ -1,0 +1,44 @@
+=== hidden by the owner's own hand
+     Bound services:{Service[label=Web Video, feedbackType[], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}
+     Enabled services:{{bg.gerdjika.stub.film/bg.gerdjika.stub.Eyes}}
+      12-25 19:14:43.967  6342  6377 I Jarvis  : voice: 16 letters, 910 ms of speech in 161 ms and 2 ms of polish
+      12-25 19:14:44.152  6342  6377 I Jarvis  : voice: 16 letters, 1018 ms of speech in 182 ms and 3 ms of polish
+      12-25 19:14:44.272  6342  6377 I Jarvis  : voice: 10 letters, 769 ms of speech in 117 ms and 2 ms of polish
+      12-25 19:14:44.458  6342  6377 I Jarvis  : voice: 17 letters, 1020 ms of speech in 183 ms and 2 ms of polish
+      12-25 19:14:44.741  6342  6377 I Jarvis  : voice: 15 letters, 929 ms of speech in 281 ms and 1 ms of polish
+      12-25 19:14:44.969  6342  6377 I Jarvis  : voice: 15 letters, 1145 ms of speech in 223 ms and 3 ms of polish
+      12-25 19:14:45.464  6342  6377 I Jarvis  : voice: 36 letters, 1955 ms of speech in 489 ms and 3 ms of polish
+      12-25 19:14:45.663  6342  6377 I Jarvis  : voice: 18 letters, 1080 ms of speech in 194 ms and 4 ms of polish
+      12-25 19:14:45.875  6342  6377 I Jarvis  : voice: 18 letters, 1533 ms of speech in 207 ms and 4 ms of polish
+      12-25 19:14:46.009  6342  6377 I Jarvis  : voice: 11 letters, 998 ms of speech in 125 ms and 4 ms of polish
+      12-25 19:14:46.174  6342  6377 I Jarvis  : voice: 21 letters, 1157 ms of speech in 161 ms and 3 ms of polish
+      12-25 19:15:27.337  6342  6342 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+    topResumedActivity=ActivityRecord{fb20b44 u0 bg.gerdjika.jarvis/.ui.MainActivity t9}
+      12-25 19:14:43.967  6342  6377 I Jarvis  : voice: 16 letters, 910 ms of speech in 161 ms and 2 ms of polish
+      12-25 19:14:44.152  6342  6377 I Jarvis  : voice: 16 letters, 1018 ms of speech in 182 ms and 3 ms of polish
+      12-25 19:14:44.272  6342  6377 I Jarvis  : voice: 10 letters, 769 ms of speech in 117 ms and 2 ms of polish
+      12-25 19:14:44.458  6342  6377 I Jarvis  : voice: 17 letters, 1020 ms of speech in 183 ms and 2 ms of polish
+      12-25 19:14:44.741  6342  6377 I Jarvis  : voice: 15 letters, 929 ms of speech in 281 ms and 1 ms of polish
+      12-25 19:14:44.969  6342  6377 I Jarvis  : voice: 15 letters, 1145 ms of speech in 223 ms and 3 ms of polish
+      12-25 19:14:45.464  6342  6377 I Jarvis  : voice: 36 letters, 1955 ms of speech in 489 ms and 3 ms of polish
+      12-25 19:14:45.663  6342  6377 I Jarvis  : voice: 18 letters, 1080 ms of speech in 194 ms and 4 ms of polish
+      12-25 19:14:45.875  6342  6377 I Jarvis  : voice: 18 letters, 1533 ms of speech in 207 ms and 4 ms of polish
+      12-25 19:14:46.009  6342  6377 I Jarvis  : voice: 11 letters, 998 ms of speech in 125 ms and 4 ms of polish
+      12-25 19:14:46.174  6342  6377 I Jarvis  : voice: 21 letters, 1157 ms of speech in 161 ms and 3 ms of polish
+      12-25 19:15:27.337  6342  6342 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+     Bound services:{Service[label=Web Video, feedbackType[], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}
+     Enabled services:{{bg.gerdjika.stub.film/bg.gerdjika.stub.Eyes}}
+     Bound services:{Service[label=Web Video, feedbackType[], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}
+     Enabled services:{{bg.gerdjika.stub.film/bg.gerdjika.stub.Eyes}}
+      12-25 19:14:43.967  6342  6377 I Jarvis  : voice: 16 letters, 910 ms of speech in 161 ms and 2 ms of polish
+      12-25 19:14:44.152  6342  6377 I Jarvis  : voice: 16 letters, 1018 ms of speech in 182 ms and 3 ms of polish
+      12-25 19:14:44.272  6342  6377 I Jarvis  : voice: 10 letters, 769 ms of speech in 117 ms and 2 ms of polish
+      12-25 19:14:44.458  6342  6377 I Jarvis  : voice: 17 letters, 1020 ms of speech in 183 ms and 2 ms of polish
+      12-25 19:14:44.741  6342  6377 I Jarvis  : voice: 15 letters, 929 ms of speech in 281 ms and 1 ms of polish
+      12-25 19:14:44.969  6342  6377 I Jarvis  : voice: 15 letters, 1145 ms of speech in 223 ms and 3 ms of polish
+      12-25 19:14:45.464  6342  6377 I Jarvis  : voice: 36 letters, 1955 ms of speech in 489 ms and 3 ms of polish
+      12-25 19:14:45.663  6342  6377 I Jarvis  : voice: 18 letters, 1080 ms of speech in 194 ms and 4 ms of polish
+      12-25 19:14:45.875  6342  6377 I Jarvis  : voice: 18 letters, 1533 ms of speech in 207 ms and 4 ms of polish
+      12-25 19:14:46.009  6342  6377 I Jarvis  : voice: 11 letters, 998 ms of speech in 125 ms and 4 ms of polish
+      12-25 19:14:46.174  6342  6377 I Jarvis  : voice: 21 letters, 1157 ms of speech in 161 ms and 3 ms of polish
+      12-25 19:15:27.337  6342  6342 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old

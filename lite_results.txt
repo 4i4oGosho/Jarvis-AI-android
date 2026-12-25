@@ -1,0 +1,11 @@
+PASS  installs
+PASS  becomes the default assistant
+PASS  offline British voice loads
+PASS  without access to the notifications his own is still there
+FAIL  the settings say how to hide it
+FAIL  and open the right page of the phone
+FAIL  one touch and it is gone
+PASS  he is at work all the same
+PASS  and hears his name
+PASS  no crash in the whole part (0)
+PASS  never froze
