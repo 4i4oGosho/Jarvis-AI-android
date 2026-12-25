@@ -16,6 +16,7 @@ get $R/tts-models/vits-piper-en_GB-southern_english_male-medium-int8.tar.bz2 bui
 
 mkdir -p app/libs
 cp build-cache/sherpa.aar app/libs/sherpa-onnx.aar
+zip -q -d app/libs/sherpa-onnx.aar 'jni/x86/*' 'jni/armeabi-v7a/*'      # phones are arm64, the test emulator is x86_64
 
 V=app/src/main/assets/voice
 if [ ! -f $V/en_GB.onnx ]; then
