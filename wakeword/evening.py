@@ -86,14 +86,19 @@ def v33(p, q, out, t2, t30):
     return two(p[0], q[0], .68) or two(p[-1], q[-1], .85)
 
 
-def strict(p, q, out, t2, t30):
-    """v33, but in a silent room as well a voice has to be near or very sure."""
-    if t2 > .2 or t30 > .04 or out < 10:
-        return out >= 10 and two(p[0], q[0], .68) or out >= 4 and two(p[0], q[0], .85) or out >= 1 and two(p[0], q[0], .99)
+def v34(p, q, out, t2, t30):
+    """As v33, but a word that could hardly be more like the name counts at any loudness: he may be sitting among people who talk."""
+    if t2 > .2 or t30 > .12:
+        return out >= 10 and two(p[0], q[0], .68) or out >= 4 and two(p[0], q[0], .85) or two(p[0], q[0], .99)
     return two(p[0], q[0], .68) or two(p[-1], q[-1], .85)
 
 
-RULES = {"v25": ("v32", v25), "v32": ("v32", v32), "v33": ("v33", v33), "strict": ("v33", strict)}
+def v34_loud(p, q, out, t2, t30):
+    """The worst case: a television exactly as loud as he usually is."""
+    return v34(p, q, out, t2, t30) or two(p[0], q[0], .95)
+
+
+RULES = {"v25": ("v32", v25), "v32": ("v32", v32), "v33": ("v33", v33), "v34": ("v33", v34), "v34_loud": ("v33", v34_loud)}
 
 
 def main():
