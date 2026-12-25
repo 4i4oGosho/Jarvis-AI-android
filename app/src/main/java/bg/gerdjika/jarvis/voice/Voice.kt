@@ -78,9 +78,13 @@ object Voice {
         "As you wish, sir.", "Very well, sir.", "Cancelled, sir.", "I'm afraid I didn't catch that, sir.",
     )
 
+    /** Cheap: only remembers where the files are. The model itself loads in [prepare]. */
     fun init(c: Context) {
         ctx = c.applicationContext
-        scope.launch { warmUp() }
+    }
+
+    fun prepare() {
+        if (!Bus.voiceReady.value) scope.launch { warmUp() }
     }
 
     fun premiumDir() = File(ctx.filesDir, "premium")

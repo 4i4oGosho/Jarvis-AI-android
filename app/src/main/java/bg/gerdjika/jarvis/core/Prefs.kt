@@ -68,6 +68,7 @@ object Prefs {
     var announceCalls by bool(true)
     var announceMessages by bool(false)
     var homeTown by str("")
+    var openWhenLocked by bool(false)        // private things even while the phone is locked
 
     // bookkeeping
     var setupSeen by bool(false)

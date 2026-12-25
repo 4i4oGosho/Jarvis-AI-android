@@ -100,6 +100,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         }
                         Row2("Казва „Yes, sir?“", "Ако е изключено, направо слуша.", Prefs.askYesSir) { Prefs.askYesSir = it; changed() }
                         Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
+                        Row2("Личните неща и при заключен екран", "Съобщения, календар и списъци. Включено, всеки наблизо може да ги поиска на глас.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
                         Row2("Леко вибрира, когато Ви чуе", "", Prefs.vibrateOnWake) { Prefs.vibrateOnWake = it; changed() }
                     }
 

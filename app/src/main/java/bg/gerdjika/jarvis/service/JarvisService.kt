@@ -89,7 +89,7 @@ class JarvisService : Service() {
         super.onCreate()
         mic = Mic(this) { onWake() }
         overlay = Overlay(this)
-        Voice.init(this)
+        Voice.prepare()
         live = this
         registerReceiver(power, IntentFilter().apply { addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED) })
         if (BuildConfig.QA) ContextCompat.registerReceiver(this, Qa(), IntentFilter("bg.gerdjika.jarvis.QA"), ContextCompat.RECEIVER_EXPORTED)
@@ -407,6 +407,7 @@ class JarvisService : Service() {
         if (dark || Apps.locked() || !Settings.canDrawOverlays(this) && !Bus.screenOpen.value) {
             @Suppress("DEPRECATION")
             runCatching {
+                wakeLock?.let { if (it.isHeld) it.release() }
                 wakeLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE, "jarvis:wake")
                 wakeLock?.acquire(3 * 60_000L)
             }.onFailure { JLog.w("service", "screen", it) }

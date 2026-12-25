@@ -7,6 +7,7 @@ import android.media.AudioAttributes
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
+import bg.gerdjika.jarvis.voice.Voice
 
 class App : Application() {
 
@@ -16,6 +17,7 @@ class App : Application() {
         JLog.init(this)
         Prefs.init(this)
         Vault.init(this)
+        Voice.init(this)
 
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(

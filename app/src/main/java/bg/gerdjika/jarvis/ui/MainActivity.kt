@@ -98,6 +98,7 @@ import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.World
+import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -111,6 +112,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(b)
+        Voice.prepare()
         setContent { JarvisTheme { Root(resumes.intValue, intent?.getStringExtra("page")) } }
     }
 
@@ -137,6 +139,7 @@ enum class Page { HOME, SETUP, SETTINGS, TEACH }
 @Composable
 fun Root(resumes: Int, start: String?) {
     val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(if (start != null) Page.valueOf(start) else if (!Prefs.setupSeen) Page.SETUP else Page.HOME) }
     BackHandler(page != Page.HOME) { page = if (page == Page.TEACH) Page.SETTINGS else Page.HOME }
     BoxWithConstraints(Modifier.fillMaxSize().background(C.void)) {
@@ -146,6 +149,7 @@ fun Root(resumes: Int, start: String?) {
             when (p) {
                 Page.HOME -> Home(resumes) { page = it }
                 Page.SETUP -> Setup(resumes, first = !Prefs.setupSeen, go = { page = it }) {
+                    if (!Prefs.setupSeen) scope.launch { Voice.say("Jarvis is online, sir. Simply say my name.") }
                     Prefs.setupSeen = true
                     page = Page.HOME
                 }

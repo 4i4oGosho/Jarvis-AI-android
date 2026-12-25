@@ -219,7 +219,8 @@ class Agent {
             val now = LocalDateTime.now()
             val name = Prefs.ownerName.trim()
             val bg = Prefs.replyLanguage == "bg"
-            val facts = Store.facts()
+            val shut = Apps.locked() && !Prefs.openWhenLocked
+            val facts = if (shut) emptyList<String>() else Store.facts()
             val (bat, chg, _) = PhoneTools.battery()
             val sb = StringBuilder()
             sb.append(
@@ -255,7 +256,7 @@ class Agent {
             if (front.isNotEmpty()) sb.append(" In front: ${Apps.byPackage(front)?.label ?: front}.")
             sb.append("\n- Music ${Prefs.musicApp}, navigation ${Prefs.navApp}.${if (Prefs.homeTown.isNotEmpty()) " He lives in ${Prefs.homeTown}." else ""}\n")
             sb.append("- Protocols: ${Store.protocols().joinToString { it.name }}.")
-            val lists = Store.lists().keys
+            val lists = if (shut) emptySet<String>() else Store.lists().keys
             if (lists.isNotEmpty()) sb.append(" Lists: ${lists.joinToString()}.")
             if (facts.isNotEmpty()) sb.append("\n\nWHAT YOU KNOW ABOUT HIM\n").append(facts.takeLast(60).joinToString("\n") { "- $it" })
             if (Bus.ringing.value.isNotEmpty()) sb.append("\n\nTHE PHONE IS RINGING: ${Bus.ringing.value}. call_control answers or declines.")
