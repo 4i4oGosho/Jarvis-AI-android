@@ -2,24 +2,19 @@ name: Study
 on:
   push:
     branches: [study]
-permissions: {contents: read, actions: read}
+permissions: {contents: read}
+concurrency: {group: study, cancel-in-progress: true}
 jobs:
-  arm:
-    name: Natural voice speed on ARM
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          pip install -q --break-system-packages sherpa-onnx==1.13.8 onnx numpy
-          R=https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models
-          for v in kokoro-int8-en-v0_19 kokoro-en-v0_19; do curl -fsSL $R/$v.tar.bz2 | tar xj; done; ls -la kokoro*/*.onnx
-          python3 slim.py kokoro-en-v0_19/model.onnx kokoro-en-v0_19/slim.onnx
-          python3 koko.py kokoro-int8-en-v0_19/model.int8.onnx=kokoro-int8-en-v0_19 kokoro-en-v0_19/model.onnx=kokoro-en-v0_19 kokoro-en-v0_19/slim.onnx=kokoro-en-v0_19
-  near:
-    name: Places nearby
+  compile:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 near.py
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.11.1'}
+      - run: |
+          ./ci/fetch.sh > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          gradle compileFullReleaseKotlin testFullReleaseUnitTest --no-daemon --console=plain 2>&1 | grep -E "^e: |^w: .*(deprecat|unused)|error:|FAILED|BUILD|LogicTest|AssertionError|What went wrong|at bg.gerdjika" | sed 's#file:///home/runner/work/Jarvis-AI-android/Jarvis-AI-android/app/src/##' | head -120

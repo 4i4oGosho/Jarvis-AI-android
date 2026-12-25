@@ -1,0 +1,221 @@
+"""Stand-in for Gemini during the emulator test. Speaks the same protocol, follows a script, checks every request."""
+import asyncio, base64, json, math, os, re, struct, threading, time, wave
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+LOG = open("server.log", "a", buffering=1)
+REQ = open("requests.jsonl", "a", buffering=1)
+problems = []
+
+
+def log(*a):
+    print(*a, flush=True)
+    LOG.write(" ".join(map(str, a)) + "\n")
+
+
+def say(t):
+    return {"text": t}
+
+
+def call(fn, **args):
+    return {"functionCall": {"name": fn, "args": args}, "thoughtSignature": base64.b64encode(b"sig-" + fn.encode()).decode()}
+
+
+# what the "model" answers to each spoken clip; the clip is recognised by an exact piece of its sound
+SPOKEN = {
+    "open_settings": ("Джарвис, отвори настройките", [call("open_app", name="Settings")]),
+    "one_breath": ("Какво време ще е утре?", [call("weather", place="Plovdiv", days=2)]),
+    "call_maria": ("Обади се на Мария", [call("call", who="Мария")]),
+    "no": ("Не, недей", "CONFIRM_NO"),
+    "yes": ("Да, обади се", "CONFIRM_YES"),
+}
+HERE = os.path.dirname(os.path.abspath(__file__))
+PIECES = {}
+for name in SPOKEN:
+    w = wave.open(f"{HERE}/{name}.wav")
+    pcm = w.readframes(w.getnframes())
+    v = struct.unpack(f"<{len(pcm) // 2}h", pcm)
+    top = max(range(0, len(v) - 1600, 400), key=lambda i: sum(map(abs, v[i:i + 1600])))
+    PIECES[name] = pcm[top * 2:top * 2 + 1600]
+
+
+def which(raw):
+    for name, p in PIECES.items():
+        if p in raw:
+            return name
+    return ""
+
+
+def script(req):
+    c = req["contents"]
+    last = c[-1]
+    parts = last["parts"]
+    fr = [p["functionResponse"] for p in parts if "functionResponse" in p]
+    if fr:
+        # every signature must come back untouched
+        prev = c[-2]["parts"]
+        for p in prev:
+            if "functionCall" in p and "thoughtSignature" not in p:
+                problems.append("thoughtSignature lost for " + p["functionCall"]["name"])
+        r = fr[-1]
+        body = json.dumps(r["response"], ensure_ascii=False)
+        n = r["name"]
+        if n == "open_app" and any("Влез" in p.get("text", "") for c0 in c[-3:] for p in c0["parts"]):
+            n = "read_screen"                                      # it has already brought the screen with it
+        if n == "weather":
+            return [say("Tomorrow in Plovdiv: "), say("mild, with a chance of rain. I would take the umbrella, sir.")]
+        if n == "daily_briefing":
+            return [say("Good evening, sir. Your day is clear and the battery is healthy.")]
+        if n == "read_screen":
+            m = re.search(r"\[(\d+)\] button: (Network|Battery|Connected|Sound|Apps)", body)
+            return [call("tap", target=m.group(1) if m else "Battery")]
+        if n == "tap":
+            return [say("There you are, sir.")]
+        if n == "device_status":
+            return [say("All systems are operational, sir.")]
+        return [say(("Done, sir." if "result" in r["response"] else "I am afraid that did not work, sir."))]
+    audio = [p for p in parts if "inlineData" in p]
+    if audio:
+        raw = base64.b64decode(audio[0]["inlineData"]["data"])
+        name = which(raw)
+        log("CLIP", name or "unknown", "seconds", round((len(raw) - 44) / 32000, 2))
+        heard, ans = SPOKEN.get(name, ("(неясно)", [say("I'm afraid I didn't catch that, sir.")]))
+        if isinstance(ans, str):
+            m = re.search(r"\(id (a\d+)\)", req["systemInstruction"]["parts"][0]["text"])
+            return [say(f"<heard>{heard}</heard>"), call("confirm", id=m.group(1) if m else "?", approve=ans == "CONFIRM_YES")]
+        return [say("<heard>" + heard[:6]), say(heard[6:] + "</heard>")] + ans
+    t = parts[0].get("text", "")
+    if "фенер" in t:
+        return [call("flashlight", on=True)]
+    if "доклад" in t:
+        return [say("One moment, sir."), call("daily_briefing")]
+    if "екрана" in t:
+        return [call("read_screen")]
+    if "напомни" in t.lower():
+        at = time.strftime("%Y-%m-%dT%H:%M", time.localtime(time.time() + 75))
+        now = re.search(r"ISO (\S+)", req["systemInstruction"]["parts"][0]["text"])
+        if now:                                                   # the phone's clock, not ours
+            import datetime
+            at = (datetime.datetime.fromisoformat(now.group(1)) + datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
+        return [call("set_reminder", text="drink some water", at=at, repeat="none")]
+    if "Влез" in t:
+        return [call("open_app", name="Settings", more=True)]
+    if "обади" in t.lower():
+        return [call("call", who="Мария")]
+    if "изтрий" in t.lower():
+        return [call("tap", target="Delete")]
+    if "състояние" in t.lower():
+        return [call("device_status")]
+    if "запомни" in t.lower():
+        return [call("remember", fact="He drinks his coffee without sugar")]
+    return [say("I can open your apps, manage your calls and messages, and keep an eye on the weather. "), say("What shall we begin with, sir?")]
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body, kind="application/json"):
+        b = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        log("GET", self.path.split("?")[0])
+        if self.headers.get("x-goog-api-key") != "TEST-KEY-0123456789abcdef":
+            return self.reply(400, {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT"}})
+        g = ["generateContent", "countTokens"]
+        self.reply(200, {"models": [
+            {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": g},
+            {"name": "models/gemini-3.1-flash-lite", "supportedGenerationMethods": g}, {"name": "models/gemini-3.8-flash-tts", "supportedGenerationMethods": g},
+            {"name": "models/gemini-3.8-live", "supportedGenerationMethods": ["bidiGenerateContent"]}]})
+
+    hits = {}
+
+    def do_POST(self):
+        raw = self.rfile.read(int(self.headers["Content-Length"]))
+        m = re.match(r"/v1beta/models/([^:]+):streamGenerateContent\?alt=sse", self.path)
+        if not m:
+            return self.reply(404, {"error": {"code": 404, "message": "no such path", "status": "NOT_FOUND"}})
+        req = json.loads(raw)
+        slim = json.loads(raw)
+        for c in slim["contents"]:
+            for p in c["parts"]:
+                if "inlineData" in p:
+                    p["inlineData"]["data"] = "AAAA"
+        REQ.write(json.dumps(slim, ensure_ascii=False) + "\n")
+        n = H.hits[m.group(1)] = H.hits.get(m.group(1), 0) + 1
+        log("POST", m.group(1), "bytes", len(raw), "turns", len(req["contents"]), "tools", len(req["tools"][0]["functionDeclarations"]) if "tools" in req else 0)
+        if m.group(1) == "gemini-3.5-flash-lite" and n == 1:            # the first one is used up: the app must move on by itself
+            return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED",
+                                              "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})
+        parts = script(req)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        for i, p in enumerate(parts):
+            ev = {"candidates": [{"content": {"role": "model", "parts": [p]}, "index": 0}], "modelVersion": m.group(1)}
+            if i == len(parts) - 1:
+                ev["candidates"][0]["finishReason"] = "STOP"
+            self.wfile.write(b"data: " + json.dumps(ev, ensure_ascii=False).encode() + b"\r\n\r\n")
+            self.wfile.flush()
+            time.sleep(0.12)
+        self.close_connection = True
+
+
+async def live(ws):
+    path = ws.request.path if hasattr(ws, "request") else ws.path
+    log("LIVE connect", path.split("?")[0])
+    setup = json.loads(await ws.recv())
+    REQ.write(json.dumps({"live": setup}, ensure_ascii=False) + "\n")
+    assert "setup" in setup
+    await ws.send(json.dumps({"setupComplete": {}}).encode())
+    chunks, voiced, asked = 0, 0, False
+
+    async def speak(text, sec):
+        n = int(24000 * sec)
+        pcm = b"".join(struct.pack("<h", int(5000 * math.sin(i * 0.05) * (0.5 + 0.5 * math.sin(i * 0.0011)))) for i in range(n))
+        for i in range(0, len(pcm), 9600):
+            await ws.send(json.dumps({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(pcm[i:i + 9600]).decode()}}]}}}).encode())
+        await ws.send(json.dumps({"serverContent": {"outputTranscription": {"text": text}}}).encode())
+        await ws.send(json.dumps({"serverContent": {"turnComplete": True}}).encode())
+
+    async for m in ws:
+        j = json.loads(m)
+        if "clientContent" in j:
+            await speak("Yes, sir?", 0.8)
+        elif "realtimeInput" in j:
+            chunks += 1
+            d = base64.b64decode(j["realtimeInput"]["audio"]["data"])
+            v = struct.unpack("<%dh" % (len(d) // 2), d)
+            if max(map(abs, v)) > 1500:
+                voiced += 1
+            if voiced > 6 and not asked:
+                asked = True
+                log("LIVE heard speech after", chunks, "chunks")
+                await ws.send(json.dumps({"serverContent": {"inputTranscription": {"text": "Какво е състоянието?"}}}).encode())
+                await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f1", "name": "device_status", "args": {}}]}}).encode())
+        elif "toolResponse" in j:
+            log("LIVE tool answer", json.dumps(j)[:160])
+            await speak("All systems are operational, sir.", 1.2)
+            await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f2", "name": "end_conversation", "args": {}}]}}).encode()) if j["toolResponse"]["functionResponses"][0]["name"] == "device_status" else None
+
+
+async def main():
+    import websockets
+    srv = ThreadingHTTPServer(("0.0.0.0", 8085), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    async with websockets.serve(live, "0.0.0.0", 8086, max_size=None):
+        log("ready")
+        while True:
+            await asyncio.sleep(1)
+            if problems:
+                log("PROBLEM", problems.pop())
+
+
+asyncio.run(main())

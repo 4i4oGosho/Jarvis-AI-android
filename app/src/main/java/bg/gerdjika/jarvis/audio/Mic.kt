@@ -1,0 +1,337 @@
+package bg.gerdjika.jarvis.audio
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.Process
+import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.voice.Voice
+import kotlinx.coroutines.CompletableDeferred
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.concurrent.thread
+import kotlin.math.log10
+import kotlin.math.sqrt
+
+/**
+ * The one and only owner of the microphone. The same uninterrupted stream feeds the wake word, the recorder of
+ * commands and the live conversation, so nothing said right after "Джарвис" is ever lost.
+ */
+class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) {
+
+    /** A command being recorded. */
+    class Capture(
+        private val vad: Vad,
+        internal val preMs: Int,
+        private val waitMs: Int,
+        private val endMs: Int,
+        private val needMs: Int = 160,
+        private val maxMs: Int = 45_000,
+        /** Told as soon as he falls silent for a moment, long before it is certain that he has finished... */
+        private val onPause: ((ShortArray) -> Unit)? = null,
+        /** ...and when it turns out that he had only drawn breath. */
+        private val onMore: (() -> Unit)? = null,
+    ) {
+        val result = CompletableDeferred<ShortArray?>()
+        private var buf = ShortArray(16_000 * 8)
+        private var n = 0
+        private var spoke = 0
+        private var silence = 0
+        private var waited = 0
+        private var total = 0
+        private var paused = false
+        private var again = 0
+        var started = false
+            private set
+        var begun = false
+            private set
+
+        /** The first piece: what was heard just before, so that nothing is lost between the name and the command. */
+        fun begin(pre: ShortArray) {
+            begun = true
+            append(pre)
+            vad.reset()
+            for (i in 0..pre.size - WakeWord.HOP step WakeWord.HOP) vad.feed(pre.copyOfRange(i, i + WakeWord.HOP))
+        }
+
+        private fun append(a: ShortArray) {
+            if (n + a.size > buf.size) buf = buf.copyOf(maxOf(buf.size * 2, n + a.size))
+            System.arraycopy(a, 0, buf, n, a.size)
+            n += a.size
+        }
+
+        fun feed(f: ShortArray) {
+            if (result.isCompleted) return
+            append(f)
+            val ms = f.size / 16
+            val p = vad.feed(f)
+            if (p > 0.5f) {
+                spoke += ms
+                silence = 0
+                if (spoke >= needMs) started = true
+                again += ms
+                if (paused && again >= 160) {                       // a cough does not count
+                    paused = false
+                    onMore?.invoke()
+                }
+            } else if (p < 0.35f) {
+                silence += ms
+                again = 0
+                if (!started) spoke = 0
+            }
+            if (!started) {
+                waited += ms
+                if (waited >= waitMs && spoke == 0) result.complete(null)          // never in the middle of a first word
+                else if (waited > 1500 && n > 16_000 * 2) {        // drop the empty beginning
+                    val keep = 16_000
+                    System.arraycopy(buf, n - keep, buf, 0, keep)
+                    n = keep
+                }
+                return
+            }
+            total += ms
+            if (silence >= PAUSE_MS && !paused && onPause != null) {
+                paused = true
+                onPause.invoke(clip())
+            }
+            if (silence >= endMs || total >= maxMs) result.complete(clip())
+        }
+
+        /** What he has said so far, without the silence after it. */
+        private fun clip(): ShortArray = buf.copyOf(maxOf(1600, n - maxOf(0, silence - 260) * 16))
+
+        fun finishNow() {
+            if (!result.isCompleted) result.complete(if (started || n > 16_000) buf.copyOf(n) else null)
+        }
+
+        fun cancel() {
+            if (!result.isCompleted) result.complete(null)
+        }
+    }
+
+    /** One opening of the microphone. A slow old one can never come back to life next to a new one. */
+    private class Ear { @Volatile var on = true }
+
+    @Volatile private var ear: Ear? = null
+    @Volatile private var capture: Capture? = null
+    @Volatile var wakeOn = true
+    @Volatile var liveSink: ((ShortArray) -> Unit)? = null
+    /** A lecture or a meeting being recorded, for as long as it takes. */
+    @Volatile var tape: ((ShortArray) -> Unit)? = null
+    /** While Jarvis talks the bar is higher, so that his own voice cannot call him. */
+    @Volatile var speaking = false
+    @Volatile var silenced = false
+
+    private var worker: Thread? = null
+    private var wake: WakeWord? = null
+    private val vad by lazy { Vad(ctx) }
+    private val history = ShortArray(16_000 * 4)
+    private var hp = 0
+    private val injected = ConcurrentLinkedQueue<ShortArray>()
+    private val holders = HashSet<String>()
+
+    val isRunning get() = ear != null
+
+    /** Several features can need the microphone; it stays open while at least one of them does. */
+    @Synchronized
+    fun hold(who: String) {
+        holders += who
+        if (ear == null) start()
+    }
+
+    @Synchronized
+    fun release(who: String) {
+        holders -= who
+        if (holders.isEmpty()) stop()
+    }
+
+    private fun start() {
+        if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            JLog.w("mic", "no permission")
+            holders.clear()
+            return
+        }
+        val before = worker
+        val e = Ear()
+        ear = e
+        worker = thread(name = "jarvis-mic") {
+            before?.join()
+            Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+            loop(e)
+        }
+    }
+
+    private fun stop() {
+        ear?.on = false
+        ear = null
+        capture?.cancel()
+        worker?.join(1200)
+    }
+
+    fun shutdown() {
+        val t = synchronized(this) {
+            holders.clear()
+            stop()
+            worker
+        }
+        t?.join()
+        wake?.close()
+        wake = null
+    }
+
+    @Suppress("MissingPermission")
+    private fun open(): AudioRecord? {
+        val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        for (src in intArrayOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)) {
+            val r = runCatching {
+                AudioRecord(src, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min * 2, RATE))
+            }.getOrNull() ?: continue
+            if (r.state == AudioRecord.STATE_INITIALIZED) {
+                runCatching { r.startRecording() }
+                if (r.recordingState == AudioRecord.RECORDSTATE_RECORDING) return r
+            }
+            r.release()
+        }
+        return null
+    }
+
+    private fun loop(ear: Ear) {
+        if (wake == null) {
+            wake = runCatching { WakeWord(ctx) }.onFailure { JLog.w("wake", "model did not load", it) }.getOrNull()
+        }
+        wake?.reset()
+        var rec: AudioRecord? = null
+        val f = ShortArray(WakeWord.HOP)
+        var cool = 0
+        var p1 = 0f
+        var fails = 0
+        JLog.i("mic", "open")
+        while (ear.on) {
+            val inj = injected.poll()
+            if (inj != null) {                                       // test audio replaces the microphone
+                System.arraycopy(inj, 0, f, 0, f.size)
+                Thread.sleep(78)
+            } else {
+                if (rec == null) {
+                    rec = open()
+                    if (rec == null) {
+                        if (fails++ % 20 == 0) JLog.w("mic", "cannot open, try ${fails}")
+                        Thread.sleep(500)
+                        if (injected.isEmpty()) continue
+                    }
+                }
+                var got = 0
+                val r = rec
+                while (r != null && got < f.size && ear.on) {
+                    val n = r.read(f, got, f.size - got)
+                    if (n <= 0) {
+                        JLog.w("mic", "read $n, reopening")
+                        r.release()
+                        rec = null
+                        break
+                    }
+                    got += n
+                }
+                if (got < f.size) continue
+                fails = 0
+            }
+
+            remember(f)
+            val c = capture
+            if (c != null) {
+                Bus.level = loud(f)
+                if (c.begun) c.feed(f) else c.begin(if (c.preMs > 0) lastMs(c.preMs) else f)
+                if (c.result.isCompleted && capture === c) capture = null
+            }
+            liveSink?.invoke(f.copyOf())
+            tape?.invoke(f.copyOf())
+
+            if (wakeOn) {
+                val p = runCatching { wake?.process(f) ?: 0f }.getOrElse {
+                    JLog.w("wake", "process", it)
+                    0f
+                }
+                Bus.wakeScore.value = p
+                if (cool > 0) cool--
+                val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
+                // Two frames in a row. In 18.7 hours of recordings he had never heard this halved the false calls and cost
+                // hardly any real ones; 6.4 hours of Bulgarian and Russian among them did not wake him once.
+                val hit = p >= need && p1 >= need * 0.7f
+                if (hit && cool == 0) {
+                    cool = 18
+                    JLog.i("wake", "heard, score ${"%.2f".format(p)} after ${"%.2f".format(p1)}")
+                    Bus.wakeHits.value++
+                    onWake(p)
+                }
+                p1 = p
+            }
+        }
+        rec?.runCatching { stop(); release() }
+        Bus.level = 0f
+        JLog.i("mic", "closed")
+    }
+
+    private fun remember(f: ShortArray) {
+        synchronized(history) {
+            for (v in f) {
+                history[hp] = v
+                hp = (hp + 1) % history.size
+            }
+        }
+    }
+
+    fun lastMs(ms: Int): ShortArray = synchronized(history) {
+        val n = minOf(ms * 16, history.size)
+        ShortArray(n) { history[(hp - n + it + history.size * 2) % history.size] }
+    }
+
+    /** Record one utterance. [preMs] of already heard sound is put in front of it. */
+    fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160, onPause: ((ShortArray) -> Unit)? = null, onMore: (() -> Unit)? = null): Capture {
+        capture?.cancel()
+        val c = Capture(vad, preMs, waitMs, endMs, needMs, onPause = onPause, onMore = onMore)
+        capture = c
+        return c
+    }
+
+    fun stopRecording(send: Boolean) {
+        capture?.let { if (send) it.finishNow() else it.cancel() }
+        capture = null
+    }
+
+    val isRecording get() = capture != null
+
+    fun inject(pcm: ShortArray) {
+        var i = 0
+        while (i < pcm.size) {
+            val a = ShortArray(WakeWord.HOP)
+            System.arraycopy(pcm, i, a, 0, minOf(a.size, pcm.size - i))
+            injected.add(a)
+            i += a.size
+        }
+    }
+
+    companion object {
+        const val RATE = 16_000
+        private const val PAUSE_MS = 400
+
+        fun loud(f: ShortArray): Float {
+            var s = 0.0
+            for (v in f) s += v.toDouble() * v
+            val db = 20 * log10(sqrt(s / f.size) / 32768 + 1e-6)
+            return ((db + 52) / 40).toFloat().coerceIn(0f, 1f)
+        }
+
+        fun wav(pcm: ShortArray, rate: Int = RATE): ByteArray {
+            val b = java.nio.ByteBuffer.allocate(44 + pcm.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            b.put("RIFF".toByteArray()).putInt(36 + pcm.size * 2).put("WAVEfmt ".toByteArray()).putInt(16)
+                .putShort(1).putShort(1).putInt(rate).putInt(rate * 2).putShort(2).putShort(16)
+                .put("data".toByteArray()).putInt(pcm.size * 2)
+            b.asShortBuffer().put(pcm)
+            return b.array()
+        }
+    }
+}

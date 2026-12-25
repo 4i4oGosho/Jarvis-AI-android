@@ -1,0 +1,301 @@
+package bg.gerdjika.jarvis.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
+import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Recorder
+import bg.gerdjika.jarvis.tools.Store
+import bg.gerdjika.jarvis.voice.Premium
+import bg.gerdjika.jarvis.voice.Voice
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+@Composable
+fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var v by remember { mutableIntStateOf(0) }              // everything below re-reads the settings when this moves
+    fun changed() { v++ }
+    val missing = remember(resumes, v) { Steps.missing(ctx) }
+
+    Sheet {
+        Column(Modifier.fillMaxSize()) {
+            TopBar("Настройки", { go(Page.HOME) })
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+                Fresh(v) {
+                    Panel {
+                        Tap("Разрешения и първа настройка", if (missing.isEmpty()) "Всичко важно е готово" else "Остават: ${missing.joinToString { it.title.lowercase() }}", if (missing.isEmpty()) C.ink else C.amber) { go(Page.SETUP) }
+                    }
+
+                    Heading("Мозък")
+                    Panel {
+                        KeyBox { changed() }
+                        Gap(16.dp)
+                        Choice("Как Ви слуша", listOf("gemini" to "Gemini", "google" to "Google диктовка"), Prefs.recognizer) { Prefs.recognizer = it; changed() }
+                        Note(if (Prefs.recognizer == "gemini") "Разбира български и английски смесено и помни какво сте казали веднага след „Джарвис“." else "Думите се появяват, докато говорите. Микрофонът се сменя за миг, затова изчакайте „Yes, sir?“.")
+                        Row2("Жив разговор", "Говорите си без паузи с гласа на Gemini. Ако лимитът свърши, минава сам на обикновения режим.", Prefs.liveMode) { Prefs.liveMode = it; changed() }
+                        if (Prefs.liveMode) Choice("Глас в живия разговор", listOf("Charon" to "Charon", "Orus" to "Orus", "Algieba" to "Algieba", "Iapetus" to "Iapetus"), Prefs.liveVoice) { Prefs.liveVoice = it; changed() }
+                    }
+
+                    Heading("Глас")
+                    Panel { VoicePicker(::changed) }
+
+                    Heading("Слушане")
+                    Panel {
+                        Row2("Отзовава се на „Джарвис“", "И при изключен екран. Микрофонът остава отворен, затова харчи батерия.", Prefs.listening) { Prefs.listening = it; Prefs.pausedUntil = 0; JarvisService.live?.applyListening() ?: JarvisService.start(ctx); changed() }
+                        if (Prefs.listening) {
+                            Row2("Само докато се зарежда", "Пести батерия. Бутонът работи винаги.", Prefs.onlyCharging) { Prefs.onlyCharging = it; JarvisService.live?.applyListening(); changed() }
+                            Sensitivity()
+                            Tap("Научете го на гласа си", if (Prefs.wakeCalibrated) "Настроен е към Вас" else "Препоръчително, отнема десет секунди") { go(Page.TEACH) }
+                        }
+                        Row2("Казва „Yes, sir?“", "Ако е изключено, направо слуша.", Prefs.askYesSir) { Prefs.askYesSir = it; changed() }
+                        Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
+                        Row2("Личните неща и при заключен екран", "Съобщения, календар и списъци. Включено, всеки наблизо може да ги поиска на глас.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
+                        Row2("Леко вибрира, когато Ви чуе", "", Prefs.vibrateOnWake) { Prefs.vibrateOnWake = it; changed() }
+                    }
+
+                    Heading("Обажда се сам")
+                    Panel {
+                        Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
+                        Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
+                        Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
+                        Row2("Казва кой звъни", "„Sir, Dimitar is calling.“", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+                        Row2("Казва от кого е съобщението", "Само името и приложението, не и текста.", Prefs.announceMessages) { Prefs.announceMessages = it; changed() }
+                    }
+
+                    Heading("За Вас")
+                    Panel {
+                        Field("Име", "Как да Ви представя", Prefs.ownerName) { Prefs.ownerName = it }
+                        Gap(10.dp)
+                        Field("Град", "За времето, когато няма местоположение", Prefs.homeTown) { Prefs.homeTown = it }
+                        Gap(14.dp)
+                        Choice("Навигация", listOf("waze" to "Waze", "maps" to "Google Maps"), Prefs.navApp) { Prefs.navApp = it; changed() }
+                        Choice("Музика", listOf("auto" to "Каквото има", "spotify" to "Spotify", "ytmusic" to "YT Music", "youtube" to "YouTube"), Prefs.musicApp) { Prefs.musicApp = it; changed() }
+                    }
+
+                    Heading("Памет")
+                    Panel {
+                        Tap("Записки", Recorder.notes().size.let { if (it == 0) "Лекции и срещи, които Джарвис е записал" else if (it == 1) "1 запис" else "$it записа" }) { go(Page.NOTES) }
+                        val facts = Store.facts()
+                        if (facts.isEmpty()) Note("Още нищо. Кажете например „Запомни, че пия кафето без захар“.")
+                        for (f in facts.reversed()) Tap(f, end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.forgetExact(f); changed() }
+                        for ((n, l) in Store.lists()) Tap("Списък „$n“", l.joinToString(", ").take(140), end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.setList(n, emptyList()); changed() }
+                    }
+
+                    Heading("Протоколи")
+                    Panel {
+                        Note("Поредица от действия с едно изречение. Кажете „Джарвис, създай протокол Кино: изключи звука, намали яркостта, пусни Netflix“.")
+                        for (p in Store.protocols()) {
+                            val own = Store.presets.none { it.name == p.name }
+                            Tap(p.local.ifEmpty { p.name }, p.about.ifEmpty { p.steps }.take(170), end = { Icon(if (own) Ico.TRASH else Ico.PLAY, size = 18.dp, color = C.faint) }) {
+                                if (own) { Store.deleteProtocol(p.name); changed() } else { go(Page.HOME); JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", "Run the protocol ${p.name}") } }
+                            }
+                        }
+                    }
+
+                    Heading("Поддръжка")
+                    Panel {
+                        val st by Updates.status.collectAsState()
+                        val up by Updates.found.collectAsState()
+                        Tap("Версия ${BuildConfig.VERSION_NAME}", st.ifEmpty { "Докоснете, за да проверите за нова" }, if (up != null) C.cyan else C.ink) {
+                            up?.let { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: scope.launch { Updates.check(ctx, force = true) }
+                        }
+                        Tap("Изпрати дневника", "Ако нещо не работи, пратете този файл на Claude. В него няма ключове и текстове на съобщения.") { shareLog(ctx) }
+                        Tap("Спри Джарвис напълно", "До следващото отваряне на приложението", C.red) { ctx.stopService(Intent(ctx, JarvisService::class.java)); Prefs.listening = false; changed() }
+                    }
+                    Gap(16.dp)
+                    Note("Разпознаване на името: openWakeWord ембединги. Глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Време: Open-Meteo. Списъкът с лицензи е в GitHub.")
+                    Gap(30.dp)
+                }
+            }
+            Box(Modifier.navigationBarsPadding())
+        }
+    }
+}
+
+@Composable
+private fun Fresh(v: Int, content: @Composable () -> Unit) = androidx.compose.runtime.key(v) { Column { content() } }
+
+private fun shareLog(ctx: Context) {
+    val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", JLog.file())
+    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, "Jarvis log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(Intent.createChooser(i, "Изпрати дневника").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+@Composable
+private fun Note(t: String) = Text(t, style = T.small, color = C.dim, modifier = Modifier.padding(vertical = 4.dp))
+
+@Composable
+private fun Row2(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { set(!on) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 14.dp)) {
+            Text(title, style = T.body, color = C.ink)
+            if (sub.isNotEmpty()) Text(sub, style = T.small, color = C.dim)
+        }
+        Switch(on, set)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Choice(title: String, opts: List<Pair<String, String>>, now: String, set: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+        Text(title, style = T.small, color = C.dim)
+        Gap(8.dp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { for ((k, n) in opts) Chip(n, k == now) { set(k) } }
+    }
+}
+
+@Composable
+private fun Chip(t: String, on: Boolean, click: () -> Unit) {
+    val sh = RoundedCornerShape(50)
+    Text(
+        t, style = T.small.copy(fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal), color = if (on) C.void else C.ink,
+        modifier = Modifier.clip(sh).background(if (on) C.cyan else C.glass).border(1.dp, if (on) Color.Transparent else C.glassEdge, sh).clickable(role = Role.RadioButton, onClick = click).padding(horizontal = 15.dp, vertical = 9.dp)
+    )
+}
+
+@Composable
+private fun Field(title: String, hint: String, start: String, save: (String) -> Unit) {
+    var t by remember { mutableStateOf(start) }
+    Column {
+        Text(title, style = T.small, color = C.dim)
+        Gap(6.dp)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x33000000)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            if (t.isEmpty()) Text(hint, style = T.body.copy(fontSize = 15.sp), color = C.faint)
+            BasicTextField(t, { t = it; save(it.trim()) }, Modifier.fillMaxWidth(), textStyle = T.body.copy(fontSize = 15.sp, color = C.ink), cursorBrush = SolidColor(C.cyan), singleLine = true)
+        }
+    }
+}
+
+@Composable
+private fun Bar(value: Float, range: ClosedFloatingPointRange<Float>, done: () -> Unit = {}, move: (Float) -> Unit) = Slider(
+    value, move, valueRange = range, onValueChangeFinished = done,
+    colors = SliderDefaults.colors(thumbColor = C.ink, activeTrackColor = C.cyan, inactiveTrackColor = C.glassEdge)
+)
+
+@Composable
+private fun Sensitivity() {
+    var s by remember { mutableFloatStateOf(1f - Prefs.wakeThreshold) }
+    val score by Bus.wakeScore.collectAsState()
+    Column(Modifier.padding(vertical = 8.dp)) {
+        Text("Чувствителност", style = T.body, color = C.ink)
+        Text("Надясно се отзовава по-лесно, но и по-често погрешка.", style = T.small, color = C.dim)
+        Bar(s, .05f.. .60f) { s = it; Prefs.wakeThreshold = 1f - it }
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(C.glass)) {
+            Box(Modifier.fillMaxWidth(score.coerceIn(0f, 1f)).fillMaxHeight().background(Brush.horizontalGradient(listOf(C.blue, if (score >= Prefs.wakeThreshold) C.green else C.cyan))))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VoicePicker(changed: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val err by Bus.voiceError.collectAsState()
+    val prog by Premium.progress.collectAsState()
+    val pmsg by Premium.message.collectAsState()
+    var speed by remember { mutableFloatStateOf(Prefs.voiceSpeed) }
+    val engine = Prefs.voiceEngine
+
+    fun pick(kind: String, id: Int) {
+        Prefs.voiceEngine = kind
+        if (kind == "local") Prefs.voiceId = id else if (kind == "premium") Prefs.premiumId = id
+        Voice.refresh()
+        changed()
+        scope.launch { Voice.say("At your service, sir. All systems are operational.") }
+    }
+
+    Column(Modifier.animateContentSize()) {
+        Note("Британски мъжки гласове. Работят без интернет и без лимит. Докоснете, за да чуете.")
+        for (a in Voice.actors) VoiceRow(a.name, a.about, engine == "local" && Prefs.voiceId == a.id) { pick("local", a.id) }
+        if (Voice.hasPremium()) for (a in Voice.premium) VoiceRow(a.name, a.about + ", иска по-бърз телефон", engine == "premium" && Prefs.premiumId == a.id) { pick("premium", a.id) }
+        else {
+            Gap(8.dp)
+            when (val p = prog) {
+                null -> Pill("Изтегли по-естествен глас (около 105 MB)", Modifier.fillMaxWidth()) { Premium.start(ctx) }
+                else -> {
+                    Hud("Изтеглям ${(p * 100).toInt()}%", color = C.cyan)
+                    Gap(6.dp)
+                    Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(C.glass)) { Box(Modifier.fillMaxWidth(p.coerceAtMost(1f)).fillMaxHeight().background(C.cyan)) }
+                }
+            }
+            if (pmsg.isNotEmpty()) Text(pmsg, style = T.small, color = C.red)
+        }
+        VoiceRow("Системният глас", "Гласът на телефона", engine == "android") { pick("android", 0) }
+        if (err.isNotEmpty()) Text(if (err.startsWith("по-ест")) err.replaceFirstChar { it.uppercase() } + "." else "Гласът не се зареди: $err", style = T.small, color = C.amber)
+        Gap(10.dp)
+        Text("Скорост ${"%.2f".format(Locale.US, speed)}×", style = T.small, color = C.dim)
+        Bar(speed, .75f..1.35f, done = { Prefs.voiceSpeed = speed; Voice.refresh(); scope.launch { Voice.say("This is how fast I shall speak, sir.") } }) { speed = it }
+        Row2("Ефект „холограма“", "По-плътен глас с лек отзвук на зала.", Prefs.hologram) { Prefs.hologram = it; Voice.refresh(); changed(); scope.launch { Voice.say("Is this more to your liking, sir?") } }
+        Choice("Отговаря на", listOf("en" to "Английски, британски", "bg" to "Български"), Prefs.replyLanguage) { Prefs.replyLanguage = it; Voice.refresh(); changed() }
+        if (Voice.lastGap > 0) Note("Последният отговор прозвуча ${if (Voice.lastGap < 100) "веднага след" else "${"%.1f".format(Locale("bg"), Voice.lastGap / 1000f)} сек. след"} написания.")
+        if (Prefs.replyLanguage == "bg") Note("На български говори системният глас на телефона. По-роботски е от английския.")
+    }
+}
+
+@Composable
+private fun VoiceRow(name: String, about: String, on: Boolean, click: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = click).padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(38.dp).clip(CircleShape).background(if (on) C.cyan else C.glass).border(1.dp, C.glassEdge, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(if (on) Ico.CHECK else Ico.PLAY, size = 17.dp, color = if (on) C.void else C.ink, weight = 2.2f)
+        }
+        GapW(14.dp)
+        Column {
+            Text(name, style = T.body, color = C.ink)
+            Text(about, style = T.small, color = C.dim)
+        }
+    }
+}

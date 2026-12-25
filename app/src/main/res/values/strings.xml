@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jarvis</string>
+    <string name="tile_label">Говори с Джарвис</string>
+    <string name="access_label">Jarvis – управление на телефона</string>
+    <string name="access_desc">Позволява на Джарвис да изпълнява гласовите Ви команди в други приложения: да натиска бутони, да превърта, да пише текст, да връща назад и да чете какво има на екрана, когато го помолите.\n\nБанкови приложения и полета за пароли никога не се четат и не се докосват. Преди изпращане, плащане или изтриване Джарвис пита.</string>
+    <string name="widget_desc">Едно докосване и Джарвис слуша</string>
+</resources>
