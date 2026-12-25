@@ -81,6 +81,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -398,7 +400,7 @@ private fun TalkButton(phase: Phase, tint: Color, onClick: () -> Unit) {
             val r = size.minDimension / 2
             drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = .38f), Color.Transparent), radius = r * 1.25f), r * 1.25f)
             drawCircle(tint.copy(alpha = (1 - pulse) * .5f), r * (.80f + .34f * pulse), style = Stroke(1.4.dp.toPx()))
-        }.clickable(src, null, role = Role.Button, onClickLabel = if (busy) "Спри" else "Говори", onClick = onClick),
+        }.clickable(src, null, role = Role.Button, onClickLabel = if (busy) "Спри" else "Говори", onClick = onClick).semantics { contentDescription = if (busy) "Спри" else "Говори" },
         contentAlignment = Alignment.Center
     ) {
         Box(

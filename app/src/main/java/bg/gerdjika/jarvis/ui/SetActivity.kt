@@ -77,6 +77,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -305,7 +307,7 @@ private fun RowScope.TakeLine(t: Takes.Take) {
 
 @Composable
 private fun Verdict(i: Ico, label: String, on: Boolean, tint: Color, click: () -> Unit) = Box(
-    Modifier.size(42.dp).clip(RoundedCornerShape(50)).background(if (on) tint else C.glass).clickable(role = Role.Button, onClickLabel = label, onClick = click), contentAlignment = Alignment.Center
+    Modifier.size(42.dp).clip(RoundedCornerShape(50)).background(if (on) tint else C.glass).clickable(role = Role.Button, onClickLabel = label, onClick = click).semantics { contentDescription = label }, contentAlignment = Alignment.Center
 ) { Icon(i, size = 18.dp, color = if (on) C.void else C.dim, weight = 2.2f) }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -349,6 +349,7 @@ stage() { # the television, and the things for filming
   clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
   clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/stage_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
   clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
+  eyes_on; python3 ci/qa/taps.py $OUT/stage_taps.txt TV:150; check "every button of its remote control can be pressed" $?; grep -c "KEY" $OUT/stage_tv.txt
   ! grep "PROBLEM" $OUT/stage_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
 
 
@@ -376,7 +377,7 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:200 SETTINGS:840 GUIDE:240 SLATE:120 SHELF:60 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:160; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 $PART

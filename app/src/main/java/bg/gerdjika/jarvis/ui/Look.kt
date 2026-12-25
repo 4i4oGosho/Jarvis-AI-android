@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -233,7 +235,7 @@ fun Round(i: Ico, label: String, modifier: Modifier = Modifier, size: Dp = 50.dp
     val s by animateFloatAsState(if (down) .92f else 1f, tween(110), label = "press")
     Box(
         modifier.scale(s).size(size).glass(RoundedCornerShape(50), tint = tint)
-            .clickable(src, null, onClickLabel = label, role = Role.Button, onClick = onClick),
+            .clickable(src, null, onClickLabel = label, role = Role.Button, onClick = onClick).semantics { contentDescription = label },      // for those who listen to the screen
         contentAlignment = Alignment.Center
     ) { Icon(i, size = size * .44f, color = C.ink) }
 }
