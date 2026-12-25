@@ -20,6 +20,7 @@ class Eyes : AccessibilityService() {
     override fun onDestroy() { self = null; super.onDestroy() }
 
     fun describe(): String = buildString {
+        if (android.os.Build.VERSION.SDK_INT >= 33) clearCache()                  // or he would describe the page before
         append("<?xml version='1.0' encoding='UTF-8'?><hierarchy>")
         for (w in windows.sortedByDescending { it.layer }) w.root?.let { node(it, 0) }
         append("</hierarchy>")

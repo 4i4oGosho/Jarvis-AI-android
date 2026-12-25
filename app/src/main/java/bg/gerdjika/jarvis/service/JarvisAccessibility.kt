@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
@@ -61,6 +62,7 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     private fun roots(): List<AccessibilityNodeInfo> {
+        if (Build.VERSION.SDK_INT >= 33) clearCache()                // Android hands out the picture it has kept, and in it the list that was on the screen a moment ago
         val w = runCatching { windows }.getOrDefault(emptyList())
         val high = resources.displayMetrics.heightPixels
         // the clock, the signal bars and the navigation strip are not what he is asking about

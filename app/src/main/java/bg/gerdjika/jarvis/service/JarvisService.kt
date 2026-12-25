@@ -377,7 +377,7 @@ class JarvisService : Service() {
             if (liveTalk()) return
             liveBroken = System.currentTimeMillis() + 10 * 60_000
         }
-        val viaGoogle = !hasKey || Prefs.recognizer == "google"
+        val viaGoogle = viaGoogle()
 
         var clip: ShortArray? = null
         if (byVoice && !viaGoogle) {
@@ -400,7 +400,6 @@ class JarvisService : Service() {
 
     /** Question and answer in turn, until he has nothing more to say. [first] is what he has said already, if anything. */
     private suspend fun chat(me: Int, first: ShortArray?, patience: Int) {
-        val viaGoogle = Vault.geminiKeys.isEmpty() || Prefs.recognizer == "google"
         var clip = first
         var followUp = false
         var wait = patience
@@ -408,8 +407,9 @@ class JarvisService : Service() {
             var heardText: String? = null
             if (clip == null) {
                 Bus.phase.value = Phase.LISTENING
-                JLog.i("talk", "listening")
-                if (viaGoogle) heardText = dictation(me) else clip = listen(pre = 0, wait = wait, followUp = followUp)
+                val google = viaGoogle()                                       // each time anew: the free allowance may have run out just now
+                JLog.i("talk", if (google) "listening through Google" else "listening")
+                if (google) heardText = dictation(me) else clip = listen(pre = 0, wait = wait, followUp = followUp)
             }
             if (clip == null && heardText.isNullOrBlank()) return
             val r = answer(clip, heardText, followUp)
@@ -427,6 +427,9 @@ class JarvisService : Service() {
             wait = if (r.asks) 9000 else 5000
         }
     }
+
+    /** Gemini's ears are the better ones, but only while Gemini itself can be reached. */
+    private fun viaGoogle() = Prefs.recognizer == "google" || Gemini.resting()
 
     /**
      * Hears him out. At his first pause the question is already on its way to the brain; by the time it is certain
@@ -530,19 +533,22 @@ class JarvisService : Service() {
         }
         return try {
             val r = if (Vault.geminiKeys.isEmpty()) local(text.orEmpty(), v) else try {
+                if (text != null && Gemini.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v) }
                 agent.handle(clip, text, v, followUp, early)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 if (text != null) {                              // we have words: simple commands still work without the network
                     val a = LocalBrain.handle(text)
-                    if (!a.say.startsWith("That is beyond")) return finish(a, v)
+                    if (!a.lost) return finish(a, v)
                 }
                 val (spoken, shown) = Agent.excuse(e)
+                // What he has said was meant for Gemini's ears. Google's dictation will understand it, so that the simple commands really do still work.
+                val again = clip != null && Gemini.resting() && GoogleEar.engine(this) != null
                 Bus.phase.value = Phase.ERROR
-                Bus.say(false, shown)
-                v.feed(if (Prefs.replyLanguage == "bg") shown else spoken)
-                Agent.Result(asks = false, end = true, ignored = false)
+                Bus.say(false, if (again) "$shown Кажете го пак." else shown)
+                v.feed(if (Prefs.replyLanguage == "bg") shown + (if (again) " Кажете го пак." else "") else spoken + if (again) " Once more, please." else "")
+                Agent.Result(asks = again, end = !again, ignored = false)
             }
             v.end()
             v.await()

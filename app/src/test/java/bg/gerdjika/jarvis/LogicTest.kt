@@ -249,6 +249,19 @@ class LogicTest {
         assertNull(Links.parse("https://www.dnevnik.bg/some/article"))
     }
 
+    /** What he understands without any model: each line of commands.txt is a sentence and what should come of it. */
+    @Test fun commandsWithoutAModel() {
+        val now = java.time.LocalDateTime.of(2026, 12, 25, 20, 30, 10)
+        val wrong = ArrayList<String>()
+        for (l in javaClass.getResourceAsStream("/commands.txt")!!.bufferedReader().readLines()) {
+            if (l.isBlank() || l.startsWith("//")) continue
+            val (said, meant) = l.split(" => ")
+            val got = bg.gerdjika.jarvis.brain.LocalBrain.plan(said.removePrefix("TV:"), said.startsWith("TV:"), now).toString()
+            if (got != meant) wrong += "$said: $got instead of $meant"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
     @Test fun rulesWakeAtTheRightMoment() {
         for ((a, b) in listOf("слушалките JBL" to "JBL TUNE 760NC", "Димитър" to "Димитър Иванов", "Dimitar" to "Димитър", "Инстаграм" to "Instagram", "BMW" to "BMW 74 Hands-Free")) assertTrue("$a ~ $b", Triggers.fits(a, b))
         for ((a, b) in listOf("Димитър" to "Диана", "JBL" to "Galaxy Buds2", "Рени" to "Ренета Петрова ДСК", "вкъщи" to "")) assertFalse("$a !~ $b", Triggers.fits(a, b))

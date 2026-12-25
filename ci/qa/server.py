@@ -239,6 +239,9 @@ class H(BaseHTTPRequestHandler):
         REQ.write(json.dumps(slim, ensure_ascii=False) + "\n")
         n = H.hits[m.group(1)] = H.hits.get(m.group(1), 0) + 1
         log("POST", m.group(1), "bytes", len(raw), "turns", len(req["contents"]), "tools", len(req.get("tools", [{}])[0].get("functionDeclarations", [])))
+        if os.path.exists("spent"):                                      # a day on which every free model has been used up
+            return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED",
+                                              "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})
         if m.group(1) == "gemini-3.5-flash-lite" and n == 1:            # the first one is used up: the app must move on by itself
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED",
                                               "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})

@@ -34,6 +34,7 @@ class Qa : BroadcastReceiver() {
             "place" -> Prefs.qaPlace = i.getStringExtra("v").orEmpty()
             "morning" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.service.Herald.morning(force = true)?.let { s.interject(it, "Добро утро, сър") } }
             "card" -> Bus.card.value = null
+            "rest" -> bg.gerdjika.jarvis.brain.Gemini.lost()
             "notice" -> { Prefs.hideNotice = i.getStringExtra("v") == "1"; s.applyListening() }
             "pause" -> if (i.getStringExtra("v") == "1") s.pause(60) else { Prefs.pausedUntil = 0; s.applyListening() }
             "fall" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ error("QA CRASH, on purpose") }, 300)

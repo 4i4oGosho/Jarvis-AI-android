@@ -144,6 +144,14 @@ ear() {
   clear; qa live 1; qa talk; waitlog "live: ready" 12; check "live mode connects" $?
   sleep 4; qa hear open_settings.wav; waitlog "tool: device_status ok" 20; check "live mode uses the tools" $?
   sleep 1; shot live; sleep 8; qa live 0; qa stop
+
+  begin "every free model is used up"
+  $A shell input keyevent 3; sleep 3; touch $OUT/spent; $A shell cmd package query-services --brief -a android.speech.RecognitionService 2>/dev/null | grep / | tee $OUT/ear_dictation.txt
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "talk: listening" 14; qa hear open_settings.wav; waitlog "agent: failed" 30; check "says that the allowance is spent" $?
+  waitlog "talk: listening through Google" 15; check "and goes on listening with the other ears" $?; sleep 1; shot spent; sleep 6; qa stop; sleep 1
+  P0=$(grep -c POST $OUT/server.log); clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "a simple command is carried out at once" $?; quiet_now
+  clear; qa text "Превърти песента на минута и половина"; waitlog "tool: media" 6; check "one about the song too" $?; quiet_now
+  [ "$(grep -c POST $OUT/server.log)" = "$P0" ]; check "without asking the model in vain" $?; rm -f $OUT/spent
 }
 
 life() {
