@@ -86,7 +86,6 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            pickFirsts += "**/libonnxruntime.so"
             excludes += setOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
         }
         resources { excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") }
@@ -100,7 +99,7 @@ android {
 
 dependencies {
     implementation(files("libs/sherpa-onnx.aar"))
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:${System.getenv("ORT_VERSION") ?: "1.28.2"}")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")

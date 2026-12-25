@@ -9,8 +9,9 @@ get() { # url file sha256
   curl -fsSL --retry 5 --retry-all-errors -o "$2" "$1"
   echo "$3  $2" | sha256sum -c
 }
-# 1.13.8 is the last version that still pronounces English by itself (eSpeak NG built in)
-get $R/v1.13.8/sherpa-onnx-1.13.8.aar build-cache/sherpa.aar 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+# 1.13.8 is the last version that still pronounces English by itself (eSpeak NG built in). The static build carries
+# its own ONNX Runtime inside, so it cannot clash with the one the wake word uses.
+get $R/v1.13.8/sherpa-onnx-static-link-onnxruntime-1.13.8.aar build-cache/sherpa.aar b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471
 get $R/tts-models/vits-piper-en_GB-southern_english_male-medium-int8.tar.bz2 build-cache/voice.tar.bz2 d54091b468d935ed4f7b4e88dc6ea88565ab2ef8915b9ab95b50446428fd4508
 
 mkdir -p app/libs
