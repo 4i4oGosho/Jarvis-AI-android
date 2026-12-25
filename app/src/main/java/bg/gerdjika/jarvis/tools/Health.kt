@@ -79,14 +79,12 @@ object Health {
 
         Bus.card.value = Card.Rows("Самопроверка", rows)
         JLog.i("health", "ill: ${ill.joinToString("; ").ifEmpty { "nothing" }}; voice $work ms/s, gap ${Voice.lastGap}; ${PhoneTools.status().take(400)}")
-        ok(
-            rows.joinToString("\n") { "${it.lead}: ${it.text}" },
-            when (ill.size) {
-                0 -> "All systems are operational, sir."
-                1 -> "One thing needs your attention, sir: ${ill[0]}."
-                else -> "${ill.size} things need your attention, sir: ${ill.take(3).let { l -> l.dropLast(1).joinToString(", ") + " and " + l.last() }}."
-            }
-        )
+        val line = when (ill.size) {
+            0 -> "All systems are operational, sir."
+            1 -> "One thing needs your attention, sir: ${ill[0]}."
+            else -> "${ill.size} things need your attention, sir: ${ill.take(3).let { l -> l.dropLast(1).joinToString(", ") + " and " + l.last() }}."
+        }
+        ok(rows.joinToString("\n") { "${it.lead}: ${it.text}" }, if (Kit.tell(line)) "" else line)
     }
 }
 

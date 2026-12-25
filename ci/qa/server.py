@@ -47,6 +47,11 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("Клапа", [call("slate", action="clap", scene="3", take=2, more=False)]),
+    ("беше добър", [call("slate", action="good", more=False)]),
+    ("дублите", [call("slate", action="list", more=False)]),
+    ("суфльора", [say("Of course. "), call("prompter", action="open", more=False, text="Здравейте! Аз съм Георги от Visionary Productions.\n\nСнимаме кратки видеа за заведения, хотели и магазини. Идваме на място, хващаме най-хубавата светлина и монтираме така, че хората да спрат да превъртат.\n\nАко искате Вашето място да изглежда като на кино, пишете ни в Instagram. Първата консултация е безплатна.")]),
+    ("Провери се", [call("self_check")]),
     ("Netflix на телевизора", [call("tv", action="open", what="Netflix", more=False)]),
     ("на телевизора", [say("Certainly. "), call("tv", action="play", what="Back in Black AC/DC", more=False)]),
     ("Намали телевизора", [call("tv", action="volume_down", more=False)]),
@@ -75,6 +80,7 @@ TYPED = [
     ("новини за", [say("Certainly."), call("web_search", query="diesel price Bulgaria today")]),
 ]
 AFTER = {
+    "slate": "Two takes so far, sir, and the first one is the keeper.",
     "places": "Burgas is about two and a half hours away, sir, traffic permitting.",
     "golden_hour": "The evening light turns golden shortly after four, sir, though I would keep an eye on the clouds.",
     "calculate": "That is two hundred and ninety euros, sir.",

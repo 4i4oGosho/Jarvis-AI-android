@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Prompter
 import bg.gerdjika.jarvis.tools.Takes
@@ -145,11 +146,9 @@ private fun Slate(close: () -> Unit) {
     var white by remember { mutableStateOf(false) }
     var shut by remember { mutableStateOf(false) }
     var held by remember { mutableLongStateOf(0L) }                  // the moment of the clap stays readable for a while
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var shelf by remember { mutableStateOf(false) }
     val seen = remember { at }                                       // a clap from before the page was opened is history
     BackHandler(shelf) { shelf = false }
-    LaunchedEffect(Unit) { while (true) withFrameNanos { now = System.currentTimeMillis() } }
     LaunchedEffect(at) {
         if (at == seen || at == 0L) return@LaunchedEffect
         // what is drawn in this frame reaches the eye about two frames later
@@ -162,6 +161,7 @@ private fun Slate(close: () -> Unit) {
         }
         white = true
         shut = true
+        JLog.i("slate", "flash drawn ${(at - System.nanoTime()) / 1_000_000} ms before the beep")
         held = System.currentTimeMillis()
         delay(90)
         white = false
@@ -177,7 +177,7 @@ private fun Slate(close: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Title(b.title, Modifier.weight(1f))
                 GapW(12.dp)
-                Hud(SimpleDateFormat("d MMM yyyy", Locale("bg")).format(Date(now)), color = C.dim)
+                Hud(remember { SimpleDateFormat("d MMM yyyy", Locale("bg")).format(Date()) }, color = C.dim)
             }
             Gap(if (wide) 8.dp else 14.dp)
             val figures: @Composable RowScope.() -> Unit = {
@@ -187,7 +187,7 @@ private fun Slate(close: () -> Unit) {
             }
             Row(Modifier.fillMaxWidth().weight(1f), content = figures)
             Gap(if (wide) 8.dp else 14.dp)
-            Text(code(if (held > 0) held else now), Modifier.fillMaxWidth(), style = T.hero.copy(fontFamily = Mono, fontWeight = FontWeight.SemiBold, fontSize = if (wide) 40.sp else 44.sp, lineHeight = 50.sp), color = if (held > 0) C.amber else C.ink, textAlign = TextAlign.Center, maxLines = 1)
+            Timecode(held, if (wide) 40 else 44)
             Gap(if (wide) 8.dp else 16.dp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Round(Ico.CLOSE, "Затвори", size = 54.dp, tint = C.dim, onClick = close)
@@ -203,6 +203,19 @@ private fun Slate(close: () -> Unit) {
         AnimatedVisibility(shelf, enter = fadeIn(tween(160)), exit = fadeOut(tween(120))) { Shelf(takes) { shelf = false } }
         if (white) Box(Modifier.fillMaxSize().background(Color.White))
     }
+}
+
+/** Hours, minutes, seconds and frames at 25 a second; by itself, so that only these figures are drawn anew all the time. */
+@Composable
+private fun Timecode(held: Long, size: Int) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) withFrameNanos {
+            val t = System.currentTimeMillis()
+            if (t / 40 != now / 40) now = t
+        }
+    }
+    Text(code(if (held > 0) held else now), Modifier.fillMaxWidth(), style = T.hero.copy(fontFamily = Mono, fontWeight = FontWeight.SemiBold, fontSize = size.sp, lineHeight = 50.sp), color = if (held > 0) C.amber else C.ink, textAlign = TextAlign.Center, maxLines = 1)
 }
 
 private fun code(t: Long): String = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(t)) + ":%02d".format(t % 1000 * 25 / 1000)

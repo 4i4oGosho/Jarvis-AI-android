@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Recorder
+import bg.gerdjika.jarvis.tools.Takes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -56,13 +58,19 @@ private val skills = listOf(
 )
 
 @Composable
-fun Guide(back: () -> Unit) {
+fun Guide(go: (Page) -> Unit, back: () -> Unit) {
     val ctx = LocalContext.current
     Sheet {
         Column(Modifier.fillMaxSize()) {
             TopBar("Какво умее", back)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Text("Кажете „Джарвис“ и после каквото искате, със свои думи. Това са само примери. Докоснете някой, за да го опитате.", Modifier.padding(horizontal = 6.dp, vertical = 4.dp), style = T.body.copy(fontSize = 15.sp), color = C.dim)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Door(Ico.NOTE, "Записки", Modifier.weight(1f)) { go(Page.NOTES) }
+                    Door(Ico.CLAP, "Клапа", Modifier.weight(1f)) { Takes.open("SLATE") }
+                    Door(Ico.ROLL, "Суфльор", Modifier.weight(1f)) { Takes.open("PROMPTER") }
+                    Door(Ico.TV, "Телевизор", Modifier.weight(1f)) { go(Page.TV) }
+                }
                 for (s in skills) Column(Modifier.fillMaxWidth().glass().padding(horizontal = 17.dp, vertical = 14.dp)) {
                     Text(s.title, style = T.title.copy(fontSize = 17.sp), color = C.ink)
                     Text(s.about, style = T.small, color = C.dim)
@@ -81,6 +89,16 @@ fun Guide(back: () -> Unit) {
             }
         }
     }
+}
+
+/** The pages that can also be opened by hand. */
+@Composable
+private fun Door(i: Ico, name: String, modifier: Modifier, open: () -> Unit) = Column(
+    modifier.glass(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = open).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally
+) {
+    Icon(i, size = 25.dp, color = C.cyan)
+    Gap(7.dp)
+    Text(name, style = T.small.copy(fontSize = 12.5.sp), color = C.ink, maxLines = 1)
 }
 
 /** The shelf of lectures, meetings and memos. */
