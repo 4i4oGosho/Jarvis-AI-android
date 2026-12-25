@@ -22,10 +22,11 @@ class Qa : BroadcastReceiver() {
             "talk" -> s.talk(false)
             "stop" -> s.stopTalking()
             "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
-            "calm" -> Bus.calm = i.getStringExtra("v") == "1"
+            "calm" -> { Prefs.qaCalm = i.getStringExtra("v") == "1"; Prefs.qaFine = !Prefs.qaCalm }
+            "seed" -> { Prefs.setupSeen = true; Prefs.homeTown = "Plovdiv"; Prefs.qaBase = i.getStringExtra("v").orEmpty() }
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "hear" -> {
-                val b = File(ctx.getExternalFilesDir(null), i.getStringExtra("v") ?: return).readBytes()
+                val b = File(ctx.filesDir, i.getStringExtra("v") ?: return).takeIf { it.exists() }?.readBytes() ?: return JLog.w("qa", "no such clip")
                 val sh = ShortArray((b.size - 44) / 2)
                 ByteBuffer.wrap(b, 44, b.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(sh)
                 s.mic.inject(sh)

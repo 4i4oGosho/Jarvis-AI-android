@@ -10,6 +10,7 @@ looks() {
   begin "first start"
   $A shell am start -W -n $P/.ui.MainActivity | grep -E 'TotalTime|Status'
   sleep 8; shot setup
+  qa calm 1; sleep 1
   ! logs | grep -q "renderer stopped"; check "3D orb draws" $?
   rights
   $A shell settings get secure voice_interaction_service
@@ -18,65 +19,61 @@ looks() {
   waitlog "notes: connected" 10; check "notification access connects" $?
   open_app; sleep 3; shot setup_done
   $A shell input swipe 540 1700 540 500 500; sleep 3; shot setup_scrolled
+  $A shell input swipe 540 1700 540 500 500; sleep 2; $A shell input swipe 540 1700 540 500 500; sleep 3; shot setup_end
 
   begin "home"
-  $A shell am force-stop $P; seed
-  $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
-  clear; open_app; sleep 3; shot home_boot
-  qa key $KEY
-  waitlog "loaded in" 60; check "offline British voice loads" $?
-  logs | grep -E "voice:" | head -3
-  sleep 5; open_app; sleep 3; shot home
+  ready; shot home
 
   begin "typed commands"
   clear; qa text "Какво можеш?"; sleep 1.2; shot thinking
   waitlog "said 429" 10; check "moves to the next model when one is used up" $?
   waitlog "ms of speech" 20; check "speaks the answer" $?
-  sleep 2; shot speaking; sleep 5
+  sleep 1; shot speaking; sleep 6
   clear; qa text "Покажи ми екрана"; waitlog "tool: read_screen ok" 20; check "reads the screen" $?
-  sleep 6
+  sleep 8
 
   begin "no key, no network brain"
   clear; qa key ""; sleep 1; qa text "Колко е часът?"; waitlog "ms of speech" 20; check "basic commands work without a key" $?
   sleep 3; shot no_key; sleep 4
-  clear; qa text "Настрой аларма за 7:30"; waitlog "tool: set_alarm ok" 20; check "offline alarm command" $?; sleep 4; shot offline_alarm; sleep 3
+  clear; qa text "Настрой аларма за 7:30"; waitlog "tool: set_alarm ok" 20; check "offline alarm command" $?; sleep 5; shot offline_alarm; sleep 3
   qa key $KEY
 
   begin "other pages"
-  qa calm 1; $A shell am force-stop $P; $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
-  open_app --es page SETTINGS; sleep 9; shot settings
-  for i in 2 3 4 5 6; do $A shell input swipe 540 1800 540 500 500; sleep 2.5; shot settings; done
-  $A shell am force-stop $P; clear; open_app --es page TEACH; sleep 9
-  for f in ci/qa/*.wav; do $A push "$f" /sdcard/Android/data/$P/files/ >/dev/null; done
-  for k in 1 2 3 4 5; do qa hear jarvis1.wav; sleep 3.2; done; sleep 2; shot teach
+  qa calm 1; sleep 1; restart
+  open_app --es page SETTINGS; sleep 8; shot settings
+  for i in 2 3 4 5 6 7; do $A shell input swipe 540 1800 540 450 500; sleep 2.2; shot settings; done
+  restart; clear; open_app --es page TEACH; waitlog "mic: open" 20; sleep 4
+  for k in 1 2 3 4 5; do qa hear jarvis1.wav; sleep 3.4; done; sleep 3; shot teach
   logs | grep "teach:" | tail -2
-  $A shell am force-stop $P; open_app; sleep 6; $A shell input tap 916 2170; sleep 3; shot history
+  logs | grep -q "teach: peaks"; check "learns the owner's voice" $?
+  restart; open_app; sleep 6; $A shell input tap 916 2170; sleep 3; shot history
+  $A shell input keyevent 4; sleep 1; $A shell input tap 164 2170; sleep 3; shot typing
+  $A shell input text "hello"; $A shell input keyevent 66; sleep 1; $A shell input tap 974 1420; sleep 4; shot typed
 }
 
 hands() {
-  rights; ready calm
+  open_app; sleep 2; rights; ready calm
   begin "works above other apps"
-  $A shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 4
-  clear; qa text "Какво има на екрана?"; sleep 1.5; shot overlay_busy
+  $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5
+  clear; qa text "Какво има на екрана?"; sleep 1; shot overlay_busy
   waitlog "tool: tap ok" 30; check "finds and taps an item in Settings" $?
-  sleep 2; shot overlay_after_tap; front; sleep 6
+  sleep 1.5; shot overlay_after_tap; front; sleep 6
   clear; qa text "Изтрий това"; waitlog "tool: tap" 15; check "looks for what he was told to press" $?; sleep 3; shot after_risky; sleep 5
   $A shell input keyevent 3; sleep 2
-  clear; qa text "Какво можеш?"; sleep 5; shot overlay_home; sleep 2; qa stop; sleep 2; shot overlay_gone
+  clear; qa text "Какво можеш?"; sleep 4; shot overlay_home; sleep 2; qa stop; sleep 2; shot overlay_gone
 
   begin "calls need a yes"
   $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
   RID=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
   $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'"Мария Иванова"' >/dev/null
   $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:0888123456 --bind data2:i:2 >/dev/null
-  for f in ci/qa/*.wav; do $A push "$f" /sdcard/Android/data/$P/files/ >/dev/null; done
   open_app; sleep 3
   clear; qa text "Обади се на Мария"; waitlog "guard: waiting for his yes" 25; check "asks before calling" $?
   sleep 1.5; shot confirm
-  waitlog "ms of speech" 10; sleep 6; qa hear no.wav; waitlog "tool: confirm ok" 25; check "takes no for an answer" $?
-  sleep 3; ! $A shell dumpsys telecom | grep -q "0888123456.*ACTIVE"; check "no call was made" $?; shot after_no; sleep 4
-  clear; qa text "Обади се на Мария"; waitlog "guard: waiting for his yes" 25; sleep 8; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes yes for an answer" $?
-  sleep 4; shot calling; front; $A shell dumpsys telecom | grep -m2 -iE "0888|DIALING|ACTIVE" | cut -c1-160; $A shell input keyevent 6; sleep 3
+  waitlog "talk: listening for the answer" 20; qa hear no.wav; waitlog "tool: confirm ok" 25; check "takes no for an answer" $?
+  sleep 3; ! $A shell dumpsys telecom | grep -q "0888123456"; check "no call was made" $?; shot after_no; sleep 4
+  clear; qa text "Обади се на Мария"; waitlog "talk: listening for the answer" 30; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes yes for an answer" $?
+  sleep 4; shot calling; front; $A shell dumpsys telecom | grep -q "0888123456\|tel:"; check "the call is made" $?; $A shell input keyevent 6; sleep 3
 
   begin "reminder"
   open_app; sleep 1
@@ -89,25 +86,26 @@ hands() {
   clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight" 15; check "flashlight command arrives" $?; sleep 5
   clear; qa text "Запомни, че пия кафето без захар"; waitlog "tool: remember ok" 15; check "remembers a fact" $?; sleep 5
   clear; qa text "Дай ми доклада за деня"; waitlog "tool: daily_briefing ok" 25; check "daily briefing" $?; sleep 8
+  $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 3; $A shell input keyevent 3; sleep 1
+  $A shell cmd statusbar expand-notifications; sleep 2; shot notification; $A shell cmd statusbar collapse
 }
 
 ear() {
-  rights; ready calm
-  for f in ci/qa/*.wav; do $A push "$f" /sdcard/Android/data/$P/files/ >/dev/null; done
+  open_app; sleep 2; rights; ready calm
   begin "the name"
   $A shell input keyevent 3; sleep 2
   clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
-  sleep 1; shot answering; waitlog "talk: listening" 6; sleep 1; shot listening
+  sleep 1; shot answering; waitlog "talk: listening" 8; sleep 0.7; shot listening
   qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
   sleep 4; shot opened_settings; front
   sleep 8; clear
   begin "not fooled by ordinary speech"
   qa hear speech.wav; sleep 24; ! logs | grep -q "wake: heard"; check "ordinary speech does not wake him" $?
   begin "one breath: name and command together, screen off and locked"
-  clear; $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 26; sleep 4
+  clear; $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 4
   $A shell dumpsys power | grep -m1 -E 'mWakefulness='
   qa hear one_breath.wav; waitlog "wake: heard" 15; check "wakes up on a locked phone" $?
-  sleep 2; $A shell dumpsys power | grep -m1 -E 'mWakefulness='; shot locked
+  sleep 2.5; $A shell dumpsys power | grep -m1 -E 'mWakefulness='; shot locked
   waitlog "tool: weather ok" 25; check "answers a one-breath question without greeting" $?
   sleep 5; shot locked_answer; sleep 6
   $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 2
@@ -120,22 +118,24 @@ ear() {
 }
 
 life() {
-  rights; ready
+  open_app; sleep 2; rights; ready
   begin "cost of listening"
-  qa calm 1; $A shell input keyevent 3; sleep 14
+  $A shell input keyevent 3; sleep 14
   $A shell top -b -n 4 -d 4 -p $($A shell pidof $P) | grep -E "$P|%cpu" | tee $OUT/life_top.txt
+  $A shell top -H -b -n 2 -d 5 -p $($A shell pidof $P) | tail -45 | head -20 | tee $OUT/life_threads.txt
   $A shell dumpsys meminfo $P | grep -E 'TOTAL PSS|Graphics|Native Heap' | tee $OUT/life_mem.txt
   begin "swiped away from the list of recent apps"
-  $A shell input keyevent 187; sleep 2; shot recents; $A shell input swipe 540 1100 540 100 180; sleep 3
-  $A shell pidof $P >/dev/null; check "stays alive when swiped away" $?
+  B=$($A shell pidof $P)
+  $A shell input keyevent 187; sleep 3; shot recents; $A shell input swipe 540 1100 540 100 180; sleep 3
+  [ "$B" = "$($A shell pidof $P)" ]; check "stays alive when swiped away" $?
   $A shell input keyevent 3; sleep 1
   begin "his process dies"
-  $A shell kill -9 $($A shell pidof $P); sleep 12
-  clear; sleep 6; $A shell pidof $P; $A shell dumpsys activity services $P | grep -E 'isForeground|foregroundServiceType|types=' | head -4
+  restart; sleep 14
+  $A shell dumpsys activity services $P | grep -E 'isForeground|foregroundServiceType|types=' | head -4
   $A shell dumpsys activity services $P | grep -q "isForeground=true"; check "comes back by himself" $?
   begin "after a reboot"
   $A reboot; sleep 5; $A wait-for-device; until [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done; $A root >/dev/null 2>&1; sleep 2; $A wait-for-device
-  ( $A logcat -v threadtime -b main,system,crash >> $OUT/logcat.txt 2>/dev/null & )
+  record
   sleep 40
   logs | grep -E 'boot:|assist:|mic:|service:' | tail -8
   logs | grep -q "mic: open"; check "listens again by itself after a restart" $?

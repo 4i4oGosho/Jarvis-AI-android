@@ -73,7 +73,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             }
             if (!started) {
                 waited += ms
-                if (waited >= waitMs) result.complete(null)
+                if (waited >= waitMs && spoke == 0) result.complete(null)          // never in the middle of a first word
                 else if (waited > 1500 && n > 16_000 * 2) {        // drop the empty beginning
                     val keep = 16_000
                     System.arraycopy(buf, n - keep, buf, 0, keep)

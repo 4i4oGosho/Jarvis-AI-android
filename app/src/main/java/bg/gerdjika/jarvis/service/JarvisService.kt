@@ -329,6 +329,7 @@ class JarvisService : Service() {
         val r = answer(null, command, false, typed = true) ?: return
         if (r.asks && round == me) {
             Bus.phase.value = Phase.LISTENING
+            JLog.i("talk", "listening for the answer")
             val viaGoogle = Vault.geminiKeys.isEmpty() || Prefs.recognizer == "google"
             val said = if (viaGoogle) dictation(me) else null
             val clip = if (viaGoogle) null else mic.record(0, 9000, END_MS).result.await()

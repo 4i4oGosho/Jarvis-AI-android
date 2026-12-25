@@ -27,7 +27,8 @@ import kotlin.math.roundToInt
 object World {
     private val ctx get() = Kit.ctx
 
-    class Spot(val lat: Double, val lon: Double, val name: String)
+    /** [label] is what the owner reads on the screen. */
+    class Spot(val lat: Double, val lon: Double, val name: String, val label: String = "")
 
     suspend fun get(url: String): String {
         val r = Request.Builder().url(url).header("User-Agent", "Jarvis-Android/1.0 (personal assistant)").header("Accept-Language", "bg,en;q=0.8").build()
@@ -56,26 +57,27 @@ object World {
         val l = best ?: return saved()
         Prefs.lastLat = l.latitude.toFloat()
         Prefs.lastLon = l.longitude.toFloat()
-        return Spot(l.latitude, l.longitude, placeName(l.latitude, l.longitude))
+        val a = address(l.latitude, l.longitude, Locale.ENGLISH)
+        val name = listOf(a?.thoroughfare.orEmpty(), town(a)).filter { it.isNotEmpty() }.joinToString(", ").ifEmpty { "%.3f, %.3f".format(Locale.US, l.latitude, l.longitude) }
+        return Spot(l.latitude, l.longitude, name, if (a == null) "" else town(address(l.latitude, l.longitude, Locale("bg", "BG"))))
     }
 
     private suspend fun saved(): Spot? = when {
-        Prefs.lastLat != 0f -> Spot(Prefs.lastLat.toDouble(), Prefs.lastLon.toDouble(), Prefs.homeTown.ifEmpty { "the last known place" })
+        Prefs.lastLat != 0f -> Spot(Prefs.lastLat.toDouble(), Prefs.lastLon.toDouble(), Prefs.homeTown.ifEmpty { "the last known place" }, Prefs.homeTown)
         Prefs.homeTown.isNotEmpty() -> find(Prefs.homeTown)
         else -> null
     }
 
     @Suppress("DEPRECATION")
-    private suspend fun placeName(lat: Double, lon: Double): String = withContext(Dispatchers.IO) {
-        runCatching {
-            val a = Geocoder(ctx, Locale.ENGLISH).getFromLocation(lat, lon, 1)?.firstOrNull()
-            listOfNotNull(a?.thoroughfare, a?.locality ?: a?.subAdminArea).joinToString(", ").ifEmpty { null }
-        }.getOrNull() ?: "%.3f, %.3f".format(Locale.US, lat, lon)
+    private suspend fun address(lat: Double, lon: Double, l: Locale) = withContext(Dispatchers.IO) {
+        runCatching { Geocoder(ctx, l).getFromLocation(lat, lon, 1)?.firstOrNull() }.getOrNull()
     }
+
+    private fun town(a: android.location.Address?) = (a?.locality ?: a?.subAdminArea ?: a?.adminArea).orEmpty()
 
     suspend fun find(place: String): Spot? = runCatching {
         val a = JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + Uri.encode(place))).optJSONArray("results")
-        a?.optJSONObject(0)?.let { Spot(it.getDouble("latitude"), it.getDouble("longitude"), it.getString("name") + ", " + it.optString("country")) }
+        a?.optJSONObject(0)?.let { Spot(it.getDouble("latitude"), it.getDouble("longitude"), it.getString("name") + ", " + it.optString("country"), place) }
     }.onFailure { JLog.w("world", "geocode", it) }.getOrNull()
 
     // ------------------------------------------------------------------ weather
@@ -103,7 +105,7 @@ object World {
         }.getOrElse { return fail("The weather service did not answer: ${it.message}") }
         val c = j.getJSONObject("current")
         val d = j.getJSONObject("daily")
-        val out = JSONObject().put("place", s.name).put(
+        val out = JSONObject().put("place", s.name).put("label", s.label).put(
             "now", JSONObject().put("temperature_c", c.getDouble("temperature_2m").roundToInt()).put("feels_like_c", c.getDouble("apparent_temperature").roundToInt())
                 .put("sky", sky[c.getInt("weather_code")] ?: "").put("humidity_percent", c.getInt("relative_humidity_2m")).put("wind_kmh", c.getDouble("wind_speed_10m").roundToInt())
         )
@@ -143,7 +145,7 @@ object World {
             }.onFailure {
                 JLog.w("world", "grounded search", it)
                 // the free tier may not include Google Search at all; do not waste a request on every question
-                searchDownUntil = System.currentTimeMillis() + 6 * 3600_000L
+                searchDownUntil = System.currentTimeMillis() + if (it is Gemini.Failure && (it.quota || it.code in 400..404)) 6 * 3600_000L else 60_000L
             }
         }
         val found = coroutineScope {

@@ -463,6 +463,17 @@ object PhoneTools {
         return Triple(l * 100 / maxOf(1, s), c, (i?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f)
     }
 
+    /** One word for the instrument panel on the main screen. */
+    fun network(): String {
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        val nc = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "Без интернет"
+        return when {
+            nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "Мобилни данни"
+            else -> "На линия"
+        }
+    }
+
     fun status(): String {
         val (lvl, chg, temp) = battery()
         val o = JSONObject()

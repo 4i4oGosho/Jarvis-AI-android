@@ -77,4 +77,6 @@ object Prefs {
     var pausedUntil by long(0L)
     var updateBuild by int(0)
     var qaBase by str("")                    // test server, honoured only in QA builds
+    var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
+    var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow
 }

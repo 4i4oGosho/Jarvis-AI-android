@@ -18,6 +18,7 @@ import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
+import bg.gerdjika.jarvis.core.Prefs
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -59,6 +60,14 @@ class OrbView(
     private var baseY = 0f
     private var haveBase = false
     private var painter: Painter? = null
+    @Volatile private var seen = true
+    /** Another page lies on top of it. */
+    @Volatile var covered = false
+        set(v) {
+            field = v
+            wake()
+        }
+    private val gate = Object()
     private val sensors = ctx.getSystemService(SensorManager::class.java)
 
     init {
@@ -74,8 +83,18 @@ class OrbView(
     override fun onDetachedFromWindow() {
         sensors.unregisterListener(this)
         painter?.alive = false
+        wake()
         super.onDetachedFromWindow()
     }
+
+    /** The surface outlives the screen being closed; without this the orb would go on drawing in the owner's pocket. */
+    override fun onWindowVisibilityChanged(v: Int) {
+        super.onWindowVisibilityChanged(v)
+        seen = v == VISIBLE
+        wake()
+    }
+
+    private fun wake() = synchronized(gate) { gate.notifyAll() }
 
     override fun onSensorChanged(e: SensorEvent) {
         val x = e.values[0] / 9.81f
@@ -97,6 +116,7 @@ class OrbView(
     override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) = start(st, w, h)
     override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
         val free = painter?.leave() ?: true
+        wake()
         painter = null
         return free
     }
@@ -104,6 +124,7 @@ class OrbView(
 
     private fun start(st: SurfaceTexture, w: Int, h: Int) {
         val old = painter?.also { it.alive = false }
+        wake()
         val k = min(1f, 860f / w)                   // sharp enough on any phone, light enough for any GPU
         painter = Painter(st, max(2, (w * k).toInt()), max(2, (h * k).toInt()), old).apply {
             priority = Thread.NORM_PRIORITY + 1
@@ -120,9 +141,16 @@ class OrbView(
         override fun run() {
             before?.join()
             runCatching {
-                if (alive) {
-                    st.setDefaultBufferSize(w, h)
-                    Renderer(this, st, w, h).run()
+                var k = if (BuildConfig.QA && Prefs.qaCalm) .4f else 1f
+                var first = true
+                while (alive) {
+                    val rw = max(2, (w * k).toInt())
+                    val rh = max(2, (h * k).toInt())
+                    st.setDefaultBufferSize(rw, rh)
+                    if (!Renderer(this, st, rw, rh, first).run()) break
+                    k *= .72f                                       // this phone cannot keep up: same picture, fewer pixels
+                    first = false
+                    JLog.i("orb", "drawing at ${(k * 100).toInt()} percent size")
                 }
             }.onFailure { JLog.w("orb", "renderer stopped", it) }
             synchronized(this) {
@@ -141,7 +169,7 @@ class OrbView(
 
     // ------------------------------------------------------------------ OpenGL
 
-    private inner class Renderer(private val by: Painter, private val st: SurfaceTexture, private val w: Int, private val h: Int) {
+    private inner class Renderer(private val by: Painter, private val st: SurfaceTexture, private val w: Int, private val h: Int, private val first: Boolean) {
         private lateinit var dpy: EGLDisplay
         private lateinit var egl: EGLContext
         private lateinit var srf: EGLSurface
@@ -248,16 +276,17 @@ class OrbView(
         private fun ry(a: Float): FloatArray { val c = cos(a); val s = sin(a); return floatArrayOf(c, 0f, -s, 0f, 1f, 0f, s, 0f, c) }
         private fun rz(a: Float): FloatArray { val c = cos(a); val s = sin(a); return floatArrayOf(c, s, 0f, -s, c, 0f, 0f, 0f, 1f) }
 
-        fun run() {
+        /** True when it should be started again in a smaller size. */
+        fun run(): Boolean {
             open()
-            try {
+            return try {
                 draw()
             } finally {
                 close()
             }
         }
 
-        private fun draw() {
+        private fun draw(): Boolean {
             val points = Prog("points.vert", "points.frag")
             val ring = Prog("ring.vert", "ring.frag")
             val core = Prog("quad.vert", "core.frag")
@@ -341,7 +370,7 @@ class OrbView(
             var turb = look.turb
             var speed = look.speed
             var swirl = 0f
-            var alpha = 0f
+            var alpha = if (first) 0f else look.alpha
             var spin = look.spin
             var level = 0f
             var time = 6f                               // starts from an interesting angle
@@ -350,8 +379,18 @@ class OrbView(
             var twist = 0f
             var last = System.nanoTime()
             val born = last
+            var frames = 0
+            var busy = 0L
+            val real = IntArray(2)
+            var hideAt = 0L
 
             while (by.alive) {
+                if (!covered) hideAt = 0L else if (hideAt == 0L) hideAt = System.nanoTime() + 450_000_000L       // the page change is over
+                if (!seen || hideAt != 0L && System.nanoTime() > hideAt) {
+                    synchronized(gate) { while (by.alive && (!seen || covered)) gate.wait(5000) }
+                    last = System.nanoTime() - 16_000_000L
+                    continue
+                }
                 val now = System.nanoTime()
                 val gone = (now - last) / 1e9f
                 val dt = gone.coerceIn(.001f, .05f)
@@ -375,7 +414,7 @@ class OrbView(
                 flow += dt * speed
                 turn += dt * spin
                 twist += dt * .7f
-                val boot = ((now - born) / 1e9f / 2.3f).coerceIn(0f, 1f)
+                val boot = if (first) ((now - born) / 1e9f / 2.3f).coerceIn(0f, 1f) else 1f
                 val since = (System.currentTimeMillis() - Bus.burstAt) / 1000f
                 val burst = if (since in 0f..1.05f) since / 1.05f else 0f
                 val tx = tiltX
@@ -446,7 +485,11 @@ class OrbView(
 
                 compose.use()
                 GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
-                GLES30.glViewport(0, 0, w, h)
+                // coming back to the screen, Android may resize the buffer without telling anyone
+                EGL14.eglQuerySurface(dpy, srf, EGL14.EGL_WIDTH, real, 0)
+                EGL14.eglQuerySurface(dpy, srf, EGL14.EGL_HEIGHT, real, 1)
+                if (real[0] > 0 && real[0] != w) st.setDefaultBufferSize(w, h)
+                GLES30.glViewport(0, 0, if (real[0] > 0) real[0] else w, if (real[1] > 0) real[1] else h)
                 GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
                 listOf(scene, a1, b1).forEachIndexed { i, t ->
                     GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + i)
@@ -459,13 +502,20 @@ class OrbView(
                 quad()
 
                 if (!EGL14.eglSwapBuffers(dpy, srf)) break
-                if (BuildConfig.QA && Bus.calm) Thread.sleep(260)          // the emulator draws on the processor
-                // a resting orb does not need sixty frames a second
-                if (Bus.phase.value == Phase.IDLE || Bus.phase.value == Phase.OFF) {
-                    val used = (System.nanoTime() - now) / 1_000_000
-                    if (boot >= 1f && burst == 0f && used < 30) Thread.sleep(30 - used)
+                val used = (System.nanoTime() - now) / 1_000_000
+                if (frames++ > 24) busy += used
+                if (frames == 85) {
+                    if (busy / 60 > 27 && w > 330 && !(BuildConfig.QA && Prefs.qaFine)) return true
+                    frames = 24
+                    busy = 0
                 }
+                if (BuildConfig.QA && Prefs.qaCalm) Thread.sleep(260)          // the emulator draws on the processor
+                // sixty frames while something happens, thirty while he rests
+                val resting = (Bus.phase.value == Phase.IDLE || Bus.phase.value == Phase.OFF) && boot >= 1f && burst == 0f
+                val pace = if (resting) 32L else 15L
+                if (used < pace) Thread.sleep(pace - used)
             }
+            return false
         }
     }
 }

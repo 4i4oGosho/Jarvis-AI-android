@@ -145,7 +145,7 @@ fun Root(resumes: Int, start: String?) {
     BackHandler(page != Page.HOME) { page = if (page == Page.TEACH) Page.SETTINGS else Page.HOME }
     BoxWithConstraints(Modifier.fillMaxSize().background(C.void)) {
         val narrow = maxHeight < 680.dp
-        AndroidView({ OrbView(it, opaque = true, centerY = if (narrow) .63f else .615f, radius = if (narrow) .23f else .262f) }, Modifier.fillMaxSize())
+        AndroidView({ OrbView(it, opaque = true, centerY = if (narrow) .63f else .615f, radius = if (narrow) .23f else .262f) }, Modifier.fillMaxSize(), update = { it.covered = page != Page.HOME })
         AnimatedContent(page, transitionSpec = { (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 18 }) togetherWith fadeOut(tween(160)) }, label = "page") { p ->
             when (p) {
                 Page.HOME -> Home(resumes) { page = it }
@@ -236,10 +236,12 @@ private fun Telemetry(resumes: Int) {
     var bat by remember { mutableStateOf(PhoneTools.battery()) }
     var sky by remember { mutableStateOf<JSONObject?>(null) }
     var day by remember { mutableStateOf("") }
+    var net by remember { mutableStateOf("") }
     val voice by Bus.voiceReady.collectAsState()
     LaunchedEffect(resumes) {
         while (true) {
             bat = PhoneTools.battery()
+            net = PhoneTools.network()
             day = SimpleDateFormat("EEE d MMM", Locale("bg")).format(Date())
             delay(20_000)
         }
@@ -251,13 +253,13 @@ private fun Telemetry(resumes: Int) {
             sky?.let {
                 val n = it.getJSONObject("now")
                 Hud("${n.getInt("temperature_c")}°C ${SKY[n.getString("sky")] ?: ""}", color = C.ink)
-                Hud(it.getString("place").substringBefore(',').take(18), color = C.faint)
+                it.optString("label").takeIf { c -> c.isNotEmpty() }?.let { c -> Hud(c.take(18), color = C.faint) }
             }
         }
         Column(horizontalAlignment = Alignment.End) {
             Hud("Батерия ${bat.first}%" + if (bat.second) " +" else "", color = if (bat.first <= 15 && !bat.second) C.amber else C.ink)
             Hud("%.1f°C".format(Locale.US, bat.third), color = C.faint)
-            Hud(if (voice) "Гласът е готов" else "Гласът се зарежда", color = C.faint)
+            Hud(if (voice) net else "Гласът се зарежда", color = if (voice && net == "Без интернет") C.amber else C.faint)
         }
     }
 }

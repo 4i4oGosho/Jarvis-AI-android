@@ -18,6 +18,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +62,7 @@ object Voice {
     private var droidReady = CompletableDeferred<Boolean>()
     private val cache = ConcurrentHashMap<String, Pcm>()
     private var job: Job? = null
+    private var warming: Job? = null
     @Volatile private var generation = 0
     @Volatile var isSpeaking = false
         private set
@@ -83,8 +85,9 @@ object Voice {
         ctx = c.applicationContext
     }
 
-    fun prepare() {
-        if (!Bus.voiceReady.value) scope.launch { warmUp() }
+    /** Asked for by whichever of the screen and the service wakes first; done once. */
+    fun prepare() = synchronized(this) {
+        if (!Bus.voiceReady.value && warming?.isActive != true) warming = scope.launch { warmUp() }
     }
 
     fun premiumDir() = File(ctx.filesDir, "premium")
@@ -113,15 +116,17 @@ object Voice {
             Bus.voiceError.value = ""
             for (s in stock) phrase(s)
         }.onFailure {
+            if (it is CancellationException) throw it
             JLog.w("voice", "warm up failed", it)
             Bus.voiceError.value = it.message ?: "?"
         }
     }
 
     /** Voice, speed or effect changed in the settings. */
-    fun refresh() {
+    fun refresh() = synchronized(this) {
         cache.clear()
-        scope.launch { warmUp() }
+        warming?.cancel()
+        warming = scope.launch { warmUp() }
     }
 
     private fun dataDir(): File {
@@ -306,7 +311,7 @@ object Voice {
             try {
                 play(st, gen)
             } catch (e: Throwable) {
-                if (e !is kotlinx.coroutines.CancellationException) JLog.w("voice", "speaking failed", e)
+                if (e !is CancellationException) JLog.w("voice", "speaking failed", e)
             } finally {
                 st.finished.complete(Unit)
                 if (gen == generation) {
@@ -340,7 +345,7 @@ object Voice {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
-                    val a = runCatching { synth(p) }.onFailure { JLog.w("voice", "synth", it) }.getOrNull()
+                    val a = runCatching { synth(p) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
                     if (a != null) ready.send(a)
                 }
             } finally {

@@ -62,8 +62,10 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val scrim = Brush.verticalGradient(0f to Color(0xE603060B), .3f to Color(0xF203060B), 1f to Color(0xFA03060B))
 
@@ -88,7 +90,7 @@ fun Setup(resumes: Int, first: Boolean, go: (Page) -> Unit, finish: () -> Unit) 
     Sheet {
         Column(Modifier.fillMaxSize()) {
             if (first) Column(Modifier.padding(start = 26.dp, end = 26.dp, top = 30.dp)) {
-                Text("Добър вечер, сър.".takeIf { java.time.LocalTime.now().hour !in 5..17 } ?: "Добър ден, сър.", style = T.hero.copy(fontSize = 32.sp), color = C.ink)
+                Text(when (java.time.LocalTime.now().hour) { in 5..10 -> "Добро утро, сър."; in 11..17 -> "Добър ден, сър."; else -> "Добър вечер, сър." }, style = T.hero.copy(fontSize = 32.sp), color = C.ink)
                 Gap(6.dp)
                 Text("Нужни са ми няколко разрешения, преди да поема задълженията си.", style = T.body, color = C.dim)
             } else TopBar("Настройка", back = { go(Page.HOME) })
@@ -215,11 +217,14 @@ fun Teach(back: () -> Unit) {
     DisposableEffect(Unit) {
         Bus.calibrating = true
         if (JarvisService.live?.hearing != true) JarvisService.start(ctx)
-        JarvisService.live?.mic?.let { it.wakeOn = true; it.hold("teach") }
         onDispose {
             Bus.calibrating = false
-            JarvisService.live?.let { it.mic.release("teach"); it.applyListening() }
+            JarvisService.live?.let { s -> kotlin.concurrent.thread { s.mic.release("teach"); s.applyListening() } }
         }
+    }
+    LaunchedEffect(Unit) {
+        while (JarvisService.live?.hearing != true) delay(100)
+        JarvisService.live?.mic?.let { m -> withContext(Dispatchers.IO) { m.hold("teach") }; m.wakeOn = true }
     }
     LaunchedEffect(done) {
         while (!done) {

@@ -20,8 +20,9 @@ begin() { echo "=== $1" | tee -a $OUT/fails.txt; }
 
 server() {
   pip install -q websockets 2>/dev/null || pip install -q --break-system-packages websockets
-  ( cd $OUT && python3 ../ci/qa/server.py > server.out 2>&1 & )
+  ( cd $OUT && exec python3 ../ci/qa/server.py > server.out 2>&1 < /dev/null ) & SERVER=$!
 }
+record() { $A logcat -v threadtime -b main,system,crash >> $OUT/logcat.txt 2>/dev/null < /dev/null & RECORDER=$!; }
 
 phone() {
   $A wait-for-device
@@ -32,7 +33,7 @@ phone() {
   $A shell settings put global hide_error_dialogs 1
   $A root >/dev/null 2>&1; sleep 2; $A wait-for-device
   $A logcat -G 16M
-  ( $A logcat -v threadtime -b main,system,crash > $OUT/logcat.txt 2>/dev/null & )
+  record
   $A install -r -g out/qa.apk >/dev/null; check "installs" $?
 }
 
@@ -41,31 +42,43 @@ rights() { # what the owner gives by hand
   $A shell appops set $P WRITE_SETTINGS allow
   $A shell cmd notification allow_dnd $P
   $A shell cmd notification allow_listener $P/$P.service.JarvisNotifications
-  $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
-  $A shell settings put secure accessibility_enabled 1
+  hands_on
   $A shell dumpsys deviceidle whitelist +$P >/dev/null
   $A shell cmd role add-role-holder android.app.role.ASSISTANT $P 0; sleep 3
 }
 
-seed() { # settings of somebody who has finished the first setup
-  $A shell "mkdir -p /data/data/$P/shared_prefs; echo '<?xml version=\"1.0\" encoding=\"utf-8\"?><map><boolean name=\"setupSeen\" value=\"true\" /><string name=\"qaBase\">http://10.0.2.2:8085</string><string name=\"homeTown\">Plovdiv</string></map>' > /data/data/$P/shared_prefs/jarvis.xml; chown -R \$(stat -c %u:%g /data/data/$P) /data/data/$P/shared_prefs; restorecon -R /data/data/$P/shared_prefs"
+hands_on() { # a force stop takes this right away, as on a real phone
+  $A shell settings put secure enabled_accessibility_services "''"; sleep 0.6
+  $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
+  $A shell settings put secure accessibility_enabled 1
+}
+
+restart() { # ends the process without taking his rights away; the phone brings him back
+  $A shell kill -9 $($A shell pidof $P) 2>/dev/null; sleep 2
+}
+
+clips() {
+  $A shell mkdir -p /data/data/$P/files
+  for f in ci/qa/*.wav; do $A push "$f" /data/data/$P/files/ >/dev/null; done
+  $A shell "chown -R \$(stat -c %u:%g /data/data/$P) /data/data/$P/files; restorecon -R /data/data/$P/files"
 }
 
 open_app() { $A shell am start -W -n $P/.ui.MainActivity "$@" | grep TotalTime; }
 
-ready() { # the app with everything given, a key and the voice loaded
-  $A shell am force-stop $P; seed
-  $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
-  open_app; sleep 2
-  qa key $KEY; [ "${1:-}" = calm ] && qa calm 1
+ready() { # everything given, first setup over, a key, the voice loaded
+  open_app; waitlog "mic: open" 30
+  qa seed http://10.0.2.2:8085; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
+  sleep 1; clips; clear; restart; open_app
   waitlog "loaded in" 60; check "offline British voice loads" $?
-  sleep 4
+  waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }
+  sleep 5
 }
 
 finish() {
   $A shell cat /data/data/$P/files/jarvis.log > $OUT/${PART}_jarvis.log 2>/dev/null
   $A shell dumpsys activity exit-info $P > $OUT/${PART}_exits.txt 2>/dev/null
   for t in $($A shell ls /data/anr 2>/dev/null | tr -d '\r' | head -4); do $A shell cat /data/anr/$t | grep -B2 -A60 "$P" | head -400 > $OUT/${PART}_$t.txt; done
+  kill $SERVER $RECORDER 2>/dev/null; sleep 1
   mv $OUT/logcat.txt $OUT/${PART}_logcat.txt; grep -E " Jarvis  :|FATAL|AndroidRuntime|DEBUG   :|ANR in" $OUT/${PART}_logcat.txt > $OUT/${PART}_app.txt; gzip -f $OUT/${PART}_logcat.txt
   mv $OUT/server.log $OUT/${PART}_server.log 2>/dev/null; mv $OUT/requests.jsonl $OUT/${PART}_requests.jsonl 2>/dev/null; rm -f $OUT/clip_*.wav
   local c=$(grep -cE "FATAL EXCEPTION|Fatal signal" $OUT/${PART}_app.txt)

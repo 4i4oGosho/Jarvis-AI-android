@@ -22,7 +22,6 @@ object Bus {
     val wakeScore = MutableStateFlow(0f)            // live meter for calibration
     val wakeHits = MutableStateFlow(0)
     @Volatile var calibrating = false                // the owner is teaching the name: hear it, do not answer
-    @Volatile var calm = false                       // test builds only: draw the orb rarely, the emulator has no graphics chip
     val voiceReady = MutableStateFlow(false)
     val voiceError = MutableStateFlow("")
     val mini = MutableStateFlow(false)              // Jarvis is touching the screen: keep out of the way
