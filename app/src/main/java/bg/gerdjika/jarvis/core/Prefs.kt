@@ -89,6 +89,12 @@ object Prefs {
     var tvName by str("")
     var tvPrint by str("")                   // fingerprint of its certificate, from the introduction
 
+    // on set
+    var slateVoice by bool(true)             // calls the scene and the take before the clap
+    var promptSpeed by int(120)
+    var promptSize by int(38)
+    var promptMirror by bool(false)
+
     // where the car is
     var carLat by flt(0f)
     var carLon by flt(0f)
