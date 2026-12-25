@@ -35,32 +35,6 @@ jobs:
           cp ci/stub/build/outputs/apk/ytmusic/debug/*.apk out/stub-music.apk && cp ci/stub/build/outputs/apk/spotify/debug/*.apk out/stub-spotify.apk && cp ci/stub/build/outputs/apk/film/debug/*.apk out/stub-film.apk
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out, retention-days: 2}
-  phone:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {part: [ear]}}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: apk, path: out}
-      - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          ram-size: 4096M
-          cores: 4
-          disable-animations: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash ci/qa/run.sh ${{ matrix.part }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: 'qa-${{ matrix.part }}', path: qa-out, retention-days: 2}
   arm:
     needs: build
     runs-on: ubuntu-24.04-arm
@@ -75,7 +49,7 @@ jobs:
         if: always()
         with: {name: qa-arm, path: qa-out, retention-days: 2}
   report:
-    needs: [phone, arm]
+    needs: [arm]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

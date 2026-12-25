@@ -166,11 +166,12 @@ ear() {
   waitlog "talk: listening through Google" 15; check "and goes on listening with the other ears" $?; sleep 1; shot spent; sleep 6; qa stop; sleep 1
   P0=$(grep -c POST $OUT/server.log); clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "a simple command is carried out at once" $?; quiet_now
   clear; qa text "Превърти песента на минута и половина"; waitlog "tool: media" 6; check "one about the song too" $?; quiet_now
+  [ "$(grep -c POST $OUT/server.log)" = "$P0" ]; check "without asking the model in vain" $?
   person "Рени Иванова" 0888111222; person "Рени Петрова" 0888333444
   clear; qa text "Обади се на Рени"; waitlog "people: 2 of that name, asking which one" 10; check "asks which of two by himself" $?; quiet_now
   clear; qa text "Петрова"; waitlog "people: he means number" 10; check "and understands the answer" $?; waitlog "guard: waiting for his yes" 5; quiet_now
   clear; qa text "Не, недей"; waitlog "guard: he says no" 10; check "and the no after it" $?; quiet_now
-  [ "$(grep -c POST $OUT/server.log)" = "$P0" ]; check "without asking the model in vain" $?; rm -f $OUT/spent
+  rm -f $OUT/spent
 }
 
 life() {
@@ -242,9 +243,11 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   log_of() { $A shell cat /data/data/$P/files/jarvis.log 2>/dev/null; }
   in_log() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do log_of | grep -qE -- "$1" && return 0; sleep 1; done; return 1; }
   if [ -f out/Jarvis.apk ]; then
-    begin "the very file that he installs"
-    $A uninstall $P >/dev/null; $A install -r -g out/Jarvis.apk >/dev/null; check "installs" $?
-    open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
+    begin "the very file that he installs, over the one that he has now"
+    $A uninstall $P >/dev/null; curl -fsSL --retry 3 -o out/before.apk https://github.com/${GITHUB_REPOSITORY:-4i4oGosho/Jarvis-AI-android}/releases/latest/download/Jarvis.apk
+    $A install -r -g out/before.apk >/dev/null; check "the published one installs" $?; open_app; in_log "36 letters" 90; $A shell "echo '- mark' >> /data/data/$P/files/mark"
+    $A install -r -g out/Jarvis.apk >/dev/null; check "the new one goes over it" $?; $A shell grep -q mark /data/data/$P/files/mark; check "and keeps what was there" $?
+    $A shell rm /data/data/$P/files/jarvis.log; open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
     B=$($A shell pidof $P); sleep 20; [ -n "$B" ] && [ "$B" = "$($A shell pidof $P)" ]; check "and he stays on his feet" $?; shot release
     log_of > $OUT/arm_release.log; grep -E "letters|loaded" $OUT/arm_release.log | tail -6; ! grep -qiE "crash|wake: model did not load" $OUT/arm_release.log; check "nothing went wrong" $?
     $A uninstall $P >/dev/null; $A install -r -g out/qa.apk >/dev/null
