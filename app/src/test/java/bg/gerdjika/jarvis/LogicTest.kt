@@ -233,6 +233,18 @@ class LogicTest {
         assertEquals("#1 is AC/DC, sir.", s)
     }
 
+    @Test fun theRustleOfAnEmptyMicrophoneIsNoAnswer() {
+        val rnd = java.util.Random(1)
+        fun heard(loud: Int): Boolean {
+            val c = Mic.Capture({ .9f }, 0, 2000, 900)                                        // a detector that finds words in everything
+            c.begin(ShortArray(0))
+            repeat(40) { c.feed(ShortArray(1280) { (rnd.nextInt(2 * loud + 1) - loud).toShort() }) }
+            return c.started
+        }
+        assertFalse(heard(8))
+        assertTrue(heard(60))
+    }
+
     @Test fun oneOfSeveralPeople() {
         fun p(n: String, d: String, star: Boolean = false) = People.Person(n, d, star, false)
         val book = listOf(

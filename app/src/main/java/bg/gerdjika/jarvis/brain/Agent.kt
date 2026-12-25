@@ -98,9 +98,11 @@ class Agent {
                     filter = Filter(
                         spoken = audio != null,
                         onHeard = { h ->
-                            if (heard.isEmpty() || audio == null) Bus.say(true, h) else Bus.correct(h)
-                            heard = h
-                            Kit.heard = h
+                            if (audio != null) {                              // what he has typed is known already
+                                if (heard.isEmpty()) Bus.say(true, h) else Bus.correct(h)
+                                heard = h
+                                Kit.heard = h
+                            }
                         },
                         onSay = { d ->
                             reply += d

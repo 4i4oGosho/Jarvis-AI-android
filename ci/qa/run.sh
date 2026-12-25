@@ -253,9 +253,10 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   P1=$($A shell pidof $P); T1=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); qa hear speech.wav; sleep 30; T2=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); echo "$(( (T2-T1)*10 )) ms of work in 30 s, a third of them speech" | tee -a $OUT/arm_speed.txt
 
   begin "how fast he speaks here"
-  qa calm 0; restart; open_app; in_log "voice: settled on" 150; check "measures the small voice" $?
+  qa calm 0; sleep 2; restart; open_app; in_log "voice: settled on" 150; check "measures the small voice" $?
   clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
-  in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25; log_of > $OUT/arm_voice.log
+  in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25
+  qa calm 1; sleep 1; clear; qa text "Какво можеш?"; waitlog "voice after" 30; check "and answers in it" $?; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt; log_of > $OUT/arm_voice.log
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
   awk '/premium with 4 threads/ {ok=($0 ~ /: 0\.[0-3]/)} END {exit !ok}' $OUT/arm_voice.log; check "a second of the natural voice takes less than four tenths" $?
   $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
@@ -415,7 +416,7 @@ stage() { # the television, and the things for filming
 taps() { # every single thing that can be pressed, on a phone that has just met him and on one that knows him
   begin "a stranger's phone: nothing is allowed yet"
   $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
-  eyes_on; open_app; qa calm 1; sleep 9; shot stranger
+  eyes_on; $A shell settings put global jarvis_calm 1; open_app; sleep 9; shot stranger
   python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"

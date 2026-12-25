@@ -125,7 +125,7 @@ object People {
     }
 
     /** What he has said to "which one?", for when there is no model to make sense of it. */
-    suspend fun reply(said: String): Out? = waiting?.let { q -> answer(q.names, said)?.let { take(q, it) } }
+    suspend fun reply(said: String): Out? = waiting?.takeIf { System.currentTimeMillis() - it.at < 45_000 }?.let { q -> answer(q.names, said)?.let { take(q, it) } }
 
     /**
      * Finds the one person he means and goes on with [go], or asks him which one. His answer is remembered, so that the

@@ -280,13 +280,13 @@ object Gemini {
                     JLog.w("gemini", "${l.model} said ${e.code} ${e.status}: ${e.message?.take(260)}")
                     when {
                         extra -> Unit
-                        e.badKey -> if (keys.size == 1) { stop(); throw e }
+                        e.badKey -> if (keys.size == 1 && running.isEmpty()) throw e
                         e.quota -> {
                             val daily = e.message!!.contains("PerDay", true) || e.message!!.contains("per day", true)
                             block(l.model, l.key, if (daily) nextReset() else System.currentTimeMillis() + 60_000)
                         }
                         e.code == 404 -> block(l.model, l.key, System.currentTimeMillis() + 24 * 3600_000L)
-                        e.code == 400 -> { stop(); throw e }
+                        e.code == 400 -> if (running.isEmpty()) throw e          // the question itself is wrong; but the other one may already be answering it
                         else -> {
                             block(l.model, l.key, System.currentTimeMillis() + 20_000)
                             if (!l.second) queue.addLast(Lane(l.model, l.key, blocked = true, second = true))        // overloaded for a moment only, usually
