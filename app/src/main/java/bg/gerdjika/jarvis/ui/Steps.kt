@@ -53,7 +53,7 @@ object Steps {
 
     fun details(c: Context) = go(c, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg(c)))
 
-    private const val LOCKED = "Ако е сиво или пише „Ограничена настройка“: докоснете го веднъж, после натиснете „Отключи“ тук, трите точки горе вдясно → „Разреши ограничените настройки“, потвърдете с пръст и опитайте пак."
+    private const val LOCKED = "Ако е сиво или пише „Отказан достъп“: докоснете го веднъж и затворете прозореца. После натиснете „Отключи“ тук и потърсете „Разрешаване на ограничените настройки“ в трите точки горе вдясно или най-долу на страницата. Потвърдете с пръст и опитайте пак."
     private val newer = Build.VERSION.SDK_INT >= 35              // since Android 15 more of them are locked
 
     @SuppressLint("BatteryLife")
