@@ -95,6 +95,9 @@ jobs:
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash ci/qa/run.sh
+      - name: Check the requests against Google's published API description
+        if: always()
+        run: python3 ci/qa/validate.py qa-out/requests.jsonl | tee qa-out/schema.txt
       - name: Keep the pictures and logs
         if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
