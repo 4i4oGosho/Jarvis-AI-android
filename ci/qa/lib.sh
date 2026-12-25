@@ -15,7 +15,12 @@ waitlog() { # text seconds
   while [ $(date +%s) -le $end ]; do if logs | grep -qF -- "$1"; then return 0; fi; sleep 0.4; done; return 1; }
 check() { # name result
   if [ "$2" = 0 ]; then echo "PASS  $1" | tee -a $OUT/results.txt; else echo "FAIL  $1" | tee -a $OUT/results.txt; FAIL=$((FAIL+1)); logs | tail -12 | cut -c1-240 | sed 's/^/      /' | tee -a $OUT/fails.txt; fi; }
-ui() { $A shell rm -f /sdcard/ui.xml; $A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $A shell cat /sdcard/ui.xml 2>/dev/null; }
+EYES=bg.gerdjika.stub.film/bg.gerdjika.stub.Eyes
+eyes_on() { # a stand-in that tells what is on the screen
+  $A shell pm path bg.gerdjika.stub.film >/dev/null 2>&1 || $A install -r -g out/stub-film.apk >/dev/null
+  local had=$($A shell settings get secure enabled_accessibility_services | tr -d '\r'); case "$had" in *Eyes*) ;; null|"") had=$EYES ;; *) had=$had:$EYES ;; esac
+  $A shell settings put secure enabled_accessibility_services "$had"; $A shell settings put secure accessibility_enabled 1; sleep 2.5; }
+ui() { $A shell am broadcast -n bg.gerdjika.stub.film/bg.gerdjika.stub.Look >/dev/null 2>&1; $A shell cat /data/data/bg.gerdjika.stub.film/files/ui.xml 2>/dev/null; }
 tap_text() { # text, screens to scroll: presses whatever carries it, as a finger would
   local b; for _ in $(seq 1 ${2:-10}); do
     b=$(ui | python3 ci/qa/where.py "$1") && { $A shell input tap $b; return 0; }
