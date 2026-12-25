@@ -25,6 +25,16 @@ def fetch(url, path):
     raise RuntimeError("download failed: " + url)
 
 
+HOLD_MODELS = ("vits-piper-ru_RU-irina-medium-int8", "vits-coqui-bg-cv", "vits-piper-uk_UA-lada-x_low-int8",
+               "vits-piper-cs_CZ-jirka-medium-int8", "vits-piper-pl_PL-gosia-medium-int8", "vits-piper-tr_TR-fettah-medium-int8",
+               "vits-piper-en_GB-alan-medium-int8")
+
+
+def held(model, sid):
+    """Voices that are never trained on, only tried."""
+    return str(model) in HOLD_MODELS or "libritts" in str(model) and int(sid) >= 820
+
+
 class Embedder:
     """16 kHz int16-range audio -> one 96-d embedding every 80 ms."""
 

@@ -249,6 +249,9 @@ object PhoneTools {
         val kind = if (video) "video call" else "call"
         return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}") {
             val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.content.ContentUris.withAppendedId(android.provider.ContactsContract.Data.CONTENT_URI, line.id), line.mime)
+            // straight into the app it belongs to, without a question which one to use
+            val able = runCatching { ctx.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList())
+            (able.firstOrNull { app.take(6) in it } ?: able.firstOrNull())?.let { i.setPackage(it) }
             if (!Apps.start(i)) error("$nice did not open")
             "$nice is calling ${who.name}."
         }

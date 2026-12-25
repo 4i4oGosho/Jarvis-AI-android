@@ -71,7 +71,8 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     private fun label(n: AccessibilityNodeInfo): String =
-        (n.text?.toString()?.takeIf { it.isNotBlank() } ?: n.contentDescription?.toString()?.takeIf { it.isNotBlank() }
+        (n.text?.toString()?.takeIf { t -> t.any { it.isLetterOrDigit() } }              // "▶" says less than the name its makers gave it
+            ?: n.contentDescription?.toString()?.takeIf { it.isNotBlank() } ?: n.text?.toString()?.takeIf { it.isNotBlank() }
             ?: n.hintText?.toString()?.takeIf { it.isNotBlank() } ?: "").replace('\n', ' ').trim()
 
     private fun deepLabel(n: AccessibilityNodeInfo, depth: Int = 0): String {

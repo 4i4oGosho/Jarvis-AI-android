@@ -52,7 +52,7 @@ G = [
      ("vits-piper-sk_SK-lili-medium-int8", "sk", 200, 100), ("vits-piper-sl_SI-artur-medium-int8", "sl", 200, 100)],
     [("vits-piper-pl_PL-darkman-medium-int8", "pl", 200, 100), ("vits-piper-pl_PL-gosia-medium-int8", "pl", 200, 100),
      ("vits-piper-pl_PL-mc_speech-medium-int8", "pl", 200, 100), ("vits-piper-ro_RO-mihai-medium-int8", "ro", 160, 80)],
-    [("vits-piper-kk_KZ-issai-high-int8", "kk", 90, 45), ("vits-piper-tr_TR-dfki-medium-int8", "tr", 160, 80),
+    [("vits-piper-kk_KZ-issai-high-int8", "kk", 45, 22), ("vits-piper-tr_TR-dfki-medium-int8", "tr", 160, 80),
      ("vits-piper-tr_TR-fettah-medium-int8", "tr", 160, 80), ("vits-piper-hu_HU-imre-medium-int8", "hu", 160, 80)],
     [("vits-piper-it_IT-paola-medium-int8", "it", 160, 80), ("vits-piper-it_IT-riccardo-x_low-int8", "it", 160, 80),
      ("vits-piper-ka_GE-natia-medium-int8", "ka", 160, 80), ("vits-piper-hu_HU-berta-medium-int8", "hu", 160, 80),

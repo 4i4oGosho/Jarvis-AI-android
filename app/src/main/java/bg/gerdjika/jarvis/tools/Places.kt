@@ -50,7 +50,7 @@ object Places {
 
     /** Time and distance on the road, without traffic. */
     suspend fun travel(to: String, from: String, mode: String): Out {
-        val me = if (from.isBlank()) World.here() else World.find(from) ?: geocode(from, null)
+        val me = if (from.isBlank()) World.here(exact = true) else World.find(from) ?: geocode(from, null)
         me ?: return fail("The starting point is unknown. Ask where he starts from.")
         // "Бургас" is the town, not the street of that name round the corner; an address or a landmark is looked for nearby
         val there = (if (to.none { it.isDigit() } && to.trim().split(' ', ',').size <= 3) World.find(to) else null) ?: geocode(to, me) ?: return fail("No place called $to was found.")
@@ -78,7 +78,7 @@ object Places {
 
     suspend fun nearby(kind: String): Out {
         val tag = tags[kind] ?: return fail("Unknown kind of place. Known: ${kinds.joinToString()}")
-        val me = World.here() ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
+        val me = World.here(exact = true) ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
         class Hit(val name: String, val street: String, val m: Double, val lat: Double, val lon: Double)
 
         var hits = emptyList<Hit>()
@@ -108,7 +108,7 @@ object Places {
 
     suspend fun parking(save: Boolean): Out {
         if (save) {
-            val s = World.here() ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
+            val s = World.here(exact = true) ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
             Prefs.carLat = s.lat.toFloat()
             Prefs.carLon = s.lon.toFloat()
             Prefs.carAt = System.currentTimeMillis()

@@ -158,7 +158,7 @@ object Music {
         val l = sessions().filter { busy(it) }
         stage = l.map { it.packageName }
         if (l.isEmpty()) return false
-        val here = am.isMusicActive && !screenElsewhere() && l.any { it.playbackInfo?.playbackType != MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE }
+        val here = am.isMusicActive && !screenElsewhere() && l.any { !remote(it) }
         val far = !here
         if (far) JLog.i("music", "playing on another screen, leaving it alone")
         return far
@@ -208,6 +208,7 @@ object Music {
 
     private fun isPlay(l: String): Boolean {
         val w = l.trim().lowercase()
+        if (w.trimEnd('\uFE0F') in setOf("▶", "►", "⏵")) return true
         return w.length < 70 && playStems.any { w.startsWith(it) } && notPlay.none { w.startsWith(it) }
     }
 
@@ -404,6 +405,15 @@ object Music {
             }
         }
         if ("spot" in app && !Apps.has(SPOTIFY)) return fail("Spotify is not installed on this phone.")
+        if (sure && JarvisAccessibility.self == null) {
+            // without hands Spotify can only be asked for a playlist by that name; it usually looks among his own first
+            val p = order(app).firstOrNull { it != YT } ?: return fail("No music app is installed.")
+            val was = title(sessions().firstOrNull { it.packageName == real(p) })
+            val x = Bundle().apply { putString(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist"); putString("android.intent.extra.playlist", name); putString(SearchManager.QUERY, name) }
+            sessions().firstOrNull { it.packageName == real(p) }?.transportControls?.playFromSearch(name, x)
+            if (sounding(real(p), 3500, was, null) || Apps.start(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(real(p)).putExtras(x)) && sounding(real(p), 6000, was, null))
+                return Out(true, "${names[p]} was asked for the playlist $name and is playing something. Jarvis cannot check that it is the right one, because screen control is off.", if (told) "" else "I have asked ${names[p]} for it, sir.", end = true)
+        }
         var why = ""
         for (p in order(app).filter { it != YT && (app == "auto" || it == order(app).first()) }) {
             val r = fromLibrary(p, name)
@@ -592,14 +602,19 @@ object Music {
     }
 
     /** The player he means. Without a word from him: what was sounding when he called, and a song before a film. */
+    private fun remote(c: MediaController) = c.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
+
     private fun player(what: String = ""): MediaController? {
+        // what is sent to the television from here is a film, whichever app sends it
+        fun film(c: MediaController) = c.packageName !in songApps || remote(c)
         fun rank(c: MediaController): Int {
             val song = c.packageName in songApps
-            return (if (what == "music" && song || what == "video" && !song) 100 else 0) + (if (c.packageName in stage) 60 else 0) + (if (busy(c)) 30 else 0) +
+            return (if (what == "music" && song || what == "video" && film(c)) 100 else 0) + (if (c.packageName in stage) 60 else 0) + (if (busy(c)) 30 else 0) +
+                (if (what == "video" && remote(c)) 20 else 0) +
                 (if (what.isEmpty() && song) 45 else 0) + (if (real(Prefs.lastMusicApp) == c.packageName) 6 else 0) + (if (title(c).isNotEmpty()) 4 else 0)
         }
-        val l = sessions().filter { it.metadata != null || busy(it) }
-        return l.filter { what != "video" || it.packageName !in songApps }.maxByOrNull { rank(it) }
+        return sessions().filter { busy(it) || it.metadata != null && (what != "video" || film(it) && (title(it).isNotEmpty() || it.packageName in stage)) }
+            .filter { what != "video" || film(it) }.maxByOrNull { rank(it) }
     }
 
     /** Where the song is now; players report it only when something changes. */
@@ -688,7 +703,7 @@ object Music {
         }
         return when (action) {
             "play" -> { t.play(); Out(true, "Playing ${title(c)}.", "", end = true) }
-            "pause", "stop" -> { t.pause(); keepQuiet(c.packageName); ok("Paused ${title(c)}.", "") }
+            "pause", "stop" -> { t.pause(); keepQuiet(c.packageName); ok("Paused ${title(c).ifEmpty { names[c.packageName] ?: "it" }}.", "") }
             "next" -> { t.skipToNext(); if (!on) t.play(); Out(true, "Next one.", "", end = true) }
             "previous" -> {
                 if (pos > 3000) { t.seekTo(0); delay(350) }                 // otherwise it would only go back to the beginning of this one

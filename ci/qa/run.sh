@@ -226,8 +226,6 @@ music() { # "play this" has to end with the song playing
 
 skills() {
   open_app; sleep 2; rights; ready calm; stubs
-  ( for _ in $(seq 1 400); do $A emu geo fix 24.7453 42.1354 >/dev/null 2>&1; sleep 3; done ) & GEO=$!
-  for _ in $(seq 1 25); do $A shell dumpsys location | grep -q "42.13" && break; sleep 1; done
   begin "answers with something to look at"
   open_app; sleep 6
   clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 30; check "weather" $?; waitlog "speed: first sound" 15; check "the weather is said aloud without a second question to the model" $?
@@ -312,7 +310,7 @@ stage() { # the television, and the things for filming
   $A emu rotate >/dev/null; sleep 3; shot slate_wide; for _ in 1 2 3; do $A emu rotate >/dev/null; sleep 1; done; sleep 2
 
   begin "the teleprompter"
-  clear; qa text "Пусни го на суфльора"; waitlog "tool: prompter ok" 20; check "puts the text on the prompter" $?; quiet_now; sleep 1; shot prompter; front | tail -1; logs | grep -A12 "page closed" | head -14 | tee -a $OUT/stage_sync.txt
+  clear; qa text "Пусни го на суфльора"; waitlog "tool: prompter ok" 20; check "puts the text on the prompter" $?; quiet_now; sleep 1; shot prompter; front | tail -1; logs | grep "page closed" | cut -c1-900 | tee -a $OUT/stage_sync.txt
   $A shell input tap 540 700; sleep 1; shot prompter_count; sleep 7; shot prompter_rolling; $A shell input tap 540 700; sleep 1; $A shell input keyevent 4; sleep 1; $A shell input keyevent 4; sleep 1
 
   begin "a look at himself"
