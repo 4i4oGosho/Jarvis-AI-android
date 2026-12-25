@@ -167,41 +167,48 @@ object Music {
     /** The whole screen is being shown on the television, sound included. */
     private fun screenElsewhere() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == android.media.AudioDeviceInfo.TYPE_REMOTE_SUBMIX || it.type == android.media.AudioDeviceInfo.TYPE_HDMI }
 
-    /** Waits until [pkg] can really be heard. A player that has the song but waits is told to go on, twice at most. */
-    private suspend fun sounding(pkg: String, ms: Long, before: String, want: Track?): Boolean {
-        val end = System.currentTimeMillis() + ms
-        var idle = 0L
-        var nudged = 0L
-        var nudges = 0
-        while (System.currentTimeMillis() < end) {
+    /** Listens for [pkg] until it can really be heard. A player that has the song but waits is told to go on, twice at most. */
+    private class Ear(val pkg: String, val before: String, val want: Track?) {
+        private var idle = 0L
+        private var nudged = 0L
+        private var nudges = 0
+
+        fun plays(): Boolean {
+            if (JarvisNotifications.self == null) return audible()
             val now = System.currentTimeMillis()
-            if (JarvisNotifications.self == null) {
-                if (audible()) return true
-            } else {
-                val all = sessions()
-                val c = all.firstOrNull { it.packageName == pkg }
-                val t = title(c)
-                val right = t.isNotEmpty() && (t != before || want != null && Words.score(want.title, t) > .55) || t.isEmpty() && audible()
-                when (c?.playbackState?.state) {
-                    PlaybackState.STATE_PLAYING -> if (right) return true
-                    PlaybackState.STATE_PAUSED, PlaybackState.STATE_STOPPED, PlaybackState.STATE_NONE -> {
-                        if (idle == 0L) idle = now
-                        // he may have started something else himself in the meantime; then nobody argues with him
-                        val taken = all.any { it.packageName != pkg && it.packageName !in stage && busy(it) }
-                        if (right && !taken && nudges < 2 && now - idle > 1400 && now - nudged > 2500) {
-                            nudged = now
-                            nudges++
-                            JLog.i("music", "has the song but is waiting, pressing play")
-                            c.transportControls.play()
-                        }
+            val all = sessions()
+            val c = all.firstOrNull { it.packageName == pkg }
+            val t = title(c)
+            val right = t.isNotEmpty() && (t != before || want != null && Words.score(want.title, t) > .55) || t.isEmpty() && audible()
+            when (c?.playbackState?.state) {
+                PlaybackState.STATE_PLAYING -> if (right) return true
+                PlaybackState.STATE_PAUSED, PlaybackState.STATE_STOPPED, PlaybackState.STATE_NONE -> {
+                    if (idle == 0L) idle = now
+                    // he may have started something else himself in the meantime; then nobody argues with him
+                    val taken = all.any { it.packageName != pkg && it.packageName !in stage && busy(it) }
+                    if (right && !taken && nudges < 2 && now - idle > 1400 && now - nudged > 2500) {
+                        nudged = now
+                        nudges++
+                        JLog.i("music", "has the song but is waiting, pressing play")
+                        c.transportControls.play()
                     }
-                    else -> idle = 0
                 }
+                else -> idle = 0
             }
-            delay(200)
+            return false
         }
-        return false
+
+        suspend fun wait(ms: Long): Boolean {
+            val end = System.currentTimeMillis() + ms
+            do {
+                if (plays()) return true
+                delay(200)
+            } while (System.currentTimeMillis() < end)
+            return false
+        }
     }
+
+    private suspend fun sounding(pkg: String, ms: Long, before: String, want: Track?): Boolean = Ear(pkg, before, want).wait(ms)
 
     private val playStems = listOf("play", "пусн", "пуск", "възпроизв", "shuffle play")
     private val notPlay = listOf("playlist", "playing", "playback", "плейлист")
@@ -476,7 +483,7 @@ object Music {
         for ((n, p) in order.withIndex()) {
             val was = title(sessions().firstOrNull { it.packageName == real(p) })
             val ok = when (p) {
-                SPOTIFY -> spotify(q, t, kind, was)
+                SPOTIFY -> spotify(q, t, kind, was, named = app != "auto")
                 YT -> youtube(q, t, kind, was)
                 else -> youtubeMusic(t, q, was)
             }
@@ -555,31 +562,60 @@ object Music {
         return pressPlay(whole = true) && sounding(SPOTIFY, 6000, was, null)
     }
 
-    private suspend fun spotify(q: String, t: Track?, kind: String, was: String): Boolean {
+    /**
+     * Spotify starts a song from outside only when it feels like it. More often it just shows what it has found, and on a cold start
+     * even that takes seconds; so he keeps an ear on the player and an eye on the screen, and presses the song as soon as it is there.
+     * [named]: he has asked for Spotify himself, so it is worth some patience.
+     */
+    private suspend fun spotify(q: String, t: Track?, kind: String, was: String, named: Boolean): Boolean {
         if (kind == "playlist") return spotifyList(q, was)
         val words = if (t != null) "${t.title} ${t.artist}".trim() else q
+        val ear = Ear(SPOTIFY, was, t)
         sessions().firstOrNull { it.packageName == SPOTIFY }?.let {
             it.transportControls.playFromSearch(words, Bundle())
-            if (sounding(SPOTIFY, 3000, was, t)) return true
+            if (ear.wait(2600)) return true
         }
         val i = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(SPOTIFY).putExtra(SearchManager.QUERY, words)
             .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
-        if (!Apps.start(i) && !Apps.view("spotify:search:" + Uri.encode(words), SPOTIFY)) return false
+        val search = "spotify:search:" + Uri.encode(words)
+        if (!Apps.start(i) && !Apps.view(search, SPOTIFY)) return false
         unlocked()
-        if (sounding(SPOTIFY, 3500, was, t)) return true
-        // it has only searched: pick the right line and press it
-        val h = JarvisAccessibility.self ?: return false
-        repeat(2) { n ->
-            if (n == 1) {
-                if (!Apps.view("spotify:search:" + Uri.encode(words), SPOTIFY)) return false
-                delay(2500)
-            }
-            val hit = pick(h, words, t)
-            if (hit != null) {
+        val h = JarvisAccessibility.self ?: return ear.wait(9000)
+        Bus.mini.value = true
+        val t0 = System.currentTimeMillis()
+        val tried = HashSet<String>()
+        var here = 0L                                                      // since when it has been in front
+        var doors = 0
+        while (System.currentTimeMillis() - t0 < if (named) 17_000 else 11_000) {
+            if (ear.wait(300)) return true
+            if (h.app() != SPOTIFY) { here = 0; continue }
+            val now = System.currentTimeMillis()
+            if (here == 0L) here = now
+            if (now - here < 900) continue                                 // the page is still sliding in
+            val hit = if (tried.size < 3) pick(h, words, t, if (doors == 0 && now - here < 3500) 0 else 1) else null
+            if (hit != null && tried.add(hit.label)) {
                 JLog.i("music", "pressing a search result")
                 h.tap(hit)
-                if (sounding(SPOTIFY, 5000, was, t)) return true
-                if (pressPlay() && sounding(SPOTIFY, 5000, was, t)) return true
+                if (ear.wait(4500) || pressPlay() && ear.wait(4500)) return true
+                here = System.currentTimeMillis() - 1000
+            } else if (now - here > 4000 && doors == 0) {
+                doors = 1
+                JLog.i("music", "nothing to press yet, opening its own search")
+                if (!Apps.view(search, SPOTIFY)) return false
+                here = 0
+            } else if (now - here > 4000 && doors == 1) {
+                doors = 2
+                JLog.i("music", "Spotify shows: " + h.scan(60).take(14).joinToString(" | ") { "${it.kind.take(1)} ${it.label.replace('\n', ' ').take(26)}" })
+                pick(h, words, t, 2)?.takeIf { it.label !in tried }?.let {
+                    JLog.i("music", "pressing the nearest thing there is")
+                    h.tap(it)
+                    if (ear.wait(4000) || pressPlay() && ear.wait(4500)) return true
+                }
+                val (x, y) = point(h, "the row of the song \"${t?.title ?: q}\"${if (t != null && t.artist.isNotEmpty()) " by ${t.artist}" else ""} in the list of results; the song itself, not an album, an artist or a playlist") ?: break
+                if (y > ctx.resources.displayMetrics.heightPixels * .84f) break
+                JLog.i("music", "pressing the song where it is seen")
+                h.touch(x, y, 60)
+                if (ear.wait(5000) || pressPlay() && ear.wait(4500)) return true
             }
         }
         return false
@@ -588,14 +624,19 @@ object Music {
     private val songWords = listOf("song", "песен", "песня", "track")
     private val otherWords = listOf("album", "албум", "playlist", "плейлист", "artist", "изпълнител", "podcast", "подкаст", "single", "сингъл", "radio", "радио", "video", "видео", "episode", "епизод", "profile", "профил")
 
-    /** The search result that is the song itself and not an album, an artist or a playlist with the same name. */
-    private fun pick(h: JarvisAccessibility, words: String, t: Track?): JarvisAccessibility.Item? =
+    /**
+     * The search result that is the song itself and not an album, an artist or a playlist with the same name. While the page may still
+     * be filling ([ease] 0) only a line that leaves no doubt will do; when there is nothing else (2) the album has to.
+     */
+    private fun pick(h: JarvisAccessibility, words: String, t: Track?, ease: Int): JarvisAccessibility.Item? =
         h.scan(170).filter { it.kind == "button" && it.label.length in 3..160 }.map { i ->
             val l = i.label.lowercase()
+            val song = songWords.any { it in l }
+            val other = otherWords.any { it in l }
             val s = maxOf(Words.score(words, i.label), if (t == null) 0.0 else Words.score(t.title, i.label) * .9) +
-                (if (songWords.any { it in l }) .25 else 0.0) - (if (otherWords.any { it in l }) .3 else 0.0)
-            i to s
-        }.filter { it.second > .62 }.maxByOrNull { it.second }?.first
+                (if (song) .25 else 0.0) - (if (other) .3 else 0.0)
+            Triple(i, s, if (song) 0 else if (other) 2 else 1)
+        }.filter { it.second > .62 && it.third <= ease && (ease > 0 || it.second > .9) }.maxByOrNull { it.second }?.first
 
     /** Gives him the time to put his finger on the sensor. */
     private suspend fun unlocked() {

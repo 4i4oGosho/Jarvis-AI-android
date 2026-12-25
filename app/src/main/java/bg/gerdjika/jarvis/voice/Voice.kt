@@ -76,7 +76,8 @@ object Voice {
     private var warming: Job? = null
     @Volatile private var generation = 0
     private var lastGapOf = -1
-    private const val TUNED = 2                                          // raised when the model changes and has to be measured again
+    private const val TUNED = 3                                          // raised when the model or the engine changes and has to be measured again
+    private var resting: Job? = null
     private const val FIRST_MS = 340f                                    // how long the first piece may take to prepare
     private const val MS_PER_LETTER = 62f
     @Volatile var isSpeaking = false
@@ -242,7 +243,7 @@ object Voice {
         val cores = Runtime.getRuntime().availableProcessors()
         var best = 0
         var quickest = Double.MAX_VALUE
-        for (n in listOf(4, 3, 2, 6).filter { it < cores || it <= 2 }) {
+        for (n in listOf(4, 3, 2, 5).filter { it < cores || it <= 2 }) {
             while (Bus.panel.value || isSpeaking) delay(700)
             val r = withContext(studio) {
                 val t = engine(kind, n)
@@ -264,7 +265,9 @@ object Voice {
         effort = quickest.toFloat()
         Prefs.sp.edit().putInt("threads_$kind", best).putFloat("effort_$kind", effort).putInt("tuned_$kind", TUNED).apply()
         JLog.i("voice", "settled on $best threads")
-        if (kind == "premium" && effort > 0.75f) {                       // it would leave him silent for seconds before every answer
+        // it would leave him silent for seconds before every answer; but whoever takes it back after having been told knows what he wants
+        if (kind == "premium" && effort > 0.75f && !Prefs.sp.getBoolean("warned_premium", false)) {
+            Prefs.sp.edit().putBoolean("warned_premium", true).apply()
             Prefs.voiceEngine = "local"
             Bus.voiceError.value = "по-естественият глас е твърде бавен за този телефон, затова върнах бързия"
             JLog.i("voice", "the natural voice is too slow here")
@@ -307,7 +310,23 @@ object Voice {
         if (ms > 900) effort = effort * .7f + took.toFloat() / ms * .3f
         val p = Pcm(Hologram.apply(g.samples, g.sampleRate, Prefs.hologram), g.sampleRate)
         if (!quiet) JLog.i("voice", "${text.length} letters, $ms ms of speech in $took ms and ${System.currentTimeMillis() - t0 - took} ms of polish")
+        if (kind == "premium") rest()
         p
+    }
+
+    /** The large voice takes several hundred megabytes. After a while of silence they go back to the phone; it returns while he is being spoken to. */
+    private fun rest() {
+        resting?.cancel()
+        resting = scope.launch {
+            do delay(5 * 60_000L) while (Bus.panel.value || isSpeaking)
+            withContext(studio) {
+                if (loaded != "premium" || isSpeaking) return@withContext
+                tts?.release()
+                tts = null
+                loaded = ""
+                JLog.i("voice", "the large voice rests")
+            }
+        }
     }
 
     /** Whether the phone itself can speak that language; the answer may take a moment the first time. */

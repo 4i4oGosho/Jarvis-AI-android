@@ -15,7 +15,7 @@ class Draft(scope: CoroutineScope, body: JSONObject) {
     private val words = Channel<String>(Channel.UNLIMITED)
     private val reply: Deferred<Gemini.Reply> = scope.async(Dispatchers.IO) {
         try {
-            Gemini.ask(body) { words.trySend(it) }
+            Gemini.ask(body, rush = true) { words.trySend(it) }
         } finally {
             words.close()
         }

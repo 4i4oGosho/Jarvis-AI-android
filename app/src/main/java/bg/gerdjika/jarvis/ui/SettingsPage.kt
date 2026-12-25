@@ -274,7 +274,7 @@ private fun VoicePicker(changed: () -> Unit) {
     Column(Modifier.animateContentSize()) {
         Note("Британски мъжки гласове. Работят без интернет и без лимит. Докоснете, за да чуете.")
         for (a in Voice.actors) VoiceRow(a.name, a.about, engine == "local" && Prefs.voiceId == a.id) { pick("local", a.id) }
-        if (Voice.hasPremium()) for (a in Voice.premium) VoiceRow(a.name, a.about + ", иска по-бърз телефон", engine == "premium" && Prefs.premiumId == a.id) { pick("premium", a.id) }
+        if (Voice.hasPremium()) for (a in Voice.premium) VoiceRow(a.name, a.about, engine == "premium" && Prefs.premiumId == a.id) { pick("premium", a.id) }
         else {
             Gap(8.dp)
             when (val p = prog) {

@@ -8,7 +8,7 @@
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | optional voice, downloaded on request | Apache-2.0 |
 | Speech embedding and mel models from [openWakeWord](https://github.com/dscripka/openWakeWord) (originally by Google) | hearing the name | Apache-2.0 |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | telling speech from noise | MIT |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | runs the listening models | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | runs the voices and the listening models | MIT |
 | [ZXing](https://github.com/zxing/zxing) core | QR codes | Apache-2.0 |
 | [OkHttp](https://github.com/square/okhttp), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), AndroidX, Kotlin | app plumbing | Apache-2.0 |
 | [Exo 2](https://github.com/google/fonts/tree/main/ofl/exo2), [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) | fonts | SIL OFL 1.1 |

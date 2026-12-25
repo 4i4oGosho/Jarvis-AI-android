@@ -4,6 +4,7 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Out
+import bg.gerdjika.jarvis.tools.People
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Toolbox
 import bg.gerdjika.jarvis.tools.Tv
@@ -228,11 +229,13 @@ object LocalBrain {
 
     // ------------------------------------------------------------------ doing it
 
-    private suspend fun tool(name: String, a: JSONObject = JSONObject()): Answer {
-        val o: Out = Toolbox.run(name, a)
+    private suspend fun tool(name: String, a: JSONObject = JSONObject()): Answer = said(Toolbox.run(name, a))
+
+    private fun said(o: Out): Answer {
         val p = Bus.pending.value
         if (p != null && o.data.startsWith("NOT DONE")) return Answer(p.question, asks = true, end = false)
-        return Answer(o.speak?.takeIf { it.isNotBlank() } ?: plain(o.data))
+        val line = o.speak?.takeIf { it.isNotBlank() } ?: plain(o.data)
+        return Answer(line, asks = line.endsWith("?"), end = !line.endsWith("?"))
     }
 
     private fun plain(s: String) = s.lineSequence().firstOrNull { it.isNotBlank() }?.take(220) ?: "Done, sir."
@@ -248,6 +251,7 @@ object LocalBrain {
                 null -> Unit
             }
         }
+        if (t.isNotEmpty() && Bus.pending.value == null) People.reply(t)?.let { return said(it) }
         return when (val p = plan(t, Tv.paired)) {
             is Plan.Use -> tool(p.tool, args(p.args)).let { if (p.quiet) Answer("") else it }
             is Plan.Say -> Answer(p.line, asks = p.asks, end = !p.asks)

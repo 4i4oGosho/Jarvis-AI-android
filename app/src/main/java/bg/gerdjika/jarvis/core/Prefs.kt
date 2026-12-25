@@ -103,6 +103,7 @@ object Prefs {
     var carLon by flt(0f)
     var carAt by long(0L)
     var places by str("")                    // places he has given a name: home, the university
+    var chosen by str("{}")                  // whom he means by a name that several people have
 
     // bookkeeping
     var setupSeen by bool(false)

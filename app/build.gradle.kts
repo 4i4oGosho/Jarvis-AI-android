@@ -69,7 +69,7 @@ android {
             buildConfigField("boolean", "QA", "true")
             ndk {
                 abiFilters.clear()
-                abiFilters += "x86_64"
+                abiFilters += listOf("x86_64", "arm64-v8a")          // the emulator, and a real Android on a processor like that of a phone
             }
         }
     }
@@ -100,7 +100,7 @@ android {
 
 dependencies {
     implementation(files("libs/sherpa-onnx.aar"))
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
 
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")

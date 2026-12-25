@@ -111,7 +111,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             if (result.isCompleted) return
             append(f)
             val ms = f.size / 16
-            val p = vad(f)
+            // the detector finds words even in the rustle of an empty microphone; nobody speaks to him as quietly as that
+            val p = vad(f).let { if (db(f) < HUSH) minOf(it, .2f) else it }
             val his = near(f, p)
             if (p > 0.5f && his) {
                 spoke += ms
@@ -361,7 +362,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 Bus.wakeScore.value = maxOf(p, q)
                 if (cool > 0) cool--
                 val last = at(0)
-                if (wake?.awake == true) spoken[last] = roomVad.feed(f) > .5f else { if (spoken[last]) roomVad.reset(); spoken[last] = false }
+                if (wake?.awake == true) spoken[last] = roomVad.feed(f) > .5f && levels[last] > HUSH else { if (spoken[last]) roomVad.reset(); spoken[last] = false }
                 val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
                 // two frames in a row, so that a single slip does not count
                 if (maxOf(p, q) >= need && maxOf(p1, q1) >= need * 0.7f && cool == 0) {
@@ -379,6 +380,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         cool = 18
                         callLevel = nameLevel()
                         callAt = System.currentTimeMillis()
+                        sure = !tv || own || out >= 10f
                         JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}")
                         Bus.wakeHits.value++
                         onWake(maxOf(p, q))
@@ -416,6 +418,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
     @Volatile private var callLevel = SILENCE
     @Volatile private var callAt = 0L
+    /** The last call can hardly have come out of a television. */
+    @Volatile var sure = true
+        private set
 
     /** The last call was followed by something sensible, so it was his voice and not an actor's. */
     fun itWasHim() {
@@ -520,6 +525,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         @Volatile var noisy = false
             private set
         const val SILENCE = -90f
+        private const val HUSH = -72f              // about 40 dB in the room: quieter than a whisper across the table
         private const val HALF_MINUTE = 375
         private const val NAME = 18                // frames in which his "Джарвис" lies when it is recognised
         private const val NEARER = 4f

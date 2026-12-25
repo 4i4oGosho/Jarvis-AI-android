@@ -152,8 +152,10 @@ object Tv {
             val a = async { announced() }
             val b = async { delay(1500); if (a.isCompleted && a.getCompletedOrNull()?.isNotEmpty() == true) emptyList() else knocked() }
             val named = a.await()
-            named + b.await().filter { k -> named.none { it.host == k.host } }
-        }.also { JLog.i("tv", "found ${it.size}") }
+            // "Televizor, Televizor, Televizor" is no choice: those that were only knocked at are asked for their names
+            val rest = b.await().filter { k -> named.none { it.host == k.host } }.take(12).map { k -> async { TvWire.nameAt(k.host, me()).let { n -> if (n.isEmpty()) k else Found(n, k.host) } } }.awaitAll()
+            named + rest
+        }.also { l -> JLog.i("tv", "found ${l.size}${if (l.isEmpty()) "" else ": " + l.joinToString { it.name }}") }
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -163,9 +165,27 @@ object Tv {
 
     private var pairing: TvWire.Pairing? = null
 
+    /** All that were found the last time, for when the code has come up on another screen than he thought. */
+    private var others: List<Found> = emptyList()
+    val choice get() = others.size > 1
+
+    fun back() {
+        val p = pairing
+        pairing = null
+        if (p != null) scope.launch { p.close() }
+        if (choice) step.value = Step.Pick(others) else look()
+    }
+
     fun look() = scope.launch {
         step.value = Step.Looking
-        val l = runCatching { find() }.getOrDefault(emptyList())
+        // a television that has been dozing does not answer the first knock, and neither do some routers
+        val until = System.currentTimeMillis() + 12_000
+        var l: List<Found>
+        do {
+            l = runCatching { find() }.getOrDefault(emptyList())
+        } while (l.isEmpty() && address() != null && step.value is Step.Looking && System.currentTimeMillis() < until)
+        if (step.value !is Step.Looking) return@launch
+        others = l
         when {
             l.size == 1 -> greet(l[0])
             l.isNotEmpty() -> step.value = Step.Pick(l)
@@ -176,6 +196,7 @@ object Tv {
 
     fun greet(f: Found) = scope.launch {
         step.value = Step.Wait("Свързвам се с ${f.name}")
+        JLog.i("tv", "greeting ${f.name}")
         try {
             pairing?.close()
             wire()
@@ -185,6 +206,7 @@ object Tv {
             Prefs.tvPrint = ""
             Prefs.tvName = p.name.ifEmpty { f.name }
             step.value = Step.Code(Prefs.tvName, false)
+            JLog.i("tv", "it shows a code")
         } catch (e: Exception) {
             JLog.w("tv", "pairing", e)
             step.value = Step.Failed("${f.name} не отговори. Включете го, отворете началния му екран и опитайте пак.")

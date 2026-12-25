@@ -9,7 +9,7 @@ enum class Phase { OFF, IDLE, LISTENING, THINKING, SPEAKING, ERROR }
 data class Line(val mine: Boolean, val text: String, val at: Long = System.currentTimeMillis(), val live: Boolean = false)
 
 /** Something Jarvis will not do until he hears "yes". */
-data class Pending(val id: String, val question: String, val detail: String, val bornTurn: Int, val run: suspend () -> String)
+data class Pending(val id: String, val question: String, val detail: String, val bornTurn: Int, val no: () -> Unit = {}, val run: suspend () -> String)
 
 /** What the screens, the overlay and the service all look at. */
 object Bus {
@@ -45,6 +45,12 @@ object Bus {
             if (last != null && last.live && last.mine == mine) old.dropLast(1) + last.copy(text = text, live = live)
             else (old + Line(mine, text, live = live)).takeLast(60)
         }
+    }
+
+    /** Another pair of ears has heard him better. */
+    fun correct(text: String) = lines.update { old ->
+        val i = old.indexOfLast { it.mine }
+        if (i < 0) old + Line(true, text) else old.toMutableList().also { it[i] = it[i].copy(text = text) }
     }
 
     fun settle() = lines.update { l -> l.map { if (it.live) it.copy(live = false) else it } }

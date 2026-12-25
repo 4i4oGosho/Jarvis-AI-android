@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps|arm
 set -u
 PART=$1
+[ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
 . ci/qa/lib.sh
 server
 phone
@@ -87,10 +88,7 @@ hands() {
   grep -q "POST gemini-3.8-flash" $OUT/server.log; check "thinks with the stronger model inside other apps" $?; ! grep "PROBLEM" $OUT/server.log; check "and the two models understand each other's history" $?
 
   begin "calls need a yes"
-  $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
-  RID=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
-  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'"Мария Иванова"' >/dev/null
-  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:0888123456 --bind data2:i:2 >/dev/null
+  person "Мария Иванова" 0888123456
   open_app; sleep 3
   clear; qa text "Обади се на Мария"; waitlog "guard: waiting for his yes" 25; check "asks before calling" $?
   sleep 1.5; shot confirm
@@ -98,6 +96,23 @@ hands() {
   sleep 3; ! $A shell dumpsys telecom | grep -q "0888123456"; check "no call was made" $?; shot after_no; sleep 4
   clear; qa text "Обади се на Мария"; waitlog "talk: listening for the answer" 30; qa hear yes.wav; waitlog "tool: confirm ok" 25; check "takes yes for an answer" $?
   sleep 4; shot calling; front; $A shell dumpsys telecom | grep -q "0888123456\|tel:"; check "the call is made" $?; $A shell input keyevent 6; sleep 3
+
+  begin "which of them"
+  person "Рени Иванова" 0888111222; person "Рени Петрова" 0888333444; person "Рени Хотел" 0888555666; quiet_now
+  clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, asking which one" 25; check "asks which of three" $?
+  waitlog "talk: listening for the answer" 25; sleep 0.6; shot which_one; reply second.wav "people: he means number 2 of 3"; check "understands the second one" $?
+  waitlog "guard: waiting for his yes" 5; check "and still wants a yes" $?; clear; waitlog "talk: listening" 20; shot which_yes; reply yes.wav "tool: confirm ok"; check "takes it" $?
+  sleep 4; $A shell dumpsys telecom > $OUT/hands_telecom.txt; grep -q "0888333444\|0888 333 444\|tel:" $OUT/hands_telecom.txt; check "and calls" $?; $A shell input keyevent 6; sleep 4; quiet_now
+  clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, he has chosen before" 25; check "does not ask the same thing twice" $?
+  waitlog "talk: listening for the answer" 25; reply no.wav "tool: confirm ok"; quiet_now
+  clear; qa text "Звънни на Рени"; waitlog "people: 3 of that name, asking which one" 25; check "but does after a no" $?; sleep 2
+  eyes_on; tap_text "Рени Хотел" 1; waitlog "people: he means number" 10; check "a finger on the name is an answer too" $?; sleep 4; shot which_call
+  waitlog "guard: he says yes with a finger" 5; check "and needs no second yes" $?; $A shell input keyevent 6; sleep 4; quiet_now
+
+  begin "a slow model, and one that talks nonsense"
+  echo "gemini-3.1-flash-lite 7" > $OUT/slow; clear; T0=$(date +%s%N); qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "does not wait for a slow model" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with a slow model" | tee -a $OUT/hands_race.txt; logs | grep "keeps him waiting" | tee -a $OUT/hands_race.txt; quiet_now
+  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow
+  for k in malformed empty leak; do echo $k > $OUT/odd; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
 
   begin "reminder"
   open_app; sleep 1
@@ -151,7 +166,12 @@ ear() {
   waitlog "talk: listening through Google" 15; check "and goes on listening with the other ears" $?; sleep 1; shot spent; sleep 6; qa stop; sleep 1
   P0=$(grep -c POST $OUT/server.log); clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "a simple command is carried out at once" $?; quiet_now
   clear; qa text "Превърти песента на минута и половина"; waitlog "tool: media" 6; check "one about the song too" $?; quiet_now
-  [ "$(grep -c POST $OUT/server.log)" = "$P0" ]; check "without asking the model in vain" $?; rm -f $OUT/spent
+  [ "$(grep -c POST $OUT/server.log)" = "$P0" ]; check "without asking the model in vain" $?
+  person "Рени Иванова" 0888111222; person "Рени Петрова" 0888333444
+  clear; qa text "Обади се на Рени"; waitlog "people: 2 of that name, asking which one" 10; check "asks which of two by himself" $?; quiet_now
+  clear; qa text "Петрова"; waitlog "people: he means number" 10; check "and understands the answer" $?; waitlog "guard: waiting for his yes" 5; quiet_now
+  clear; qa text "Не, недей"; waitlog "guard: he says no" 10; check "and the no after it" $?; quiet_now
+  rm -f $OUT/spent
 }
 
 life() {
@@ -216,6 +236,36 @@ lite() { # the version for phones that refuse the full one
   clear; qa premium; waitlog "premium: installed" 300; check "downloads the natural voice" $?
   waitlog "premium loaded" 90; check "the natural voice loads" $?
   waitlog "ms of speech" 120; check "the natural voice speaks" $?
+}
+
+arm() { # a real Android on a processor of the same family as his; the emulator never runs a line of the code that his phone runs
+  $A shell getprop ro.product.cpu.abilist; $A shell grep -m1 Features /proc/cpuinfo | cut -c1-200
+  log_of() { $A shell cat /data/data/$P/files/jarvis.log 2>/dev/null; }
+  in_log() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do log_of | grep -qE -- "$1" && return 0; sleep 1; done; return 1; }
+  if [ -f out/Jarvis.apk ]; then
+    begin "the very file that he installs"
+    $A uninstall $P >/dev/null; $A install -r -g out/Jarvis.apk >/dev/null; check "installs" $?
+    open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
+    B=$($A shell pidof $P); sleep 20; [ -n "$B" ] && [ "$B" = "$($A shell pidof $P)" ]; check "and he stays on his feet" $?; shot release
+    log_of > $OUT/arm_release.log; grep -E "letters|loaded" $OUT/arm_release.log | tail -6; ! grep -qiE "crash|wake: model did not load" $OUT/arm_release.log; check "nothing went wrong" $?
+    $A uninstall $P >/dev/null; $A install -r -g out/qa.apk >/dev/null
+  fi
+  begin "wakes up and answers"
+  open_app; sleep 2; rights; ready calm
+  clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
+  waitlog "talk: listening" 14; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?; sleep 3; shot settings; quiet_now
+  $A shell input keyevent 3; sleep 2; clear; qa hear television.wav; sleep 14; logs | grep "wake:" | tail -3
+  P1=$($A shell pidof $P); T1=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); qa hear speech.wav; sleep 30; T2=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); echo "$(( (T2-T1)*10 )) ms of work in 30 s, a third of them speech" | tee -a $OUT/arm_speed.txt
+
+  begin "how fast he speaks here"
+  # with the launcher in front: this machine has no graphics chip, and the orb would be drawn by the very cores that are being measured
+  qa calm 0; sleep 2; restart; open_app; sleep 4; $A shell input keyevent 3; in_log "voice: settled on" 150; check "measures the small voice" $?
+  clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
+  in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25
+  qa calm 1; sleep 1; clear; qa text "Какво можеш?"; waitlog "voice after" 30; check "and answers in it" $?; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt; log_of > $OUT/arm_voice.log
+  grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
+  grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?
+  $A shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
 }
 
 music() { # "play this" has to end with the song playing
@@ -349,6 +399,7 @@ stage() { # the television, and the things for filming
   clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
   clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/stage_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
   clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
+  eyes_on; python3 ci/qa/taps.py $OUT/stage_taps.txt TV:150; check "every button of its remote control can be pressed" $?; grep -c "KEY" $OUT/stage_tv.txt
   ! grep "PROBLEM" $OUT/stage_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
 
 
@@ -371,12 +422,12 @@ stage() { # the television, and the things for filming
 taps() { # every single thing that can be pressed, on a phone that has just met him and on one that knows him
   begin "a stranger's phone: nothing is allowed yet"
   $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
-  eyes_on; open_app; sleep 9; shot stranger
+  eyes_on; $A shell settings put global jarvis_calm 1; open_app; sleep 9; shot stranger
   python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:200 SETTINGS:840 GUIDE:240 SLATE:120 SHELF:60 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:160; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 $PART

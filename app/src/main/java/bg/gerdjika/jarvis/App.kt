@@ -18,6 +18,8 @@ class App : Application() {
         Prefs.init(this)
         Vault.init(this)
         Voice.init(this)
+        // test builds: a small orb from the very first picture on, on a machine that has no graphics chip
+        if (BuildConfig.QA && android.provider.Settings.Global.getInt(contentResolver, "jarvis_calm", 0) == 1) Prefs.qaCalm = true
 
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(

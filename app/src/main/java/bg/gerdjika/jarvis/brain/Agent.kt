@@ -43,7 +43,7 @@ class Agent {
         val parts = JSONArray()
         if (audio != null) {
             parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", Base64.encodeToString(Mic.wav(audio), Base64.NO_WRAP))))
-            parts.put(JSONObject().put("text", (if (followUp) "(He may be continuing the conversation, or talking to someone else.)" else "(His spoken words.)") + if (Mic.noisy) " (A television or other people can be heard behind him. Only the nearest, clearest voice is his; leave the rest out of <heard>.)" else ""))
+            parts.put(JSONObject().put("text", (if (followUp) "(He may be continuing the conversation, or talking to someone else.)" else "(His spoken words.)") + if (Mic.noisy) " (A television or other people can be heard behind him. Only the nearest, clearest voice is his; leave the rest out of the # line.)" else ""))
         } else parts.put(JSONObject().put("text", text ?: ""))
         Handed.now?.parts()?.let { for (i in 0 until it.length()) parts.put(it.getJSONObject(i)) }
         return JSONObject().put("role", "user").put("parts", parts)
@@ -88,29 +88,42 @@ class Agent {
         }
         try {
             var deep = false                                                  // working inside another app: slower and wiser
+            var early = draft
             for (step in 0 until 26) {
-                val filter = Filter(
-                    onHeard = { h ->
-                        heard = h
-                        Kit.heard = h
-                        Bus.say(true, h)
-                    },
-                    onSay = { d ->
-                        reply += d
-                        voice.feed(d)
-                        Bus.say(false, reply.trim(), live = true)
-                    },
-                    onLanguage = { voice.language = it }
-                )
                 val before = reply.length
-                val early = if (step == 0) draft else null
-                val r = try {
-                    early?.read { filter.feed(it) }
-                } catch (e: java.io.IOException) {
-                    if (filter.touched || e is Gemini.Failure && !e.quota) throw e
-                    null                                                      // it only stumbled; ask again in the ordinary way
-                } ?: Gemini.ask(body(history), smart = deep, effort = if (step == 0) null else if (deep) "MEDIUM" else "LOW") { filter.feed(it) }
-                filter.end()
+                val poor = LinkedHashSet<String>()                            // models that have answered this very question with nothing one could use
+                lateinit var filter: Filter
+                lateinit var r: Gemini.Reply
+                while (true) {
+                    filter = Filter(
+                        spoken = audio != null,
+                        onHeard = { h ->
+                            if (audio != null) {                              // what he has typed is known already
+                                if (heard.isEmpty()) Bus.say(true, h) else Bus.correct(h)
+                                heard = h
+                                Kit.heard = h
+                            }
+                        },
+                        onSay = { d ->
+                            reply += d
+                            voice.feed(d)
+                            Bus.say(false, reply.trim(), live = true)
+                        },
+                        onLanguage = { voice.language = it }
+                    )
+                    r = try {
+                        early?.read { filter.feed(it) }
+                    } catch (e: java.io.IOException) {
+                        if (filter.touched || e is Gemini.Failure && !e.quota) throw e
+                        null                                                  // it only stumbled; ask again in the ordinary way
+                    } ?: Gemini.ask(body(history), smart = deep, effort = if (step == 0) null else if (deep) "MEDIUM" else "LOW", rush = true, avoid = poor) { filter.feed(it) }
+                    early = null
+                    filter.end()
+                    if (poor.size == 2 || !useless(r, filter, reply)) break
+                    poor += r.model
+                    Gemini.distrust(r.model)
+                    JLog.w("talk", "${r.model} has said nothing one could use (${r.finish}${if (filter.leaked) ", a command among the words" else ""}), asking another")
+                }
                 history += r.content
                 if (filter.ignored && r.calls.isEmpty()) {
                     trimTo(mark)
@@ -118,10 +131,15 @@ class Agent {
                 }
                 if (r.calls.isEmpty()) {
                     if (reply.isBlank()) {
-                        val s = if (r.finish.startsWith("BLOCKED") || r.finish == "SAFETY" || r.finish == "PROHIBITED_CONTENT") "I'm afraid I can't help with that one, sir." else "I'm afraid I didn't catch that, sir."
+                        val s = if (refused(r)) "I'm afraid I can't help with that one, sir." else "I'm afraid I didn't catch that, sir."
                         reply = s
                         voice.feed(s)
                         Bus.say(false, s)
+                    } else if (useless(r, filter, reply)) {                  // he has promised something and then lost the thread
+                        val s = "That did not go through, I'm afraid. Would you say it once more, sir?"
+                        reply = reply.trim() + " " + s
+                        voice.feed("\n" + s)
+                        Bus.say(false, reply, live = true)
                     }
                     break
                 }
@@ -194,6 +212,12 @@ class Agent {
         return Result(asks, end && !asks, false, heard)
     }
 
+    private fun refused(r: Gemini.Reply) = r.finish.startsWith("BLOCKED") || r.finish in setOf("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION")
+
+    /** A command that came out garbled, or nothing at all: another model will make more of the same words. */
+    private fun useless(r: Gemini.Reply, f: Filter, reply: String) =
+        r.calls.isEmpty() && !f.ignored && !refused(r) && (f.leaked || reply.isBlank() || r.finish.startsWith("MALFORMED") || r.finish in setOf("UNEXPECTED_TOOL_CALL", "TOO_MANY_TOOL_CALLS", "OTHER"))
+
     private inline fun speak(line: String, voice: Voice.Stream, set: (String) -> Unit) {
         val s = line.trim()
         set(s)
@@ -222,14 +246,22 @@ class Agent {
         .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Toolbox.declarations(if (Modes.interpreting != null) setOf("mode") else null))))
         .put("generationConfig", JSONObject().put("maxOutputTokens", 8192))
 
-    /** Separates the transcript the model writes first from the words meant for the owner's ears. */
-    internal class Filter(val onHeard: (String) -> Unit, val onSay: (String) -> Unit, val onLanguage: (String) -> Unit = {}) {
+    /**
+     * Separates the transcript the model writes first from the words meant for the owner's ears. The first line is "# what he has
+     * said": Google itself warns that anything in tags right before a command makes the command come out broken. The interpreter,
+     * who gives no commands, and models that cannot let go of them still use tags. [spoken] is false when he has typed.
+     */
+    internal class Filter(val spoken: Boolean = true, val onHeard: (String) -> Unit, val onSay: (String) -> Unit, val onLanguage: (String) -> Unit = {}) {
         private val b = StringBuilder()
         private var open = true
+        private var start = true
         var ignored = false
             private set
         /** Something has already been shown or said, so the request cannot simply be repeated. */
         var touched = false
+            private set
+        /** The light models now and then write a command out as text instead of giving it. That is not for his ears. */
+        var leaked = false
             private set
 
         fun feed(d: String) {
@@ -240,21 +272,58 @@ class Agent {
 
         fun end() = drain(true)
 
+        private fun heard(s: String) {
+            val h = s.trim().trim('"', '„', '“', '”', '«', '»').trim()
+            if (h.isNotEmpty()) onHeard(h)
+        }
+
+        /** Where something begins that may turn out not to be for his ears; it is held back until the rest of it has come. */
+        private fun doubtful(): Int {
+            val tag = b.lastIndexOf("<")
+            if (tag >= 0 && b.length - tag < 12) return tag
+            for (i in maxOf(0, b.length - 20) until b.length) if (i == 0 || !b[i - 1].isLetterOrDigit()) {
+                val t = b.substring(i).lowercase().replace(" ", "")
+                if (t.isNotEmpty() && signs.any { it.startsWith(t) }) return i
+            }
+            return -1
+        }
+
         private fun drain(last: Boolean) {
             if (open) {
                 val t = b.trimStart()
+                if (t.isEmpty()) return
                 if (t.startsWith("<heard>")) {
                     val e = b.indexOf("</heard>")
                     if (e < 0) {
-                        if (last) { b.setLength(0) }
+                        if (last) b.setLength(0)
                         return
                     }
-                    val h = b.substring(b.indexOf("<heard>") + 7, e).trim()
-                    if (h.isNotEmpty()) onHeard(h)
+                    heard(b.substring(b.indexOf("<heard>") + 7, e))
                     b.delete(0, e + 8)
-                    open = false
-                } else if (!last && "<heard>".startsWith(t.take(7).toString())) return
-                else open = false
+                } else if (spoken && t.startsWith("#")) {
+                    val from = b.indexOf("#")
+                    val e = b.indexOf("\n", from).let { if (it < 0) b.length else it }
+                    if (e == b.length && !last) return
+                    var h = b.substring(from, e).trimStart('#', ' ')
+                    val alone = e == b.length
+                    b.delete(0, e)
+                    if (alone) oneLine.find(h)?.let {                             // the answer has been put on the same line
+                        h = it.groupValues[1]
+                        b.append(it.groupValues[2])
+                    }
+                    if (nobody.containsMatchIn(h)) {
+                        h = h.replace(nobody, "")
+                        ignored = true
+                    }
+                    heard(h)
+                } else if (!last && t.length < 7 && "<heard>".startsWith(t)) return
+                open = false
+            }
+            if (start) {                                                          // is there anything for him at all?
+                val t = b.trimStart()
+                if (!last && (t.isEmpty() || t.length < 9 && maybe.matches(t))) return
+                if (none.containsMatchIn(t) || last && t.trim { !it.isLetter() }.toString().equals("ignore", true)) ignored = true
+                start = false
             }
             val lead = b.trimStart()
             if (lead.startsWith("<to ")) {                                       // the interpreter says which voice this is for
@@ -265,13 +334,17 @@ class Agent {
                     b.delete(0, e + 1)
                 }
             }
-            if (b.contains("<ignore")) {
-                ignored = true
+            if (b.contains("<ignore")) ignored = true
+            if (ignored || leaked) {
                 b.setLength(0)
                 return
             }
-            val cut = b.lastIndexOf("<")
-            val upto = if (!last && cut >= 0 && b.length - cut < 12) cut else b.length
+            command.find(b)?.let {
+                leaked = true
+                b.setLength(it.range.first)
+            }
+            val cut = doubtful()
+            val upto = if (!last && !leaked && cut >= 0) cut else b.length
             if (upto > 0) {
                 val s = b.substring(0, upto).replace(Regex("</?[a-z]+/?>"), "")
                 b.delete(0, upto)
@@ -281,6 +354,14 @@ class Agent {
     }
 
     companion object {
+        private val none = Regex("^[^\\p{L}\\d]{0,3}IGNORE(?![\\p{L}\\d])")
+        private val maybe = Regex("^[^\\p{L}\\d]{0,3}I?G?N?O?R?E?$")
+        private val oneLine = Regex("^(.*[А-Яа-я].*?[.!?…])\\s+([A-Z][^А-Яа-я]{12,})$")
+        /** What stands in the place of an answer when nobody has spoken to him. */
+        private val nobody = Regex("(^|[^\\p{L}\\d]+)IGNORE[^\\p{L}\\d]*$")
+        private val command = Regex("<\\s*/?\\s*(call|tool_?call|function_?call|tool_code|ctrl\\d)|call\\s*:\\s*default_api|default_api\\s*[.:]|```\\s*(tool|json|python)", RegexOption.IGNORE_CASE)
+        private val signs = listOf("call:default_api", "default_api.", "default_api:", "```tool", "```json", "```python")
+
         fun status(tool: String): String = when (tool) {
             "web_search", "news" -> "Търся в интернет"
             "read_page" -> "Чета страницата"
@@ -330,8 +411,8 @@ class Agent {
             sb.append("- Your words are spoken aloud: one or two short sentences. No lists, markdown, emoji or web addresses. Go longer only when he asks for detail or a story.\n")
             if (!bg) sb.append("- Write Bulgarian names in Latin letters. Say times and numbers the way a person would.\n")
             if (!live) {
-                sb.append("- When he spoke, begin with his exact words, in the language he used, inside <heard></heard>. Then your reply. For typed text skip this.\n")
-                sb.append("- If the sound holds no words for you - silence, a television, him talking to somebody else - write only <heard>what was said</heard><ignore/>.\n")
+                sb.append("- When he spoke, your first line is a # and his exact words, in the language he used, like this: # Пусни нещо спокойно. Your reply starts on the next line. For typed text leave that line out.\n")
+                sb.append("- If the sound holds no words for you - silence, a television, him talking to somebody else - write the # line with what was said and under it only the word IGNORE.\n")
             } else sb.append("- If he is clearly talking to somebody else, stay silent.\n")
             sb.append("\nACTING\n")
             sb.append("- Act, do not describe. If a tool can do it, call it at once. Sensible defaults beat questions.\n")

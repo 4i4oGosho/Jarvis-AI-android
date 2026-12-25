@@ -28,6 +28,11 @@ tap_text() { # text, screens to scroll: presses whatever carries it, as a finger
   done; echo "not on the screen: $1"; ui > "$OUT/${PART}_missing_$N.xml"; $A shell dumpsys accessibility | grep -E "Bound services|Enabled services|label=" | head -4 | tee -a $OUT/fails.txt; return 1; }
 on_screen() { ui | python3 ci/qa/where.py "$1" >/dev/null; }
 notes_of() { $A shell cmd notification list 2>/dev/null | tr -d '\r' | grep "|$P|"; }        # his notifications, as the phone lists them
+person() { # name number: one more in the address book
+  $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
+  local r=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$r --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"\"$1\"" >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$r --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:$2 --bind data2:i:2 >/dev/null; }
 front() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/fails.txt; }
 begin() { echo "=== $1" | tee -a $OUT/fails.txt; tidy; }
 tidy() { # the slow emulator complains about its own launcher; that window is not ours to photograph
@@ -83,6 +88,12 @@ rights() { # what the owner gives by hand
   $A shell cmd role add-role-holder android.app.role.ASSISTANT $P 0; sleep 3
 }
 
+reply() { # clip text: answers his question, and says it once more if something else got in between
+  local n; for n in 1 2; do
+    waitlog "talk: listening" 25; sleep 0.4; qa hear "$1"; waitlog "$2" 14 && return 0
+    echo "said twice: $1" | tee -a $OUT/fails.txt; clear
+  done; return 1; }
+
 hands_on() { # a force stop takes this right away, as on a real phone
   $A shell settings put secure enabled_accessibility_services "''"; sleep 0.6
   $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility
@@ -103,7 +114,7 @@ open_app() { $A shell am start -W -n $P/.ui.MainActivity "$@" | grep TotalTime; 
 
 ready() { # everything given, first setup over, a key, the voice loaded
   open_app; waitlog "mic: open" 30
-  qa seed http://10.0.2.2:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
+  qa seed http://${HOST:-10.0.2.2}:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
   sleep 1; clips; clear; restart; settle 25; open_app              # he comes back by himself first and loads his voice
   waitlog "loaded in" 60; check "offline British voice loads" $?
   [ $PART = lite ] || waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }

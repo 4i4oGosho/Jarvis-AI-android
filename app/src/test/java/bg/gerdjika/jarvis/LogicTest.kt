@@ -7,6 +7,7 @@ import bg.gerdjika.jarvis.tools.Agenda
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Links
 import bg.gerdjika.jarvis.tools.Music
+import bg.gerdjika.jarvis.tools.People
 import bg.gerdjika.jarvis.tools.Triggers
 import bg.gerdjika.jarvis.voice.Speech
 import org.junit.Assert.assertEquals
@@ -126,7 +127,7 @@ class LogicTest {
             var h = ""
             var s = ""
             var l = ""
-            val f = Agent.Filter({ h = it }, { s += it }, { l = it })
+            val f = Agent.Filter(true, { h = it }, { s += it }, { l = it })
             d.forEach { f.feed(it) }
             f.end()
             return Triple(h, l, s.trim())
@@ -187,7 +188,7 @@ class LogicTest {
         fun run(vararg d: String): Triple<String, String, Boolean> {
             var h = ""
             var s = ""
-            val f = Agent.Filter({ h = it }, { s += it })
+            val f = Agent.Filter(true, { h = it }, { s += it })
             d.forEach { f.feed(it) }
             f.end()
             return Triple(h, s.trim(), f.ignored)
@@ -197,6 +198,76 @@ class LogicTest {
         assertEquals("само говоря", run("<heard>само говоря</heard><ign", "ore/>").first)
         assertTrue(run("<heard>x</heard><ignore/>").third)
         assertEquals("5 < 6 indeed", run("<heard>x</heard>5 < 6 indeed").second)
+
+        // the way he is asked to write now, in crumbs of every size
+        val whole = "# Пусни Back in Black!\nRight away, sir. It is a classic."
+        for (n in listOf(1, 2, 3, 7, 200)) assertEquals("crumbs of $n", Triple("Пусни Back in Black!", "Right away, sir. It is a classic.", false), run(*whole.chunked(n).toTypedArray()))
+        for (t in listOf("# някакъв филм\nIGNORE", "# някакъв филм\n\nIGNORE.", "#някакъв филм\n(IGNORE)", "# някакъв филм IGNORE", "# някакъв филм\n<ignore/>"))
+            for (n in listOf(1, 4, 200)) assertEquals("$t in crumbs of $n", Triple("някакъв филм", "", true), run(*t.chunked(n).toTypedArray()))
+        assertEquals(Triple("включи фенера", "", false), run("# включи фенера"))                       // the command itself follows
+        assertEquals(Triple("включи фенера", "", false), run("# „включи ", "фенера“\n"))
+        assertEquals(Triple("Колко е часът?", "It is ten past nine, sir.", false), run("# Колко е часът? It is ten ", "past nine, sir."))
+        assertEquals("Ignoring that call is an option, sir.", run("# x\nIgnoring that call is ", "an option, sir.").second)
+        assertEquals("I would call Maria first, sir.", run("# x\nI would call", " Maria", " first, sir.").second)
+        assertEquals("Shall I call Reni?", run("# x\nShall I ca", "ll Reni?").second)
+        assertTrue(run("IGNORE").third)
+    }
+
+    @Test fun commandsWrittenAsTextAreNotSpoken() {
+        for (t in listOf(
+            "# пусни музика\nRight away, sir.\n<call:default_api:play_music{query:Back in Black}>", "# пусни музика\nRight away, sir. call:default_api:play_music{query:x}",
+            "# пусни музика\nRight away, sir.\n```tool_code\nprint(default_api.play_music(query='x'))\n```", "# пусни музика\nRight away, sir. default_api.play_music(query='x')"
+        )) for (n in listOf(1, 3, 11, 400)) {
+            var s = ""
+            val f = Agent.Filter(true, { }, { s += it })
+            t.chunked(n).forEach { f.feed(it) }
+            f.end()
+            assertEquals("crumbs of $n: $t", "Right away, sir.", s.trim())
+            assertTrue(f.leaked)
+        }
+        // what he has typed has no first line of its own
+        var s = ""
+        val f = Agent.Filter(false, { s += "HEARD" }, { s += it })
+        f.feed("#1 is AC/DC, sir.")
+        f.end()
+        assertEquals("#1 is AC/DC, sir.", s)
+    }
+
+    @Test fun theRustleOfAnEmptyMicrophoneIsNoAnswer() {
+        val rnd = java.util.Random(1)
+        fun heard(loud: Int): Boolean {
+            val c = Mic.Capture({ .9f }, 0, 2000, 900)                                        // a detector that finds words in everything
+            c.begin(ShortArray(0))
+            repeat(40) { c.feed(ShortArray(1280) { (rnd.nextInt(2 * loud + 1) - loud).toShort() }) }
+            return c.started
+        }
+        assertFalse(heard(8))
+        assertTrue(heard(60))
+    }
+
+    @Test fun oneOfSeveralPeople() {
+        fun p(n: String, d: String, star: Boolean = false) = People.Person(n, d, star, false)
+        val book = listOf(
+            p("Рени", "0888111222"), p("Рени Петрова", "0888111333"), p("Рени Хотел Ла Каса", "+359888111444"), p("Мама", "0888000111"), p("Майка на Рени", "0888000222"),
+            p("Димитър Иванов", "0888222111"), p("Димитър Стоянов", "0888222333"), p("Mitko Viber", "+359 888 222 111"), p("Мария ❤️", "0888333111")
+        )
+        fun names(q: String) = People.among(q, book).map { it.name }.distinct()
+        assertEquals(listOf("Рени"), names("Рени"))                                   // an exact name is nobody else's
+        assertEquals(listOf("Рени"), names("reni"))
+        assertEquals(listOf("Мама"), names("майка ми").ifEmpty { names("мама") })
+        assertEquals(listOf("Мама"), names("майка"))
+        assertEquals(listOf("Рени Петрова"), names("Рени Петрова"))
+        assertEquals(listOf("Мария ❤️"), names("Мария"))
+        assertEquals(setOf("Димитър Иванов", "Димитър Стоянов"), names("Димитър").toSet())
+        assertEquals(1, People.among("x", listOf(p("X Иван", "0888 222 111"), p("X Ivan Viber", "+359888222111"))).map { it.name }.distinct().size)       // one number, one person
+
+        val l = listOf("Рени Петрова", "Рени Иванова", "Рени Хотел Ла Каса")
+        for ((said, want) in listOf(
+            "първата" to 0, "Втората." to 1, "третия" to 2, "номер две" to 1, "2" to 1, "The second one, please." to 1, "последната" to 2, "Петрова" to 0, "Рени Иванова" to 1, "на Иванова" to 1,
+            "Рени от хотела" to 2, "ла каса" to 2, "Ivanova" to 1
+        )) assertEquals(said, l[want], People.answer(l, said))
+        for (said in listOf("Рени", "не знам", "", "остави", "колко е часът")) assertEquals(said, null, People.answer(l, said))
+        assertEquals(null, People.ordinal("четвъртата", 3))
     }
 
     @Test fun riskyButtonsAreRecognised() {

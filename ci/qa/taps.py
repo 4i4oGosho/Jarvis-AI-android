@@ -2,7 +2,7 @@
 """Presses every single thing that can be pressed, page by page, and looks after each touch whether he is still standing.
 
 A button that closes the app is the one mistake no other test notices: they all talk to him, and nobody touches the settings.
-Usage: taps.py report.txt PAGE [PAGE ...], where PAGE is one of his pages, or SLATE, PROMPTER, SHELF for the things on set.
+Usage: taps.py report.txt PAGE[:seconds] ..., where PAGE is one of his pages; SLATE, PROMPTER, SHELF for the things on set; PANEL, ASSIST for what floats.
 """
 import re
 import subprocess
@@ -70,7 +70,8 @@ def screen():
 
 
 def key(name):
-    return re.sub(r'[\d.,:%×]+', '#', name)[:90]
+    """The same thing with another number on it is still the same thing. One without a name is known only by its place."""
+    return name if name.startswith('[') else re.sub(r'[\d.,:%×]+', '#', name)[:90]
 
 
 def fallen():
@@ -86,6 +87,12 @@ def go(page):
                 if 'Дублите' in n:
                     sh(f'input tap {x} {y}')
                     time.sleep(1)
+    elif page == 'PANEL':                                       # the floating one, above another app
+        sh(f"input keyevent 3; am broadcast -a {P}.QA --es do text --es v 'Какво можеш?'")
+        time.sleep(3)
+    elif page == 'ASSIST':
+        sh(f'input keyevent 3; am start -n {P}/.ui.AssistActivity')
+        time.sleep(2.5)
     else:
         sh(f'am start -n {P}/.ui.MainActivity --es page {page}')
         time.sleep(2.2)
@@ -164,9 +171,11 @@ def crawl(page, budget):
         new, w2 = screen() if now == here and not f else ([], set())
         if f or now != here or len(w2 & words) < len(words) * .5:                        # it opened something: back to where we were
             say(f'  ok    {name[:70]}' + ('' if now == here else f'  -> {now.split("/")[-1][:50]}')) if not f else None
-            if now != here:
+            for _ in range(14):                                                        # permissions are asked for one after another
+                if front() == here:
+                    break
                 sh('input keyevent 4')
-                time.sleep(.6)
+                time.sleep(.7)
             sh(f"am broadcast -a {P}.QA --es do stop")
             go(page)
             for _ in range(deep):

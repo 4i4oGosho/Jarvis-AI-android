@@ -84,7 +84,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, ear, life, lite, music, skills, stage]}
+      matrix: {part: [looks, hands, ear, life, lite, music, skills, stage, taps]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -108,9 +108,24 @@ jobs:
         if: always()
         with: {name: 'qa-${{ matrix.part }}', path: qa-out, retention-days: 3}
 
+  arm:
+    name: A real Android on an ARM processor
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: out}
+      - run: bash ci/qa/droid.sh
+      - run: bash ci/qa/run.sh arm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: qa-arm, path: qa-out, retention-days: 3}
+
   report:
     name: Test report
-    needs: phone
+    needs: [phone, arm]
     if: always() && needs.phone.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -131,7 +146,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 8
+          test "$(ls qa-out/*_results.txt | wc -l)" = 10
           ! grep -H FAIL qa-out/*_results.txt
 
   release:
