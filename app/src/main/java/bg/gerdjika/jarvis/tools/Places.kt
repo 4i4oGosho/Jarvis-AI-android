@@ -48,12 +48,44 @@ object Places {
         }
     }.onFailure { JLog.w("places", "geocode", it) }.getOrNull() ?: World.find(q)
 
+    // ------------------------------------------------------------------ places with a name of their own
+
+    private val homeWords = setOf("home", "my home", "my house", "house", "у дома", "вкъщи", "дома", "къщи", "нас", "у нас")
+    fun isHome(w: String) = w.trim().lowercase() in homeWords
+    private fun shelf(): JSONObject = runCatching { JSONObject(Prefs.places) }.getOrDefault(JSONObject())
+
+    fun saved(w: String): World.Spot? {
+        val s = shelf()
+        val key = if (isHome(w)) "home" else s.keys().asSequence().filter { it != "home" }.map { it to Words.score(w, it) }.filter { it.second > .82 }.maxByOrNull { it.second }?.first ?: return null
+        val o = s.optJSONObject(key) ?: return null
+        return World.Spot(o.getDouble("lat"), o.getDouble("lon"), key, if (key == "home") "Вкъщи" else key, key)
+    }
+
+    /** By whatever he calls it: here, home, a name he has given it, a town or an address. The name of a town begins with "town:". */
+    suspend fun known(w: String): World.Spot? {
+        val q = w.trim()
+        if (q.isEmpty() || q.lowercase() in setOf("here", "тук")) return World.here(exact = true)
+        saved(q)?.let { return it }
+        if (isHome(q)) return null
+        if (q.none { it.isDigit() } && q.split(' ', ',').size <= 3) World.find(q)?.takeIf { Words.score(q, it.town) > .85 }?.let { return World.Spot(it.lat, it.lon, "town:" + it.name, it.label, it.town) }
+        return geocode(q, World.here())
+    }
+
+    suspend fun keep(name: String, where: String): Out {
+        if (name.isBlank()) return fail("What shall the place be called? Ask him.")
+        val s = (if (where.isBlank()) World.here(exact = true) else geocode(where, World.here())) ?: return fail(if (where.isBlank()) "The location is unknown. Tell the owner to allow location in the Jarvis setup screen." else "No place called $where was found.")
+        val key = if (isHome(name)) "home" else name.trim().take(40)
+        Prefs.places = shelf().put(key, JSONObject().put("lat", s.lat).put("lon", s.lon)).toString()
+        return ok("Kept: \"$key\" is at ${s.name}. It can be used for the way there and in rules (when_happens arrive, leave).", if (key == "home") "So this is home. Noted, sir." else "Noted, sir.")
+    }
+
     /** Time and distance on the road, without traffic. */
     suspend fun travel(to: String, from: String, mode: String): Out {
-        val me = if (from.isBlank()) World.here() else World.find(from) ?: geocode(from, null)
+        val me = if (from.isBlank()) World.here(exact = true) else World.find(from) ?: geocode(from, null)
         me ?: return fail("The starting point is unknown. Ask where he starts from.")
         // "Бургас" is the town, not the street of that name round the corner; an address or a landmark is looked for nearby
-        val there = (if (to.none { it.isDigit() } && to.trim().split(' ', ',').size <= 3) World.find(to) else null) ?: geocode(to, me) ?: return fail("No place called $to was found.")
+        if (isHome(to) && saved(to) == null) return fail("Jarvis does not know where home is. When he is at home he can say once: remember that this is home.")
+        val there = saved(to) ?: (if (to.none { it.isDigit() } && to.trim().split(' ', ',').size <= 3) World.find(to) else null) ?: geocode(to, me) ?: return fail("No place called $to was found.")
         JLog.i("places", "way to ${there.name}, ${(metres(me.lat, me.lon, there.lat, there.lon) / 1000).roundToInt()} km as the crow flies")
         val kind = when (mode) { "walk" -> "routed-foot" to "foot"; "bike" -> "routed-bike" to "bike"; else -> "routed-car" to "driving" }
         val way = "${me.lon},${me.lat};${there.lon},${there.lat}?overview=false"
@@ -78,7 +110,7 @@ object Places {
 
     suspend fun nearby(kind: String): Out {
         val tag = tags[kind] ?: return fail("Unknown kind of place. Known: ${kinds.joinToString()}")
-        val me = World.here() ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
+        val me = World.here(exact = true) ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
         class Hit(val name: String, val street: String, val m: Double, val lat: Double, val lon: Double)
 
         var hits = emptyList<Hit>()
@@ -100,7 +132,7 @@ object Places {
         return ok("$a\nNearest first, straight line distance. Opening hours are not known. Offer to start navigation.")
     }
 
-    private fun go(lat: Double, lon: Double, name: String) {
+    fun go(lat: Double, lon: Double, name: String) {
         val p = "%.6f,%.6f".format(Locale.US, lat, lon)
         if (Prefs.navApp == "waze" && Apps.view("https://waze.com/ul?ll=$p&navigate=yes", "com.waze")) return
         if (!Apps.view("google.navigation:q=$p", "com.google.android.apps.maps")) Apps.view("geo:$p?q=$p(${Uri.encode(name)})")
@@ -108,7 +140,7 @@ object Places {
 
     suspend fun parking(save: Boolean): Out {
         if (save) {
-            val s = World.here() ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
+            val s = World.here(exact = true) ?: return fail("The location is unknown. Tell the owner to allow location in the Jarvis setup screen.")
             Prefs.carLat = s.lat.toFloat()
             Prefs.carLon = s.lon.toFloat()
             Prefs.carAt = System.currentTimeMillis()
@@ -190,9 +222,10 @@ object Places {
 
 val placeTools = listOf(
     Tool(
-        "places", "Finding places and the way to them: travel_time to a place, nearest places of a kind, saving and finding the parked car.",
+        "places", "Finding places and the way to them: travel_time to a place, nearest places of a kind, saving and finding the parked car, and save_place, which gives a place a name (\"remember that this is home\").",
         schema(
-            str("action", "What", true, listOf("travel_time", "nearest", "save_parking", "find_car")), str("place", "travel_time: the destination, original spelling with the city"),
+            str("action", "What", true, listOf("travel_time", "nearest", "save_parking", "find_car", "save_place")), str("place", "travel_time: the destination, original spelling with the city, or \"home\". save_place: the address, empty for here"),
+            str("name", "save_place: what he calls it; \"home\" for where he lives"),
             str("from", "travel_time: start, empty for here"), str("mode", "travel_time: how", false, listOf("drive", "walk", "bike")), str("kind", "nearest: what kind", false, Places.kinds)
         )
     ) { a ->
@@ -200,6 +233,7 @@ val placeTools = listOf(
             "travel_time" -> if (a.s("place").isEmpty()) fail("Where to?") else Places.travel(a.s("place"), a.s("from"), a.s("mode"))
             "nearest" -> Places.nearby(a.s("kind"))
             "save_parking" -> Places.parking(true)
+            "save_place" -> Places.keep(a.s("name"), a.s("place"))
             else -> Places.parking(false)
         }
     },

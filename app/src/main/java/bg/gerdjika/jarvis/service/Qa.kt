@@ -31,6 +31,7 @@ class Qa : BroadcastReceiver() {
             "seed" -> { Prefs.setupSeen = true; Prefs.homeTown = "Plovdiv"; Prefs.qaBase = i.getStringExtra("v").orEmpty() }
             "stub" -> Prefs.qaStub = i.getStringExtra("v") == "1"
             "tv" -> Prefs.qaTv = i.getStringExtra("v").orEmpty()
+            "place" -> Prefs.qaPlace = i.getStringExtra("v").orEmpty()
             "morning" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.service.Herald.morning(force = true)?.let { s.interject(it, "Добро утро, сър") } }
             "card" -> Bus.card.value = null
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"

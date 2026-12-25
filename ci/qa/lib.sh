@@ -26,8 +26,19 @@ server() {
 }
 record() { $A logcat -v threadtime -b main,system,crash >> $OUT/logcat.txt 2>/dev/null < /dev/null & RECORDER=$!; }
 
+settle() { # a phone that has just been switched on is busy with itself for a while; nobody's first start should be measured then
+  local n; for _ in $(seq 1 ${1:-45}); do
+    n=$($A shell 'read -r x a b c d e f g h < /proc/stat; sleep 1.5; read -r x A B C D E F G H < /proc/stat; echo $(( (D-d)*100/(A+B+C+D+E+F+G-a-b-c-d-e-f-g+1) ))' 2>/dev/null | tr -d '\r')
+    [ "${n:-0}" -ge 55 ] 2>/dev/null && { calm=$((calm+1)); [ $calm -ge 2 ] && return 0; } || calm=0
+  done; echo "still busy, ${n:-?}% idle"; }
+
+place() { # the phone is in Plovdiv from the first moment on
+  ( for _ in $(seq 1 500); do $A emu geo fix 24.7453 42.1354 >/dev/null 2>&1; sleep 3; done ) & GEO=$!; }
+
 phone() {
+  local calm=0
   $A wait-for-device
+  place
   $A shell settings put global window_animation_scale 1
   $A shell svc power stayon true
   $A shell settings put system screen_off_timeout 600000
@@ -37,10 +48,11 @@ phone() {
   $A logcat -G 16M
   record
   $A install -r -g out/$([ $PART = lite ] && echo qa-lite || echo qa).apk >/dev/null; check "installs" $?
+  settle 45
 }
 
 stubs() { # stand-ins for a music player with an account, for Spotify, and for a friend who writes
-  $A install -r -g out/stub-music.apk >/dev/null && $A install -r -g out/stub-spotify.apk >/dev/null; check "stand-in apps install" $?
+  $A install -r -g out/stub-music.apk >/dev/null && $A install -r -g out/stub-spotify.apk >/dev/null && $A install -r -g out/stub-film.apk >/dev/null; check "stand-in apps install" $?
   sleep 2; qa stub 1
 }
 stublog() { $A logcat -d -s Stub:V 2>/dev/null; }
@@ -78,7 +90,7 @@ open_app() { $A shell am start -W -n $P/.ui.MainActivity "$@" | grep TotalTime; 
 
 ready() { # everything given, first setup over, a key, the voice loaded
   open_app; waitlog "mic: open" 30
-  qa seed http://10.0.2.2:8085; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
+  qa seed http://10.0.2.2:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
   sleep 1; clips; clear; restart; open_app
   waitlog "loaded in" 60; check "offline British voice loads" $?
   [ $PART = lite ] || waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }
@@ -89,7 +101,7 @@ finish() {
   $A shell cat /data/data/$P/files/jarvis.log > $OUT/${PART}_jarvis.log 2>/dev/null
   $A shell dumpsys activity exit-info $P > $OUT/${PART}_exits.txt 2>/dev/null
   for t in $($A shell ls /data/anr 2>/dev/null | tr -d '\r' | head -4); do $A shell cat /data/anr/$t | grep -B2 -A60 "$P" | head -400 > $OUT/${PART}_$t.txt; done
-  kill $SERVER $RECORDER 2>/dev/null; sleep 1
+  kill $SERVER $RECORDER $GEO 2>/dev/null; sleep 1
   mv $OUT/logcat.txt $OUT/${PART}_logcat.txt; grep -E " Jarvis  :|FATAL|AndroidRuntime|DEBUG   :|ANR in" $OUT/${PART}_logcat.txt > $OUT/${PART}_app.txt; gzip -f $OUT/${PART}_logcat.txt
   mv $OUT/server.log $OUT/${PART}_server.log 2>/dev/null; mv $OUT/requests.jsonl $OUT/${PART}_requests.jsonl 2>/dev/null; rm -f $OUT/clip_*.wav
   local c=$(grep -cE "FATAL EXCEPTION|Fatal signal" $OUT/${PART}_app.txt)

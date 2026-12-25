@@ -54,6 +54,9 @@ object Voice {
     )
     val premium = listOf(Actor(9, "Джордж", "естествен, топъл", 0.98f), Actor(10, "Люис", "естествен, много дълбок", 0.98f))
 
+    /** Work nobody has asked for just now, on a silenced phone: his answers are only shown. */
+    @Volatile var hushed = false
+
     private lateinit var ctx: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     /** One thread owns the model; the model's own helpers carry its name. */
@@ -480,6 +483,7 @@ object Voice {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
+                    if (hushed) continue
                     val a = runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
                     if (a != null) ready.send(a to p.text.contains("jarvis", true))
                 }
@@ -502,7 +506,7 @@ object Voice {
                     track = speaker(rate)
                 }
                 if (written == 0L) {
-                    if (!isSpeaking && !Bus.far) am.requestAudioFocus(focus)
+                    if (!isSpeaking && !Bus.far && am.isMusicActive) am.requestAudioFocus(focus)          // with nothing to be heard here there is nobody to ask
                     track.play()
                     isSpeaking = true
                 }

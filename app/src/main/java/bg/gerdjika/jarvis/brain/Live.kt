@@ -143,7 +143,8 @@ class Live(private val mic: Mic) {
                 heard.setLength(0)
             }
             heard.append(it)
-            Bus.say(true, heard.toString().trim(), live = true)
+            Kit.heard = heard.toString().trim()
+            Bus.say(true, Kit.heard, live = true)
         }
         if (c.optBoolean("interrupted")) player.flush()
         c.optJSONObject("modelTurn")?.optJSONArray("parts")?.let { ps ->
@@ -173,7 +174,8 @@ class Live(private val mic: Mic) {
             val name = c.getString("name")
             Bus.note.value = Agent.status(name)
             val o = Toolbox.run(name, c.optJSONObject("args") ?: JSONObject())
-            if (name == "end_conversation") ending = true
+            // with a song playing an open ear would only hear the singer
+            if (name == "end_conversation" || o.end && c.optJSONObject("args")?.optBoolean("more") != true) ending = true
             out.put(JSONObject().put("id", c.optString("id")).put("name", name).put("response", JSONObject().put(if (o.ok) "result" else "error", o.data)))
         }
         Bus.note.value = ""

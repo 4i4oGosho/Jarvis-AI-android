@@ -158,7 +158,8 @@ object Music {
         val l = sessions().filter { busy(it) }
         stage = l.map { it.packageName }
         if (l.isEmpty()) return false
-        val far = l.any { it.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE } || !am.isMusicActive || screenElsewhere()
+        val here = am.isMusicActive && !screenElsewhere() && l.any { !remote(it) }
+        val far = !here
         if (far) JLog.i("music", "playing on another screen, leaving it alone")
         return far
     }
@@ -207,6 +208,7 @@ object Music {
 
     private fun isPlay(l: String): Boolean {
         val w = l.trim().lowercase()
+        if (w.trimEnd('\uFE0F') in setOf("▶", "►", "⏵")) return true
         return w.length < 70 && playStems.any { w.startsWith(it) } && notPlay.none { w.startsWith(it) }
     }
 
@@ -228,6 +230,28 @@ object Music {
         if (y > ctx.resources.displayMetrics.heightPixels * .84f) return false
         JLog.i("music", "pressing play where it is seen")
         return h.touch(x, y, 60)
+    }
+
+    private fun pauses(l: String) = l.trim().lowercase().let { x -> x == "pause" || x.startsWith("pause ") || x.startsWith("пауза") || x.startsWith("паузир") }
+
+    /**
+     * On the open page of a list: presses its large play button and sees to it that something is heard. When that button
+     * says "pause", this very list is on already, and pressing it would only stop the music.
+     */
+    private suspend fun startPage(h: JarvisAccessibility, pkg: String, was: String): Boolean {
+        val high = ctx.resources.displayMetrics.heightPixels
+        for (i in 0 until 16) {                                            // the page needs a moment
+            delay(350)
+            val l = h.scan(190).filter { it.kind != "text" && it.box.centerY() < high * .8f }
+            if (l.any { pauses(it.label) }) {
+                JLog.i("music", "it is on already")
+                sessions().firstOrNull { it.packageName == pkg }?.transportControls?.play()
+                return true
+            }
+            if (l.any { isPlay(it.label) } || h.named("button_play_and_pause", "play_button", "play_pause_button") != null) break
+        }
+        for (i in 0 until 2) if (pressPlay(whole = true) && (sounding(pkg, 5500, was, null) || busy(sessions().firstOrNull { it.packageName == pkg }))) return true
+        return false
     }
 
     // ------------------------------------------------------------------ playing
@@ -338,7 +362,7 @@ object Music {
         if (hit == null) {                                                 // most libraries have a search of their own
             val glass = h.scan(190).firstOrNull { i ->
                 val l = i.label.lowercase()
-                i.kind != "text" && ("search" in l || "търс" in l) && ("library" in l || "библиотек" in l || p == SPOTIFY && i.box.centerY() < high * .2f)
+                i.kind != "text" && listOf("search", "find", "търс", "намер").any { it in l } && ("library" in l || "библиотек" in l || p == SPOTIFY && i.box.centerY() < high * .2f)
             }
             if (glass != null) {
                 h.tap(glass)
@@ -366,17 +390,7 @@ object Music {
 
         JLog.i("music", "found his list, opening it")
         h.tap(hit)
-        for (i in 0 until 16) {                                            // the page needs a moment
-            delay(350)
-            val l = h.scan(190)
-            if (l.any { it.kind != "text" && it.box.centerY() < high * .8f && it.label.trim().lowercase().let { x -> x == "pause" || x.startsWith("pause ") || x.startsWith("пауза") || x.startsWith("паузир") } }) {
-                JLog.i("music", "it is on already")
-                sessions().firstOrNull { it.packageName == pkg }?.transportControls?.play()
-                return Shelf(true, "")
-            }
-            if (l.any { it.kind != "text" && isPlay(it.label) && it.box.centerY() < high * .8f } || h.named("button_play_and_pause", "play_button", "play_pause_button") != null) break
-        }
-        for (i in 0 until 2) if (pressPlay(whole = true) && (sounding(pkg, 5500, was, null) || busy(sessions().firstOrNull { it.packageName == pkg }))) return Shelf(true, "")
+        if (startPage(h, pkg, was)) return Shelf(true, "")
         return Shelf(false, "The playlist is open in ${names[p]}, but its play button did not answer. ${h.describe().take(1800)}\nIf the button is there under another name, tap it.")
     }
 
@@ -397,10 +411,19 @@ object Music {
             Bus.mini.value = true
             if (Apps.view(link.url, link.app)) {
                 unlocked()
-                if (sounding(link.app, 3000, was, null)) return done(link.app, "his playlist $shown", told)
-                delay(500)
-                if (pressPlay(whole = true) && sounding(link.app, 6000, was, null)) return done(link.app, "his playlist $shown", told)
+                if (sounding(link.app, if (JarvisAccessibility.self == null) 6000 else 2500, was, null)) return done(link.app, "his playlist $shown", told)
+                if (JarvisAccessibility.self?.let { startPage(it, link.app, was) } == true) return done(link.app, "his playlist $shown", told)
             }
+        }
+        if ("spot" in app && !Apps.has(SPOTIFY)) return fail("Spotify is not installed on this phone.")
+        if (sure && JarvisAccessibility.self == null) {
+            // without hands Spotify can only be asked for a playlist by that name; it usually looks among his own first
+            val p = order(app).firstOrNull { it != YT } ?: return fail("No music app is installed.")
+            val was = title(sessions().firstOrNull { it.packageName == real(p) })
+            val x = Bundle().apply { putString(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist"); putString("android.intent.extra.playlist", name); putString(SearchManager.QUERY, name) }
+            sessions().firstOrNull { it.packageName == real(p) }?.transportControls?.playFromSearch(name, x)
+            if (sounding(real(p), 3500, was, null) || Apps.start(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(real(p)).putExtras(x)) && sounding(real(p), 6000, was, null))
+                return Out(true, "${names[p]} was asked for the playlist $name and is playing something. Jarvis cannot check that it is the right one, because screen control is off.", if (told) "" else "I have asked ${names[p]} for it, sir.", end = true)
         }
         var why = ""
         for (p in order(app).filter { it != YT && (app == "auto" || it == order(app).first()) }) {
@@ -421,7 +444,7 @@ object Music {
             Bus.mini.value = true
             if (!Apps.view(if (p == SPOTIFY) "spotify:collection:tracks" else "https://music.youtube.com/watch?list=LM", pkg)) continue
             unlocked()
-            if (sounding(pkg, 3500, was, null) || pressPlay(whole = true) && sounding(pkg, 6000, was, null)) return done(p, "his liked songs", told)
+            if (sounding(pkg, if (p == SPOTIFY && JarvisAccessibility.self != null) 1200 else 4000, was, null) || JarvisAccessibility.self?.let { startPage(it, pkg, was) } == true) return done(p, "his liked songs", told)
         }
         return fail("The liked songs did not start. ${if (JarvisAccessibility.self == null) "Jarvis may not press play, because screen control is off." else ""}")
     }
@@ -429,7 +452,9 @@ object Music {
     suspend fun play(q: String, kind: String, app: String): Out {
         if (kind == "liked") return liked(app)
         if (q.isBlank()) return anything(app)
-        if (kind == "my_playlist" || kind == "playlist") mine(q, app, kind == "my_playlist")?.let { return it }
+        // "my playlist" is his own, whatever the brain has made of it
+        val own = kind == "my_playlist" || kind != "video" && Regex("(^|\\s)(моя|моят|мой|моята|моите|мое|моето|my)\\s", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard) && Regex("плейлист|playlist|плей лист|списък", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard)
+        if (own || kind == "playlist") mine(q, app, own)?.let { return it }
         val t0 = System.currentTimeMillis()
         val order = if (kind == "video" && app == "auto") listOf(YT, YTM).filter { Apps.has(real(it)) } else order(app)
         val t = withTimeoutOrNull(7000) { runCatching { find(q, kind) }.onFailure { JLog.w("music", "search", it) }.getOrNull() }
@@ -587,15 +612,21 @@ object Music {
         am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
 
+    private fun remote(c: MediaController) = c.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
+
     /** The player he means. Without a word from him: what was sounding when he called, and a song before a film. */
     private fun player(what: String = ""): MediaController? {
+        // what is sent to the television from here is a film, whichever app sends it
+        fun film(c: MediaController) = c.packageName !in songApps || remote(c)
         fun rank(c: MediaController): Int {
             val song = c.packageName in songApps
-            return (if (what == "music" && song || what == "video" && !song) 100 else 0) + (if (c.packageName in stage) 60 else 0) + (if (busy(c)) 30 else 0) +
+            return (if (what == "music" && song || what == "video" && film(c)) 100 else 0) + (if (c.packageName in stage) 60 else 0) + (if (busy(c)) 30 else 0) +
+                (if (what == "video" && remote(c)) 20 else 0) +
                 (if (what.isEmpty() && song) 45 else 0) + (if (real(Prefs.lastMusicApp) == c.packageName) 6 else 0) + (if (title(c).isNotEmpty()) 4 else 0)
         }
-        val l = sessions().filter { it.metadata != null || busy(it) }
-        return l.filter { what != "video" || it.packageName !in songApps }.maxByOrNull { rank(it) }
+        return sessions().filter { busy(it) || it.metadata != null && (what != "video" || film(it) && (title(it).isNotEmpty() || it.packageName in stage)) }
+            .filter { if (what == "video") film(it) else what != "music" || it.packageName in songApps || !remote(it) }       // "wind the song on" must never wind the film
+            .maxByOrNull { rank(it) }
     }
 
     /** Where the song is now; players report it only when something changes. */
@@ -670,6 +701,12 @@ object Music {
         val long = c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         val on = c.packageName in stage || busy(c)
         fun jump(to: Long): Out {
+            if ((c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO == 0L) {
+                if (to > 0) return fail("${names[c.packageName] ?: "This player"} does not let anybody wind this one; free accounts and advertisements are often locked.")
+                if (pos > 3000) t.skipToPrevious()                          // which in the middle of a song means its beginning
+                if (!on) t.play()
+                return Out(true, "From the beginning.", "", end = true)
+            }
             val x = maxOf(0L, if (long > 1000) minOf(to, long - 1000) else to)
             t.seekTo(x)
             if (!on) t.play()
@@ -678,7 +715,7 @@ object Music {
         }
         return when (action) {
             "play" -> { t.play(); Out(true, "Playing ${title(c)}.", "", end = true) }
-            "pause", "stop" -> { t.pause(); keepQuiet(c.packageName); ok("Paused ${title(c)}.", "") }
+            "pause", "stop" -> { t.pause(); keepQuiet(c.packageName); ok("Paused ${title(c).ifEmpty { names[c.packageName] ?: "it" }}.", "") }
             "next" -> { t.skipToNext(); if (!on) t.play(); Out(true, "Next one.", "", end = true) }
             "previous" -> {
                 if (pos > 3000) { t.seekTo(0); delay(350) }                 // otherwise it would only go back to the beginning of this one

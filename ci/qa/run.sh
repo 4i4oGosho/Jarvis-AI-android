@@ -203,7 +203,7 @@ music() { # "play this" has to end with the song playing
   $A shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12'" -n $P/.ui.ShareActivity >/dev/null; waitlog "links: kept" 25; check "keeps a playlist that is shared with him" $?; sleep 2; shot shared; quiet_now
 
   begin "a film on the television is left alone"
-  clear; qa text "Пусни я в Spotify"; waitlog "music: playing" 45; sleep 2; $A shell am start -n bg.gerdjika.stub.music/bg.gerdjika.stub.Film >/dev/null; sleep 3
+  clear; qa text "Пусни я в Spotify"; waitlog "music: playing" 45; sleep 2; $A shell am start -n bg.gerdjika.stub.film/bg.gerdjika.stub.Film >/dev/null; sleep 3
   clear; qa text "Пусни песента от началото"; waitstub "com.spotify.music: seek to 0" 20; check "the song starts again from the beginning" $?; quiet_now
   clear; qa text "Превърти песента на минута и половина"; waitstub "com.spotify.music: seek to 90000" 20; check "to an exact moment" $?; quiet_now
   qa talk; waitlog "talk: listening" 20; sleep 1; qa stop; sleep 1; $A logcat -d -s Stub:V | grep "film:" | tail -4; ! $A logcat -d -s Stub:V | grep -qE "INTERRUPTED|film: seek"; check "the film was neither stopped nor wound" $?
@@ -226,8 +226,6 @@ music() { # "play this" has to end with the song playing
 
 skills() {
   open_app; sleep 2; rights; ready calm; stubs
-  ( for _ in $(seq 1 400); do $A emu geo fix 24.7453 42.1354 >/dev/null 2>&1; sleep 3; done ) & GEO=$!
-  for _ in $(seq 1 25); do $A shell dumpsys location | grep -q "42.13" && break; sleep 1; done
   begin "answers with something to look at"
   open_app; sleep 6
   clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 30; check "weather" $?; waitlog "speed: first sound" 15; check "the weather is said aloud without a second question to the model" $?
@@ -253,6 +251,15 @@ skills() {
   clear; qa text "Искам да уча 25 минути"; waitlog "modes: focus for 25" 15; check "focus mode starts" $?; sleep 2; shot focus; quiet_now
   $A shell input keyevent 3; sleep 1; clear; $A shell monkey -p com.google.android.youtube 1 >/dev/null 2>&1; waitlog "modes: sent" 20; check "YouTube is turned away" $?; sleep 2.5; shot turned_away; front; quiet_now
   clear; qa text "Спри режима за учене"; waitlog "tool: mode ok" 15; check "focus mode ends" $?; quiet_now
+
+  begin "when something happens"
+  clear; qa text "Щом включа зарядното, кажи ми, че кафето е готово"; waitlog "tool: when_happens ok" 15; check "keeps a rule" $?; sleep 1; shot rule; quiet_now
+  $A shell cmd battery unplug; sleep 4; clear; $A shell cmd battery set ac 1; waitlog "when: charger_on" 20; check "the charger wakes it" $?; waitlog "ms of speech" 20; check "and he says what he was told to" $?; $A shell cmd battery reset; sleep 9; qa stop; sleep 1
+  clear; qa text "Когато ми пише Димитър, пресметни ми процентите"; waitlog "tool: when_happens ok" 15; quiet_now; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend --es text "'Тук съм'" >/dev/null
+  waitlog "when: message" 25; check "a message wakes a rule" $?; waitlog "tool: calculate ok" 25; check "and its command is carried out" $?; quiet_now
+  clear; qa text "Какви правила имам?"; waitlog "tool: when_happens ok" 15; logs | grep -q "tool: when_happens ok"; check "lists the rules" $?; sleep 1; shot rules; quiet_now
+  clear; qa text "Запомни, че тук е вкъщи"; waitlog "tool: places ok" 15; check "knows where home is" $?; quiet_now
+  clear; qa text "Махни всички правила"; waitlog "tool: when_happens ok" 15; check "and forgets the rules when told" $?; quiet_now
 
   begin "interpreting"
   clear; qa text "Превеждай ми"; waitlog "modes: interpreting en" 15; check "interpreter starts" $?; waitlog "talk: listening" 20; sleep 1
@@ -283,7 +290,6 @@ skills() {
   begin "good morning"
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
   $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
-  kill $GEO 2>/dev/null
   python3 ci/qa/adts.py $OUT/tape_*.aac | tee $OUT/skills_tape.txt; [ "${PIPESTATUS[0]}" = 0 ]; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
 }
 
@@ -312,7 +318,7 @@ stage() { # the television, and the things for filming
   $A emu rotate >/dev/null; sleep 3; shot slate_wide; for _ in 1 2 3; do $A emu rotate >/dev/null; sleep 1; done; sleep 2
 
   begin "the teleprompter"
-  clear; qa text "Пусни го на суфльора"; waitlog "tool: prompter ok" 20; check "puts the text on the prompter" $?; quiet_now; sleep 1; shot prompter; front | tail -1; logs | grep -A12 "page closed" | head -14 | tee -a $OUT/stage_sync.txt
+  clear; qa text "Пусни го на суфльора"; waitlog "tool: prompter ok" 20; check "puts the text on the prompter" $?; quiet_now; sleep 1; shot prompter; front | tail -1; logs | grep "page closed" | cut -c1-900 | tee -a $OUT/stage_sync.txt
   $A shell input tap 540 700; sleep 1; shot prompter_count; sleep 7; shot prompter_rolling; $A shell input tap 540 700; sleep 1; $A shell input keyevent 4; sleep 1; $A shell input keyevent 4; sleep 1
 
   begin "a look at himself"

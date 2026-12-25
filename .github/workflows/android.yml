@@ -68,6 +68,7 @@ jobs:
           cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk
           cp ci/stub/build/outputs/apk/ytmusic/debug/*.apk out/stub-music.apk
           cp ci/stub/build/outputs/apk/spotify/debug/*.apk out/stub-spotify.apk
+          cp ci/stub/build/outputs/apk/film/debug/*.apk out/stub-film.apk
           ls -la out
           B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
           $B/apksigner verify --print-certs out/Jarvis.apk | head -3

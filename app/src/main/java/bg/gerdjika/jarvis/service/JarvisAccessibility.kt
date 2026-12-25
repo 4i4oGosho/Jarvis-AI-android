@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.tools.Triggers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -33,6 +34,7 @@ class JarvisAccessibility : AccessibilityService() {
         if (e?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val p = e.packageName?.toString() ?: return
             if (p != packageName && p != "com.android.systemui") {
+                Triggers.opened(p)
                 front = p
                 bg.gerdjika.jarvis.tools.Modes.appeared(p, this)
             }
@@ -71,7 +73,8 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     private fun label(n: AccessibilityNodeInfo): String =
-        (n.text?.toString()?.takeIf { it.isNotBlank() } ?: n.contentDescription?.toString()?.takeIf { it.isNotBlank() }
+        (n.text?.toString()?.takeIf { t -> t.any { it.isLetterOrDigit() } }              // "▶" says less than the name its makers gave it
+            ?: n.contentDescription?.toString()?.takeIf { it.isNotBlank() } ?: n.text?.toString()?.takeIf { it.isNotBlank() }
             ?: n.hintText?.toString()?.takeIf { it.isNotBlank() } ?: "").replace('\n', ' ').trim()
 
     private fun deepLabel(n: AccessibilityNodeInfo, depth: Int = 0): String {

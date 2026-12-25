@@ -84,6 +84,9 @@ object Kit {
         return true
     }
 
+    /** His last words, for tools that have to know exactly how he put it. */
+    @Volatile var heard = ""
+
     /** Counts what the owner has said, so that a question asked now can only be answered by him later. */
     @Volatile var turn = 0
 

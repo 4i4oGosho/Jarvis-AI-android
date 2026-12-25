@@ -53,6 +53,7 @@ import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Radio
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Reminders
+import bg.gerdjika.jarvis.tools.Triggers
 import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.ui.AssistActivity
 import bg.gerdjika.jarvis.ui.MainActivity
@@ -100,6 +101,11 @@ class JarvisService : Service() {
     private val power = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
             when (i?.action) {
+                Intent.ACTION_POWER_CONNECTED -> Triggers.happened("charger_on")
+                Intent.ACTION_POWER_DISCONNECTED -> Triggers.happened("charger_off")
+                Intent.ACTION_USER_PRESENT -> Triggers.happened("unlocked")
+            }
+            when (i?.action) {
                 Intent.ACTION_USER_PRESENT -> unlocked()
                 Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet()) interject("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise.", "Батерията свършва")
                 else -> applyListening()
@@ -144,6 +150,7 @@ class JarvisService : Service() {
             for (a in listOf(Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED, Intent.ACTION_USER_PRESENT, Intent.ACTION_BATTERY_LOW)) addAction(a)
         })
         Recorder.resume()
+        runCatching { Triggers.arm(this) }.onFailure { JLog.w("when", "arm", it) }
         if (BuildConfig.QA) ContextCompat.registerReceiver(this, Qa(), IntentFilter("bg.gerdjika.jarvis.QA"), ContextCompat.RECEIVER_EXPORTED)
         scope.launch(Dispatchers.Main) {
             // the floating panel is only for when none of our own screens is in front
@@ -327,7 +334,9 @@ class JarvisService : Service() {
         if (!Bus.panel.value) {
             Bus.musicWasOn = am.isMusicActive
             Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
-            if (!Bus.far) am.requestAudioFocus(hush)         // music and videos on this phone wait until the conversation is over
+            // Only what sounds from this very phone has to wait. With nothing to be heard here, asking for silence would do no more
+            // than stop a film that the phone is sending to the television.
+            if (Bus.musicWasOn && !Bus.far) am.requestAudioFocus(hush)
         }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
@@ -462,7 +471,7 @@ class JarvisService : Service() {
     private fun handed() {
         val h = Handed.now ?: return
         begin { me ->
-            if (h.jpg == null && Links.parse(h.text) != null) {
+            if (h.jpg == null && Links.isList(h.text)) {
                 Handed.now = null
                 Bus.phase.value = Phase.THINKING
                 Bus.note.value = "Записвам плейлиста"
@@ -706,14 +715,29 @@ class JarvisService : Service() {
         }
     }
 
-    private fun sayReminder(text: String) {
+    /** Something a rule has been waiting for has happened. With the phone silenced the work is done without a sound. */
+    fun carryOut(command: String, aloud: Boolean) {
+        scope.launch {
+            withTimeoutOrNull(90_000) { Bus.panel.first { !it } }
+            if (aloud) {
+                getSystemService(NotificationManager::class.java).notify(7001, NotificationCompat.Builder(this@JarvisService, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle("Напомняне").setContentText(command)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(command)).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build())
+                sayReminder(command, times = 1)
+            } else begin { me ->
+                Voice.hushed = quiet()
+                try { typed(me, command) } finally { Voice.hushed = false }
+            }
+        }
+    }
+
+    private fun sayReminder(text: String, times: Int = 2) {
         begin { me ->
             Bus.phase.value = Phase.SPEAKING
             Bus.say(false, "Напомняне: $text")
             if (quiet()) delay(8000)                         // the notification has already vibrated
-            else repeat(2) {
+            else repeat(times) {
                 if (round == me) {
-                    Voice.say(if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, a reminder. $text")
+                    Voice.say(if (times == 1) text else if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, a reminder. $text")
                     delay(1200)
                 }
             }
@@ -756,6 +780,7 @@ class JarvisService : Service() {
         Bus.phase.value = Phase.OFF
         Bus.panel.value = false
         runCatching { unregisterReceiver(power) }
+        runCatching { Triggers.disarm(this) }
         overlay.hide()
         session?.close(null)
         Voice.stop()

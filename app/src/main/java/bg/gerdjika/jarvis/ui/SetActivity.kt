@@ -43,6 +43,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +61,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -74,6 +78,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -120,7 +126,7 @@ class SetActivity : ComponentActivity() {
     }
 
     override fun finish() {
-        if (BuildConfig.QA) JLog.w("slate", "page closed", Throwable("by"))
+        if (BuildConfig.QA) JLog.w("slate", "page closed by " + Throwable().stackTrace.drop(1).take(22).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName })
         super.finish()
     }
 
@@ -230,9 +236,17 @@ private fun code(t: Long): String = SimpleDateFormat("HH:mm:ss", Locale.US).form
 @Composable
 private fun Title(t: String, modifier: Modifier) {
     var v by remember(t) { mutableStateOf(t) }
+    var writing by remember { mutableStateOf(false) }              // nothing but a touch may bring the keyboard up over the slate
+    val style = T.title.copy(fontSize = 20.sp)
     Box(modifier) {
-        if (v.isEmpty()) Text("Име на проекта", style = T.title.copy(fontSize = 20.sp), color = C.faint)
-        BasicTextField(v, { v = it.take(40); Takes.set(title = v.trim()) }, Modifier.fillMaxWidth(), textStyle = T.title.copy(fontSize = 20.sp, color = C.ink), cursorBrush = SolidColor(C.cyan), singleLine = true)
+        if (writing) {
+            val f = remember { FocusRequester() }
+            BasicTextField(
+                v, { v = it.take(40); Takes.set(title = v.trim()) }, Modifier.fillMaxWidth().focusRequester(f), textStyle = style.copy(color = C.ink), cursorBrush = SolidColor(C.cyan), singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { writing = false })
+            )
+            LaunchedEffect(Unit) { f.requestFocus() }
+        } else Text(v.ifEmpty { "Име на проекта" }, Modifier.fillMaxWidth().clickable(onClickLabel = "Напиши името") { writing = true }, style = style, color = if (v.isEmpty()) C.faint else C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -359,7 +373,7 @@ private fun Rolling(close: () -> Unit) {
             Canvas(Modifier.fillMaxWidth().height(high * .46f)) {
                 val y = this.size.height
                 val u = 11.dp.toPx()
-                for (s in listOf(0f to 1f, this.size.width to -1f)) drawPath(Path().apply { moveTo(s.first, y - u); lineTo(s.first + s.second * u * 1.3f, y); lineTo(s.first, y + u); close() }, C.cyan)
+                for (s in listOf(0f to 1f, this.size.width to -1f)) drawPath(Path().apply { moveTo(s.first, y - u); lineTo(s.first + s.second * u * 1.3f, y); lineTo(s.first, y + u); this.close() }, C.cyan)
             }
         }
         if (count > 0) Text("$count", Modifier.align(Alignment.Center), style = T.hero.copy(fontWeight = FontWeight.Bold, fontSize = 150.sp, lineHeight = 160.sp), color = C.cyan)

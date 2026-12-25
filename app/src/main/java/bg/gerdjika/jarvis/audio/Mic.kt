@@ -391,7 +391,10 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     private fun lookRound(called: Boolean) {
         val now = System.currentTimeMillis()
         if (now - ownVoiceAt < 4300) {                                         // that would only be Jarvis himself
-            if (now - roomAt > 10 * 60_000) room = null
+            if (now - roomAt > 10 * 60_000) {
+                room = null
+                noisy = false
+            }
             return
         }
         val all = lastMs(4000)
@@ -408,6 +411,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         for (i in cut..all.size - WakeWord.HOP step WakeWord.HOP) voice = maxOf(voice, db(all.copyOfRange(i, i + WakeWord.HOP)))
         room = Room(levels.sorted().let { it[(it.size - 1) * 8 / 10] }, talk.toFloat() / levels.size, voice)
         roomAt = now
+        noisy = room?.noisy == true
     }
 
     fun lastMs(ms: Int): ShortArray = synchronized(history) {
@@ -448,6 +452,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
     companion object {
         const val RATE = 16_000
+        /** Somebody else is talking in the room, most likely a television. */
+        @Volatile var noisy = false
+            private set
         const val SILENCE = -90f
         private const val PAUSE_MS = 400
 

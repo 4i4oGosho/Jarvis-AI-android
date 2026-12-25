@@ -43,7 +43,7 @@ class Agent {
         val parts = JSONArray()
         if (audio != null) {
             parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", Base64.encodeToString(Mic.wav(audio), Base64.NO_WRAP))))
-            parts.put(JSONObject().put("text", if (followUp) "(He may be continuing the conversation, or talking to someone else.)" else "(His spoken words.)"))
+            parts.put(JSONObject().put("text", (if (followUp) "(He may be continuing the conversation, or talking to someone else.)" else "(His spoken words.)") + if (Mic.noisy) " (A television or other people can be heard behind him. Only the nearest, clearest voice is his; leave the rest out of <heard>.)" else ""))
         } else parts.put(JSONObject().put("text", text ?: ""))
         Handed.now?.parts()?.let { for (i in 0 until it.length()) parts.put(it.getJSONObject(i)) }
         return JSONObject().put("role", "user").put("parts", parts)
@@ -77,6 +77,7 @@ class Agent {
         history += user
 
         var heard = text ?: ""
+        Kit.heard = heard
         var reply = ""
         var end = false
         var asks = false
@@ -91,6 +92,7 @@ class Agent {
                 val filter = Filter(
                     onHeard = { h ->
                         heard = h
+                        Kit.heard = h
                         Bus.say(true, h)
                     },
                     onSay = { d ->

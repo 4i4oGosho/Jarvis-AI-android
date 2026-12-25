@@ -7,6 +7,7 @@ import bg.gerdjika.jarvis.tools.Agenda
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Links
 import bg.gerdjika.jarvis.tools.Music
+import bg.gerdjika.jarvis.tools.Triggers
 import bg.gerdjika.jarvis.voice.Speech
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -246,5 +247,27 @@ class LogicTest {
         assertEquals("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" to Music.SPOTIFY, Links.parse("https://open.spotify.com/intl-bg/playlist/37i9dQZF1DXcBWIGoYBM5M"))
         assertEquals("https://music.youtube.com/watch?list=PLabc_-9" to Music.YTM, Links.parse("https://music.youtube.com/playlist?list=PLabc_-9&feature=share"))
         assertNull(Links.parse("https://www.dnevnik.bg/some/article"))
+    }
+
+    @Test fun rulesWakeAtTheRightMoment() {
+        for ((a, b) in listOf("слушалките JBL" to "JBL TUNE 760NC", "Димитър" to "Димитър Иванов", "Dimitar" to "Димитър", "Инстаграм" to "Instagram", "BMW" to "BMW 74 Hands-Free")) assertTrue("$a ~ $b", Triggers.fits(a, b))
+        for ((a, b) in listOf("Димитър" to "Диана", "JBL" to "Galaxy Buds2", "Рени" to "Ренета Петрова ДСК", "вкъщи" to "")) assertFalse("$a !~ $b", Triggers.fits(a, b))
+        assertTrue(Triggers.within(23 * 60, 22 * 60, 7 * 60))                     // over midnight
+        assertTrue(Triggers.within(6 * 60, 22 * 60, 7 * 60))
+        assertFalse(Triggers.within(12 * 60, 22 * 60, 7 * 60))
+        assertTrue(Triggers.within(12 * 60, -1, -1))
+        val day = 86_400_000L
+        val now = 20_000 * day + day / 2
+        fun r(on: String, what: String = "", often: String = "always", last: Long = 0, from: Int = -1, to: Int = -1) = Triggers.Rule(1, on, what, "x", false, often, from, to, last = last)
+        fun woken(r: Triggers.Rule, on: String, vararg names: String) = Triggers.due(listOf(r), on, names.toList(), now, 12 * 60).size == 1
+        assertTrue(woken(r("charger_on"), "charger_on"))
+        assertFalse(woken(r("charger_on"), "charger_off"))
+        assertFalse("twice in a row", woken(r("charger_on", last = now - 5000), "charger_on"))
+        assertFalse("twice a day", woken(r("unlocked", often = "daily", last = now - 3_600_000), "unlocked"))
+        assertTrue(woken(r("unlocked", often = "daily", last = now - 2 * day), "unlocked"))
+        assertFalse(woken(r("charger_on", from = 22 * 60, to = 7 * 60), "charger_on"))
+        assertTrue(woken(r("headphones_on"), "headphones_on", "JBL TUNE 760NC"))
+        assertFalse("another network", woken(r("wifi_on", "Home_5G"), "wifi_on", "UNSS-Free"))
+        assertFalse("a network whose name is hidden", woken(r("wifi_on", "Home_5G"), "wifi_on", ""))
     }
 }
