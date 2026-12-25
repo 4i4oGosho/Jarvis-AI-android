@@ -505,7 +505,7 @@ class OrbView(
                 val used = (System.nanoTime() - now) / 1_000_000
                 if (frames++ > 24) busy += used
                 if (frames == 85) {
-                    if (busy / 60 > 27 && w > 330 && !(BuildConfig.QA && Prefs.qaFine)) return true
+                    if (busy / 60 > 27 && w > 330 && !(BuildConfig.QA && (Prefs.qaFine || Prefs.qaCalm))) return true
                     frames = 24
                     busy = 0
                 }

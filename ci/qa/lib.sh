@@ -6,7 +6,7 @@ N=0
 FAIL=0
 KEY=TEST-KEY-0123456789abcdef
 
-shot() { N=$((N+1)); $A exec-out screencap -p > "$OUT/${PART}_$(printf %02d $N)_$1.png"; }
+shot() { tidy; N=$((N+1)); $A exec-out screencap -p > "$OUT/${PART}_$(printf %02d $N)_$1.png"; }
 qa() { $A shell am broadcast -a $P.QA --es do "$1" --es v "'${2:-}'" >/dev/null; }
 logs() { $A logcat -d -s Jarvis:V 2>/dev/null; }
 clear() { $A logcat -c; }
@@ -16,7 +16,9 @@ waitlog() { # text seconds
 check() { # name result
   if [ "$2" = 0 ]; then echo "PASS  $1" | tee -a $OUT/results.txt; else echo "FAIL  $1" | tee -a $OUT/results.txt; FAIL=$((FAIL+1)); logs | tail -12 | cut -c1-240 | sed 's/^/      /' | tee -a $OUT/fails.txt; fi; }
 front() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/fails.txt; }
-begin() { echo "=== $1" | tee -a $OUT/fails.txt; }
+begin() { echo "=== $1" | tee -a $OUT/fails.txt; tidy; }
+tidy() { # the slow emulator complains about its own launcher; that window is not ours to photograph
+  for _ in 1 2 3; do $A shell dumpsys window windows | grep -q "Application Not Responding" || return 0; $A shell input tap 331 1358; sleep 1.5; done; }
 
 server() {
   pip install -q websockets 2>/dev/null || pip install -q --break-system-packages websockets

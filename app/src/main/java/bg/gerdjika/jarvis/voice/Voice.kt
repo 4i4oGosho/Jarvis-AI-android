@@ -66,6 +66,9 @@ object Voice {
     @Volatile private var generation = 0
     @Volatile var isSpeaking = false
         private set
+    /** Until then the name that the microphone hears is the one he has just said himself. */
+    @Volatile var deafUntil = 0L
+        private set
 
     private val focus by lazy {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -340,13 +343,13 @@ object Voice {
 
     private suspend fun play(st: Stream, gen: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)
-        val ready = Channel<Pcm>(4)
+        val ready = Channel<Pair<Pcm, Boolean>>(4)
         val maker = scope.launch {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
                     val a = runCatching { synth(p) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
-                    if (a != null) ready.send(a)
+                    if (a != null) ready.send(a to p.contains("jarvis", true))
                 }
             } finally {
                 ready.close()
@@ -356,8 +359,9 @@ object Voice {
         var rate = 0
         var written = 0L
         try {
-            for (pcm in ready) {
+            for ((pcm, own) in ready) {
                 if (gen != generation) break
+                if (own) deafUntil = System.currentTimeMillis() + pcm.data.size * 1000L / pcm.rate + 1500
                 if (track == null || rate != pcm.rate) {
                     track?.let { drain(it, written, gen) }
                     track?.release()

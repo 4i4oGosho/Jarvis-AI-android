@@ -64,7 +64,7 @@ def script(req):
         if n == "daily_briefing":
             return [say("Good evening, sir. Your day is clear and the battery is healthy.")]
         if n == "read_screen":
-            m = re.search(r"\[(\d+)\] \w[\w ]*: [^\\\n]*(Battery|Display|Connected|Network|Sound|Apps)[^\\\n]*", body)
+            m = re.search(r"\[(\d+)\] button: (Network|Battery|Connected|Sound|Apps)", body)
             return [call("tap", target=m.group(1) if m else "Battery")]
         if n == "tap":
             return [say("There you are, sir.")]

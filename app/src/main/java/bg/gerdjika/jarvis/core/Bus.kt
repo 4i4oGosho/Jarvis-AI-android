@@ -28,6 +28,8 @@ object Bus {
     val ringing = MutableStateFlow("")              // who is calling right now
     val screenOpen = MutableStateFlow(false)        // our own activity is in front, no overlay needed
 
+    /** Something was playing when he was called; it is only waiting for the conversation to end. */
+    @Volatile var musicWasOn = false
     /** Loudness 0..1 of whoever is speaking; read by the orb every frame. */
     @Volatile var level = 0f
     /** Set to the time of the last wake up so the orb can send a ripple through itself. */

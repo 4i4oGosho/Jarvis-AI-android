@@ -161,7 +161,7 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
     val his = now.lastOrNull { !it.mine }?.takeIf { mine == null || it.at >= mine.at }
 
     Box(
-        modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .22f to Color(0xB303060B), 1f to Color(0xF203060B))).padding(horizontal = 18.dp)
+        modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .15f to Color(0x9E03060B), .34f to Color(0xE003060B), .6f to Color(0xF503060B), 1f to Color(0xFC03060B))).padding(horizontal = 18.dp)
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             AndroidView({ OrbView(it, opaque = false, centerY = .5f, radius = .235f) }, Modifier.size(248.dp).offset(y = 6.dp))

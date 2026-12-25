@@ -61,7 +61,7 @@ class JarvisNotifications : NotificationListenerService() {
 
     fun list(): List<Note> = runCatching { activeNotifications.toList() }.getOrDefault(emptyList())
         .filter { !it.isOngoing && it.packageName != packageName && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
-        .filter { !Guard.isPrivate(it.packageName) }
+        .filter { !Guard.isPrivate(it.packageName) && it.packageName != "android" && it.packageName != "com.android.systemui" }
         .map { describe(it) }.filter { it.title.isNotBlank() || it.text.isNotBlank() }
         .sortedByDescending { it.at }
 

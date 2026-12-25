@@ -24,6 +24,7 @@ import android.telecom.TelecomManager
 import android.telephony.SmsManager
 import android.view.KeyEvent
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisAccessibility
@@ -282,7 +283,7 @@ object PhoneTools {
         val c = ComponentName(ctx, JarvisNotifications::class.java)
         ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(c).firstOrNull { it.metadata != null }?.let {
             val m = it.metadata!!
-            val on = it.playbackState?.state == PlaybackState.STATE_PLAYING
+            val on = it.playbackState?.state == PlaybackState.STATE_PLAYING || Bus.musicWasOn
             "${m.getString(MediaMetadata.METADATA_KEY_TITLE)} by ${m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: "unknown"} (${if (on) "playing" else "paused"})"
         }
     }.getOrNull()

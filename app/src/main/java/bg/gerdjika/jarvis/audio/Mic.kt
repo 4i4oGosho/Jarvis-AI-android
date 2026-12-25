@@ -10,6 +10,7 @@ import android.os.Process
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CompletableDeferred
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
@@ -238,7 +239,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 }
                 Bus.wakeScore.value = p
                 if (cool > 0) cool--
-                val need = if (speaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
+                val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
                 // one clear frame, or two in a row that are nearly there
                 val hit = p >= need || (p >= need * 0.82f && p1 >= need * 0.82f && p2 >= need * 0.4f)
                 if (hit && cool == 0) {

@@ -12,6 +12,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -180,7 +182,7 @@ class JarvisService : Service() {
 
     private fun onWake() {
         if (Bus.calibrating) return
-        val mode = getSystemService(AudioManager::class.java).mode
+        val mode = am.mode
         if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) return
         beaconJob?.cancel()
         session?.let {
@@ -238,8 +240,22 @@ class JarvisService : Service() {
         close()
     }
 
+    private val am get() = getSystemService(AudioManager::class.java)
+    private val hush by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setOnAudioFocusChangeListener { }
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
+    }
+
+    /** Silent, vibrating or "do not disturb": he answers when he is asked, but does not speak up by himself. */
+    private fun quiet() = am.ringerMode != AudioManager.RINGER_MODE_NORMAL ||
+        getSystemService(NotificationManager::class.java).currentInterruptionFilter.let { it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN }
+
     private fun open(me: Int) {
         if (round != me) return
+        if (!Bus.panel.value) {
+            Bus.musicWasOn = am.isMusicActive
+            am.requestAudioFocus(hush)                       // music and videos wait until the conversation is over
+        }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
         Bus.mini.value = false
@@ -257,6 +273,8 @@ class JarvisService : Service() {
         Bus.level = 0f
         Bus.panel.value = false
         Bus.phase.value = if (mic.wakeOn && Prefs.listening) Phase.IDLE else Phase.OFF
+        am.abandonAudioFocusRequest(hush)
+        Bus.musicWasOn = false
         wakeLock?.runCatching { if (isHeld) release() }
         wakeLock = null
     }
@@ -280,7 +298,9 @@ class JarvisService : Service() {
             if (Prefs.askYesSir) {
                 Bus.phase.value = Phase.SPEAKING
                 mic.speaking = true
+                if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) Bus.note.value = "Звукът на медията е изключен"
                 Voice.say(greeting())
+                Bus.note.value = ""
                 mic.speaking = false
             } else delay(120)
         }
@@ -475,7 +495,7 @@ class JarvisService : Service() {
         val ringing = raw.fullScreenIntent != null || getSystemService(AudioManager::class.java).mode == AudioManager.MODE_RINGTONE
         if (!ringing || Bus.ringing.value.isNotEmpty()) return
         Bus.ringing.value = n.title.ifBlank { "unknown number" }
-        if (!Prefs.announceCalls || Bus.panel.value) return
+        if (!Prefs.announceCalls || Bus.panel.value || quiet()) return
         scope.launch {
             delay(1500)
             if (Bus.ringing.value.isEmpty()) return@launch
@@ -489,7 +509,7 @@ class JarvisService : Service() {
 
     fun onMessage(n: JarvisNotifications.Note) {
         if (!Prefs.announceMessages || Bus.panel.value || Bus.ringing.value.isNotEmpty()) return
-        if (getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        if (quiet()) return
         val now = System.currentTimeMillis()
         if (now - (lastAnnounce[n.title] ?: 0) < 60_000) return
         lastAnnounce[n.title] = now
@@ -501,7 +521,8 @@ class JarvisService : Service() {
         begin { me ->
             Bus.phase.value = Phase.SPEAKING
             Bus.say(false, "Напомняне: $text")
-            repeat(2) {
+            if (quiet()) delay(8000)                         // the notification has already vibrated
+            else repeat(2) {
                 if (round == me) {
                     Voice.say(if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, a reminder. $text")
                     delay(1200)

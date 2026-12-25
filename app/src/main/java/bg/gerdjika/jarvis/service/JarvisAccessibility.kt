@@ -57,7 +57,10 @@ class JarvisAccessibility : AccessibilityService() {
 
     private fun roots(): List<AccessibilityNodeInfo> {
         val w = runCatching { windows }.getOrDefault(emptyList())
-        val r = w.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION || it.type == AccessibilityWindowInfo.TYPE_SYSTEM }
+        val high = resources.displayMetrics.heightPixels
+        // the clock, the signal bars and the navigation strip are not what he is asking about
+        fun bar(i: AccessibilityWindowInfo) = i.type == AccessibilityWindowInfo.TYPE_SYSTEM && Rect().also { i.getBoundsInScreen(it) }.height() < high / 6
+        val r = w.filter { (it.type == AccessibilityWindowInfo.TYPE_APPLICATION || it.type == AccessibilityWindowInfo.TYPE_SYSTEM) && !bar(it) }
             .sortedByDescending { it.layer }
             .mapNotNull { it.root }
             .filter { it.packageName != packageName }
