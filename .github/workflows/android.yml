@@ -70,3 +70,37 @@ jobs:
           $B/aapt2 dump badging out/Jarvis.apk | grep -E "package:|sdkVersion|native-code"
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out, retention-days: 14}
+
+  phone:
+    name: Test on a virtual phone
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: out}
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash ci/qa/run.sh
+      - name: Keep the pictures and logs
+        if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p qa-out && zip -q -r qa.zip qa-out
+          gh release view lab >/dev/null 2>&1 || gh release create lab --prerelease --title "Test results" --notes "Screenshots and logs from the automatic test on a virtual phone. Not an app."
+          gh release upload lab qa.zip --clobber
+          echo "### Test on a virtual phone" >> $GITHUB_STEP_SUMMARY
+          cat qa-out/results.txt >> $GITHUB_STEP_SUMMARY || true
