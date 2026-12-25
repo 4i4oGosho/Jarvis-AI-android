@@ -34,6 +34,8 @@ class Step(
     val need: Boolean,
     val perms: List<String> = emptyList(),
     val help: String = "",
+    /** Android keeps this one locked for apps that did not come from a store. */
+    val gated: Boolean = false,
     val done: (Context) -> Boolean,
     val open: (Context) -> Unit = {},
 )
@@ -51,18 +53,19 @@ object Steps {
 
     fun details(c: Context) = go(c, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg(c)))
 
-    private val sideload = "Ако бутонът е сив или пише „Ограничена настройка“: отворете Настройки → Приложения → Jarvis → трите точки горе вдясно → „Разреши ограничените настройки“, потвърдете с пръст и опитайте пак."
+    private const val LOCKED = "Ако е сиво или пише „Ограничена настройка“: докоснете го веднъж, после натиснете „Отключи“ тук, трите точки горе вдясно → „Разреши ограничените настройки“, потвърдете с пръст и опитайте пак."
+    private val newer = Build.VERSION.SDK_INT >= 35              // since Android 15 more of them are locked
 
     @SuppressLint("BatteryLife")
     val all: List<Step> = listOfNotNull(
         Step(
-            "mic", "Микрофон", "За да чува „Джарвис“ и командите Ви. Името се разпознава в самия телефон.", true,
+            "mic", "Микрофон", "За да чува „Джарвис“ и командите Ви. Името се разпознава в самия телефон. Зелената точка горе вдясно ще свети постоянно: така Android показва, че той слуша.", true,
             listOf(Manifest.permission.RECORD_AUDIO) + if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList(),
             done = { has(it, Manifest.permission.RECORD_AUDIO) }
         ),
         Step("key", "Gemini ключ", "Мозъкът. Безплатен е и не иска карта. Без него работят само основните команди.", true, done = { Vault.geminiKeys.isNotEmpty() }),
         Step(
-            "overlay", "Показване върху други приложения", "За да се появява върху каквото гледате и да отваря приложения вместо Вас.", true,
+            "overlay", "Показване върху други приложения", "За да се появява върху каквото гледате и да отваря приложения вместо Вас.", true, help = if (newer) LOCKED else "", gated = newer,
             done = { Settings.canDrawOverlays(it) }, open = { go(it, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg(it)), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }
         ),
         Step(
@@ -73,17 +76,17 @@ object Steps {
         ),
         Step(
             "assistant", "Асистент по подразбиране", "Отваря се със страничния бутон и се връща сам след рестарт.", true,
-            help = "Изберете „Приложение за дигитален асистент“ → Jarvis. При Samsung страничният бутон се сменя от Настройки → Разширени функции → Страничен бутон → Дълго натискане → Дигитален асистент.",
+            help = "Изберете „Приложение за дигитален асистент“ → Jarvis. При Samsung страничният бутон се сменя от Настройки → Разширени функции → Страничен бутон → Дълго натискане → Дигитален асистент." + if (newer) " $LOCKED" else "", gated = newer,
             done = { runCatching { it.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT) }.getOrDefault(false) },
             open = { go(it, Intent(Settings.ACTION_VOICE_INPUT_SETTINGS), Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
         ),
         if (!BuildConfig.FULL) null else Step(
             "hands", "Управление на екрана", "За да натиска, превърта и пише в други приложения. Банковите приложения и паролите са забранени за него.", true,
-            help = "Достъпност → Инсталирани приложения → Jarvis → включете. $sideload",
+            help = "Достъпност → Инсталирани приложения → Jarvis → включете. $LOCKED", gated = true,
             done = { JarvisAccessibility.self != null || enabledHands(it) }, open = { go(it, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         ),
         if (!BuildConfig.FULL) null else Step(
-            "notes", "Достъп до известия", "За да Ви чете съобщенията, да отговаря на тях и да казва кой звъни.", true, help = sideload,
+            "notes", "Достъп до известия", "За да Ви чете съобщенията, да отговаря на тях и да казва кой звъни.", true, help = LOCKED, gated = true,
             done = { it.packageName in NotificationManagerCompat.getEnabledListenerPackages(it) },
             open = {
                 go(

@@ -74,8 +74,9 @@ object Voice {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(attrs).setOnAudioFocusChangeListener { }.build()
     }
+    /** On the media volume, the one everybody knows how to change; some makers hide a separate one for assistants. */
     private val attrs = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+        .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
 
     /** Heard so often that they are prepared in advance and start without any delay. */
     val stock = listOf(

@@ -151,7 +151,11 @@ private fun Card(s: Step, ok: Boolean, act: () -> Unit) {
                 Text(s.help, style = T.small.copy(fontSize = 12.8.sp), color = C.faint)
             }
             Gap(12.dp)
-            if (s.key == "key") KeyBox() else if (!ok) Pill(if (s.perms.isNotEmpty()) "Разреши" else "Отвори", strong = s.need, onClick = act)
+            val ctx = LocalContext.current
+            if (s.key == "key") KeyBox() else if (!ok) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Pill(if (s.perms.isNotEmpty()) "Разреши" else "Отвори", strong = s.need, onClick = act)
+                if (s.gated && android.os.Build.VERSION.SDK_INT >= 33) Pill("Отключи") { Steps.details(ctx) }
+            }
         }
     }
 }

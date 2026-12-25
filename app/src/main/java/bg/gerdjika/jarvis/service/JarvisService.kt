@@ -243,7 +243,7 @@ class JarvisService : Service() {
     private val am get() = getSystemService(AudioManager::class.java)
     private val hush by lazy {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setOnAudioFocusChangeListener { }
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
     }
 
     /** Silent, vibrating or "do not disturb": he answers when he is asked, but does not speak up by himself. */
@@ -292,7 +292,7 @@ class JarvisService : Service() {
         if (byVoice && !viaGoogle) {
             // "Джарвис, пусни музика" in one breath: do not interrupt him with a greeting
             Bus.phase.value = Phase.LISTENING
-            clip = mic.record(preMs = 1500, waitMs = 620, endMs = END_MS, needMs = 240).result.await()
+            clip = mic.record(preMs = 1500, waitMs = 520, endMs = END_MS, needMs = 240).result.await()
         }
         if (clip == null) {
             if (Prefs.askYesSir) {

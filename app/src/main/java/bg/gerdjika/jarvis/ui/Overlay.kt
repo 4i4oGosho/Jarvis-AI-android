@@ -163,13 +163,14 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
     val his = now.lastOrNull { !it.mine }?.takeIf { mine == null || it.at >= mine.at }
 
     Box(
-        modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .15f to Color(0x9E03060B), .34f to Color(0xE003060B), .6f to Color(0xF503060B), 1f to Color(0xFC03060B))).padding(horizontal = 18.dp)
+        modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .20f to Color(0x8003060B), .42f to Color(0xE003060B), .65f to Color(0xF503060B), 1f to Color(0xFC03060B))).padding(horizontal = 18.dp)
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Gap(38.dp)                                                    // room for the darkness to fade out before the window ends
             Box(
                 Modifier.size(248.dp).offset(y = 6.dp).drawBehind {
                     // a pool of darkness behind the light, whatever wallpaper or page lies underneath
-                    drawCircle(Brush.radialGradient(0f to Color(0xF203060B), .52f to Color(0xD903060B), 1f to Color.Transparent, radius = size.width * .66f), size.width * .66f)
+                    drawCircle(Brush.radialGradient(0f to Color(0xF703060B), .58f to Color(0xE603060B), 1f to Color.Transparent, radius = size.width * .66f), size.width * .66f)
                 }
             ) { AndroidView({ OrbView(it, opaque = false, centerY = .5f, radius = .235f) }, Modifier.fillMaxSize()) }
             Hud(note.ifEmpty { caption(phase) }, color = tint)
