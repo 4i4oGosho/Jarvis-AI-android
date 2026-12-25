@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps
 set -u
 PART=$1
 . ci/qa/lib.sh
@@ -358,6 +358,17 @@ stage() { # the television, and the things for filming
   begin "a look at himself"
   $A shell input keyevent 3; sleep 1; clear; qa text "Провери се"; waitlog "tool: self_check ok" 40; check "self-check" $?; sleep 1.5; shot check; logs | grep "health:" | cut -c1-300; quiet_now
   open_app --es page SETTINGS; sleep 4; for i in 1 2 3; do $A shell input swipe 540 1800 540 450 500; sleep 1.5; done; shot settings
+}
+
+taps() { # every single thing that can be pressed, on a phone that has just met him and on one that knows him
+  begin "a stranger's phone: nothing is allowed yet"
+  $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
+  eyes_on; open_app; sleep 9; shot stranger
+  python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
+  $A install -r -g out/qa.apk >/dev/null
+  begin "every page"
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:200 SETTINGS:840 GUIDE:240 SLATE:120 SHELF:60 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:160; check "nothing at all makes him fall" $?
 }
 
 old() {

@@ -22,7 +22,7 @@ eyes_on() { # a stand-in that tells what is on the screen
   $A shell settings put secure enabled_accessibility_services "$had"; $A shell settings put secure accessibility_enabled 1; sleep 2.5; }
 ui() { $A shell am broadcast -n bg.gerdjika.stub.film/bg.gerdjika.stub.Look >/dev/null 2>&1; $A shell cat /data/data/bg.gerdjika.stub.film/files/ui.xml 2>/dev/null; }
 tap_text() { # text, screens to scroll: presses whatever carries it, as a finger would
-  local b; for _ in $(seq 1 ${2:-10}); do
+  local b; for _ in $(seq 1 ${2:-26}); do
     b=$(ui | python3 ci/qa/where.py "$1") && { $A shell input tap $b; return 0; }
     $A shell input swipe 540 1700 540 800 450; sleep 1.2
   done; return 1; }
