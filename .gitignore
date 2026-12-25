@@ -13,3 +13,5 @@ __pycache__/
 /app/src/main/assets/voice/
 /lab/
 /build-cache/
+requests.jsonl
+server.log
