@@ -158,7 +158,7 @@ class Agent {
         .put("generationConfig", JSONObject().put("temperature", 0.7).put("maxOutputTokens", 1400))
 
     /** Separates the transcript the model writes first from the words meant for the owner's ears. */
-    private class Filter(val onHeard: (String) -> Unit, val onSay: (String) -> Unit) {
+    internal class Filter(val onHeard: (String) -> Unit, val onSay: (String) -> Unit) {
         private val b = StringBuilder()
         private var open = true
         var ignored = false

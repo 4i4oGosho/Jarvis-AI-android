@@ -29,10 +29,20 @@ object Words {
     fun hasCyrillic(s: String) = s.any { it in 'А'..'я' || it == 'ё' || it == 'ѝ' }
 
     /** Canonical form: Latin, lower case, no accents, and the spellings Bulgarians mix up made equal. */
-    fun norm(s: String): String {
+    fun norm(s: String): String = canon(s, "k")
+
+    /** Latin "c" is k in Discord, s in Cinema and ts in Cvetan, so names that contain it are tried both ways. */
+    private fun norms(s: String): List<String> {
+        val a = canon(s, "k")
+        val b = canon(s, "ts")
+        return if (a == b) listOf(a) else listOf(a, b)
+    }
+
+    private fun canon(s: String, c: String): String {
         val l = latin(s).lowercase(Locale.ROOT)
         val d = Normalizer.normalize(l, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
-        return d.replace("chr", "hr").replace("w", "v").replace("ph", "f").replace("ck", "k").replace("q", "k").replace("x", "ks")
+        return d.replace("chr", "hr").replace("ch", "\u0001").replace("ck", "k").replace(Regex("c(?=[eiy])"), if (c == "k") "s" else c).replace("c", c).replace("\u0001", "ch")
+            .replace("w", "v").replace("ph", "f").replace("q", "k").replace("x", "ks")
             .replace("tz", "ts").replace("j", "zh").replace("dzh", "zh").replace("y", "i").replace("ou", "u").replace("ee", "i").replace("oo", "u")
             .replace(Regex("[^a-z0-9]+"), " ").replace(Regex("([a-z])\\1+"), "$1").trim()
     }
@@ -60,8 +70,12 @@ object Words {
 
     /** 0..1 how well [query] names [candidate]. */
     fun score(query: String, candidate: String): Double {
-        val q = norm(query)
-        val c = norm(candidate)
+        val qs = norms(query)
+        val cs = norms(candidate)
+        return qs.maxOf { q -> cs.maxOf { c -> match(q, c) } }
+    }
+
+    private fun match(q: String, c: String): Double {
         if (q.isEmpty() || c.isEmpty()) return 0.0
         if (q == c) return 1.0
         val flatQ = q.replace(" ", "")

@@ -56,7 +56,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           cp signing/release.p12 app/release.p12
           export KS_PASS="$(cat signing/pass)"
-          gradle assembleFullRelease assembleLiteRelease assembleFullQa --no-daemon --console=plain 2>&1 | tee build.log | grep -vE '^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$'
+          gradle testFullReleaseUnitTest assembleFullRelease assembleLiteRelease assembleFullQa --no-daemon --console=plain 2>&1 | tee build.log | grep -vE '^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$'
           exit ${PIPESTATUS[0]}
       - name: Collect
         run: |
