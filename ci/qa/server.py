@@ -47,6 +47,8 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("по Viber", [call("call", who="Рени", app="viber")]),
+    ("някаква музика", [call("play_music", query="", kind="playlist", app="auto", more=False)]),
     ("Клапа", [call("slate", action="clap", scene="3", take=2, more=False)]),
     ("беше добър", [call("slate", action="good", more=False)]),
     ("дублите", [call("slate", action="list", more=False)]),

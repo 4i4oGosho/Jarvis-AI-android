@@ -215,7 +215,30 @@ object Music {
         }
     }
 
+    /** "Play some music": first whatever was playing last, then a mix that the player makes for him. */
+    private suspend fun anything(app: String): Out {
+        val order = order(app)
+        val told = Kit.tell(listOf("Some music, sir.", "Certainly, sir. Let us see what there is.", "Music it is, sir.").random())
+        for (c in sessions().filter { c -> title(c).isNotEmpty() && (order.any { real(it) == c.packageName }) }.sortedBy { c -> order.indexOfFirst { real(it) == c.packageName } }) {
+            c.transportControls.play()
+            if (sounding(c.packageName, 3500, "", null)) return done(c.packageName, title(c), told)
+        }
+        for (p in order) {
+            val was = title(sessions().firstOrNull { it.packageName == real(p) })
+            val opened = when (p) {
+                SPOTIFY -> Apps.start(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(SPOTIFY).putExtra(SearchManager.QUERY, "").putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*"))
+                YTM -> Apps.view("https://music.youtube.com/watch?list=RDTMAK5uy_kset8DisdE7LSD4TNjEVvrKRTmG7a56sY", real(YTM))        // "My Supermix"
+                else -> false
+            }
+            if (!opened) continue
+            unlocked()
+            if (sounding(real(p), 8000, was, null) || pressPlay() && sounding(real(p), 5000, was, null)) return done(p, title(sessions().firstOrNull { it.packageName == real(p) }).ifEmpty { "a mix" }, told)
+        }
+        return play("top hits playlist", "playlist", app)
+    }
+
     suspend fun play(q: String, kind: String, app: String): Out {
+        if (q.isBlank()) return anything(app)
         val t0 = System.currentTimeMillis()
         val order = if (kind == "video" && app == "auto") listOf(YT, YTM).filter { Apps.has(real(it)) } else order(app)
         val t = withTimeoutOrNull(7000) { runCatching { find(q, kind) }.onFailure { JLog.w("music", "search", it) }.getOrNull() }

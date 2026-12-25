@@ -82,10 +82,11 @@ class Player : Activity() {
             line("Back In Black Radio", "Playlist") { log("WRONG ROW playlist") }
         } else {
             val id = i?.data?.getQueryParameter("v").orEmpty()
-            if (id.isEmpty()) return line("Test Music", "Nothing to play")
-            line("Now playing", id)
+            val list = i?.data?.getQueryParameter("list").orEmpty()
+            if (id.isEmpty() && list.isEmpty()) return line("Test Music", "Nothing to play")
+            line("Now playing", id.ifEmpty { list })
             // the player has the song but does not start by itself, the way real ones sometimes do
-            play("Back In Black", "AC/DC", 700, shy = i?.data?.getQueryParameter("list") == null && first)
+            play(if (id.isEmpty()) "Thunderstruck" else "Back In Black", "AC/DC", 700, shy = list.isEmpty() && first)
             first = false
         }
     }
@@ -146,5 +147,14 @@ class Friend : BroadcastReceiver() {
                 .setStyle(Notification.MessagingStyle(Person.Builder().setName("Me").build()).addMessage(i.getStringExtra("text") ?: "Здрасти, кога ще си на снимките?", System.currentTimeMillis(), who)).addAction(reply).build()
         )
         Log.i("Stub", "message sent")
+    }
+}
+
+/** Where the call button of a chat app would lead. */
+class Caller : Activity() {
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        Log.i("Stub", "viber call to ${intent.data?.lastPathSegment}")
+        setContentView(TextView(this).apply { text = "Viber: calling"; textSize = 26f; setPadding(60, 200, 60, 60) })
     }
 }

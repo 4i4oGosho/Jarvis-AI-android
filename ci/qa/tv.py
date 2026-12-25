@@ -26,6 +26,8 @@ def context():
     c = SSL.Context(SSL.TLS_SERVER_METHOD)
     c.use_certificate(crypto.load_certificate(crypto.FILETYPE_PEM, cert_pem))
     c.use_privatekey(crypto.load_privatekey(crypto.FILETYPE_PEM, key_pem))
+    stranger = crypto.X509Name(crypto.X509().get_subject()); stranger.CN = "Some other authority"
+    c.set_client_ca_list([stranger])                              # a television may name whom it trusts and mean nobody
     c.set_verify(SSL.VERIFY_PEER | SSL.VERIFY_FAIL_IF_NO_PEER_CERT, lambda *a: True)
     return c
 

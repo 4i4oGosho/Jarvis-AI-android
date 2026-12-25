@@ -53,8 +53,11 @@ object PhoneTools {
         },
 
         Tool(
-            "call", "Phone a contact or a number. Asks the owner first.",
-            schema(str("who", "Contact name exactly as heard, or a phone number", true), flag("speaker", "Use the loudspeaker"))
+            "call", "Phone a contact or a number, or call them in Viber, WhatsApp, Telegram or Signal, also with video. Asks the owner first.",
+            schema(
+                str("who", "Contact name exactly as heard, or a phone number", true), str("app", "Only if he names one; otherwise an ordinary call", false, listOf("phone", "viber", "whatsapp", "telegram", "signal")),
+                flag("video", "A video call"), flag("speaker", "Use the loudspeaker")
+            )
         ) { a ->
             if (!Kit.may(Manifest.permission.CALL_PHONE)) return@Tool Kit.lacks(Manifest.permission.CALL_PHONE)
             val who = a.s("who")
@@ -65,6 +68,8 @@ object PhoneTools {
                 p.map { it.name }.distinct().size > 1 -> ok("Several contacts match: ${p.joinToString { it.name }}. Ask which one.")
                 else -> {
                     val t = p.firstOrNull { it.primary } ?: p.first()
+                    val app = a.s("app").ifEmpty { if (a.b("video")) "whatsapp" else "phone" }
+                    if (app != "phone") return@Tool chatCall(p, app, a.b("video"))
                     Kit.askFirst("Shall I call ${Words.latin(t.name)}, sir?", "Обаждане до ${t.name} (${t.number})") {
                         val x = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, a.b("speaker")) }
                         ctx.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", t.number, null), x)
@@ -121,7 +126,7 @@ object PhoneTools {
         Tool(
             "play_music", "Find a song, artist, album, playlist or video and start it playing at once. The only right way to play something: never open the player's search for it.",
             schema(
-                str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC", true),
+                str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. Empty when he only wants some music", true),
                 str("kind", "song also for an artist; playlist for a mood, genre or occasion", true, listOf("song", "album", "playlist", "video")),
                 str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")), ALSO
             )
@@ -234,6 +239,19 @@ object PhoneTools {
             ok("Copied.", "Copied, sir.")
         },
     )
+
+    private fun chatCall(people: List<People.Person>, app: String, video: Boolean): Out {
+        if (!Kit.may(Manifest.permission.READ_CONTACTS)) return Kit.lacks(Manifest.permission.READ_CONTACTS)
+        val nice = app.replaceFirstChar { it.uppercase() }.replace("Whatsapp", "WhatsApp")
+        val (who, line) = people.firstNotNullOfOrNull { p -> People.line(p, app, video)?.let { p to it } }
+            ?: return fail("$nice has no ${if (video) "video " else ""}call button for ${people.first().name}: either that person does not use $nice, or $nice may not see the contacts. An ordinary call is possible.")
+        val kind = if (video) "video call" else "call"
+        return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}") {
+            val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.content.ContentUris.withAppendedId(android.provider.ContactsContract.Data.CONTENT_URI, line.id), line.mime)
+            if (!Apps.start(i)) error("$nice did not open")
+            "$nice is calling ${who.name}."
+        }
+    }
 
     @Suppress("DEPRECATION", "MissingPermission")
     fun callControl(action: String): Out {

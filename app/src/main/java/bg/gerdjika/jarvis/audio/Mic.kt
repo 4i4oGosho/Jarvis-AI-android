@@ -209,6 +209,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private var on = false
         private var ticks = 0
         private var dead = 0
+        private var refused = 0
 
         private fun loudspeaker() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).none {
             it.type in setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLE_HEADSET)
@@ -226,7 +227,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     return
                 }
             }
-            if (++ticks % 12 != 0 || capture != null || Voice.isSpeaking) return       // never in the middle of a command
+            if (++ticks % 12 != 0 || refused >= 2 || capture != null || Voice.isSpeaking) return       // never in the middle of a command
             val want = am.isMusicActive && !Prefs.sp.getBoolean("noEcho", false) && loudspeaker()
             if (want != on) set(want)
         }
@@ -234,6 +235,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private fun set(v: Boolean) {
             val r = runCatching { fx?.setEnabled(v) }.getOrNull()
             on = v && fx?.enabled == true
+            if (v && !on) refused++                                            // asking again and again would only disturb what is playing
             JLog.i("mic", "echo cancelling ${if (on) "on" else "off"}${if (r == android.media.audiofx.AudioEffect.SUCCESS) "" else " ($r)"}")
         }
 

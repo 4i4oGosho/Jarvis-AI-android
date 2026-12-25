@@ -46,6 +46,30 @@ object People {
         return scored.filter { it.second >= top - 0.04 }.map { it.first }.take(6)
     }
 
+    class Line(val id: Long, val mime: String)
+
+    /**
+     * Viber, WhatsApp, Telegram and Signal put their own call buttons into the phone's contacts; the Contacts app shows the same
+     * ones. Buttons of paid services ("Viber Out") are left alone.
+     */
+    fun line(p: Person, app: String, video: Boolean): Line? {
+        val mark = mapOf("whatsapp" to "whatsapp", "viber" to "viber", "telegram" to "telegram", "signal" to "securesms")[app] ?: return null
+        val tail = p.number.filter { it.isDigit() }.takeLast(8)
+        val found = ArrayList<Pair<Line, Boolean>>()
+        Kit.ctx.contentResolver.query(
+            ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data._ID, ContactsContract.Data.MIMETYPE, ContactsContract.Data.DISPLAY_NAME, ContactsContract.Data.DATA1),
+            ContactsContract.Data.MIMETYPE + " LIKE ?", arrayOf("%$mark%call%"), null
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val mime = c.getString(1) ?: continue
+                if ("out" in mime.substringAfter(mark)) continue
+                val same = tail.length >= 8 && c.getString(3).orEmpty().filter { it.isDigit() }.contains(tail)
+                if (same || c.getString(2) == p.name) found += Line(c.getLong(0), mime) to same
+            }
+        }
+        return found.filter { ("video" in it.first.mime) == video }.maxByOrNull { it.second }?.first
+    }
+
     /** International form for wa.me and friends; local Bulgarian numbers get their country code. */
     fun e164(n: String): String {
         val d = n.filter { it.isDigit() || it == '+' }

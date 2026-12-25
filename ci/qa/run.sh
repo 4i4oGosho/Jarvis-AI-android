@@ -192,6 +192,10 @@ music() { # "play this" has to end with the song playing
   clear; qa text "Следващата"; waitstub "next pressed" 15; check "next song" $?; sleep 4
   open_app; sleep 2; clear; qa text "Каква е тази песен?"; waitlog "tool: media ok" 15; check "says what is playing" $?; sleep 2.5; shot now_playing; sleep 5
 
+  begin "just some music"
+  $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; sleep 1; $A shell input keyevent 3; sleep 1
+  clear; qa text "Пусни някаква музика"; waitlog "music: playing" 45; check "plays something when he names nothing" $?; stublog | tail -3; sleep 4
+
   begin "a real player that wants an account"
   qa stub 0; $A shell am force-stop bg.gerdjika.stub.music; $A shell pm uninstall com.spotify.music >/dev/null
   clear; qa text "Пусни Back in Black"; waitlog "tool: play_music" 75; logs | grep -E "music:" | tail -6
@@ -235,6 +239,16 @@ skills() {
   $A shell input keyevent 3; clear; qa text "Режим шофиране"; waitlog "modes: driving on" 15; check "driving mode starts" $?; quiet_now
   clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads the message and asks" $?; shot message; qa stop; sleep 1
   clear; qa text "Отговори на Димитър"; waitlog "guard: waiting" 15; waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "answer received: Идвам след десет минути" 25; check "the answer reaches the friend" $?; sleep 2; quiet_now
+
+  begin "a call in Viber"
+  $A shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: >/dev/null
+  RID=$($A shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'"Рени"' >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:0888765432 --bind data2:i:2 >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/vnd.com.viber.voip.viber_out_call_viber --bind data1:s:+359888765432 >/dev/null
+  $A shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$RID --bind mimetype:s:vnd.android.cursor.item/vnd.com.viber.voip.viber_number_call --bind data1:s:+359888765432 >/dev/null
+  clear; qa text "Обади се на Рени по Viber"; waitlog "guard: waiting" 20; check "asks before a call in Viber" $?; ! stublog | grep -q "viber call"; check "and does not call before the yes" $?
+  waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "viber call to" 25; check "calls in Viber after the yes" $?; sleep 1; quiet_now
 
   begin "good morning"
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
