@@ -1,0 +1,18 @@
+name: Bench
+on:
+  push:
+    branches: [bench]
+permissions: {contents: write}
+jobs:
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash bench.sh 2>&1 | tee result.txt
+      - run: |
+          mkdir out && cp result.txt out/ && cp -r wav out/ 2>/dev/null || true
+          cd out && git init -q -b bench-results
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Bench ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" bench-results

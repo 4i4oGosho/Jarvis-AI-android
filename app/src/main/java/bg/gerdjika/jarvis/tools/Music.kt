@@ -1,0 +1,790 @@
+package bg.gerdjika.jarvis.tools
+
+import android.app.SearchManager
+import android.content.ComponentName
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import android.view.KeyEvent
+import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.brain.Gemini
+import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Card
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.service.JarvisAccessibility
+import bg.gerdjika.jarvis.service.JarvisNotifications
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+/**
+ * "Play Back in Black" has to end with the song playing, not with its name in a search box. So Jarvis finds the exact
+ * recording first, hands it to the player, then checks that it can be heard, and presses play himself if it cannot.
+ */
+object Music {
+    const val YTM = "com.google.android.apps.youtube.music"
+    const val YT = "com.google.android.youtube"
+    const val SPOTIFY = "com.spotify.music"
+    val names = mapOf(YTM to "YouTube Music", YT to "YouTube", SPOTIFY to "Spotify")
+
+    class Track(val id: String, val title: String, val artist: String, val art: String, val list: String = "")
+
+    private val ctx get() = Kit.ctx
+    private val am get() = ctx.getSystemService(AudioManager::class.java)
+
+    /** The test phone has no Google account, so there a stand-in takes the place of the real player. */
+    private fun real(p: String) = if (BuildConfig.QA && Prefs.qaStub && p == YTM) "bg.gerdjika.stub.music" else p
+
+    // ------------------------------------------------------------------ finding the recording
+
+    private val filters = mapOf(
+        "song" to "EgWKAQIIAWoMEA4QChADEAQQCRAF", "video" to "EgWKAQIQAWoMEA4QChADEAQQCRAF", "album" to "EgWKAQIYAWoMEA4QChADEAQQCRAF",
+        "playlist" to "EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D", "shared" to "EgeKAQQoAEABagwQDhAKEAMQBBAJEAU%3D"
+    )
+
+    private suspend fun post(host: String, path: String, client: String, version: String, extra: JSONObject): JSONObject {
+        val day = LocalDate.now().minusDays(1).format(DateTimeFormatter.BASIC_ISO_DATE)
+        extra.put("context", JSONObject().put("client", JSONObject().put("clientName", client).put("clientVersion", version.replace("DAY", day)).put("hl", "en").put("gl", "BG")))
+        val r = Request.Builder().url("https://$host/youtubei/v1/$path?prettyPrint=false").header("Origin", "https://$host")
+            .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36")
+            .post(extra.toString().toRequestBody("application/json".toMediaType())).build()
+        return Gemini.cancellable(Gemini.http.newCall(r)) { if (it.isSuccessful) JSONObject(it.body!!.string()) else error("HTTP ${it.code}") }
+    }
+
+    private suspend fun music(path: String, extra: JSONObject) = post("music.youtube.com", path, "WEB_REMIX", "1.DAY.01.00", extra)
+
+    /** Every value stored under [key], however deep; the answers are deep and their shape changes from month to month. */
+    fun dig(o: Any?, key: String): Sequence<Any> = sequence {
+        when (o) {
+            is JSONObject -> for (k in o.keys()) {
+                val v = o.get(k)
+                if (k == key) yield(v) else yieldAll(dig(v, key))
+            }
+            is JSONArray -> for (i in 0 until o.length()) yieldAll(dig(o.get(i), key))
+        }
+    }
+
+    private fun runs(o: JSONObject?): String {
+        val a = o?.optJSONArray("runs") ?: return ""
+        return (0 until a.length()).joinToString("") { a.getJSONObject(it).optString("text") }
+    }
+
+    /** Reads the songs, albums or playlists out of an answer from YouTube Music. */
+    fun parse(j: JSONObject): List<Track> = dig(j, "musicResponsiveListItemRenderer").mapNotNull { x ->
+        val r = x as? JSONObject ?: return@mapNotNull null
+        val cols = r.optJSONArray("flexColumns") ?: return@mapNotNull null
+        fun col(i: Int) = cols.optJSONObject(i)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+        val title = runs(col(0))
+        val about = runs(col(1)).split(" • ")
+        val id = (dig(cols, "videoId").firstOrNull() ?: dig(r.opt("playlistItemData"), "videoId").firstOrNull() ?: dig(r.opt("overlay"), "videoId").firstOrNull())?.toString().orEmpty()
+        val list = dig(r.opt("overlay"), "playlistId").firstOrNull()?.toString().orEmpty()
+        val pics = dig(r.opt("thumbnail"), "thumbnails").firstOrNull() as? JSONArray
+        val art = pics?.optJSONObject(pics.length() - 1)?.optString("url").orEmpty().replace(Regex("=w\\d+-h\\d+"), "=w544-h544")
+        val who = about.firstOrNull { it.isNotBlank() && it !in setOf("Song", "Video", "Album", "Single", "EP", "Playlist", "Artist") }.orEmpty()
+        if (title.isBlank() || id.isEmpty() && list.isEmpty()) null else Track(id, title, who, art, if (id.isEmpty()) list else "")
+    }.take(10).toList()
+
+    private suspend fun search(q: String, filter: String) = parse(music("search", JSONObject().put("query", q).put("params", filters[filter])))
+
+    private suspend fun first(list: String): String? =
+        dig(music("next", JSONObject().put("playlistId", list)), "playlistPanelVideoRenderer").map { (it as JSONObject).optString("videoId") }.firstOrNull { it.isNotEmpty() }
+
+    /** The search is usually right about what comes first; it is overruled only when another result fits the words far better. */
+    fun choose(q: String, l: List<Track>): Track? {
+        val a = l.firstOrNull() ?: return null
+        fun fit(t: Track) = maxOf(Words.score(q, "${t.title} ${t.artist}"), Words.score(q, t.title))
+        if (fit(a) >= .6) return a
+        return l.take(5).maxBy { fit(it) }.takeIf { fit(it) > .82 } ?: a
+    }
+
+    suspend fun find(q: String, kind: String): Track? = when (kind) {
+        "album", "playlist" -> {
+            val l = search(q, kind).ifEmpty { if (kind == "playlist") search(q, "shared") else emptyList() }
+            choose(q, l)?.let { t -> first(t.list)?.let { Track(it, t.title, t.artist, t.art, t.list) } } ?: choose(q, search(q, "song"))
+        }
+        "video" -> video(q)
+        else -> choose(q, search(q, "song")) ?: choose(q, search(q, "video"))
+    }
+
+    /** Anything on YouTube, not only music. */
+    private suspend fun video(q: String): Track? {
+        val j = post("www.youtube.com", "search", "WEB", "2.DAY.00.00", JSONObject().put("query", q).put("params", "EgIQAQ%3D%3D"))
+        val r = dig(j, "videoRenderer").firstOrNull() as? JSONObject ?: return null
+        val id = r.optString("videoId")
+        return if (id.isEmpty()) null else Track(id, runs(r.optJSONObject("title")), runs(r.optJSONObject("ownerText")), "https://i.ytimg.com/vi/$id/hqdefault.jpg")
+    }
+
+    // ------------------------------------------------------------------ what is playing
+
+    fun sessions(): List<MediaController> = runCatching {
+        ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(ComponentName(ctx, JarvisNotifications::class.java))
+    }.getOrDefault(emptyList())
+
+    private fun title(c: MediaController?): String = c?.metadata?.let { it.getString(MediaMetadata.METADATA_KEY_TITLE) ?: it.description?.title?.toString() }.orEmpty()
+    private fun artist(c: MediaController?): String = c?.metadata?.let { it.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: it.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) }.orEmpty()
+
+    /** Music from anybody but Jarvis himself, for phones where he may not look at the players. */
+    private fun audible() = am.activePlaybackConfigurations.any { it.audioAttributes.contentType != AudioAttributes.CONTENT_TYPE_SPEECH && it.audioAttributes.usage in setOf(AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_UNKNOWN) }
+
+    private fun busy(c: MediaController?) = c?.playbackState?.state in setOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING, PlaybackState.STATE_FAST_FORWARDING, PlaybackState.STATE_REWINDING)
+
+    private val browsers = setOf("com.android.chrome", "com.sec.android.app.sbrowser", "org.mozilla.firefox", "com.opera.browser", "com.brave.browser", "com.microsoft.emmx", "com.google.android.googlequicksearchbox")
+    private val songApps get() = setOf(real(YTM), SPOTIFY, "com.sec.android.app.music", "com.soundcloud.android", "deezer.android.app", "com.apple.android.music", "com.aspiro.tidal", "com.maxmpz.audioplayer", "com.shazam.android", ctx.packageName)
+
+    /** Who was sounding at the moment he was called, before everything fell silent for him. */
+    @Volatile private var stage: List<String> = emptyList()
+
+    /**
+     * Looks round before a conversation begins. True when what is playing comes out somewhere else, such as a film sent
+     * from this phone to the television: that is left alone, because stopping it only looks like a fault.
+     */
+    fun elsewhere(): Boolean {
+        val l = sessions().filter { busy(it) }
+        stage = l.map { it.packageName }
+        if (l.isEmpty()) return false
+        val here = am.isMusicActive && !screenElsewhere() && l.any { !remote(it) }
+        val far = !here
+        if (far) JLog.i("music", "playing on another screen, leaving it alone")
+        return far
+    }
+
+    /** The whole screen is being shown on the television, sound included. */
+    private fun screenElsewhere() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == android.media.AudioDeviceInfo.TYPE_REMOTE_SUBMIX || it.type == android.media.AudioDeviceInfo.TYPE_HDMI }
+
+    /** Waits until [pkg] can really be heard. A player that has the song but waits is told to go on, twice at most. */
+    private suspend fun sounding(pkg: String, ms: Long, before: String, want: Track?): Boolean {
+        val end = System.currentTimeMillis() + ms
+        var idle = 0L
+        var nudged = 0L
+        var nudges = 0
+        while (System.currentTimeMillis() < end) {
+            val now = System.currentTimeMillis()
+            if (JarvisNotifications.self == null) {
+                if (audible()) return true
+            } else {
+                val all = sessions()
+                val c = all.firstOrNull { it.packageName == pkg }
+                val t = title(c)
+                val right = t.isNotEmpty() && (t != before || want != null && Words.score(want.title, t) > .55) || t.isEmpty() && audible()
+                when (c?.playbackState?.state) {
+                    PlaybackState.STATE_PLAYING -> if (right) return true
+                    PlaybackState.STATE_PAUSED, PlaybackState.STATE_STOPPED, PlaybackState.STATE_NONE -> {
+                        if (idle == 0L) idle = now
+                        // he may have started something else himself in the meantime; then nobody argues with him
+                        val taken = all.any { it.packageName != pkg && it.packageName !in stage && busy(it) }
+                        if (right && !taken && nudges < 2 && now - idle > 1400 && now - nudged > 2500) {
+                            nudged = now
+                            nudges++
+                            JLog.i("music", "has the song but is waiting, pressing play")
+                            c.transportControls.play()
+                        }
+                    }
+                    else -> idle = 0
+                }
+            }
+            delay(200)
+        }
+        return false
+    }
+
+    private val playStems = listOf("play", "пусн", "пуск", "възпроизв", "shuffle play")
+    private val notPlay = listOf("playlist", "playing", "playback", "плейлист")
+
+    private fun isPlay(l: String): Boolean {
+        val w = l.trim().lowercase()
+        if (w.trimEnd('\uFE0F') in setOf("▶", "►", "⏵")) return true
+        return w.length < 70 && playStems.any { w.startsWith(it) } && notPlay.none { w.startsWith(it) }
+    }
+
+    /**
+     * The large play button of the page. The small one at the very bottom belongs to whatever was playing before, and pressing
+     * that is how one ends up with the wrong song.
+     */
+    private suspend fun pressPlay(whole: Boolean = false): Boolean {
+        val h = JarvisAccessibility.self ?: return false
+        val floor = ctx.resources.displayMetrics.heightPixels * (if (whole) .80f else 1f)
+        val b = h.scan(170).filter { i -> i.kind != "text" && isPlay(i.label) && i.box.centerY() < floor }.let { l -> if (whole) l.maxByOrNull { it.box.width() * it.box.height() } else l.firstOrNull() }
+            ?: h.named("button_play_and_pause", "play_button", "play_pause_button", "playlist_play_button")
+        if (b != null) {
+            JLog.i("music", "pressing \"${b.label.take(30)}\"")
+            return h.tap(b)
+        }
+        // a button without any name can still be seen
+        val (x, y) = (if (whole && !Apps.locked()) point(h, "the large round play button of this playlist or album, not the small one in the bar at the bottom") else null) ?: return false
+        if (y > ctx.resources.displayMetrics.heightPixels * .84f) return false
+        JLog.i("music", "pressing play where it is seen")
+        return h.touch(x, y, 60)
+    }
+
+    private fun pauses(l: String) = l.trim().lowercase().let { x -> x == "pause" || x.startsWith("pause ") || x.startsWith("пауза") || x.startsWith("паузир") }
+
+    /**
+     * On the open page of a list: presses its large play button and sees to it that something is heard. When that button
+     * says "pause", this very list is on already, and pressing it would only stop the music.
+     */
+    private suspend fun startPage(h: JarvisAccessibility, pkg: String, was: String): Boolean {
+        val high = ctx.resources.displayMetrics.heightPixels
+        for (i in 0 until 16) {                                            // the page needs a moment
+            delay(350)
+            val l = h.scan(190).filter { it.kind != "text" && it.box.centerY() < high * .8f }
+            if (l.any { pauses(it.label) }) {
+                JLog.i("music", "it is on already")
+                sessions().firstOrNull { it.packageName == pkg }?.transportControls?.play()
+                return true
+            }
+            if (l.any { isPlay(it.label) } || h.named("button_play_and_pause", "play_button", "play_pause_button") != null) break
+        }
+        for (i in 0 until 2) if (pressPlay(whole = true) && (sounding(pkg, 5500, was, null) || busy(sessions().firstOrNull { it.packageName == pkg }))) return true
+        return false
+    }
+
+    // ------------------------------------------------------------------ playing
+
+    private fun order(app: String): List<String> {
+        val said = (if (app == "auto") Prefs.musicApp else app).lowercase()
+        val want = when {
+            "spot" in said -> SPOTIFY
+            "music" in said -> YTM
+            "tube" in said -> YT
+            else -> Prefs.lastMusicApp.ifEmpty { YTM }
+        }
+        return listOf(want, YTM, YT, SPOTIFY).distinct().filter { Apps.has(real(it)) }
+    }
+
+    /** Small courtesies for those who know the films. */
+    private fun line(t: Track, kind: String): String {
+        val a = Words.latin(t.artist)
+        val n = Words.latin(t.title.replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").trim().ifEmpty { t.title }).take(60)
+        val k = Words.norm("${t.title} ${t.artist}")
+        val own = when {
+            "bak in blak" in k && "ak dk" in k -> "Back in Black, sir. Mr Stark would approve."
+            "iron man" in k && "sabath" in k -> "Iron Man, sir. How very fitting."
+            "shut to thril" in k -> "Shoot to Thrill, sir. Shall I prepare the suit?"
+            "highvai to hel" in k -> "Highway to Hell. Do mind the speed limit, sir."
+            else -> null
+        }
+        if (own != null) return own
+        return when (kind) {
+            "video" -> "Here it is, sir."
+            "playlist" -> "$n, sir."
+            "album" -> "The album $n by $a, sir."
+            else -> if (a.isEmpty()) "$n, sir." else listOf("$n by $a, sir.", "$n, $a. Coming right up, sir.", "$n by $a. A fine choice, sir.").random()
+        }
+    }
+
+    /** "Play some music": first whatever was playing last, then a station made from the last song he asked for. */
+    private suspend fun anything(app: String): Out {
+        val order = order(app)
+        val told = Kit.tell(listOf("Some music, sir.", "Certainly, sir. Let us see what there is.", "Music it is, sir.").random())
+        for (c in sessions().filter { c -> title(c).isNotEmpty() && order.any { real(it) == c.packageName } }.sortedBy { c -> order.indexOfFirst { real(it) == c.packageName } }) {
+            c.transportControls.play()
+            if (sounding(c.packageName, 3500, "", null)) return done(c.packageName, title(c), told)
+        }
+        for (p in order) {
+            val was = title(sessions().firstOrNull { it.packageName == real(p) })
+            val opened = when (p) {
+                SPOTIFY -> Apps.start(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(SPOTIFY).putExtra(SearchManager.QUERY, "").putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*"))
+                YTM -> { val v = Prefs.lastSong.ifEmpty { "9vWNauaZAgg" }; Apps.view("https://music.youtube.com/watch?v=$v&list=RDAMVM$v", real(YTM)) }
+                else -> false
+            }
+            if (!opened) continue
+            unlocked()
+            if (sounding(real(p), 8000, was, null) || pressPlay() && sounding(real(p), 5000, was, null)) return done(p, title(sessions().firstOrNull { it.packageName == real(p) }).ifEmpty { "a mix" }, told)
+        }
+        return play("top hits", "playlist", app)
+    }
+
+    // ------------------------------------------------------------------ his own playlists
+
+    const val SAME = .71
+
+    /** Numbers have to be the same ones: Summer Vibes 2023 is not Summer Vibes 2022. */
+    fun sameName(name: String, label: String): Double {
+        val parts = label.split(Regex("\\s*[,•·|]\\s*|\\s+-\\s+")).filter { it.isNotBlank() }
+        val nums = Regex("\\d+").findAll(name).map { it.value }.toList()
+        val words = Words.norm(name).split(' ').filter { w -> w.length > 1 && w.any { it.isLetter() } }
+        fun fit(x: String): Double {
+            val have = Regex("\\d+").findAll(x).map { it.value }.toList()
+            if (nums.any { n -> have.none { it == n || it.endsWith(n) && n.length == 2 } }) return 0.0
+            if (words.any { w -> Words.score(w, x) < .55 }) return 0.0      // every word of it has to be there: Summer alone is another list
+            return minOf(Words.score(name, x), Words.score(x, name) + .25)
+        }
+        return maxOf(parts.take(4).maxOfOrNull { fit(it) } ?: 0.0, fit(label) * .96)
+    }
+
+    private val shelfWords = listOf("your library", "library", "вашата библиотека", "твоята библиотека", "моята библиотека", "библиотека")
+
+    private class Shelf(val ok: Boolean, val why: String)
+
+    /** Walks into the library of [p] the way he would himself, finds the list with that name and presses its play button. */
+    private suspend fun fromLibrary(p: String, name: String): Shelf {
+        val h = JarvisAccessibility.self ?: return Shelf(false, "Jarvis may not touch the screen, so he cannot look through the library of ${names[p]}.")
+        val pkg = real(p)
+        val high = ctx.resources.displayMetrics.heightPixels
+        val was = title(sessions().firstOrNull { it.packageName == pkg })
+        val seen = LinkedHashSet<String>()
+        Bus.mini.value = true
+        val doors = if (p == SPOTIFY) listOf("spotify:collection:playlists", "spotify:collection") else listOf("https://music.youtube.com/library/playlists")
+        if (doors.none { Apps.view(it, pkg) } && !(Apps.byPackage(pkg)?.let { Apps.launch(it) } ?: false)) return Shelf(false, "${names[p]} did not open.")
+        unlocked()
+        val t0 = System.currentTimeMillis()
+        while (h.app() != pkg && System.currentTimeMillis() - t0 < 6000) delay(200)
+        delay(900)
+
+        fun row(): JarvisAccessibility.Item? {
+            val l = h.scan(190).filter { it.kind != "field" && it.box.top > high * .08f && it.box.centerY() < high * .84f && it.label.length in 2..160 }
+            l.filter { it.kind == "button" }.forEach { seen += it.label.substringBefore(",").take(50) }
+            return l.map { it to sameName(name, it.label) }.filter { it.second > SAME }.sortedByDescending { it.second + if (it.first.kind == "button") .05 else 0.0 }.firstOrNull()?.first
+        }
+        fun tab() = h.scan(190).filter { i -> i.kind != "text" && i.box.centerY() > high * .8f && shelfWords.any { w -> i.label.lowercase().startsWith(w) } }.firstOrNull()
+
+        var hit = row()
+        if (hit == null) {                                                 // the door led somewhere else
+            tab()?.let { h.tap(it); delay(1300) }
+            hit = row()
+        }
+        if (hit == null) {                                                 // most libraries have a search of their own
+            val glass = h.scan(190).firstOrNull { i ->
+                val l = i.label.lowercase()
+                i.kind != "text" && listOf("search", "find", "търс", "намер").any { it in l } && ("library" in l || "библиотек" in l || p == SPOTIFY && i.box.centerY() < high * .2f)
+            }
+            if (glass != null) {
+                h.tap(glass)
+                delay(900)
+                if (h.type(name, null) == "typed") {
+                    delay(1500)
+                    hit = row()
+                }
+                for (i in 0 until 2) if (hit == null && h.scan(190).any { it.kind == "field" }) { h.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); delay(700) }
+            }
+        }
+        var still = 0
+        var last = ""
+        for (i in 0 until 14) {
+            if (hit != null) break
+            h.swipe("down")
+            delay(520)
+            hit = row()
+            val now = h.scan(60).joinToString("|") { it.label }
+            if (now == last) { if (++still >= 2) break } else still = 0
+            last = now
+        }
+        val near = seen.filter { it.length > 2 }.map { it to Words.score(name, it) }.filter { it.second > .55 }.sortedByDescending { it.second }.take(3).joinToString { it.first }
+        hit ?: return Shelf(false, "There is no playlist called \"$name\" in his ${names[p]} library.${if (near.isEmpty()) "" else " The nearest names there: $near."}${if (seen.size < 3) " The library itself could not be read; the screen shows:\n${h.describe().take(1500)}\nIf something is in the way, close it and look for the playlist with tap, scroll and type_text." else ""}")
+
+        JLog.i("music", "found his list, opening it")
+        h.tap(hit)
+        if (startPage(h, pkg, was)) return Shelf(true, "")
+        return Shelf(false, "The playlist is open in ${names[p]}, but its play button did not answer. ${h.describe().take(1800)}\nIf the button is there under another name, tap it.")
+    }
+
+    /** Null when there is nothing of his with that name and the search may go on in public. */
+    private suspend fun mine(name: String, app: String, sure: Boolean): Out? {
+        val link = Links.find(name)
+        if (link == null && !sure) return null
+        val shown = link?.name ?: name
+        Bus.card.value = Card.Tune(shown, "Вашият плейлист", "", names[link?.app ?: order(app).firstOrNull()] ?: "")
+        val told = Kit.tell("${Words.latin(shown).take(60)}, sir.")
+        if (link != null && Apps.has(link.app)) {
+            val was = title(sessions().firstOrNull { it.packageName == link.app })
+            val direct = sessions().firstOrNull { it.packageName == link.app && (it.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_URI != 0L }
+            if (direct != null) {
+                direct.transportControls.playFromUri(Uri.parse(link.url), Bundle())
+                if (sounding(link.app, 3500, was, null)) return done(link.app, "his playlist $shown", told)
+            }
+            Bus.mini.value = true
+            if (Apps.view(link.url, link.app)) {
+                unlocked()
+                if (sounding(link.app, if (JarvisAccessibility.self == null) 6000 else 2500, was, null)) return done(link.app, "his playlist $shown", told)
+                if (JarvisAccessibility.self?.let { startPage(it, link.app, was) } == true) return done(link.app, "his playlist $shown", told)
+            }
+        }
+        if ("spot" in app && !Apps.has(SPOTIFY)) return fail("Spotify is not installed on this phone.")
+        if (sure && JarvisAccessibility.self == null) {
+            // without hands Spotify can only be asked for a playlist by that name; it usually looks among his own first
+            val p = order(app).firstOrNull { it != YT } ?: return fail("No music app is installed.")
+            val was = title(sessions().firstOrNull { it.packageName == real(p) })
+            val x = Bundle().apply { putString(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist"); putString("android.intent.extra.playlist", name); putString(SearchManager.QUERY, name) }
+            sessions().firstOrNull { it.packageName == real(p) }?.transportControls?.playFromSearch(name, x)
+            if (sounding(real(p), 3500, was, null) || Apps.start(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(real(p)).putExtras(x)) && sounding(real(p), 6000, was, null))
+                return Out(true, "${names[p]} was asked for the playlist $name and is playing something. Jarvis cannot check that it is the right one, because screen control is off.", if (told) "" else "I have asked ${names[p]} for it, sir.", end = true)
+        }
+        var why = ""
+        for (p in order(app).filter { it != YT && (app == "auto" || it == order(app).first()) }) {
+            val r = fromLibrary(p, name)
+            if (r.ok) return done(p, "his playlist $shown", told)
+            JLog.i("music", "not in the library of ${names[p]}")
+            why += r.why + " "
+        }
+        return if (sure) fail("$why Nothing else was put on instead. He can also open the playlist, tap Share and choose Jarvis; then it always starts at once.") else null
+    }
+
+    /** The songs he has given a heart to. */
+    private suspend fun liked(app: String): Out {
+        val told = Kit.tell("Your favourites, sir.")
+        for (p in order(app).filter { it != YT }) {
+            val pkg = real(p)
+            val was = title(sessions().firstOrNull { it.packageName == pkg })
+            Bus.mini.value = true
+            if (!Apps.view(if (p == SPOTIFY) "spotify:collection:tracks" else "https://music.youtube.com/watch?list=LM", pkg)) continue
+            unlocked()
+            if (sounding(pkg, if (p == SPOTIFY && JarvisAccessibility.self != null) 1200 else 4000, was, null) || JarvisAccessibility.self?.let { startPage(it, pkg, was) } == true) return done(p, "his liked songs", told)
+        }
+        return fail("The liked songs did not start. ${if (JarvisAccessibility.self == null) "Jarvis may not press play, because screen control is off." else ""}")
+    }
+
+    suspend fun play(q: String, kind: String, app: String): Out {
+        if (kind == "liked") return liked(app)
+        if (q.isBlank()) return anything(app)
+        // "my playlist" is his own, whatever the brain has made of it
+        val own = kind == "my_playlist" || kind != "video" && Regex("(^|\\s)(моя|моят|мой|моята|моите|мое|моето|my)\\s", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard) && Regex("плейлист|playlist|плей лист|списък", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard)
+        if (own || kind == "playlist") mine(q, app, own)?.let { return it }
+        val t0 = System.currentTimeMillis()
+        val order = if (kind == "video" && app == "auto") listOf(YT, YTM).filter { Apps.has(real(it)) } else order(app)
+        val t = withTimeoutOrNull(7000) { runCatching { find(q, kind) }.onFailure { JLog.w("music", "search", it) }.getOrNull() }
+        JLog.i("music", "${if (t == null) "nothing found" else "found it"} in ${System.currentTimeMillis() - t0} ms, players: ${order.joinToString { names[it] ?: it }}")
+        if (t != null) Bus.card.value = Card.Tune(t.title, t.artist, t.art, names[order.firstOrNull()] ?: "")
+        val told = Kit.tell(if (t != null) line(t, kind) else "One moment, sir.")
+        if (t != null && kind == "song") Prefs.lastSong = t.id
+        val what = if (t == null) q else listOf(t.title, t.artist).filter { it.isNotEmpty() }.joinToString(" by ")
+
+        if (Apps.locked()) {
+            // a player that is already awake can be told without unlocking anything
+            for (c in sessions().filter { c -> order.any { real(it) == c.packageName } }) {
+                val was = title(c)
+                c.transportControls.playFromSearch(if (t != null) "${t.title} ${t.artist}" else q, Bundle())
+                if (sounding(c.packageName, 4000, was, t)) return done(c.packageName, what, told)
+            }
+            Kit.tell("You will have to unlock the phone for that, sir.")
+        }
+        for ((n, p) in order.withIndex()) {
+            val was = title(sessions().firstOrNull { it.packageName == real(p) })
+            val ok = when (p) {
+                SPOTIFY -> spotify(q, t, kind, was)
+                YT -> youtube(q, t, kind, was)
+                else -> youtubeMusic(t, q, was)
+            }
+            if (ok) {
+                val other = if (p == SPOTIFY && t != null && kind == "song") substitute(t) else null
+                if (other == null) return done(p, what, told)
+                JLog.i("music", "Spotify has put on something else")
+                if (app != "auto" || n + 1 >= order.size) return done(p, other, false).let { Out(true, "${it.data} It is not the song he asked for: Spotify chose it. Free accounts cannot always pick.", "Spotify insists on ${Words.latin(other)} instead, sir.", end = true) }
+                sessions().firstOrNull { it.packageName == p }?.transportControls?.pause()
+            }
+            JLog.i("music", "${names[p]} did not start")
+            if (n + 1 < order.size) {
+                Bus.note.value = "${names[p]} мълчи, пробвам ${names[order[n + 1]]}"
+                if (t != null) Bus.card.value = Card.Tune(t.title, t.artist, t.art, names[order[n + 1]] ?: "")
+            }
+        }
+        if (order.isEmpty()) {
+            val u = if (t != null) "https://www.youtube.com/watch?v=${t.id}" else "https://www.youtube.com/results?search_query=" + Uri.encode(q)
+            return if (Apps.view(u)) Out(true, "No music app is installed; opened $what in the browser.", if (told) "" else "Here it is, sir.", end = true) else fail("No music app is installed.")
+        }
+        return fail("$what is open in ${names[order.last()]}, but it did not start playing. ${if (JarvisAccessibility.self == null) "Jarvis could not press play because screen control is off." else "The app may want an account, an update or a network connection."} Say so plainly.")
+    }
+
+    /** Spotify sometimes plays what it likes. Null when it is the right song, or an advertisement before it. */
+    private suspend fun substitute(t: Track): String? {
+        delay(600)
+        val c = sessions().firstOrNull { it.packageName == SPOTIFY } ?: return null
+        val n = title(c)
+        if (n.isEmpty() || Regex("advert|spotify|реклам", RegexOption.IGNORE_CASE).containsMatchIn("$n ${artist(c)}")) return null
+        return if (maxOf(Words.score(t.title, n), Words.score(n, t.title)) < .5) listOf(n, artist(c)).filter { it.isNotEmpty() }.joinToString(" by ") else null
+    }
+
+    private fun done(pkg: String, what: String, told: Boolean): Out {
+        Prefs.lastMusicApp = names.keys.firstOrNull { real(it) == pkg } ?: pkg
+        JLog.i("music", "playing")
+        return Out(true, "Now playing: $what (${names[pkg] ?: pkg}).", if (told) "" else "Playing, sir.", end = true)
+    }
+
+    private suspend fun youtubeMusic(t: Track?, q: String, was: String): Boolean {
+        val p = real(YTM)
+        val u = if (t == null) "https://music.youtube.com/search?q=" + Uri.encode(q)
+        else "https://music.youtube.com/watch?v=${t.id}" + if (t.list.isEmpty()) "" else "&list=${t.list}"
+        if (!Apps.view(u, p)) return false
+        unlocked()
+        if (sounding(p, if (t == null) 3500 else 9000, was, t)) return true
+        return pressPlay() && sounding(p, 5000, was, t)
+    }
+
+    private suspend fun youtube(q: String, t: Track?, kind: String, was: String): Boolean {
+        // a song found on YouTube Music has a still picture there; on YouTube itself people expect the video
+        val v = if (kind == "video") t else withTimeoutOrNull(5000) { runCatching { video(if (t == null) q else "${t.artist} ${t.title}") }.getOrNull() } ?: t
+        if (v == null) return false
+        if (!Apps.view("https://www.youtube.com/watch?v=${v.id}" + if (v.list.isEmpty()) "" else "&list=${v.list}", YT)) return false
+        unlocked()
+        if (sounding(YT, 9000, was, v)) return true
+        return pressPlay() && sounding(YT, 5000, was, v)
+    }
+
+    /** A mood or an occasion: any list that Spotify itself finds under those words. */
+    private suspend fun spotifyList(q: String, was: String): Boolean {
+        val i = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(SPOTIFY).putExtra(SearchManager.QUERY, q)
+            .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist").putExtra("android.intent.extra.playlist", q)
+        if (Apps.start(i)) {
+            unlocked()
+            if (sounding(SPOTIFY, 4000, was, null)) return true
+        }
+        val h = JarvisAccessibility.self ?: return false
+        Bus.mini.value = true
+        if (!Apps.view("spotify:search:" + Uri.encode(q), SPOTIFY)) return false
+        delay(2600)
+        val lists = listOf("playlist", "плейлист")
+        h.scan(170).firstOrNull { i -> i.kind != "text" && i.label.trim().lowercase().let { l -> l.length < 14 && lists.any { l.startsWith(it) } } }?.let { h.tap(it); delay(1400) }
+        val row = h.scan(170).filter { i -> i.kind == "button" && i.label.length > 14 && lists.any { it in i.label.lowercase() } }.maxByOrNull { Words.score(q, it.label) } ?: return false
+        h.tap(row)
+        delay(2200)
+        return pressPlay(whole = true) && sounding(SPOTIFY, 6000, was, null)
+    }
+
+    private suspend fun spotify(q: String, t: Track?, kind: String, was: String): Boolean {
+        if (kind == "playlist") return spotifyList(q, was)
+        val words = if (t != null) "${t.title} ${t.artist}".trim() else q
+        sessions().firstOrNull { it.packageName == SPOTIFY }?.let {
+            it.transportControls.playFromSearch(words, Bundle())
+            if (sounding(SPOTIFY, 3000, was, t)) return true
+        }
+        val i = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(SPOTIFY).putExtra(SearchManager.QUERY, words)
+            .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+        if (!Apps.start(i) && !Apps.view("spotify:search:" + Uri.encode(words), SPOTIFY)) return false
+        unlocked()
+        if (sounding(SPOTIFY, 3500, was, t)) return true
+        // it has only searched: pick the right line and press it
+        val h = JarvisAccessibility.self ?: return false
+        repeat(2) { n ->
+            if (n == 1) {
+                if (!Apps.view("spotify:search:" + Uri.encode(words), SPOTIFY)) return false
+                delay(2500)
+            }
+            val hit = pick(h, words, t)
+            if (hit != null) {
+                JLog.i("music", "pressing a search result")
+                h.tap(hit)
+                if (sounding(SPOTIFY, 5000, was, t)) return true
+                if (pressPlay() && sounding(SPOTIFY, 5000, was, t)) return true
+            }
+        }
+        return false
+    }
+
+    private val songWords = listOf("song", "песен", "песня", "track")
+    private val otherWords = listOf("album", "албум", "playlist", "плейлист", "artist", "изпълнител", "podcast", "подкаст", "single", "сингъл", "radio", "радио", "video", "видео", "episode", "епизод", "profile", "профил")
+
+    /** The search result that is the song itself and not an album, an artist or a playlist with the same name. */
+    private fun pick(h: JarvisAccessibility, words: String, t: Track?): JarvisAccessibility.Item? =
+        h.scan(170).filter { it.kind == "button" && it.label.length in 3..160 }.map { i ->
+            val l = i.label.lowercase()
+            val s = maxOf(Words.score(words, i.label), if (t == null) 0.0 else Words.score(t.title, i.label) * .9) +
+                (if (songWords.any { it in l }) .25 else 0.0) - (if (otherWords.any { it in l }) .3 else 0.0)
+            i to s
+        }.filter { it.second > .62 }.maxByOrNull { it.second }?.first
+
+    /** Gives him the time to put his finger on the sensor. */
+    private suspend fun unlocked() {
+        for (i in 0 until 60) {
+            if (!Apps.locked()) return
+            delay(300)
+        }
+    }
+
+    // ------------------------------------------------------------------ the buttons on the player
+
+    private fun key(code: Int) {
+        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    }
+
+    private fun remote(c: MediaController) = c.playbackInfo?.playbackType == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
+
+    /** The player he means. Without a word from him: what was sounding when he called, and a song before a film. */
+    private fun player(what: String = ""): MediaController? {
+        // what is sent to the television from here is a film, whichever app sends it
+        fun film(c: MediaController) = c.packageName !in songApps || remote(c)
+        fun rank(c: MediaController): Int {
+            val song = c.packageName in songApps
+            return (if (what == "music" && song || what == "video" && film(c)) 100 else 0) + (if (c.packageName in stage) 60 else 0) + (if (busy(c)) 30 else 0) +
+                (if (what == "video" && remote(c)) 20 else 0) +
+                (if (what.isEmpty() && song) 45 else 0) + (if (real(Prefs.lastMusicApp) == c.packageName) 6 else 0) + (if (title(c).isNotEmpty()) 4 else 0)
+        }
+        return sessions().filter { busy(it) || it.metadata != null && (what != "video" || film(it) && (title(it).isNotEmpty() || it.packageName in stage)) }
+            .filter { if (what == "video") film(it) else what != "music" || it.packageName in songApps || !remote(it) }       // "wind the song on" must never wind the film
+            .maxByOrNull { rank(it) }
+    }
+
+    /** Where the song is now; players report it only when something changes. */
+    private fun position(c: MediaController): Long {
+        val s = c.playbackState ?: return 0
+        val ran = if (s.state == PlaybackState.STATE_PLAYING) ((android.os.SystemClock.elapsedRealtime() - s.lastPositionUpdateTime) * s.playbackSpeed).toLong() else 0L
+        return maxOf(0L, s.position + ran)
+    }
+
+    private fun clock(ms: Long) = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+
+    /** While the conversation lasts the player is only held back. When he said stop, it must not go on by itself afterwards. */
+    private fun keepQuiet(pkg: String) {
+        scope.launch {
+            for (i in 0 until 40) { if (!Bus.panel.value) break; delay(200) }
+            repeat(4) {
+                delay(500)
+                sessions().firstOrNull { it.packageName == pkg }?.let { if (busy(it)) it.transportControls.pause() }
+            }
+        }
+    }
+
+    /** Repeat, shuffle and the heart are buttons that every player names in its own way. */
+    private suspend fun extra(c: MediaController, action: String): Out {
+        val yes: List<String>
+        val no: List<String>
+        when (action) {
+            "like" -> { yes = listOf("like", "thumb_up", "thumbs_up", "thumbs up", "heart", "favorite", "favourite", "collection", "харес", "любим"); no = listOf("unlike", "dislike", "remove", "down", "премах") }
+            "shuffle_on", "shuffle_off" -> { yes = listOf("shuffle", "разбърк", "случаен"); no = emptyList() }
+            else -> { yes = listOf("repeat", "loop", "повтар", "повтор"); no = emptyList() }
+        }
+        fun all() = c.playbackState?.customActions.orEmpty().map { it.action to "${it.action} ${it.name}".lowercase() }
+        fun mine() = all().firstOrNull { (_, n) -> yes.any { it in n } && no.none { it in n } }
+        val had = mine()
+        // most players also understand the standard request behind the scenes
+        when (action) {
+            "shuffle_on", "shuffle_off" -> c.transportControls.sendCustomAction("android.support.v4.media.session.action.SET_SHUFFLE_MODE", Bundle().apply { putInt("android.support.v4.media.session.action.ARGUMENT_SHUFFLE_MODE", if (action == "shuffle_on") 1 else 0) })
+            "repeat_song", "repeat_all", "repeat_off" -> c.transportControls.sendCustomAction("android.support.v4.media.session.action.SET_REPEAT_MODE", Bundle().apply { putInt("android.support.v4.media.session.action.ARGUMENT_REPEAT_MODE", if (action == "repeat_song") 1 else if (action == "repeat_all") 2 else 0) })
+        }
+        delay(500)
+        if (had != null && mine()?.second == had.second) {                  // nothing has moved: press the button itself
+            c.transportControls.sendCustomAction(had.first, Bundle())
+            delay(500)
+        }
+        JLog.i("music", "$action: ${had?.second ?: "no such button"} -> ${mine()?.second}; ${all().joinToString { it.first }}")
+        val name = names[c.packageName] ?: Apps.byPackage(c.packageName)?.label ?: "the player"
+        val line = when (action) { "like" -> "Saved to your favourites, sir."; "shuffle_on" -> "Shuffled, sir."; "shuffle_off" -> "In order again, sir."; "repeat_song" -> "Over and over again, sir."; "repeat_all" -> "On repeat, sir."; else -> "No more repeats, sir." }
+        return if (had != null || action != "like") Out(true, "Asked $name for $action.${if (had == null) " It did not confirm; if he says it did not work, open the player and tap the button on its screen." else ""}", line, end = true)
+        else fail("$name does not offer that from outside. Open it with open_app more=true, tap the song at the bottom, then tap the button on its page.")
+    }
+
+    suspend fun control(action: String, seconds: Int, what: String, minutes: Int): Out {
+        if (action == "stop_after") return sleepAfter(minutes)
+        if (action == "whats_playing") return playing(what)
+        val c = player(what)
+        if (c == null) {
+            if (what == "video" && JarvisNotifications.self != null) return fail("No video is playing on this phone. If it is on the television, use the tv tool.")
+            // without a look at the players only the buttons of a headset are left
+            key(
+                when (action) {
+                    "play" -> KeyEvent.KEYCODE_MEDIA_PLAY; "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE; "stop" -> KeyEvent.KEYCODE_MEDIA_STOP; "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                    "previous", "restart" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS; "forward" -> KeyEvent.KEYCODE_MEDIA_FAST_FORWARD; "rewind" -> KeyEvent.KEYCODE_MEDIA_REWIND
+                    else -> return fail("No player is open, or Jarvis may not see it because access to notifications is off.")
+                }
+            )
+            return if (action == "pause" || action == "stop") ok("Done.", "") else Out(true, "Done.", "", end = true)
+        }
+        val t = c.transportControls
+        val pos = position(c)
+        val long = c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val on = c.packageName in stage || busy(c)
+        fun jump(to: Long): Out {
+            if ((c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO == 0L) {
+                if (to > 0) return fail("${names[c.packageName] ?: "This player"} does not let anybody wind this one; free accounts and advertisements are often locked.")
+                if (pos > 3000) t.skipToPrevious()                          // which in the middle of a song means its beginning
+                if (!on) t.play()
+                return Out(true, "From the beginning.", "", end = true)
+            }
+            val x = maxOf(0L, if (long > 1000) minOf(to, long - 1000) else to)
+            t.seekTo(x)
+            if (!on) t.play()
+            JLog.i("music", "${names[c.packageName] ?: c.packageName}: from ${clock(pos)} to ${clock(x)}")
+            return Out(true, "Now at ${clock(x)}${if (long > 0) " of ${clock(long)}" else ""}: ${title(c)}.", "", end = true)
+        }
+        return when (action) {
+            "play" -> { t.play(); Out(true, "Playing ${title(c)}.", "", end = true) }
+            "pause", "stop" -> { t.pause(); keepQuiet(c.packageName); ok("Paused ${title(c).ifEmpty { names[c.packageName] ?: "it" }}.", "") }
+            "next" -> { t.skipToNext(); if (!on) t.play(); Out(true, "Next one.", "", end = true) }
+            "previous" -> {
+                if (pos > 3000) { t.seekTo(0); delay(350) }                 // otherwise it would only go back to the beginning of this one
+                t.skipToPrevious()
+                if (!on) t.play()
+                Out(true, "The one before.", "", end = true)
+            }
+            "restart" -> jump(0)
+            "seek_to" -> jump(seconds * 1000L)
+            "forward" -> jump(pos + seconds * 1000L)
+            "rewind" -> jump(pos - seconds * 1000L)
+            else -> extra(c, action)
+        }
+    }
+
+    // ------------------------------------------------------------------ falling asleep to it
+
+    const val NAP = "#music-off"
+
+    fun sleepAfter(minutes: Int): Out {
+        Reminders.all().filter { it.text == NAP }.forEach { Reminders.remove(it.id) }
+        if (minutes <= 0) return ok("The timer is off; it plays until he stops it.", "It will play on, sir.")
+        val end = java.time.LocalDateTime.now().plusMinutes(minutes.toLong())
+        Reminders.add(NAP, end, "none", true)
+        val at = end.format(DateTimeFormatter.ofPattern("HH:mm"))
+        Bus.card.value = Card.Figure("Музиката спира сама", at, "след $minutes мин, с постепенно затихване")
+        return Out(true, "Everything that is playing will fade out at $at.", "I shall turn it off in ${if (minutes == 60) "an hour" else "$minutes minutes"}, sir. Sleep well.", end = true)
+    }
+
+    /** Softer and softer, then silence; in the morning the volume is where it was. */
+    suspend fun fade() {
+        val l = sessions().filter { busy(it) }
+        JLog.i("music", "time to be quiet, ${l.size} playing")
+        if (l.isEmpty()) return
+        val was = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (am.isMusicActive) for (v in was - 1 downTo 1) { runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0) }; delay(1500) }
+        sessions().filter { busy(it) }.forEach { it.transportControls.pause() }
+        delay(1200)
+        runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, was, 0) }
+    }
+
+    private fun playing(what: String): Out {
+        val c = player(what) ?: return ok(if (JarvisNotifications.self == null) "Access to notifications is off, so Jarvis cannot see the player." else "Nothing is playing.")
+        val app = Apps.byPackage(c.packageName)?.label ?: c.packageName
+        val pic = runCatching { c.metadata?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) } }.getOrNull()
+        Bus.card.value = Card.Tune(title(c), artist(c), "", names[c.packageName] ?: app, pic)
+        val line = "This is ${Words.latin(title(c))}${artist(c).let { if (it.isEmpty()) "" else " by ${Words.latin(it)}" }}, sir."
+        return if (title(c).isEmpty()) ok("$app is playing something without a name.") else ok(now().orEmpty(), line)
+    }
+
+    fun now(): String? = player()?.takeIf { title(it).isNotEmpty() }?.let {
+        "${title(it)} by ${artist(it).ifEmpty { "unknown" }} (${if (busy(it) || it.packageName in stage) "playing" else "paused"})"
+    }
+
+    /** Remembers which player he uses himself, so that "play something" goes to the right one. */
+    fun learn() {
+        val p = sessions().firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }?.packageName ?: return
+        if (p in setOf(YTM, SPOTIFY) && p != Prefs.lastMusicApp) {
+            Prefs.lastMusicApp = p
+            JLog.i("music", "he listens on ${names[p]}")
+        }
+    }
+
+    /** "What is this song?" about whatever is sounding in the room. */
+    fun listenToRoom(): Out {
+        val google = Intent("com.google.android.googlequicksearchbox.MUSIC_SEARCH").setPackage("com.google.android.googlequicksearchbox")
+        if (google.resolveActivity(ctx.packageManager) != null && Apps.start(google)) return Out(true, "Google is listening to the room.", "Let us have a listen, sir.", end = true)
+        val shazam = Apps.find("Shazam").firstOrNull { it.second > .9 }?.first
+        if (shazam != null && Apps.launch(shazam)) return Out(true, "Shazam is open.", "Shazam will know, sir.", end = true)
+        return fail("Neither the Google app's song search nor Shazam is available on this phone.")
+    }
+}

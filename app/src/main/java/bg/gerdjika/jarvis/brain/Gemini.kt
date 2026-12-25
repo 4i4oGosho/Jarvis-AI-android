@@ -1,0 +1,339 @@
+package bg.gerdjika.jarvis.brain
+
+import android.content.Context
+import bg.gerdjika.jarvis.App
+import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.core.Vault
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.util.Calendar
+import java.util.TimeZone
+import java.util.concurrent.TimeUnit
+
+/** Google's Gemini over plain HTTPS, with the free tier's habits built in: several models, several keys, daily limits. */
+object Gemini {
+    val http: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(8, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).writeTimeout(30, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true).build()
+
+    private val JSON = "application/json; charset=utf-8".toMediaType()
+
+    val base: String
+        get() = if (BuildConfig.QA && Prefs.qaBase.isNotEmpty()) Prefs.qaBase else "https://generativelanguage.googleapis.com"
+
+    class Failure(val code: Int, val status: String, message: String) : IOException(message) {
+        val badKey get() = code == 400 && message!!.contains("API key", true) || code == 401 || code == 403 && !message!!.contains("quota", true)
+        val quota get() = code == 429
+    }
+
+    class Reply(val content: JSONObject, val text: String, val calls: List<JSONObject>, val finish: String, val model: String)
+
+    /** Our own note on every answer: which model gave it. It never leaves the phone. */
+    private const val BY = "_by"
+
+    // -------------------------------------------------------------- which model
+
+    private val sp get() = App.self.getSharedPreferences("models", Context.MODE_PRIVATE)
+
+    private val FAST = listOf("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
+    private val SMART = listOf("gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash")
+
+    private val known: List<Pair<String, Set<String>>>
+        get() = runCatching {
+            val a = JSONArray(sp.getString("list", "[]"))
+            (0 until a.length()).map { i ->
+                val o = a.getJSONObject(i)
+                val m = o.getJSONArray("m")
+                o.getString("n") to (0 until m.length()).map { m.getString(it) }.toSet()
+            }
+        }.getOrDefault(emptyList())
+
+    private fun version(n: String) = Regex("gemini-(\\d+(?:\\.\\d+)?)").find(n)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+    private val special = Regex("image|tts|live|audio|embed|vision|robotics|computer|transcribe|omni|translate|thinking|exp|customtools")
+
+    private fun chain(smart: Boolean): List<String> {
+        val all = known.filter { "generateContent" in it.second }.map { it.first }
+        if (all.isEmpty()) return if (smart) SMART + FAST else FAST + SMART
+        val text = all.filter { it.startsWith("gemini-") && "flash" in it && !special.containsMatchIn(it) }
+        fun rank(l: List<String>) = l.sortedWith(compareBy({ "latest" in it }, { "preview" in it }, { -version(it) }))
+        val lite = FAST.filter { it in all } + rank(text.filter { "lite" in it && it !in FAST })
+        val full = SMART.filter { it in all } + rank(text.filter { "lite" !in it && it !in SMART })
+        val out = if (smart) full + lite else lite + full
+        return out.ifEmpty { if (smart) SMART + FAST else FAST + SMART }.distinct()
+    }
+
+    fun liveModel(): String? {
+        val all = known.filter { "bidiGenerateContent" in it.second }.map { it.first }
+        if (known.isEmpty()) return "gemini-3.8-live"
+        return listOf("gemini-3.8-live").firstOrNull { it in all }
+            ?: all.filter { ("live" in it || "native-audio" in it) && "translate" !in it && "thinking" !in it }.maxByOrNull { version(it) }
+    }
+
+    /** Free quotas are per project and per model, and renew at midnight in California. */
+    private fun nextReset(): Long = Calendar.getInstance(TimeZone.getTimeZone("America/Los_Angeles")).apply {
+        add(Calendar.DAY_OF_MONTH, 1)
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 1); set(Calendar.SECOND, 0)
+    }.timeInMillis
+
+    private fun blockKey(model: String, key: String) = "until_${model}_${key.hashCode()}"
+    private fun blocked(model: String, key: String) = sp.getLong(blockKey(model, key), 0) > System.currentTimeMillis()
+    private fun block(model: String, key: String, until: Long) = sp.edit().putLong(blockKey(model, key), until).apply()
+
+    /** Checks a key and remembers which models it can use. Returns null when all is well, or what is wrong. */
+    suspend fun check(key: String): String? = withContext(Dispatchers.IO) {
+        try {
+            val out = JSONArray()
+            var page = ""
+            do {
+                val r = Request.Builder().url("$base/v1beta/models?pageSize=200" + if (page.isEmpty()) "" else "&pageToken=$page")
+                    .header("x-goog-api-key", key).build()
+                val j = http.newCall(r).execute().use { res ->
+                    val b = res.body?.string().orEmpty()
+                    if (!res.isSuccessful) throw failure(res.code, b)
+                    JSONObject(b)
+                }
+                val a = j.optJSONArray("models") ?: JSONArray()
+                for (i in 0 until a.length()) {
+                    val m = a.getJSONObject(i)
+                    out.put(JSONObject().put("n", m.getString("name").removePrefix("models/")).put("m", m.optJSONArray("supportedGenerationMethods") ?: JSONArray()))
+                }
+                page = j.optString("nextPageToken")
+            } while (page.isNotEmpty())
+            sp.edit().clear().putString("list", out.toString()).putLong("listed", System.currentTimeMillis()).apply()
+            JLog.i("gemini", "key ok, ${out.length()} models, chain ${chain(false).take(4)} live ${liveModel()}")
+            null
+        } catch (e: Failure) {
+            JLog.w("gemini", "key check ${e.code}", e)
+            when {
+                e.badKey -> "Google не приема този ключ. Копирайте го пак целия от aistudio.google.com/apikey."
+                e.quota -> null
+                else -> "Google отговори с грешка ${e.code}: ${e.message?.take(120)}"
+            }
+        } catch (e: IOException) {
+            "Няма връзка с Google. Проверете интернета и опитайте пак."
+        }
+    }
+
+    suspend fun refreshModels() {
+        val k = Vault.geminiKeys.firstOrNull() ?: return
+        if (System.currentTimeMillis() - sp.getLong("listed", 0) > 3 * 24 * 3600_000L) check(k)
+    }
+
+    /** Shakes hands with the server before there is anything to ask, so that the question itself does not have to wait for that. */
+    fun warm() {
+        if (Vault.geminiKeys.isEmpty() || System.currentTimeMillis() - warmed < 60_000) return
+        warmed = System.currentTimeMillis()
+        runCatching { http.newCall(Request.Builder().url("$base/").head().build()).execute().close() }
+    }
+
+    @Volatile private var warmed = 0L
+
+    fun failure(code: Int, body: String): Failure {
+        val e = runCatching {
+            val t = body.trim()
+            (if (t.startsWith("[")) JSONArray(t).getJSONObject(0) else JSONObject(t)).getJSONObject("error")
+        }.getOrNull()
+        val detail = e?.optJSONArray("details")?.toString().orEmpty()
+        return Failure(code, e?.optString("status").orEmpty(), (e?.optString("message") ?: body.take(300)) + " " + detail.take(600))
+    }
+
+    // -------------------------------------------------------------- when it is of no use
+
+    @Volatile private var lostAt = 0L
+
+    /** There was no way through to Google a moment ago. */
+    fun lost() { lostAt = System.currentTimeMillis() }
+
+    /** Asking now would only cost time: no key, no network, or every free model is used up. The phone's own ears and commands have to do. */
+    fun resting(): Boolean {
+        val keys = Vault.geminiKeys
+        if (keys.isEmpty() || System.currentTimeMillis() - lostAt < 40_000) return true
+        return chain(false).all { m -> keys.all { blocked(m, it) } }
+    }
+
+    // -------------------------------------------------------------- asking
+
+    /**
+     * Sends [body] (without model) and streams the answer. Moves on to the next model or key by itself when one is
+     * used up, overloaded or gone. [onText] gets only new text; it is never called again for a retried request.
+     * An [extra] request uses something the free plan may lack, so its refusal says nothing about the models themselves.
+     * [effort] is how hard it should think (LOW, MEDIUM); the light models think as little as possible by default, which
+     * is quick, but makes them stop half-way through work that takes several steps.
+     */
+    suspend fun ask(body: JSONObject, smart: Boolean = false, extra: Boolean = false, effort: String? = null, onText: (String) -> Unit = {}): Reply = withContext(Dispatchers.IO) {
+        val keys = Vault.geminiKeys.ifEmpty { throw Failure(401, "NO_KEY", "API key missing") }
+        var last: Exception? = null
+        var spoken = false
+        val out = { s: String -> spoken = true; onText(s) }
+        val models = chain(smart).let { if (extra) it.take(2) else it }
+        for (pass in 0..1) {
+            for (m in models) for (k in keys) {
+                if (pass == 0 && blocked(m, k)) continue
+                if (pass == 1 && !blocked(m, k)) continue
+                try {
+                    return@withContext once(m, k, body, if (smart && "lite" !in m) "LOW" else effort ?: if ("lite" in m) null else "LOW", out).also { lostAt = 0 }
+                } catch (e: Failure) {
+                    last = e
+                    if (spoken) throw e
+                    JLog.w("gemini", "$m said ${e.code} ${e.status}: ${e.message?.take(260)}")
+                    when {
+                        extra -> Unit
+                        e.badKey -> if (keys.size == 1) throw e
+                        e.quota -> {
+                            val daily = e.message!!.contains("PerDay", true) || e.message!!.contains("per day", true)
+                            block(m, k, if (daily) nextReset() else System.currentTimeMillis() + 60_000)
+                        }
+                        e.code == 404 -> block(m, k, System.currentTimeMillis() + 24 * 3600_000L)
+                        e.code == 400 -> throw e
+                        else -> block(m, k, System.currentTimeMillis() + 20_000)
+                    }
+                } catch (e: IOException) {
+                    if (!extra) lost()
+                    throw e
+                }
+            }
+            if (extra) break
+            if (last is Failure && !(last as Failure).quota && pass == 0) continue
+            if (last != null) break
+        }
+        throw last ?: Failure(429, "ALL_BUSY", "every free model is used up for now")
+    }
+
+    private suspend fun once(model: String, key: String, body: JSONObject, effort: String?, onText: (String) -> Unit): Reply {
+        val req = JSONObject(body.toString())
+        // Every model signs its own thoughts and does not accept another's signature; for those there is an agreed word instead.
+        req.optJSONArray("contents")?.let { c ->
+            for (i in 0 until c.length()) {
+                val from = c.getJSONObject(i).remove(BY)?.toString() ?: continue
+                val ps = c.getJSONObject(i).optJSONArray("parts") ?: continue
+                if (from != model) for (n in 0 until ps.length()) ps.getJSONObject(n).let { if (it.has("thoughtSignature")) it.put("thoughtSignature", "skip_thought_signature_validator") }
+            }
+        }
+        val think = effort != null && version(model) >= 3.0
+        if (think) (req.optJSONObject("generationConfig") ?: JSONObject().also { req.put("generationConfig", it) }).put("thinkingConfig", JSONObject().put("thinkingLevel", effort))
+        try {
+            return send(model, key, req, onText)
+        } catch (e: Failure) {
+            if (!think || e.code != 400 || !e.message!!.contains("thinking", true)) throw e
+            return once(model, key, body, null, onText)                    // a model without this setting
+        }
+    }
+
+    private suspend fun send(model: String, key: String, req: JSONObject, onText: (String) -> Unit): Reply {
+        val t0 = System.currentTimeMillis()
+        val r = Request.Builder().url("$base/v1beta/models/$model:streamGenerateContent?alt=sse")
+            .header("x-goog-api-key", key).post(req.toString().toRequestBody(JSON)).build()
+        return cancellable(http.newCall(r)) { res ->
+            if (!res.isSuccessful) throw failure(res.code, res.body?.string().orEmpty())
+            val src = res.body!!.source()
+            val parts = JSONArray()
+            val text = StringBuilder()
+            val calls = ArrayList<JSONObject>()
+            var finish = ""
+            var first = 0L
+            while (true) {
+                val line = src.readUtf8Line() ?: break
+                if (!line.startsWith("data:")) continue
+                val j = JSONObject(line.substring(5).trim())
+                j.optJSONObject("error")?.let { throw failure(it.optInt("code", 500), JSONObject().put("error", it).toString()) }
+                val c = j.optJSONArray("candidates")?.optJSONObject(0)
+                if (c == null) {
+                    j.optJSONObject("promptFeedback")?.optString("blockReason")?.takeIf { it.isNotEmpty() }?.let { finish = "BLOCKED_$it" }
+                    continue
+                }
+                c.optString("finishReason").takeIf { it.isNotEmpty() }?.let { finish = it }
+                val ps = c.optJSONObject("content")?.optJSONArray("parts") ?: continue
+                for (i in 0 until ps.length()) {
+                    val p = ps.getJSONObject(i)
+                    parts.put(p)
+                    p.optJSONObject("functionCall")?.let { calls += it }
+                    if (p.has("text") && !p.optBoolean("thought")) {
+                        val s = p.getString("text")
+                        if (s.isNotEmpty()) {
+                            if (first == 0L) first = System.currentTimeMillis() - t0
+                            text.append(s)
+                            onText(s)
+                        }
+                    }
+                }
+            }
+            JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (first word $first), ${calls.size} calls, $finish")
+            Reply(JSONObject().put("role", "model").put("parts", merge(parts)).put(BY, model), text.toString(), calls, finish, model)
+        }
+    }
+
+    /** A blocking network call that ends at once when the owner interrupts. */
+    suspend fun <T> cancellable(call: Call, read: (Response) -> T): T = coroutineScope {
+        val watch = launch(Dispatchers.IO) {
+            try {
+                awaitCancellation()
+            } finally {
+                call.cancel()
+            }
+        }
+        try {
+            withContext(Dispatchers.IO) { call.execute().use(read) }
+        } catch (e: IOException) {
+            ensureActive()
+            throw e
+        } finally {
+            watch.cancel()
+        }
+    }
+
+    /** Streamed text arrives in crumbs; glue them together but leave every signed or special part untouched. */
+    private fun merge(parts: JSONArray): JSONArray {
+        val out = JSONArray()
+        var buf: StringBuilder? = null
+        fun flush() {
+            buf?.let { if (it.isNotEmpty()) out.put(JSONObject().put("text", it.toString())) }
+            buf = null
+        }
+        for (i in 0 until parts.length()) {
+            val p = parts.getJSONObject(i)
+            val plain = p.length() == 1 && p.has("text")
+            if (plain) (buf ?: StringBuilder().also { buf = it }).append(p.getString("text"))
+            else {
+                flush()
+                if (!(p.has("text") && p.optString("text").isEmpty() && !p.has("thoughtSignature"))) out.put(p)
+            }
+        }
+        flush()
+        if (out.length() == 0) out.put(JSONObject().put("text", " "))
+        return out
+    }
+
+    /** Watches a video on YouTube and answers a question about it. */
+    suspend fun watch(url: String, question: String): String {
+        val b = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("fileData", JSONObject().put("fileUri", url))).put(JSONObject().put("text", question)))))
+            .put("generationConfig", JSONObject().put("mediaResolution", "MEDIA_RESOLUTION_LOW"))
+        return ask(b, smart = true, extra = true).text.trim()
+    }
+
+    /** One question with an optional picture, no tools, no history. */
+    suspend fun quick(prompt: String, jpeg: ByteArray? = null, smart: Boolean = false, search: Boolean = false): String {
+        val parts = JSONArray()
+        if (jpeg != null) parts.put(
+            JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP)))
+        )
+        parts.put(JSONObject().put("text", prompt))
+        val b = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
+        if (search) b.put("tools", JSONArray().put(JSONObject().put("googleSearch", JSONObject())))
+        return ask(b, smart, extra = search).text.trim()
+    }
+}

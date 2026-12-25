@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Presses every single thing that can be pressed, page by page, and looks after each touch whether he is still standing.
+
+A button that closes the app is the one mistake no other test notices: they all talk to him, and nobody touches the settings.
+Usage: taps.py report.txt PAGE [PAGE ...], where PAGE is one of his pages, or SLATE, PROMPTER, SHELF for the things on set.
+"""
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as E
+
+P = 'bg.gerdjika.jarvis'
+OUT = open(sys.argv[1], 'a', encoding='utf8')
+LAST = ('Спри Джарвис', 'Забрави', 'Изтрий', 'Изчисти')         # these change what the others are pressed on
+LONG = ('Изтегли по-естествен',)                                 # a hundred megabytes; the light version's test does it
+bad, total = [], 0
+
+
+def adb(*a, wait=40):
+    try:
+        return subprocess.run(['adb', *a], capture_output=True, timeout=wait).stdout.decode('utf8', 'replace')
+    except subprocess.TimeoutExpired:
+        return ''
+
+
+def sh(c, wait=40):
+    return adb('shell', c, wait=wait)
+
+
+def say(s):
+    print(s, flush=True)
+    OUT.write(s + '\n')
+    OUT.flush()
+
+
+def screen():
+    """What can be pressed, from top to bottom: (name, x, y), and all the words there are."""
+    for _ in range(3):
+        raw = sh('am broadcast -n bg.gerdjika.stub.film/bg.gerdjika.stub.Look >/dev/null 2>&1; cat /data/data/bg.gerdjika.stub.film/files/ui.xml')
+        i = raw.find('<?xml')
+        if i >= 0:
+            break
+        time.sleep(1)
+    else:
+        return [], set()
+    try:
+        root = E.fromstring(raw[i:raw.rfind('>') + 1])
+    except E.ParseError:
+        return [], set()
+    found, words = [], set()
+    for n in root.iter('node'):
+        if n.get('package') != P:
+            continue
+        for w in (n.get('text'), n.get('content-desc')):
+            if w:
+                words.add(w)
+        if n.get('clickable') != 'true':
+            continue
+        a, b, c, d = map(int, re.findall(r'-?\d+', n.get('bounds', '[0,0][0,0]')))
+        if c - a < 20 or d - b < 20 or c - a > 1000 and d - b > 1500:
+            continue
+        x, y = (a + c) // 2, (b + d) // 2
+        if not 130 < y < 2290:
+            continue
+        name = ' | '.join(w for m in n.iter('node') for w in (m.get('text'), m.get('content-desc')) if w)
+        kind = n.get('class', '').rsplit('.', 1)[-1]
+        found.append((name or f'[{kind} {(c - a) // 10}x{(d - b) // 10} at {x // 60},{"" if name else y // 60}]', x, y))
+    return found, words
+
+
+def key(name):
+    return re.sub(r'[\d.,:%×]+', '#', name)[:90]
+
+
+def fallen():
+    return [x for x in adb('logcat', '-b', 'crash', '-d', '-v', 'brief').splitlines() if 'FATAL' in x or P in x or 'Exception' in x]
+
+
+def go(page):
+    if page in ('SLATE', 'SHELF', 'PROMPTER'):
+        sh(f"am start -n {P}/.ui.SetActivity --es page {'PROMPTER' if page == 'PROMPTER' else 'SLATE'}")
+        time.sleep(2.2)
+        if page == 'SHELF':
+            for n, x, y in screen()[0]:
+                if 'Дублите' in n:
+                    sh(f'input tap {x} {y}')
+                    time.sleep(1)
+    else:
+        sh(f'am start -n {P}/.ui.MainActivity --es page {page}')
+        time.sleep(2.2)
+
+
+def down():
+    sh('input swipe 540 1750 540 750 420')
+    time.sleep(1.1)
+
+
+def keyboard():
+    """Puts it away: over it a swipe writes words instead of moving the page."""
+    if 'mInputShown=true' in sh('dumpsys input_method | grep -m1 mInputShown'):
+        sh('input keyevent 4')
+        time.sleep(.9)
+
+
+def front():
+    m = re.search(r'topResumedActivity=.*?u0 (\S+)', sh('dumpsys activity activities | grep -m1 topResumedActivity'))
+    return m.group(1) if m else '?'
+
+
+def crawl(page, budget):
+    global total
+    t0, seen, later, deep, still = time.time(), set(), [], 0, 0
+    adb('logcat', '-b', 'crash', '-c')
+    go(page)
+    here = front()
+    say(f'\n== {page} ({here})')
+    with open(sys.argv[1].replace('.txt', f'_{page.lower()}.png'), 'wb') as f:
+        f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+    items, words = screen()
+    while time.time() - t0 < budget:
+        todo = [i for i in items if key(i[0]) not in seen]
+        if not todo:
+            before = [i[0] for i in items]
+            down()
+            deep += 1
+            items, words = screen()
+            still = still + 1 if [i[0] for i in items] == before else 0
+            if still >= 1 or deep > 25:
+                if not later:
+                    break
+                # now the ones that take things away
+                seen -= {key(x) for x in later}
+                later = []
+                go(page)
+                deep = 0
+                still = 0
+                items, words = screen()
+                LAST_NOW.append(1)
+            continue
+        name, x, y = todo[0]
+        seen.add(key(name))
+        if any(w in name for w in LONG):
+            say(f'  -     {name[:70]}')
+            continue
+        if any(name.startswith(w) or f'| {w}' in name for w in LAST) and not LAST_NOW:
+            later.append(name)
+            continue
+        sh(f'input tap {x} {y}')
+        total += 1
+        time.sleep(1.3)
+        keyboard()
+        f = fallen()
+        if f:
+            time.sleep(2)
+            f = fallen()
+            bad.append((page, name))
+            say(f'  FELL  {name[:90]}')
+            for line in f[:14]:
+                say('        ' + line[:200])
+            adb('logcat', '-b', 'crash', '-c')
+            time.sleep(4)
+        now = front()
+        new, w2 = screen() if now == here and not f else ([], set())
+        if f or now != here or len(w2 & words) < len(words) * .5:                        # it opened something: back to where we were
+            say(f'  ok    {name[:70]}' + ('' if now == here else f'  -> {now.split("/")[-1][:50]}')) if not f else None
+            if now != here:
+                sh('input keyevent 4')
+                time.sleep(.6)
+            sh(f"am broadcast -a {P}.QA --es do stop")
+            go(page)
+            for _ in range(deep):
+                down()
+            items, words = screen()
+        else:
+            say(f'  ok    {name[:70]}')
+            items, words = new, w2
+    LAST_NOW.clear()
+
+
+LAST_NOW = []
+for p in sys.argv[2:]:
+    q, _, secs = p.partition(':')
+    crawl(q, int(secs or 420))
+say(f'\npressed {total} things, {len(bad)} made him fall' + ''.join(f'\n  {a}: {b[:80]}' for a, b in bad))
+sys.exit(1 if bad else 0)

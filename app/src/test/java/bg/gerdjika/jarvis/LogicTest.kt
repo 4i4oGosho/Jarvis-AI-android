@@ -1,0 +1,286 @@
+package bg.gerdjika.jarvis
+
+import bg.gerdjika.jarvis.audio.Mic
+import bg.gerdjika.jarvis.brain.Agent
+import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.tools.Agenda
+import bg.gerdjika.jarvis.tools.Guard
+import bg.gerdjika.jarvis.tools.Links
+import bg.gerdjika.jarvis.tools.Music
+import bg.gerdjika.jarvis.tools.Triggers
+import bg.gerdjika.jarvis.voice.Speech
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LogicTest {
+    private fun near(q: String, c: String, min: Double) = assertTrue("$q ~ $c = ${Words.score(q, c)} (${Words.norm(q)} / ${Words.norm(c)})", Words.score(q, c) >= min)
+    private fun far(q: String, c: String, max: Double) = assertTrue("$q !~ $c = ${Words.score(q, c)}", Words.score(q, c) <= max)
+
+    @Test fun namesInBothAlphabets() {
+        near("Мария", "Мария Иванова", .78)
+        near("Maria", "Мария Иванова", .78)
+        near("Митко", "Mitko Visionary", .78)
+        near("Рени", "Reni", .95)
+        near("Цвети", "Cveti", .9)
+        near("Джорджо", "Giorgio", .4)
+        near("Кристиян Петров", "Kristian Petrov", .85)
+        far("Мария", "Мартин", .77)
+        far("Иван", "Стоян Георгиев", .7)
+    }
+
+    @Test fun theRightPersonWins() {
+        val l = listOf("Мария Иванова", "Марин", "Мариета", "Мария Петрова Работа", "Мама")
+        assertEquals("Мария Иванова", Words.best("Мария Иванова", l) { listOf(it) }.first().first)
+        assertEquals("Мама", Words.best("мама", l) { listOf(it) }.first().first)
+        assertEquals("Марин", Words.best("Марин", l) { listOf(it) }.first().first)
+    }
+
+    @Test fun appNamesAsBulgariansSayThem() {
+        near("инстаграм", "Instagram", .9)
+        near("ютуб", "YouTube", .8)
+        near("дискорд", "Discord", .95)
+        near("спотифай", "Spotify", .7)
+        near("вайбър", "Viber", .5)
+        near("тик ток", "TikTok", .95)
+        near("хром", "Chrome", .8)
+        near("джарвис", "Jarvis", .95)
+    }
+
+    @Test fun sentencesAreCutWhereAPersonWouldBreathe() {
+        val b = StringBuilder("Good evening, sir. It is 6.5 degrees at 7 p.m. in Plovdiv")
+        assertEquals(listOf("Good evening, sir."), Speech.sentences(b, false))
+        assertEquals(listOf("It is 6.5 degrees at 7 p.m. in Plovdiv"), Speech.sentences(b, true))
+        val c = StringBuilder("Done")
+        assertEquals(emptyList<String>(), Speech.sentences(c, false))
+        assertEquals(listOf("Done"), Speech.sentences(c, true))
+        assertEquals(listOf("Right away, sir.", "Next."), Speech.sentences(StringBuilder("Right away, sir.\nNext.\n"), true))
+    }
+
+    /** Eighty milliseconds of sound at so many decibels. */
+    private fun sound(db: Double) = ShortArray(1280) { (Math.pow(10.0, db / 20) * 32768 * 1.414 * Math.sin(it * .3)).toInt().toShort() }
+
+    /** Counts the pieces until the recording ends by itself, or gives -1. [levels] is what the microphone hears; all of it is speech. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun ends(room: Mic.Room?, levels: List<Double>, wait: Int = 7000): Pair<Int, ShortArray?> {
+        val c = Mic.Capture({ .9f }, 0, wait, 900, round = { room })
+        c.look()
+        c.begin(sound(-60.0))
+        for ((i, l) in levels.withIndex()) {
+            c.feed(sound(l))
+            if (c.result.isCompleted) return i + 1 to c.result.getCompleted()
+        }
+        return -1 to null
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun aTelevisionDoesNotKeepHimWaiting() {
+        val him = List(20) { if (it % 4 == 3) -31.0 else -22.0 }                 // his words, some softer than others
+        val tv = List(200) { if (it % 7 == 6) -36.0 else -41.0 }
+        val room = Mic.Room(-40f, .8f, -21f)
+        val (n, clip) = ends(room, him + tv)
+        assertTrue("ended after $n pieces", n in 30..34)
+        assertTrue(clip!!.size >= 21 * 1280)                                    // nothing of what he said is missing
+        assertEquals(-1, ends(null, him + tv.take(100)).first)                  // the way it was: he waits for the actors to finish
+        // nobody but the television: he asks "Yes, sir?" instead of recording it
+        val (m, none) = ends(room, tv, wait = 520)
+        assertTrue("gave up after $m", m in 6..8)
+        assertNull(none)
+        // in a quiet room even a soft voice counts, and a man hardly louder than the television is not cut off
+        assertFalse(Mic.Room(-68f, .5f, -30f).clear)
+        assertFalse(Mic.Room(-35f, .9f, -33f).clear)
+    }
+
+    private fun speak(effort: Float, vararg parts: String): List<String> {
+        val b = StringBuilder()
+        val out = ArrayList<String>()
+        var limit = (340 / (effort * 62f)).toInt().coerceIn(18, 64)
+        fun cut(end: Boolean) {
+            while (true) {
+                val s = Speech.next(b, end, limit) ?: break
+                limit = (s.length / effort * .8f).toInt().coerceIn(18, Speech.LONG)
+                out += s
+            }
+        }
+        for (p in parts) { b.append(p); cut(false) }
+        cut(true)
+        return out
+    }
+
+    @Test fun theFirstPieceIsShortAndNothingIsLost() {
+        val long = "It is currently four degrees and overcast in Plovdiv, sir, with a high of nine this afternoon and no rain expected before tomorrow evening. Do take a coat."
+        assertEquals(listOf("It is four degrees and overcast in Plovdiv, sir."), speak(.1f, "It is four degrees and overcast in Plovdiv, sir."))
+        assertEquals("It is currently four degrees and overcast in Plovdiv, sir,", speak(.09f, long).first())
+        assertEquals(listOf("Certainly, sir.", "The museum opens at ten."), speak(.1f, "Certainly, sir. The museum opens at ten."))
+        for (e in listOf(.06f, .1f, .2f, .35f, .7f)) for (n in listOf(1, 3, 17, 40, 400)) {
+            val l = speak(e, *long.chunked(n).toTypedArray())
+            assertEquals("effort $e, crumbs of $n", long.filter { it.isLetter() }, l.joinToString("").filter { it.isLetter() })
+            assertTrue("effort $e, crumbs of $n: $l", l.first().length <= 60)
+        }
+    }
+
+    @Test fun theInterpreterNamesTheVoice() {
+        fun run(vararg d: String): Triple<String, String, String> {
+            var h = ""
+            var s = ""
+            var l = ""
+            val f = Agent.Filter({ h = it }, { s += it }, { l = it })
+            d.forEach { f.feed(it) }
+            f.end()
+            return Triple(h, l, s.trim())
+        }
+        assertEquals(Triple("Колко струва?", "it", "Quanto costa?"), run("<heard>Колко струва?</he", "ard>\n<", "to it", ">Quanto ", "costa?"))
+        assertEquals(Triple("Dieci euro", "bg", "Десет евро"), run("<heard>Dieci euro</heard><to bg>Десет евро"))
+    }
+
+    @Test fun songsAreReadOutOfTheAnswer() {
+        val song = """{"contents":[{"shelf":{"items":[{"musicResponsiveListItemRenderer":{"thumbnail":{"musicThumbnailRenderer":{"thumbnail":{"thumbnails":[{"url":"https://x/a=w60-h60-l90-rj"},{"url":"https://x/a=w120-h120-l90-rj"}]}}},
+            "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Back In Black","navigationEndpoint":{"watchEndpoint":{"videoId":"9vWNauaZAgg"}}}]}}},
+            {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"AC/DC"},{"text":" \u2022 "},{"text":"Back In Black"},{"text":" \u2022 "},{"text":"4:16"}]}}}]}},
+            {"musicResponsiveListItemRenderer":{"flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Back In Black"}]}}},{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Album"},{"text":" \u2022 "},{"text":"AC/DC"}]}}}],
+            "overlay":{"x":{"playNavigationEndpoint":{"watchPlaylistEndpoint":{"playlistId":"OLAK5uy_1"}}}}}}]}}]}"""
+        val l = bg.gerdjika.jarvis.tools.Music.parse(org.json.JSONObject(song))
+        assertEquals(2, l.size)
+        assertEquals(listOf("9vWNauaZAgg", "Back In Black", "AC/DC", "https://x/a=w544-h544-l90-rj", ""), l[0].let { listOf(it.id, it.title, it.artist, it.art, it.list) })
+        assertEquals(listOf("", "AC/DC", "OLAK5uy_1"), l[1].let { listOf(it.id, it.artist, it.list) })
+        fun t(title: String, by: String) = bg.gerdjika.jarvis.tools.Music.Track("x", title, by, "")
+        assertEquals("Queen", bg.gerdjika.jarvis.tools.Music.choose("bohemian rhapsody", listOf(t("Bohemian Rhapsody", "Queen"), t("Bohemian Rhapsody", "Panic! At The Disco")))?.artist)
+        assertEquals("Лили Иванова", bg.gerdjika.jarvis.tools.Music.choose("Vetrove Lili Ivanova", listOf(t("Something else", "Nobody"), t("ВЕТРОВЕ", "Лили Иванова")))?.artist)
+    }
+
+    @Test fun sumsAreExact() {
+        fun v(e: String) = bg.gerdjika.jarvis.tools.Sums.text(bg.gerdjika.jarvis.tools.Sums.of(e))
+        assertEquals("290", v("1450*20%"))
+        assertEquals("0.3", v("0.1+0.2"))
+        assertEquals("1260.5", v("1,250.50 + 10"))
+        assertEquals("300", v("max(100,200,300)"))
+        assertTrue(runCatching { v("1/0") }.isFailure)
+        assertTrue(runCatching { v("two plus two") }.isFailure)
+    }
+
+    @Test fun theSunIsWhereItShouldBe() {
+        val l = bg.gerdjika.jarvis.tools.Places.light(42.1354, 24.7453, java.time.LocalDate.of(2026, 12, 25), java.time.ZoneId.of("Europe/Sofia"))
+        fun near(h: Int, m: Int, t: java.time.LocalDateTime?) = assertTrue("$t should be about $h:$m", kotlin.math.abs(java.time.Duration.between(java.time.LocalTime.of(h, m), t!!.toLocalTime()).toMinutes()) <= 3)
+        near(7, 48, l.sunrise)
+        near(16, 55, l.sunset)
+        assertTrue(l.goldEvening!!.isBefore(l.sunset) && l.blueEveningEnd!!.isAfter(l.sunset))
+        assertEquals(17_000.0, bg.gerdjika.jarvis.tools.Places.metres(42.1354, 24.7453, 42.0, 24.85), 700.0)
+    }
+
+    @Test fun timeIsToldLikeAPersonWould() {
+        fun c(h: Int, m: Int) = bg.gerdjika.jarvis.service.Herald.clock(java.time.LocalTime.of(h, m))
+        assertEquals("seven o'clock", c(7, 0))
+        assertEquals("half past eight", c(8, 30))
+        assertEquals("a quarter to one", c(12, 45))
+    }
+
+    @Test fun textIsMadeSpeakable() {
+        assertEquals("It is 6 degrees with 40 percent rain", Speech.clean("It is **6°C** with 40% rain ☔", true))
+        assertEquals("Calling Dimitar, sir.", Speech.clean("Calling Димитър, sir.", true))
+        assertEquals("See the link", Speech.clean("See https://example.com/x?y=1", true))
+        assertEquals("Димитър звъни", Speech.clean("Димитър звъни", false))
+    }
+
+    @Test fun transcriptIsSeparatedFromTheAnswer() {
+        fun run(vararg d: String): Triple<String, String, Boolean> {
+            var h = ""
+            var s = ""
+            val f = Agent.Filter({ h = it }, { s += it })
+            d.forEach { f.feed(it) }
+            f.end()
+            return Triple(h, s.trim(), f.ignored)
+        }
+        assertEquals(Triple("пусни музика", "Right away, sir.", false), run("<hea", "rd>пусни ", "музика</hea", "rd>", "\nRight away, ", "sir."))
+        assertEquals(Triple("", "Hello, sir.", false), run("Hello", ", sir."))
+        assertEquals("само говоря", run("<heard>само говоря</heard><ign", "ore/>").first)
+        assertTrue(run("<heard>x</heard><ignore/>").third)
+        assertEquals("5 < 6 indeed", run("<heard>x</heard>5 < 6 indeed").second)
+    }
+
+    @Test fun riskyButtonsAreRecognised() {
+        for (t in listOf("Send", "Изпрати", "Плати сега", "Delete", "Buy now", "Потвърди поръчката", "Изтрий чата")) assertTrue(t, Guard.isRisky(t))
+        for (t in listOf("Search", "Търсене", "Мария Иванова", "Display", "Sender info", "Следваща")) assertFalse(t, Guard.isRisky(t))
+        for (p in listOf("com.dskbank.mobile", "com.revolut.revolut", "bg.ubb.mobile", "com.google.android.apps.walletnfcrel", "com.paypal.android.p2pmobile")) assertTrue(p, Guard.isPrivate(p))
+        for (p in listOf("com.instagram.android", "com.android.settings", "com.google.android.youtube", "com.waze")) assertFalse(p, Guard.isPrivate(p))
+    }
+
+    @Test fun codesAreHidden() {
+        assertFalse(Guard.hideCodes("Вашият код е 482913. Не го споделяйте.").contains("482913"))
+        assertFalse(Guard.hideCodes("Your verification code: 48 29 13").contains("48 29 13"))
+        assertTrue(Guard.hideCodes("Среща в 18:30 на ул. Гладстон 12").contains("18:30"))
+    }
+
+    @Test fun yesAndNo() {
+        assertEquals(true, Guard.consent("Да, давай"))
+        assertEquals(false, Guard.consent("Не, недей"))
+        assertEquals(true, Guard.consent("yes please"))
+        assertNull(Guard.consent("колко е часът"))
+    }
+
+    @Test fun momentsInTime() {
+        assertEquals("2026-12-26T18:30", Agenda.time("2026-12-26T18:30").toString())
+        assertEquals("2026-12-26T18:30", Agenda.time("2026-12-26 18:30:00").toString())
+        assertEquals("2026-12-26T00:00", Agenda.time("2026-12-26").toString())
+        assertNull(Agenda.time("утре"))
+    }
+
+    @Test fun hisOwnPlaylistAndNoOther() {
+        fun yes(n: String, l: String) = assertTrue("$n = $l: ${Music.sameName(n, l)}", Music.sameName(n, l) > Music.SAME)
+        fun no(n: String, l: String) = assertTrue("$n is not $l: ${Music.sameName(n, l)}", Music.sameName(n, l) <= Music.SAME)
+        yes("Summer Vibes 2023", "Summer Vibes 2023, Playlist • boko")
+        yes("Summer Vibes 2023", "Playlist cover, Summer Vibes 2023, Playlist • boko")
+        yes("Summer Vibes", "Summer Vibes 2023, Playlist • boko")
+        yes("съмър вайбс 2023", "Summer Vibes 2023")
+        yes("Summer Vibes 23", "Summer Vibes 2023, Playlist • boko")
+        yes("Кола", "Кола, Плейлист • Георги")
+        no("Summer Vibes 2023", "Summer Vibes 2022, Playlist • boko")
+        no("Summer Vibes 2023", "Summer, Song • Calvin Harris")
+        no("Summer Vibes 2023", "Summertime Sadness, Song • Lana Del Rey")
+        no("Summer Vibes", "Summer, Playlist • boko")
+        no("Кола", "Колекция чалга, Плейлист • Георги")
+    }
+
+    @Test fun sharedPlaylistsAreRecognised() {
+        assertEquals("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" to Music.SPOTIFY, Links.parse("Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12"))
+        assertEquals("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" to Music.SPOTIFY, Links.parse("https://open.spotify.com/intl-bg/playlist/37i9dQZF1DXcBWIGoYBM5M"))
+        assertEquals("https://music.youtube.com/watch?list=PLabc_-9" to Music.YTM, Links.parse("https://music.youtube.com/playlist?list=PLabc_-9&feature=share"))
+        assertNull(Links.parse("https://www.dnevnik.bg/some/article"))
+    }
+
+    /** What he understands without any model: each line of commands.txt is a sentence and what should come of it. */
+    @Test fun commandsWithoutAModel() {
+        val now = java.time.LocalDateTime.of(2026, 12, 25, 20, 30, 10)
+        val wrong = ArrayList<String>()
+        for (l in javaClass.getResourceAsStream("/commands.txt")!!.bufferedReader().readLines()) {
+            if (l.isBlank() || l.startsWith("//")) continue
+            val (said, meant) = l.split(" => ")
+            val got = bg.gerdjika.jarvis.brain.LocalBrain.plan(said.removePrefix("TV:"), said.startsWith("TV:"), now).toString()
+            if (got != meant) wrong += "$said: $got instead of $meant"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    @Test fun rulesWakeAtTheRightMoment() {
+        for ((a, b) in listOf("слушалките JBL" to "JBL TUNE 760NC", "Димитър" to "Димитър Иванов", "Dimitar" to "Димитър", "Инстаграм" to "Instagram", "BMW" to "BMW 74 Hands-Free")) assertTrue("$a ~ $b", Triggers.fits(a, b))
+        for ((a, b) in listOf("Димитър" to "Диана", "JBL" to "Galaxy Buds2", "Рени" to "Ренета Петрова ДСК", "вкъщи" to "")) assertFalse("$a !~ $b", Triggers.fits(a, b))
+        assertTrue(Triggers.within(23 * 60, 22 * 60, 7 * 60))                     // over midnight
+        assertTrue(Triggers.within(6 * 60, 22 * 60, 7 * 60))
+        assertFalse(Triggers.within(12 * 60, 22 * 60, 7 * 60))
+        assertTrue(Triggers.within(12 * 60, -1, -1))
+        val day = 86_400_000L
+        val now = 20_000 * day + day / 2
+        fun r(on: String, what: String = "", often: String = "always", last: Long = 0, from: Int = -1, to: Int = -1) = Triggers.Rule(1, on, what, "x", false, often, from, to, last = last)
+        fun woken(r: Triggers.Rule, on: String, vararg names: String) = Triggers.due(listOf(r), on, names.toList(), now, 12 * 60).size == 1
+        assertTrue(woken(r("charger_on"), "charger_on"))
+        assertFalse(woken(r("charger_on"), "charger_off"))
+        assertFalse("twice in a row", woken(r("charger_on", last = now - 5000), "charger_on"))
+        assertFalse("twice a day", woken(r("unlocked", often = "daily", last = now - 3_600_000), "unlocked"))
+        assertTrue(woken(r("unlocked", often = "daily", last = now - 2 * day), "unlocked"))
+        assertFalse(woken(r("charger_on", from = 22 * 60, to = 7 * 60), "charger_on"))
+        assertTrue(woken(r("headphones_on"), "headphones_on", "JBL TUNE 760NC"))
+        assertFalse("another network", woken(r("wifi_on", "Home_5G"), "wifi_on", "UNSS-Free"))
+        assertFalse("a network whose name is hidden", woken(r("wifi_on", "Home_5G"), "wifi_on", ""))
+    }
+}
