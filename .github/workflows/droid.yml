@@ -1,0 +1,29 @@
+name: Droid
+on:
+  push:
+    branches: [droid]
+permissions: {contents: read}
+jobs:
+  droid:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/qa/droid.sh
+      - name: From the version he has to the new one, with the natural voice already on the phone
+        run: |
+          export ANDROID_SERIAL=localhost:16555; P=bg.gerdjika.jarvis; R=https://github.com/${{ github.repository }}/releases/download
+          curl -fsSL -o old.apk $R/v39/Jarvis.apk; curl -fsSL -o new.apk $R/v40/Jarvis.apk
+          curl -fsSL -o k.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2 && tar xjf k.tar.bz2
+          log() { adb shell cat /data/data/$P/files/jarvis.log 2>/dev/null; }
+          wait_for() { for _ in $(seq 1 $2); do log | grep -qE -- "$1" && return 0; sleep 1; done; echo "NOT SEEN: $1"; return 1; }
+          adb install -g old.apk; adb shell am start -W -n $P/.ui.MainActivity | grep TotalTime; wait_for "36 letters" 60; sleep 3
+          adb shell am force-stop $P; sleep 1; adb shell ls /data/data/$P/shared_prefs
+          adb shell mkdir -p /data/data/$P/files/premium; for f in model.int8.onnx voices.bin tokens.txt; do adb push kokoro-int8-en-v0_19/$f /data/data/$P/files/premium/ | tail -1; done
+          adb shell "chown -R \$(stat -c %u:%g /data/data/$P) /data/data/$P/files/premium"
+          F=/data/data/$P/shared_prefs/jarvis.xml
+          adb shell "sed -i 's#<string name=\"voiceEngine\">.*</string>##; s#</map>#<string name=\"voiceEngine\">premium</string><int name=\"premiumId\" value=\"10\" /><int name=\"tuned_premium\" value=\"2\" /><int name=\"threads_premium\" value=\"2\" /><float name=\"effort_premium\" value=\"1.1\" /></map>#' $F; cat $F" | head -40
+          echo "=== version 39 with the natural voice"; adb shell rm -f /data/data/$P/files/jarvis.log; adb shell am start -W -n $P/.ui.MainActivity | grep TotalTime; sleep 3; adb shell input keyevent 3; wait_for "36 letters" 90; log | grep -E "loaded|letters" | tail -9 | cut -c20-150
+          echo "=== version 40 over it"; adb install -r new.apk; adb shell dumpsys package $P | grep -m1 versionName; adb shell rm -f /data/data/$P/files/jarvis.log
+          adb shell am start -W -n $P/.ui.MainActivity | grep TotalTime; sleep 3; adb shell input keyevent 3; wait_for "36 letters" 90; wait_for "settled on" 150; sleep 20
+          log | cut -c1-170; echo "=== still there?"; adb shell pidof $P; adb logcat -b crash -d | tail -5; adb shell "grep -o 'name=\"[a-zA-Z_]*\\(premium\\|Engine\\)[a-zA-Z_]*\"[^/]*' $F"
