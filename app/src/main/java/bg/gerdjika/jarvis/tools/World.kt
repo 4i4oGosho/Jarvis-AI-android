@@ -79,10 +79,23 @@ object World {
 
     private fun town(a: android.location.Address?) = (a?.locality ?: a?.subAdminArea ?: a?.adminArea).orEmpty()
 
-    suspend fun find(place: String): Spot? = runCatching {
+    /** A town or a village by name, in either alphabet; of several with the same name the nearest one. */
+    suspend fun find(place: String): Spot? = if (Words.hasCyrillic(place)) town(place) ?: listed(place) else listed(place) ?: town(place)
+
+    private suspend fun listed(place: String): Spot? = runCatching {
         val a = JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + Uri.encode(place))).optJSONArray("results")
         a?.optJSONObject(0)?.let { Spot(it.getDouble("latitude"), it.getDouble("longitude"), it.getString("name") + ", " + it.optString("country"), place, it.getString("name")) }
     }.onFailure { JLog.w("world", "geocode", it) }.getOrNull()
+
+    private suspend fun town(place: String): Spot? = runCatching {
+        val near = if (Prefs.lastLat != 0f) "&lat=${Prefs.lastLat}&lon=${Prefs.lastLon}&location_bias_scale=0.6" else ""
+        val f = JSONObject(get("https://photon.komoot.io/api/?limit=5&lang=en&layer=city&layer=district$near&q=" + Uri.encode(place))).getJSONArray("features")
+        (0 until f.length()).map { f.getJSONObject(it) }.map { x ->
+            val p = x.getJSONObject("properties")
+            val c = x.getJSONObject("geometry").getJSONArray("coordinates")
+            Spot(c.getDouble(1), c.getDouble(0), p.optString("name") + ", " + p.optString("country"), place, p.optString("name"))
+        }.firstOrNull { Words.score(place, it.town) > .72 }
+    }.onFailure { JLog.w("world", "town", it) }.getOrNull()
 
     // ------------------------------------------------------------------ weather
 

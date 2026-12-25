@@ -196,6 +196,12 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
     val tint by animateColorAsState(C.of(phase), tween(500), label = "tint")
     val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     BackHandler(history) { history = false }
+    BackHandler(card != null && !history) { Bus.card.value = null }
+    LaunchedEffect(card) {
+        if (card == null) return@LaunchedEffect
+        delay(180_000)                                                   // yesterday's weather is of no use to anybody
+        Bus.card.value = null
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {

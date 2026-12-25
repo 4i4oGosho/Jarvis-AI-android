@@ -38,6 +38,7 @@ import bg.gerdjika.jarvis.brain.GoogleEar
 import bg.gerdjika.jarvis.brain.Live
 import bg.gerdjika.jarvis.brain.LocalBrain
 import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
@@ -110,13 +111,13 @@ class JarvisService : Service() {
     }
 
     /** A remark of his own, when no conversation is going on. On a silenced phone it is only shown. */
-    fun interject(line: String, shown: String = "") {
+    fun interject(line: String, shown: String = "", always: Boolean = false) {
         if (Bus.panel.value) return
         if (shown.isNotEmpty()) {
             Bus.say(false, line)
             Bus.settle()
         }
-        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) scope.launch(Dispatchers.Main) { runCatching { android.widget.Toast.makeText(this@JarvisService, shown.ifEmpty { line }, android.widget.Toast.LENGTH_LONG).show() } }
+        if (!always && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) scope.launch(Dispatchers.Main) { runCatching { android.widget.Toast.makeText(this@JarvisService, shown.ifEmpty { line }, android.widget.Toast.LENGTH_LONG).show() } }
         else scope.launch { Voice.say(line) }
     }
 
@@ -245,8 +246,10 @@ class JarvisService : Service() {
         talk = scope.launch {
             old?.cancelAndJoin()
             open(me)
+            leave = false
             try {
                 run(me)
+                linger(me)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -256,6 +259,27 @@ class JarvisService : Service() {
                 mic.release("talk$me")
             }
         }
+    }
+
+    /** He has said goodbye, or something else has taken the stage. */
+    @Volatile private var leave = false
+
+    /** Something to look at stays for a while after the last word, or until he closes it. The music may go on meanwhile. */
+    private suspend fun linger(me: Int) {
+        val c = Bus.card.value ?: return
+        if (leave || Bus.screenOpen.value && AssistActivity.current == null) return           // on the main screen it stays anyway
+        val ms = when (c) {
+            is Card.Picture -> if (c.keep) 90_000L else 15_000L
+            is Card.Rows -> 9_000L
+            is Card.Tune -> 0L
+            else -> 5_000L
+        }
+        if (ms == 0L) return
+        mic.release("talk$me")
+        am.abandonAudioFocusRequest(hush)
+        Bus.phase.value = if (mic.wakeOn) Phase.IDLE else Phase.OFF
+        val until = System.currentTimeMillis() + ms
+        while (round == me && Bus.card.value === c && System.currentTimeMillis() < until) delay(200)
     }
 
     /** The button while he talks or listens: be quiet, or send what has been said so far. */
@@ -372,6 +396,7 @@ class JarvisService : Service() {
                 wait = 40_000
                 continue
             }
+            if (r?.end == true) leave = true
             if (r == null || r.end || r.ignored) return
             if (!Prefs.followUp && !r.asks) return
             followUp = !r.asks
@@ -423,6 +448,7 @@ class JarvisService : Service() {
         Bus.say(true, command)
         mic.hold("talk$me")
         val r = answer(null, command, false) ?: return
+        if (r.end) leave = true
         if ((r.asks || Modes.interpreting != null) && round == me) {
             JLog.i("talk", "listening for the answer")
             chat(me, null, if (r.asks) 9000 else 40_000)
@@ -624,7 +650,7 @@ class JarvisService : Service() {
 
     private fun remind(text: String, command: Boolean) {
         if (text == Modes.FOCUS_OVER) {
-            Modes.unfocus(early = false)?.let { interject(it, "Фокусът свърши") }
+            Modes.unfocus(early = false)?.let { interject(it, "Фокусът свърши", always = Prefs.focusLoud) }
             return
         }
         if (command) return text(text)

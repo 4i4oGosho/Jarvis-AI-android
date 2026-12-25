@@ -56,13 +56,8 @@ object Voice {
 
     private lateinit var ctx: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    /** One thread owns the model. Its rank passes on to the model's own helpers, so that he is not kept waiting by background work. */
-    private val studio = Executors.newSingleThreadExecutor { r ->
-        Thread({
-            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY)
-            r.run()
-        }, "jarvis-voice")
-    }.asCoroutineDispatcher()
+    /** One thread owns the model; the model's own helpers carry its name. */
+    private val studio = Executors.newSingleThreadExecutor { r -> Thread(r, "jarvis-voice") }.asCoroutineDispatcher()
     private var tts: OfflineTts? = null
     private var loaded = ""
     /** How long one second of speech takes to prepare; well below 1 on any recent phone. */
@@ -133,6 +128,7 @@ object Voice {
     } + "/${Prefs.voiceSpeed}/${Prefs.hologram}"
 
     suspend fun warmUp() {
+        delay(250)                                                       // the first picture on the screen goes first
         runCatching {
             Bus.voiceReady.value = false
             synth("Yes, sir?")
@@ -176,11 +172,19 @@ object Voice {
         }
     }
 
+    /** Loading may take its time and must not hold up the screen; speaking may not be held up by anything. */
+    private fun rank(p: Int) {
+        for (id in File("/proc/self/task").list().orEmpty()) runCatching {
+            if (File("/proc/self/task/$id/comm").readText().trim() == "jarvis-voice") Process.setThreadPriority(id.toInt(), p)
+        }
+    }
+
     /** [helpers] is only given while measuring; otherwise whatever is loaded will do. */
     private fun engine(kind: String, helpers: Int = 0): OfflineTts {
         tts?.let { if (loaded == kind && helpers == 0) return it }
         tts?.release()
         tts = null
+        runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT) }
         val t0 = System.currentTimeMillis()
         val cores = Runtime.getRuntime().availableProcessors()
         val threads = if (helpers > 0) helpers else Prefs.sp.getInt("threads_$kind", 0).takeIf { it in 1..cores } ?: (cores / 2).coerceIn(2, 4)
@@ -214,6 +218,7 @@ object Voice {
         }
         tts = t
         loaded = kind
+        rank(Process.THREAD_PRIORITY_URGENT_DISPLAY)
         JLog.i("voice", "$kind loaded in ${System.currentTimeMillis() - t0} ms, ${t.numSpeakers()} speakers, ${t.sampleRate()} Hz, $threads threads")
         return t
     }

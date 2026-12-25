@@ -242,7 +242,10 @@ object Music {
             }
             if (ok) return done(p, what, told)
             JLog.i("music", "${names[p]} did not start")
-            if (n + 1 < order.size) Bus.note.value = "${names[p]} мълчи, пробвам ${names[order[n + 1]]}"
+            if (n + 1 < order.size) {
+                Bus.note.value = "${names[p]} мълчи, пробвам ${names[order[n + 1]]}"
+                if (t != null) Bus.card.value = Card.Tune(t.title, t.artist, t.art, names[order[n + 1]] ?: "")
+            }
         }
         if (order.isEmpty()) {
             val u = if (t != null) "https://www.youtube.com/watch?v=${t.id}" else "https://www.youtube.com/results?search_query=" + Uri.encode(q)
