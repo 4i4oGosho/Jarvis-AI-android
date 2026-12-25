@@ -24,6 +24,7 @@ class Qa : BroadcastReceiver() {
             "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
             "calm" -> { Prefs.qaCalm = i.getStringExtra("v") == "1"; Prefs.qaFine = !Prefs.qaCalm }
             "panel" -> { Bus.mini.value = i.getStringExtra("v") == "mini"; Bus.panel.value = i.getStringExtra("v") != "off" }
+            "premium" -> bg.gerdjika.jarvis.voice.Premium.start(ctx)
             "seed" -> { Prefs.setupSeen = true; Prefs.homeTown = "Plovdiv"; Prefs.qaBase = i.getStringExtra("v").orEmpty() }
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "hear" -> {

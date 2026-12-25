@@ -3,8 +3,12 @@ package bg.gerdjika.jarvis.voice
 import android.content.Context
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
@@ -38,7 +42,22 @@ object Premium {
         }
     }
 
-    suspend fun fetch(ctx: Context): Boolean = withContext(Dispatchers.IO) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Goes on while the owner looks at other pages, and speaks up in the new voice when it is ready. */
+    fun start(ctx: Context) {
+        if (progress.value != null) return
+        progress.value = 0f
+        scope.launch {
+            if (!fetch(ctx.applicationContext)) return@launch
+            Prefs.voiceEngine = "premium"
+            Prefs.premiumId = Voice.premium.first().id
+            Voice.refresh()
+            Voice.say("At your service, sir. All systems are operational.")
+        }
+    }
+
+    private suspend fun fetch(ctx: Context): Boolean = withContext(Dispatchers.IO) {
         val dir = Voice.premiumDir()
         val part = File(ctx.cacheDir, "premium.part").apply { deleteRecursively(); mkdirs() }
         try {

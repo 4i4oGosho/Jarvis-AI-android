@@ -260,7 +260,7 @@ private fun VoicePicker(changed: () -> Unit) {
         else {
             Gap(8.dp)
             when (val p = prog) {
-                null -> Pill("Изтегли по-естествен глас (около 105 MB)", Modifier.fillMaxWidth()) { scope.launch { if (Premium.fetch(ctx)) pick("premium", 9) } }
+                null -> Pill("Изтегли по-естествен глас (около 105 MB)", Modifier.fillMaxWidth()) { Premium.start(ctx) }
                 else -> {
                     Hud("Изтеглям ${(p * 100).toInt()}%", color = C.cyan)
                     Gap(6.dp)

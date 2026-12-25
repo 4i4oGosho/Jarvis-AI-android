@@ -156,7 +156,12 @@ lite() { # the version for phones that refuse the full one
   $A shell input keyevent 3; sleep 2
   clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "wakes up when called" $?
   waitlog "talk: listening" 8; qa hear open_settings.wav; waitlog "tool: open_app ok" 25; check "spoken command opens Settings" $?
-  sleep 4; shot opened_settings
+  sleep 4; shot opened_settings; sleep 6
+
+  begin "the larger voice"
+  clear; qa premium; waitlog "premium: installed" 300; check "downloads the natural voice" $?
+  waitlog "premium loaded" 90; check "the natural voice loads" $?
+  waitlog "ms of speech" 120; check "the natural voice speaks" $?
 }
 
 $PART
