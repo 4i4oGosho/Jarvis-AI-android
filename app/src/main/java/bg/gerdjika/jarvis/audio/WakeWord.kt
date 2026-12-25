@@ -43,6 +43,9 @@ class WakeWord(ctx: Context) : AutoCloseable {
     var lastEnergy = 0f
         private set
 
+    /** Something is sounding, or was a second ago. */
+    val awake get() = quiet <= HANG
+
     /** What the ear for quiet rooms makes of the same second. */
     var calm = 0f
         private set

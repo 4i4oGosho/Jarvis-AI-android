@@ -27,7 +27,7 @@ server() {
 record() { $A logcat -v threadtime -b main,system,crash >> $OUT/logcat.txt 2>/dev/null < /dev/null & RECORDER=$!; }
 
 settle() { # a phone that has just been switched on is busy with itself for a while; nobody's first start should be measured then
-  local n; for _ in $(seq 1 ${1:-45}); do
+  local n calm=0; for _ in $(seq 1 ${1:-45}); do
     n=$($A shell 'read -r x a b c d e f g h < /proc/stat; sleep 1.5; read -r x A B C D E F G H < /proc/stat; echo $(( (D-d)*100/(A+B+C+D+E+F+G-a-b-c-d-e-f-g+1) ))' 2>/dev/null | tr -d '\r')
     [ "${n:-0}" -ge 55 ] 2>/dev/null && { calm=$((calm+1)); [ $calm -ge 2 ] && return 0; } || calm=0
   done; echo "still busy, ${n:-?}% idle"; }
@@ -36,7 +36,7 @@ place() { # the phone is in Plovdiv from the first moment on
   ( for _ in $(seq 1 500); do $A emu geo fix 24.7453 42.1354 >/dev/null 2>&1; sleep 3; done ) & GEO=$!; }
 
 phone() {
-  local calm=0
+
   $A wait-for-device
   place
   $A shell settings put global window_animation_scale 1
@@ -91,7 +91,7 @@ open_app() { $A shell am start -W -n $P/.ui.MainActivity "$@" | grep TotalTime; 
 ready() { # everything given, first setup over, a key, the voice loaded
   open_app; waitlog "mic: open" 30
   qa seed http://10.0.2.2:8085; qa place 42.1354,24.7453; qa key $KEY; [ "${1:-}" = calm ] && qa calm 1 || qa calm 0
-  sleep 1; clips; clear; restart; open_app
+  sleep 1; clips; clear; restart; settle 25; open_app              # he comes back by himself first and loads his voice
   waitlog "loaded in" 60; check "offline British voice loads" $?
   [ $PART = lite ] || waitlog "hands: connected" 15 || { hands_on; waitlog "hands: connected" 15; }
   sleep 5
