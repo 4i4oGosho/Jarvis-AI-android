@@ -16,19 +16,3 @@ jobs:
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -q -m "Bench ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" bench-results
-  droid:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
-    steps:
-      - name: Is there a real Android for this processor
-        run: |
-          uname -a; lscpu | grep -E "Model name|^CPU"
-          ls /lib/modules/$(uname -r)/kernel/drivers/android 2>/dev/null || true; grep -E "ANDROID_BINDER|BINDERFS|ASHMEM" /boot/config-$(uname -r) || true
-          sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" || { sudo apt-get update -q >/dev/null; sudo apt-get install -y -q linux-modules-extra-$(uname -r) 2>&1 | tail -3; sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"; }
-          lsmod | grep binder || true; ls -la /dev/*binder* 2>/dev/null || true; grep binder /proc/filesystems || true
-      - run: |
-          docker run -itd --rm --privileged --name droid -p 5555:5555 redroid/redroid:14.0.0-latest androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=420 androidboot.redroid_gpu_mode=guest
-          sudo apt-get install -y -q adb >/dev/null 2>&1 || true; which adb
-          for i in $(seq 1 60); do adb connect localhost:5555 >/dev/null 2>&1; B=$(adb -s localhost:5555 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'); [ "$B" = 1 ] && break; sleep 3; done
-          echo "booted: $B after $i"; adb -s localhost:5555 shell "getprop ro.product.cpu.abilist; getprop ro.build.version.release; uname -m; grep -m1 Features /proc/cpuinfo; pm list packages | wc -l; dumpsys window | grep -m2 mCurrentFocus" || true
-          docker logs droid 2>&1 | tail -20; docker ps -a
