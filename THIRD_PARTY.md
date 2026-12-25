@@ -1,0 +1,25 @@
+# Third-party parts
+
+| Part | Used for | Licence |
+|---|---|---|
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 1.13.8 | runs the voice on the phone | Apache-2.0 |
+| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (inside sherpa-onnx) | English pronunciation | GPL-3.0 |
+| Piper voice `en_GB-southern_english_male` | the bundled voices | trained on [OpenSLR 83](https://www.openslr.org/83/), CC BY-SA 4.0 |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | optional voice, downloaded on request | Apache-2.0 |
+| Speech embedding and mel models from [openWakeWord](https://github.com/dscripka/openWakeWord) (originally by Google) | hearing the name | Apache-2.0 |
+| [Silero VAD](https://github.com/snakers4/silero-vad) | telling speech from noise | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | runs the listening models | MIT |
+| [OkHttp](https://github.com/square/okhttp), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), AndroidX, Kotlin | app plumbing | Apache-2.0 |
+| [Exo 2](https://github.com/google/fonts/tree/main/ofl/exo2), [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) | fonts | SIL OFL 1.1 |
+
+Because eSpeak NG is part of the installed app, the app as a whole is distributed under the terms of the
+[GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html). The complete source is this repository.
+
+The wake word classifier was trained by the scripts in `wakeword/` on synthetic speech from Piper and Coqui voices, with
+[FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0), [LibriSpeech](https://www.openslr.org/12/) (CC BY 4.0),
+[Speech Commands](https://arxiv.org/abs/1804.03209) (CC BY 4.0), [MUSAN](https://www.openslr.org/17/) and
+[RIRS_NOISES](https://www.openslr.org/28/) (Apache-2.0) as everything that is *not* the name.
+
+Online services: Google Gemini (with the owner's key), Open-Meteo, Google News RSS, Wikipedia, DuckDuckGo Instant Answers, open.er-api.com.
+
+This is a personal project. It is not made, endorsed by or connected to Marvel, Disney, Google or Samsung.

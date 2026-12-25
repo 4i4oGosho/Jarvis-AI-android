@@ -29,9 +29,9 @@ object World {
 
     class Spot(val lat: Double, val lon: Double, val name: String)
 
-    suspend fun get(url: String): String = withContext(Dispatchers.IO) {
-        val r = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0 (Linux; Android 14) Jarvis/1.0").header("Accept-Language", "bg,en;q=0.8").build()
-        Gemini.http.newCall(r).execute().use { if (it.isSuccessful) it.body!!.string() else error("HTTP ${it.code}") }
+    suspend fun get(url: String): String {
+        val r = Request.Builder().url(url).header("User-Agent", "Jarvis-Android/1.0 (personal assistant)").header("Accept-Language", "bg,en;q=0.8").build()
+        return Gemini.cancellable(Gemini.http.newCall(r)) { if (it.isSuccessful) it.body!!.string() else error("HTTP ${it.code}") }
     }
 
     // ------------------------------------------------------------------ where

@@ -6,16 +6,18 @@ import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -143,13 +145,14 @@ object Gemini {
     /**
      * Sends [body] (without model) and streams the answer. Moves on to the next model or key by itself when one is
      * used up, overloaded or gone. [onText] gets only new text; it is never called again for a retried request.
+     * An [extra] request uses something the free plan may lack, so its refusal says nothing about the models themselves.
      */
-    suspend fun ask(body: JSONObject, smart: Boolean = false, onText: (String) -> Unit = {}): Reply = withContext(Dispatchers.IO) {
+    suspend fun ask(body: JSONObject, smart: Boolean = false, extra: Boolean = false, onText: (String) -> Unit = {}): Reply = withContext(Dispatchers.IO) {
         val keys = Vault.geminiKeys.ifEmpty { throw Failure(401, "NO_KEY", "API key missing") }
         var last: Exception? = null
         var spoken = false
         val out = { s: String -> spoken = true; onText(s) }
-        val models = chain(smart)
+        val models = chain(smart).let { if (extra) it.take(2) else it }
         for (pass in 0..1) {
             for (m in models) for (k in keys) {
                 if (pass == 0 && blocked(m, k)) continue
@@ -161,6 +164,7 @@ object Gemini {
                     if (spoken) throw e
                     JLog.w("gemini", "$m said ${e.code} ${e.status}: ${e.message?.take(260)}")
                     when {
+                        extra -> Unit
                         e.badKey -> if (keys.size == 1) throw e
                         e.quota -> {
                             val daily = e.message!!.contains("PerDay", true) || e.message!!.contains("per day", true)
@@ -172,6 +176,7 @@ object Gemini {
                     }
                 }
             }
+            if (extra) break
             if (last is Failure && !(last as Failure).quota && pass == 0) continue
             if (last != null) break
         }
@@ -183,49 +188,61 @@ object Gemini {
         val t0 = System.currentTimeMillis()
         val r = Request.Builder().url("$base/v1beta/models/$model:streamGenerateContent?alt=sse")
             .header("x-goog-api-key", key).post(req.toString().toRequestBody(JSON)).build()
-        val call = http.newCall(r)
-        val handle = currentCoroutineContext().job.invokeOnCompletion { if (it is CancellationException) call.cancel() }
-        try {
-            call.execute().use { res ->
-                if (!res.isSuccessful) throw failure(res.code, res.body?.string().orEmpty())
-                val src = res.body!!.source()
-                val parts = JSONArray()
-                val text = StringBuilder()
-                val calls = ArrayList<JSONObject>()
-                var finish = ""
-                var first = 0L
-                while (true) {
-                    val line = src.readUtf8Line() ?: break
-                    if (!currentCoroutineContext().isActive) throw CancellationException()
-                    if (!line.startsWith("data:")) continue
-                    val j = JSONObject(line.substring(5).trim())
-                    j.optJSONObject("error")?.let { throw failure(it.optInt("code", 500), JSONObject().put("error", it).toString()) }
-                    val c = j.optJSONArray("candidates")?.optJSONObject(0)
-                    if (c == null) {
-                        j.optJSONObject("promptFeedback")?.optString("blockReason")?.takeIf { it.isNotEmpty() }?.let { finish = "BLOCKED_$it" }
-                        continue
-                    }
-                    c.optString("finishReason").takeIf { it.isNotEmpty() }?.let { finish = it }
-                    val ps = c.optJSONObject("content")?.optJSONArray("parts") ?: continue
-                    for (i in 0 until ps.length()) {
-                        val p = ps.getJSONObject(i)
-                        parts.put(p)
-                        p.optJSONObject("functionCall")?.let { calls += it }
-                        if (p.has("text") && !p.optBoolean("thought")) {
-                            val s = p.getString("text")
-                            if (s.isNotEmpty()) {
-                                if (first == 0L) first = System.currentTimeMillis() - t0
-                                text.append(s)
-                                onText(s)
-                            }
+        return cancellable(http.newCall(r)) { res ->
+            if (!res.isSuccessful) throw failure(res.code, res.body?.string().orEmpty())
+            val src = res.body!!.source()
+            val parts = JSONArray()
+            val text = StringBuilder()
+            val calls = ArrayList<JSONObject>()
+            var finish = ""
+            var first = 0L
+            while (true) {
+                val line = src.readUtf8Line() ?: break
+                if (!line.startsWith("data:")) continue
+                val j = JSONObject(line.substring(5).trim())
+                j.optJSONObject("error")?.let { throw failure(it.optInt("code", 500), JSONObject().put("error", it).toString()) }
+                val c = j.optJSONArray("candidates")?.optJSONObject(0)
+                if (c == null) {
+                    j.optJSONObject("promptFeedback")?.optString("blockReason")?.takeIf { it.isNotEmpty() }?.let { finish = "BLOCKED_$it" }
+                    continue
+                }
+                c.optString("finishReason").takeIf { it.isNotEmpty() }?.let { finish = it }
+                val ps = c.optJSONObject("content")?.optJSONArray("parts") ?: continue
+                for (i in 0 until ps.length()) {
+                    val p = ps.getJSONObject(i)
+                    parts.put(p)
+                    p.optJSONObject("functionCall")?.let { calls += it }
+                    if (p.has("text") && !p.optBoolean("thought")) {
+                        val s = p.getString("text")
+                        if (s.isNotEmpty()) {
+                            if (first == 0L) first = System.currentTimeMillis() - t0
+                            text.append(s)
+                            onText(s)
                         }
                     }
                 }
-                JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (first word $first), ${calls.size} calls, $finish")
-                return Reply(JSONObject().put("role", "model").put("parts", merge(parts)), text.toString(), calls, finish, model)
             }
+            JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (first word $first), ${calls.size} calls, $finish")
+            Reply(JSONObject().put("role", "model").put("parts", merge(parts)), text.toString(), calls, finish, model)
+        }
+    }
+
+    /** A blocking network call that ends at once when the owner interrupts. */
+    suspend fun <T> cancellable(call: Call, read: (Response) -> T): T = coroutineScope {
+        val watch = launch(Dispatchers.IO) {
+            try {
+                awaitCancellation()
+            } finally {
+                call.cancel()
+            }
+        }
+        try {
+            withContext(Dispatchers.IO) { call.execute().use(read) }
+        } catch (e: IOException) {
+            ensureActive()
+            throw e
         } finally {
-            handle.dispose()
+            watch.cancel()
         }
     }
 
@@ -260,6 +277,6 @@ object Gemini {
         parts.put(JSONObject().put("text", prompt))
         val b = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
         if (search) b.put("tools", JSONArray().put(JSONObject().put("googleSearch", JSONObject())))
-        return ask(b, smart).text.trim()
+        return ask(b, smart, extra = search).text.trim()
     }
 }
