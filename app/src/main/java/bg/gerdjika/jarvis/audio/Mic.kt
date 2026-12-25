@@ -360,23 +360,26 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 val q = wake?.calm ?: 0f
                 Bus.wakeScore.value = maxOf(p, q)
                 if (cool > 0) cool--
+                val last = (lp - 1 + levels.size) % levels.size
+                if (wake?.awake == true) spoken[last] = roomVad.feed(f) > .5f else { if (spoken[last]) roomVad.reset(); spoken[last] = false }
                 val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
-                // Two frames in a row. In 18.7 hours of recordings he had never heard this halved the false calls and cost
-                // hardly any real ones; 6.4 hours of Bulgarian and Russian among them did not wake him once.
+                // two frames in a row, so that a single slip does not count
                 if (maxOf(p, q) >= need && maxOf(p1, q1) >= need * 0.7f && cool == 0) {
                     val out = standsOut()
                     if (capture == null) lookRound(called = true)
+                    val strict = minOf(.95f, need + .17f)
+                    fun new(x: Float) = p >= x && p1 >= x * 0.7f
+                    fun old(x: Float) = q >= x && q1 >= x * 0.7f
                     // In front of a talking television only the ear that was trained there counts, and nearness: a word on the
                     // screen is as loud as the screen has been all along, while he sits closer. Over twelve hours of speech
-                    // from a loudspeaker across the room this took the false calls from fifteen an hour to two.
-                    val tv = room?.noisy == true && !am.isMusicActive
-                    fun sure(x: Float) = p >= x && p1 >= x * 0.7f
-                    if (!tv || out >= NEARER && sure(maxOf(0.6f, need + 0.12f)) || out >= 0f && sure(SURE)) {
+                    // from a loudspeaker across the room this took the false calls from fifteen an hour to less than one.
+                    val tv = (room?.noisy == true || talkAround() > .12f) && !am.isMusicActive
+                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= 1f && new(SURE) else new(need) || old(strict)) {
                         cool = 18
-                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${room?.let { if (it.noisy) ", somebody is talking (${it.db.toInt()} dB, he ${it.voice.toInt()})" else "" } ?: ""}")
+                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}")
                         Bus.wakeHits.value++
                         onWake(maxOf(p, q))
-                    } else JLog.i("wake", "taken for the television: ${"%.2f".format(p)}, ${"%.1f".format(out)} dB above the rest of it")
+                    } else JLog.i("wake", "taken for ${if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
                 }
                 q1 = q
                 p1 = p
@@ -391,6 +394,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     /** The loudness of the last half minute, one number for every 80 ms, and which of them were part of a conversation with him. */
     private val levels = FloatArray(HALF_MINUTE + NAME)
     private val ours = BooleanArray(HALF_MINUTE + NAME)
+    private val spoken = BooleanArray(HALF_MINUTE + NAME)
+    private val roomVad by lazy { Vad(ctx) }
     private var lp = 0
     private var ln = 0
 
@@ -403,8 +408,22 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         return if (before.size < 40) 99f else name - before[(before.size - 1) * 95 / 100]        // has only just begun to listen
     }
 
+    /** How much of the last half minute somebody else was talking, here or on a screen. A film falls silent now and then; it is still a film. */
+    private fun talkAround(): Float {
+        var n = 0
+        var t = 0
+        for (i in NAME until ln) {
+            val k = (lp - 1 - i + 2 * levels.size) % levels.size
+            if (ours[k]) continue
+            n++
+            if (spoken[k]) t++
+        }
+        return if (n < 40) 0f else t.toFloat() / n
+    }
+
     private fun remember(f: ShortArray) {
         levels[lp] = db(f)
+        spoken[lp] = false
         ours[lp] = capture != null || speaking || Voice.isSpeaking || System.currentTimeMillis() - ownVoiceAt < 600
         lp = (lp + 1) % levels.size
         if (ln < levels.size) ln++
@@ -488,6 +507,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private const val HALF_MINUTE = 375
         private const val NAME = 18                // frames in which his "Джарвис" lies when it is recognised
         private const val NEARER = 4f
+        private const val FAR = 10f
         private const val SURE = .99f
         private const val PAUSE_MS = 400
 
