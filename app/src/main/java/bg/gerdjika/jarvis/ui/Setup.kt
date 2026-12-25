@@ -1,7 +1,5 @@
 package bg.gerdjika.jarvis.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -62,6 +60,7 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Apps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -201,7 +200,7 @@ fun KeyBox(onDone: () -> Unit = {}) {
         }
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (k.isBlank()) Pill("Постави", strong = !good, enabled = !busy) { clipboard(ctx).let { k = it; save(it) } } else Pill("Провери", strong = true, enabled = !busy) { save(k) }
-            Pill("Вземи безплатен ключ") { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            Pill("Вземи безплатен ключ") { Apps.view("https://aistudio.google.com/apikey") }
         }
         if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (good) C.green else C.red)
         Text("Пази се криптиран в телефона и се праща само на Google. При безплатния план Google може да използва разговорите, за да подобрява услугите си.", style = T.small.copy(fontSize = 12.sp), color = C.faint)

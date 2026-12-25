@@ -281,3 +281,14 @@ class Caller : Activity() {
         setContentView(TextView(this).apply { text = "Viber: calling"; textSize = 26f; setPadding(60, 200, 60, 60) })
     }
 }
+
+/** Takes whatever is shared with it and says how much of it could really be read. */
+class Inbox : android.app.Activity() {
+    override fun onCreate(b: android.os.Bundle?) {
+        super.onCreate(b)
+        @Suppress("DEPRECATION") val u = intent.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM)
+        val r = runCatching { contentResolver.openInputStream(u!!)!!.use { it.readBytes().decodeToString() } }
+        android.util.Log.i("Stub", "inbox: " + r.fold({ "got ${it.length} letters, first line ${it.lineSequence().firstOrNull()}" }, { "UNREADABLE $it" }))
+        finish()
+    }
+}

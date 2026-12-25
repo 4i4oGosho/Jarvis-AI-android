@@ -90,6 +90,7 @@ object LocalBrain {
             rx("^(пусни|play)\\s+").containsMatchIn(t) -> tool("play_music", args("query" to t.replace(rx("^(пусни|play)\\s+(песента |ми )?"), "")))
             rx("^(отвори|стартирай|пусни|open|launch|start)\\s+").containsMatchIn(t) -> tool("open_app", args("name" to t.replace(rx("^(отвори|стартирай|пусни|open|launch|start)\\s+(ми )?"), "")))
             rx("^(потърси|търси|search|google)\\s+").containsMatchIn(t) -> tool("search_in_app", args("app" to "google", "query" to t.replace(rx("^(потърси|търси|search|google)\\s+(за |for )?"), "")))
+            rx("дневника|\\blog\\b").containsMatchIn(l) -> tool("self_check", args("log" to if (rx("изпрати|прати|сподели|send|share").containsMatchIn(l)) "send" else "save"))
             rx("(какво можеш|what can you do|помощ)").containsMatchIn(l) -> Answer("Without my full mind I can open apps, call people, set alarms, control the sound and the light. With a Gemini key I can do considerably more, sir.")
             else -> Answer(
                 if (Prefs.replyLanguage == "bg") "Това не мога без връзка с Gemini, сър." else "That is beyond me without my connection to Gemini, sir."

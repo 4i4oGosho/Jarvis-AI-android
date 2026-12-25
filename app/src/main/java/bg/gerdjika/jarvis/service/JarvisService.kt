@@ -197,8 +197,8 @@ class JarvisService : Service() {
         if (Build.VERSION.SDK_INT >= 34) tries += ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         for (t in tries) {
             try {
-                ServiceCompat.startForeground(this, 1, notice(), t)
                 hearing = t and micType != 0
+                put(t)
                 if (hearing) getSystemService(NotificationManager::class.java).cancel(2) else if (may) asleep(this)
                 return
             } catch (e: Exception) {
@@ -220,7 +220,7 @@ class JarvisService : Service() {
             if (want) mic.hold("wake") else mic.release("wake")
             mic.wakeOn = want
             if (talk?.isActive != true) Bus.phase.value = if (want) Phase.IDLE else Phase.OFF
-            getSystemService(NotificationManager::class.java).notify(1, notice())
+            renew()
         }
         if (paused) {
             val left = Prefs.pausedUntil - System.currentTimeMillis()
@@ -747,12 +747,34 @@ class JarvisService : Service() {
 
     // ------------------------------------------------------------------ the notification
 
-    private fun notice(): Notification {
+    @Volatile private var noticeId = SHOWN
+    @Volatile private var type = 0
+
+    /** "I am here" is no news. A recording, a pause and a deaf ear are: there he may want to press something. */
+    private fun news() = !Prefs.hideNotice || Recorder.tape.value != null || Prefs.listening && (!hearing || Prefs.pausedUntil > System.currentTimeMillis())
+
+    @Synchronized
+    private fun put(t: Int) {
+        val id = if (news()) SHOWN else SILENT
+        ServiceCompat.startForeground(this, id, notice(id), t)       // under another number the previous one goes away by itself
+        noticeId = id
+        type = t
+    }
+
+    @Synchronized
+    private fun renew() {
+        if (live !== this) return
+        val id = if (news()) SHOWN else SILENT
+        if (id != noticeId && runCatching { put(type) }.onFailure { JLog.w("service", "changing the notification", it) }.isSuccess) return
+        getSystemService(NotificationManager::class.java).notify(noticeId, notice(noticeId))
+    }
+
+    private fun notice(id: Int): Notification {
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val on = Prefs.listening && !paused && hearing
         val tape = Recorder.tape.value
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val b = NotificationCompat.Builder(this, App.CH_LISTEN)
+        val b = NotificationCompat.Builder(this, if (id == SILENT) App.CH_QUIET else App.CH_LISTEN)
             .setSmallIcon(R.drawable.ic_orb).setColor(0xFF1FB6FF.toInt()).setOngoing(true).setShowWhen(false).setContentIntent(open)
             .setContentTitle(if (tape != null) "Записвам: ${tape.title}" else if (on) "Джарвис е на линия" else if (paused) "Джарвис е на пауза" else "Джарвис не слуша")
             .setContentText(
@@ -800,6 +822,10 @@ class JarvisService : Service() {
         const val HANDED = "handed"
         const val RESUME = "resume"
         const val REMIND = "remind"
+
+        /** Android wants a notification for as long as he listens. The one with nothing to say has a number and a channel of its own, so that it alone can be hidden. */
+        const val SHOWN = 1
+        const val SILENT = 4
         private const val END_MS = 900
 
         @Volatile var live: JarvisService? = null

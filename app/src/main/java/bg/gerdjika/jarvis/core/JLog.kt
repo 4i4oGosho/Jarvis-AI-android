@@ -10,6 +10,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** A small on-phone diary: the only way to find out what went wrong on a device nobody can plug into a debugger. */
 object JLog {
@@ -57,7 +58,9 @@ object JLog {
             .replace(Regex("AQ\\.[0-9A-Za-z_\\-]{10,}"), "AQ.***")
             .replace(Regex("(?i)(key=)[^&\\s\"]+"), "$1***")
 
-    fun file(): File = out
-    fun tail(chars: Int = 12_000): String = runCatching { out.readText().takeLast(chars) }.getOrDefault("")
-    fun clear() { io.execute { runCatching { out.writeText("") } } }
+    /** All of it. The lines of the last moment may still be on their way to the disk, and they are usually the interesting ones. */
+    fun all(): String {
+        runCatching { io.submit {}.get(3, TimeUnit.SECONDS) }
+        return runCatching { out.readText() }.getOrDefault("")
+    }
 }

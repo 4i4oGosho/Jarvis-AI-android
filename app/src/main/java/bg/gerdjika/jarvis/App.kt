@@ -21,8 +21,14 @@ class App : Application() {
 
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_LISTEN, "Джарвис слуша", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Постоянното известие, докато Джарвис чака да го повикате"
+            NotificationChannel(CH_LISTEN, "Запис, пауза и радио", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Показва се, докато записва, свири радио, на пауза е или не може да слуша"
+                setShowBadge(false)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_QUIET, "Джарвис е на линия", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Казва само, че Джарвис чака да го повикате. Може спокойно да го изключите, той ще продължи да слуша."
                 setShowBadge(false)
             }
         )
@@ -47,6 +53,7 @@ class App : Application() {
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             JLog.crash(t.name, e)
+            runCatching { Prefs.sp.edit().putLong("fellAt", System.currentTimeMillis()).commit() }      // at once: there is no later
             prev?.uncaughtException(t, e)
         }
     }
@@ -55,6 +62,7 @@ class App : Application() {
         lateinit var self: App
             private set
         const val CH_LISTEN = "listen"
+        const val CH_QUIET = "quiet"
         const val CH_REMIND = "remind"
         const val CH_WAKE = "wake"
     }

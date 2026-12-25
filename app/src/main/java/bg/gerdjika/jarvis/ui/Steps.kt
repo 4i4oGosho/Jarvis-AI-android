@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
+import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.JLog
@@ -118,6 +119,19 @@ object Steps {
 
     private fun enabledHands(c: Context) = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
         ?.split(':')?.any { it.startsWith(c.packageName + "/") } == true
+
+    /** Is the notification that only says "I am here" still there to be seen? */
+    fun noticeSeen(c: Context): Boolean {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        if (!nm.areNotificationsEnabled() || nm.getNotificationChannel(App.CH_QUIET)?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        return JarvisNotifications.self?.untidy() ?: true
+    }
+
+    /** Where the owner can switch that one off himself. */
+    fun noticePage(c: Context) = go(
+        c, Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName).putExtra(Settings.EXTRA_CHANNEL_ID, App.CH_QUIET),
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName)
+    )
 
     fun missing(c: Context) = all.filter { it.need && !it.done(c) }
     fun runtime(c: Context) = all.flatMap { it.perms }.distinct().filter { c.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }

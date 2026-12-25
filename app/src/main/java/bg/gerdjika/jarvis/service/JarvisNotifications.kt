@@ -24,6 +24,7 @@ class JarvisNotifications : NotificationListenerService() {
     override fun onListenerConnected() {
         self = this
         JLog.i("notes", "connected")
+        runCatching { activeNotifications?.forEach(::tidy) }
         runCatching { getSystemService(MediaSessionManager::class.java).addOnActiveSessionsChangedListener(players, ComponentName(this, JarvisNotifications::class.java)) }
     }
 
@@ -37,8 +38,17 @@ class JarvisNotifications : NotificationListenerService() {
         super.onDestroy()
     }
 
+    /** Puts away the notification that only says "I am here", for ten years. Android then keeps it hidden by itself, after a restart too. */
+    private fun tidy(s: StatusBarNotification) {
+        if (s.packageName != packageName || s.id != JarvisService.SILENT) return
+        runCatching { snoozeNotification(s.key, 10L * 365 * 24 * 3600_000) }.onSuccess { JLog.i("notes", "put my own notification away") }.onFailure { JLog.w("notes", "putting my own notification away", it) }
+    }
+
+    /** Is it still there for everybody to see? Null when he is not allowed to look. */
+    fun untidy(): Boolean? = runCatching { activeNotifications?.any { it.packageName == packageName && it.id == JarvisService.SILENT } }.getOrNull()
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName) return
+        if (sbn.packageName == packageName) return tidy(sbn)
         val n = sbn.notification
         val fresh = System.currentTimeMillis() - n.`when` < 60_000 || n.`when` == 0L
         if (n.category == Notification.CATEGORY_CALL) {

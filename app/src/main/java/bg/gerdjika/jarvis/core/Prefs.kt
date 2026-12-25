@@ -109,6 +109,8 @@ object Prefs {
     var lastLat by flt(0f)
     var lastLon by flt(0f)
     var pausedUntil by long(0L)
+    var hideNotice by bool(true)             // the notification that only says "I am here" stays out of sight
+    var fellAt by long(0L)                   // when he last closed because of an error of his own
     var updateBuild by int(0)
     var qaBase by str("")                    // test server, honoured only in QA builds
     var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip

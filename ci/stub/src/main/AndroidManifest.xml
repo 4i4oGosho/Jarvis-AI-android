@@ -32,6 +32,20 @@
                 <data android:mimeType="vnd.android.cursor.item/vnd.com.viber.voip.viber_number_call" />
             </intent-filter>
         </activity>
+        <activity android:name="bg.gerdjika.stub.Inbox" android:exported="true" android:label="Test Inbox">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <receiver android:name="bg.gerdjika.stub.Friend" android:exported="true" />
+        <receiver android:name="bg.gerdjika.stub.Look" android:exported="true" />
+        <service android:name="bg.gerdjika.stub.Eyes" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/eyes" />
+        </service>
     </application>
 </manifest>
