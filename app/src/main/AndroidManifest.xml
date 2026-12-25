@@ -120,6 +120,28 @@
             </intent-filter>
         </activity>
 
+        <!-- "Share → Jarvis" and "Jarvis" over selected text -->
+        <activity
+            android:name=".ui.ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Джарвис"
+            android:noHistory="false"
+            android:taskAffinity="bg.gerdjika.jarvis.share"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- The clapperboard and the teleprompter: turn with the phone and keep the screen on -->
         <activity
             android:name=".ui.SetActivity"

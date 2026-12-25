@@ -107,6 +107,11 @@ ear() {
   sleep 8; clear
   begin "not fooled by ordinary speech"
   qa hear speech.wav; sleep 24; ! logs | grep -q "wake: heard"; check "ordinary speech does not wake him" $?
+  begin "a television talks in the room"
+  $A shell input keyevent 3; sleep 6; clear; T0=$(date +%s); qa hear television.wav; waitlog "wake: heard" 14; check "hears his name over the television" $?; logs | grep "wake: heard" | cut -c40-160
+  waitlog "talk: listening" 6; check "answers the name at once instead of recording the film" $?
+  waitlog "tool: open_app ok" 14; check "carries out the command while the television goes on" $?; echo "$(( $(date +%s) - T0 )) s after the beginning, of 26" | tee -a $OUT/ear_room.txt; logs | grep -E "talk:|speed:|tool:" | cut -c40-170 | tee -a $OUT/ear_room.txt
+  sleep 12; qa stop; sleep 2; $A shell input keyevent 3; sleep 1
   begin "one breath: name and command together, screen off and locked"
   clear; $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 4
   $A shell dumpsys power | grep -m1 -E 'mWakefulness='
@@ -187,6 +192,21 @@ music() { # "play this" has to end with the song playing
   waitstub "song pressed" 10; check "presses the song, not the album" $?
   waitlog "music: playing" 20; check "Spotify is playing" $?; ! stublog | grep -q "WRONG ROW"; check "no wrong row was pressed" $?
   sleep 1; shot spotify; sleep 3
+
+  begin "his own playlist, and nothing instead of it"
+  $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1
+  clear; qa text "Пусни моя плейлист Summer Vibes 2023 от Spotify"; waitstub "list playing: Summer Vibes 2023" 60; check "finds his playlist in his library and plays it" $?
+  waitlog "music: playing" 20; check "it can be heard" $?; stublog | grep -E "library|list|WRONG" | cut -c60-200 | tee -a $OUT/music_library.txt; ! stublog | grep -q "WRONG"; check "without pressing anything else on the way" $?; sleep 1; shot my_playlist; quiet_now
+  clear; qa text "Пусни моя плейлист Summer Vibes 1999 от Spotify"; waitlog "tool: play_music FAILED" 90; check "says so when there is no such playlist" $?; logs | grep "play_music FAILED" | cut -c40-400 | tee -a $OUT/music_library.txt; ! stublog | grep -qE "playing|WRONG"; check "and puts nothing else on" $?; quiet_now
+  $A shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12'" -n $P/.ui.ShareActivity >/dev/null; waitlog "links: kept" 25; check "keeps a playlist that is shared with him" $?; sleep 2; shot shared; quiet_now
+
+  begin "a film on the television is left alone"
+  clear; qa text "Пусни я в Spotify"; waitlog "music: playing" 45; sleep 2; $A shell am start -n bg.gerdjika.stub.music/bg.gerdjika.stub.Film >/dev/null; sleep 3
+  clear; qa text "Пусни песента от началото"; waitstub "com.spotify.music: seek to 0" 20; check "the song starts again from the beginning" $?; quiet_now
+  clear; qa text "Превърти песента на минута и половина"; waitstub "com.spotify.music: seek to 90000" 20; check "to an exact moment" $?; quiet_now
+  qa talk; waitlog "talk: listening" 20; sleep 1; qa stop; sleep 1; $A logcat -d -s Stub:V | grep "film:" | tail -4; ! $A logcat -d -s Stub:V | grep -qE "INTERRUPTED|film: seek"; check "the film was neither stopped nor wound" $?
+  clear; qa text "Спри сериала"; waitstub "film: pause pressed" 20; check "the film stops when he says so" $?; quiet_now
+  clear; qa text "Спри музиката след половин час"; waitlog "tool: media ok" 15; check "sleep timer" $?; sleep 1.5; shot sleep_timer; quiet_now
 
   begin "the buttons of the player"
   clear; qa text "Следващата"; waitstub "next pressed" 15; check "next song" $?; sleep 4

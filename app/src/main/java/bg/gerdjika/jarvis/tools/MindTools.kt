@@ -107,7 +107,7 @@ val mindTools = listOf(
 )
 
 object Toolbox {
-    val all: List<Tool> = PhoneTools.list + worldTools + placeTools + agendaTools + screenTools + handyTools + tvTools + stageTools + recorderTools + modeTools + healthTools + mindTools
+    val all: List<Tool> = PhoneTools.list + worldTools + placeTools + agendaTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + mindTools
     private val byName = all.associateBy { it.name }
 
     fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {

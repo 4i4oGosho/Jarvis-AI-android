@@ -301,6 +301,13 @@ object Gemini {
         return out
     }
 
+    /** Watches a video on YouTube and answers a question about it. */
+    suspend fun watch(url: String, question: String): String {
+        val b = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("fileData", JSONObject().put("fileUri", url))).put(JSONObject().put("text", question)))))
+            .put("generationConfig", JSONObject().put("mediaResolution", "MEDIA_RESOLUTION_LOW"))
+        return ask(b, smart = true, extra = true).text.trim()
+    }
+
     /** One question with an optional picture, no tools, no history. */
     suspend fun quick(prompt: String, jpeg: ByteArray? = null, smart: Boolean = false, search: Boolean = false): String {
         val parts = JSONArray()

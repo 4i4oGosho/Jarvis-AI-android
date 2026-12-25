@@ -27,14 +27,17 @@ SPOKEN = {
     "call_maria": ("Обади се на Мария", [call("call", who="Мария")]),
     "no": ("Не, недей", "CONFIRM_NO"),
     "yes": ("Да, обади се", "CONFIRM_YES"),
+    "television": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
 }
+COMMAND_AT = {"television": (9.97, 11.07)}                        # the rest of that recording is a film
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIECES = {}
 for name in SPOKEN:
     w = wave.open(f"{HERE}/{name}.wav")
     pcm = w.readframes(w.getnframes())
     v = struct.unpack(f"<{len(pcm) // 2}h", pcm)
-    top = max(range(0, len(v) - 1600, 400), key=lambda i: sum(map(abs, v[i:i + 1600])))
+    a, b = [int(x * 16000) for x in COMMAND_AT.get(name, (0, len(v) / 16000))]
+    top = max(range(a, b - 1600, 400), key=lambda i: sum(map(abs, v[i:i + 1600])))
     PIECES[name] = pcm[top * 2:top * 2 + 1600]
 
 
@@ -47,6 +50,12 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("Summer Vibes 2023", [call("play_music", query="Summer Vibes 2023", kind="my_playlist", app="spotify", more=False)]),
+    ("Summer Vibes 1999", [call("play_music", query="Summer Vibes 1999", kind="my_playlist", app="spotify", more=False)]),
+    ("песента от началото", [call("media", action="restart", what="music")]),
+    ("на минута и половина", [call("media", action="seek_to", seconds=90, what="music")]),
+    ("Спри сериала", [call("media", action="pause", what="video")]),
+    ("след половин час", [call("media", action="stop_after", minutes=30)]),
     ("по Viber", [call("call", who="Рени", app="viber")]),
     ("някаква музика", [call("play_music", query="", kind="playlist", app="auto", more=False)]),
     ("Клапа", [call("slate", action="clap", scene="3", take=2, more=False)]),

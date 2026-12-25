@@ -26,14 +26,25 @@ import kotlin.math.sqrt
  */
 class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) {
 
+    /**
+     * What the room was like before he was called, and how loud his own voice is here. [talk] is how much of that time
+     * somebody was speaking: a television, usually. All levels are in decibels below the loudest possible.
+     */
+    class Room(val db: Float, val talk: Float, val voice: Float) {
+        val noisy get() = talk > .2f && db > -60f
+        /** Only somebody who is clearly louder than the television can be told from it. */
+        val clear get() = noisy && (voice <= SILENCE || voice - db >= 4f)
+    }
+
     /** A command being recorded. */
     class Capture(
-        private val vad: Vad,
+        private val vad: (ShortArray) -> Float,
         internal val preMs: Int,
         private val waitMs: Int,
         private val endMs: Int,
         private val needMs: Int = 160,
-        private val maxMs: Int = 45_000,
+        /** Asked once, when the recording really begins. */
+        private val round: () -> Room? = { null },
         /** Told as soon as he falls silent for a moment, long before it is certain that he has finished... */
         private val onPause: ((ShortArray) -> Unit)? = null,
         /** ...and when it turns out that he had only drawn breath. */
@@ -47,17 +58,47 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private var waited = 0
         private var total = 0
         private var paused = false
+        private var room: Room? = null
+        private var gate = false
+        private var maxMs = 45_000
+        /** How loud he is, from the way he said the name and from what has followed. */
+        var loud = SILENCE
+            private set
+        private var before = SILENCE
         var started = false
             private set
         var begun = false
             private set
 
+        fun look() {
+            val r = round()
+            room = r
+            gate = r?.clear == true
+            maxMs = if (r?.noisy == true) 15_000 else 45_000
+            loud = r?.voice ?: SILENCE
+        }
+
         /** The first piece: what was heard just before, so that nothing is lost between the name and the command. */
         fun begin(pre: ShortArray) {
             begun = true
             append(pre)
-            vad.reset()
-            for (i in 0..pre.size - WakeWord.HOP step WakeWord.HOP) vad.feed(pre.copyOfRange(i, i + WakeWord.HOP))
+            for (i in 0..pre.size - WakeWord.HOP step WakeWord.HOP) vad(pre.copyOfRange(i, i + WakeWord.HOP))
+        }
+
+        /**
+         * With a television on in the room somebody is always talking, and a recording that waits for silence would never end.
+         * What counts then is only a voice as near as his: well above the room and not far below his own.
+         */
+        private fun near(f: ShortArray, p: Float): Boolean {
+            val r = room
+            if (!gate || r == null) return true
+            val l = db(f)
+            if (p > 0.5f && l > r.db + 6) loud = maxOf(loud - .1f, l)
+            var bar = r.db + 3
+            if (loud - r.db > 9) bar = maxOf(bar, loud - (loud - r.db) * .6f)
+            val level = maxOf(l, before)
+            before = l
+            return level > bar
         }
 
         private fun append(a: ShortArray) {
@@ -70,8 +111,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             if (result.isCompleted) return
             append(f)
             val ms = f.size / 16
-            val p = vad.feed(f)
-            if (p > 0.5f) {
+            val p = vad(f)
+            val his = near(f, p)
+            if (p > 0.5f && his) {
                 spoke += ms
                 silence = 0
                 if (spoke >= needMs) started = true
@@ -79,7 +121,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     paused = false
                     onMore?.invoke()
                 }
-            } else if (p < 0.35f) {
+            } else if (p < 0.35f || !his) {
                 silence += ms
                 if (!started) spoke = 0
             }
@@ -102,7 +144,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         }
 
         /** What he has said so far, without the silence after it. */
-        private fun clip(): ShortArray = buf.copyOf(maxOf(1600, n - maxOf(0, silence - 260) * 16))
+        private fun clip(): ShortArray = buf.copyOf(maxOf(1600, n - maxOf(0, silence - if (gate) 520 else 260) * 16))
 
         fun finishNow() {
             if (!result.isCompleted) result.complete(if (started || n > 16_000) buf.copyOf(n) else null)
@@ -135,6 +177,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     private val holders = HashSet<String>()
 
     val isRunning get() = ear != null
+    @Volatile private var room: Room? = null
+    private var roomAt = 0L
+    private var ownVoiceAt = 0L
 
     /** Several features can need the microphone; it stays open while at least one of them does. */
     @Synchronized
@@ -289,11 +334,19 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             }
 
             remember(f)
+            if (speaking || Voice.isSpeaking) ownVoiceAt = System.currentTimeMillis()
             val c = capture
             if (c != null) {
                 Bus.level = loud(f)
-                if (c.begun) c.feed(f) else c.begin(if (c.preMs > 0) lastMs(c.preMs) else f)
-                if (c.result.isCompleted && capture === c) capture = null
+                if (c.begun) c.feed(f) else {
+                    c.look()
+                    vad.reset()
+                    c.begin(if (c.preMs > 0) lastMs(c.preMs) else f)
+                }
+                if (c.result.isCompleted) {
+                    room?.let { if (c.started && c.loud > SILENCE) room = Room(it.db, it.talk, c.loud) }
+                    if (capture === c) capture = null
+                }
             }
             liveSink?.invoke(f.copyOf())
             tape?.invoke(f.copyOf())
@@ -311,7 +364,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 val hit = p >= need && p1 >= need * 0.7f
                 if (hit && cool == 0) {
                     cool = 18
-                    JLog.i("wake", "heard, score ${"%.2f".format(p)} after ${"%.2f".format(p1)}")
+                    if (capture == null) lookRound(called = true)
+                    JLog.i("wake", "heard, score ${"%.2f".format(p)} after ${"%.2f".format(p1)}${room?.let { if (it.noisy) ", somebody is talking in the room (${it.db.toInt()} dB, he ${it.voice.toInt()})" else "" } ?: ""}")
                     Bus.wakeHits.value++
                     onWake(p)
                 }
@@ -333,6 +387,29 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         }
     }
 
+    /** Listens back over the last four seconds; when he has just been called, the end of that is his voice and the rest is the room. */
+    private fun lookRound(called: Boolean) {
+        val now = System.currentTimeMillis()
+        if (now - ownVoiceAt < 4300) {                                         // that would only be Jarvis himself
+            if (now - roomAt > 10 * 60_000) room = null
+            return
+        }
+        val all = lastMs(4000)
+        val cut = if (called) all.size - 1400 * 16 else all.size
+        vad.reset()
+        val levels = ArrayList<Float>()
+        var talk = 0
+        for (i in 0..cut - WakeWord.HOP step WakeWord.HOP) {
+            val f = all.copyOfRange(i, i + WakeWord.HOP)
+            if (vad.feed(f) > .5f) talk++
+            levels += db(f)
+        }
+        var voice = SILENCE
+        for (i in cut..all.size - WakeWord.HOP step WakeWord.HOP) voice = maxOf(voice, db(all.copyOfRange(i, i + WakeWord.HOP)))
+        room = Room(levels.sorted().let { it[(it.size - 1) * 8 / 10] }, talk.toFloat() / levels.size, voice)
+        roomAt = now
+    }
+
     fun lastMs(ms: Int): ShortArray = synchronized(history) {
         val n = minOf(ms * 16, history.size)
         ShortArray(n) { history[(hp - n + it + history.size * 2) % history.size] }
@@ -341,7 +418,13 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     /** Record one utterance. [preMs] of already heard sound is put in front of it. */
     fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160, onPause: ((ShortArray) -> Unit)? = null, onMore: (() -> Unit)? = null): Capture {
         capture?.cancel()
-        val c = Capture(vad, preMs, waitMs, endMs, needMs, onPause = onPause, onMore = onMore)
+        val c = Capture({ vad.feed(it) }, preMs, waitMs, endMs, needMs, round = {
+            // music from this very phone has just been stopped, so the room is quieter than it was
+            if (Bus.musicWasOn && !Bus.far) null else {
+                if (System.currentTimeMillis() - roomAt > 25_000) lookRound(called = false)
+                room
+            }
+        }, onPause = onPause, onMore = onMore)
         capture = c
         return c
     }
@@ -365,7 +448,14 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
     companion object {
         const val RATE = 16_000
+        const val SILENCE = -90f
         private const val PAUSE_MS = 400
+
+        fun db(f: ShortArray): Float {
+            var s = 0.0
+            for (v in f) s += v.toDouble() * v
+            return (20 * log10(sqrt(s / f.size) / 32768 + 1e-6)).toFloat()
+        }
 
         fun loud(f: ShortArray): Float {
             var s = 0.0

@@ -8,6 +8,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Modes
 import bg.gerdjika.jarvis.tools.Out
@@ -44,6 +45,7 @@ class Agent {
             parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", Base64.encodeToString(Mic.wav(audio), Base64.NO_WRAP))))
             parts.put(JSONObject().put("text", if (followUp) "(He may be continuing the conversation, or talking to someone else.)" else "(His spoken words.)"))
         } else parts.put(JSONObject().put("text", text ?: ""))
+        Handed.now?.parts()?.let { for (i in 0 until it.length()) parts.put(it.getJSONObject(i)) }
         return JSONObject().put("role", "user").put("parts", parts)
     }
 
@@ -69,6 +71,8 @@ class Agent {
         Bus.card.value = null
 
         val user = user(audio, text, followUp)
+        val gift = Handed.now?.parts()
+        Handed.now = null
         val mark = history.size
         history += user
 
@@ -178,7 +182,7 @@ class Agent {
         Bus.settle()
 
         // keep the words, not the sound: the next question stays small and fast
-        if (audio != null) user.put("parts", JSONArray().put(JSONObject().put("text", heard.ifBlank { "(unclear speech)" })))
+        if (audio != null) user.put("parts", JSONArray().put(JSONObject().put("text", heard.ifBlank { "(unclear speech)" })).apply { gift?.let { for (i in 0 until it.length()) put(it.getJSONObject(i)) } })
         while (history.size > 40) {
             history.removeAt(0)
             while (history.isNotEmpty() && !startsTurn(history[0])) history.removeAt(0)
@@ -204,7 +208,7 @@ class Agent {
 
     /** Things that take a moment, and whose answer needs another round trip. */
     private fun slow(c: JSONObject) = when (c.optString("name")) {
-        "web_search", "news", "daily_briefing", "look_with_camera", "look_at_screen", "places", "photos", "convert_currency", "golden_hour" -> true
+        "web_search", "read_page", "news", "daily_briefing", "look_with_camera", "look_at_screen", "places", "photos", "convert_currency", "golden_hour" -> true
         "weather" -> c.optJSONObject("args")?.optBoolean("plain") != true
         "tv" -> c.optJSONObject("args")?.optString("action") in setOf("play", "on")
         else -> false
@@ -277,6 +281,8 @@ class Agent {
     companion object {
         fun status(tool: String): String = when (tool) {
             "web_search", "news" -> "Търся в интернет"
+            "read_page" -> "Чета страницата"
+            "radio" -> "Търся станцията"
             "weather" -> "Проверявам времето"
             "read_screen", "look_at_screen" -> "Гледам екрана"
             "tap", "tap_picture", "type_text", "scroll", "navigate", "switch_setting" -> "Работя по екрана"

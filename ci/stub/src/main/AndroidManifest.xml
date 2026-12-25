@@ -24,6 +24,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity android:name="bg.gerdjika.stub.Film" android:exported="true" android:launchMode="singleTask" android:taskAffinity="bg.gerdjika.stub.film" />
         <activity android:name="bg.gerdjika.stub.Caller" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

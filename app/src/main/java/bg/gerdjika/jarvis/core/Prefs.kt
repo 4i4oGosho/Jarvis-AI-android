@@ -70,6 +70,7 @@ object Prefs {
     var homeTown by str("")
     var openWhenLocked by bool(false)        // private things even while the phone is locked
     var lastMusicApp by str("")              // the package that really played last
+    var radio by str("")                     // the station he listened to last
     var lastSong by str("")                  // its number on YouTube, the seed for "play some music"
     var morning by bool(true)                // "Good morning, sir" when the phone is first unlocked
     var morningDay by str("")

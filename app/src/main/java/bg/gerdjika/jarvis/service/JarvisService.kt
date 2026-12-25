@@ -45,9 +45,12 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Handed
+import bg.gerdjika.jarvis.tools.Links
 import bg.gerdjika.jarvis.tools.Modes
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.PhoneTools
+import bg.gerdjika.jarvis.tools.Radio
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Reminders
 import bg.gerdjika.jarvis.tools.World
@@ -163,6 +166,8 @@ class JarvisService : Service() {
             TEXT -> i.getStringExtra("text")?.let { text(it) }
             PAUSE -> pause(60)
             TAPE_OFF -> Recorder.stop()
+            RADIO_OFF -> Radio.stop()
+            HANDED -> handed()
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
             REMIND -> remind(i.getStringExtra("text").orEmpty(), i.getBooleanExtra("command", false))
             else -> Unit
@@ -453,6 +458,35 @@ class JarvisService : Service() {
         }
     }
 
+    /** Something has come in through "Share": a playlist goes on the shelf, about everything else he asks what to do with it. */
+    private fun handed() {
+        val h = Handed.now ?: return
+        begin { me ->
+            if (h.jpg == null && Links.parse(h.text) != null) {
+                Handed.now = null
+                Bus.phase.value = Phase.THINKING
+                Bus.note.value = "Записвам плейлиста"
+                val n = Links.keep(h.text)
+                Bus.note.value = ""
+                Bus.phase.value = Phase.SPEAKING
+                if (n != null) Bus.card.value = Card.Figure("Запомнен плейлист", n, "Кажете „Джарвис, пусни $n“")
+                val line = if (n != null) "${Words.latin(n).take(60)} is on my shelf, sir. Just ask for it." else "I could not read the name of that list, sir. Try once more when there is a network."
+                Bus.say(false, line)
+                Voice.say(line)
+                return@begin
+            }
+            val pic = h.jpg?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
+            Bus.card.value = if (pic != null) Card.Picture(pic, "Споделено с Джарвис") else Card.Rows("Споделено", listOf(Card.Row("", h.title.ifEmpty { h.text }.replace('\n', ' ').take(90), Regex("https?://([^/\\s]+)").find(h.text)?.groupValues?.get(1).orEmpty())))
+            mic.hold("talk$me")
+            Bus.phase.value = Phase.SPEAKING
+            mic.speaking = true
+            Voice.say(if (Prefs.replyLanguage == "bg") "Какво да направя с това, сър?" else "What shall I do with it, sir?")
+            mic.speaking = false
+            chat(me, null, 10_000)
+            Handed.now = null
+        }
+    }
+
     private suspend fun typed(me: Int, command: String) {
         Bus.say(true, command)
         mic.hold("talk$me")
@@ -736,6 +770,8 @@ class JarvisService : Service() {
         const val TEXT = "text"
         const val PAUSE = "pause"
         const val TAPE_OFF = "tape_off"
+        const val RADIO_OFF = "radio_off"
+        const val HANDED = "handed"
         const val RESUME = "resume"
         const val REMIND = "remind"
         private const val END_MS = 900
