@@ -1,17 +1,25 @@
-name: Trigger rule study
+name: Study
 on:
   push:
     branches: [study]
 permissions: {contents: read, actions: read}
 jobs:
-  study:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+  arm:
+    name: Voice speed on ARM
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - run: pip install -q numpy onnx onnxruntime
-      - uses: actions/download-artifact@v4
-        with: {pattern: 'neg-*', path: neg, merge-multiple: true, run-id: '51694107727', github-token: '${{ github.token }}'}
-      - run: python rule.py
+      - run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Flags"
+          pip install -q --break-system-packages sherpa-onnx==1.13.8 onnx
+          R=https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models
+          for v in medium-int8 medium medium-fp16; do mkdir -p dl-$v; curl -fsSL $R/vits-piper-en_GB-southern_english_male-$v.tar.bz2 | tar xj -C dl-$v; done
+          python3 speed.py 1,2,4
+  net:
+    name: Free sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 net.py
