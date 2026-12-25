@@ -12,28 +12,16 @@ permissions:
   actions: read
 
 env:
-  # hours of ordinary speech are turned into features once and reused from this run; empty = do it again
+  # hours of ordinary speech and background noise (wakeword/neg.py, wakeword/noise.py) are turned into features once and reused from this run; empty = do it again
   NEG_RUN: '51694107727'
+  NOISE_RUN: '51699531262'
 
 concurrency:
   group: wakeword
   cancel-in-progress: true
 
 jobs:
-  noise:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - run: pip install -q numpy soundfile
-      - run: python wakeword/noise.py noise.npz
-      - uses: actions/upload-artifact@v4
-        with: {name: noise, path: noise.npz, retention-days: 3}
-
   speech:
-    needs: noise
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -46,7 +34,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q numpy scipy soundfile onnxruntime sherpa-onnx==1.13.8
       - uses: actions/download-artifact@v4
-        with: {name: noise}
+        with: {name: noise, run-id: '${{ env.NOISE_RUN }}', github-token: '${{ github.token }}'}
       - run: WW_THREADS=4 python wakeword/tts.py --group ${{ matrix.group }} --out tts.npz 2>&1 | grep -v csrc
       - run: python wakeword/pos.py --tts tts.npz --noise noise.npz --out pos_${{ matrix.group }}.npz --k 4
       - uses: actions/upload-artifact@v4
@@ -95,8 +83,10 @@ jobs:
         with: {pattern: 'neg-*', path: neg, merge-multiple: true, run-id: '${{ env.NEG_RUN }}', github-token: '${{ github.token }}'}
       - run: ls -la pos neg && python wakeword/train.py --pos pos --neg neg --out ww | tee train.log
       - run: cp train.log ww/ && ls -la ww
-      - name: Publish the trained detector
-        env: {GH_TOKEN: '${{ github.token }}'}
+      # Handed over on a side branch, reviewed there, and only then committed to the app's assets by hand.
+      - name: Put the result on the wakeword-model branch
         run: |
-          gh release view wakeword >/dev/null 2>&1 || gh release create wakeword --prerelease --title "Wake word model" --notes "Trained detector used by the app build. Not an installable app."
-          gh release upload wakeword ww/jarvis_ww.onnx ww/report.json ww/train.log --clobber
+          cd ww && git init -q -b wakeword-model
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Trained in run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" wakeword-model

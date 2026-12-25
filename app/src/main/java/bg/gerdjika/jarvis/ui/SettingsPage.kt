@@ -261,7 +261,7 @@ private fun VoicePicker(changed: () -> Unit) {
             when (val p = prog) {
                 null -> Pill("Изтегли по-естествен глас (около 105 MB)", Modifier.fillMaxWidth()) { scope.launch { if (Premium.fetch(ctx)) pick("premium", 9) } }
                 else -> {
-                    Hud(if (p > 1f) "Разархивирам" else "Изтеглям ${(p * 100).toInt()}%", color = C.cyan)
+                    Hud("Изтеглям ${(p * 100).toInt()}%", color = C.cyan)
                     Gap(6.dp)
                     Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(C.glass)) { Box(Modifier.fillMaxWidth(p.coerceAtMost(1f)).fillMaxHeight().background(C.cyan)) }
                 }

@@ -117,5 +117,6 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.1")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
