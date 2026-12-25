@@ -74,7 +74,8 @@ class Player : Activity() {
         log("opened with ${i?.action} $u ${i?.getStringExtra("query").orEmpty()}")
         if (spotify) {
             val q = i?.getStringExtra("query") ?: u.substringAfter("spotify:search:", "")
-            if (q.isEmpty()) return line("Good evening", "Home")
+            if (u.startsWith("spotify:playlist:")) return list("Summer Vibes 2023")
+            if (q.isEmpty()) return home()
             line("Search", "What do you want to listen to?")
             line("AC/DC", "Artist") { log("WRONG ROW artist") }
             line("Back In Black", "Album • AC/DC") { log("WRONG ROW album") }
@@ -82,12 +83,97 @@ class Player : Activity() {
             line("Back In Black Radio", "Playlist") { log("WRONG ROW playlist") }
         } else {
             val id = i?.data?.getQueryParameter("v").orEmpty()
-            if (id.isEmpty()) return line("Test Music", "Nothing to play")
-            line("Now playing", id)
+            val list = i?.data?.getQueryParameter("list").orEmpty()
+            if (id.isEmpty() && list.isEmpty()) return line("Test Music", "Nothing to play")
+            line("Now playing", id.ifEmpty { list })
             // the player has the song but does not start by itself, the way real ones sometimes do
-            play("Back In Black", "AC/DC", 700, shy = i?.data?.getQueryParameter("list") == null && first)
+            play(if (id.isEmpty()) "Thunderstruck" else "Back In Black", "AC/DC", 700, shy = list.isEmpty() && first)
             first = false
         }
+    }
+
+    // ---- the parts of Spotify that one walks through to get to a playlist of one's own
+
+    private fun tab(name: String, n: Int, on: Boolean, go: () -> Unit) = TextView(this).apply {
+        text = name; textSize = 12f; setTextColor(-1); gravity = 17; contentDescription = "$name, Tab $n of 3"; isSelected = on
+        layoutParams = LinearLayout.LayoutParams(0, 170, 1f)
+        setOnClickListener { go() }
+    }
+
+    /** Whatever was playing before waits at the bottom of every page with a play button of its own. */
+    private fun foot(on: Int) {
+        page.addView(LinearLayout(this).apply {
+            setBackgroundColor(0xFF3A2A20.toInt()); setPadding(20, 20, 20, 20)
+            addView(TextView(context).apply { text = "Summer • Calvin Harris"; setTextColor(-1); layoutParams = LinearLayout.LayoutParams(0, 90, 1f) })
+            addView(TextView(context).apply { text = "▶"; contentDescription = "Play"; setTextColor(-1); setPadding(30, 0, 30, 0); setOnClickListener { log("WRONG PLAY the old song"); play("Summer", "Calvin Harris", 300) } })
+        })
+        page.addView(LinearLayout(this).apply { addView(tab("Home", 1, on == 1) { home() }); addView(tab("Search", 2, on == 2) { log("WRONG TAB search") }); addView(tab("Your Library", 3, on == 3) { library("") }) })
+    }
+
+    private fun rows(l: List<Pair<String, String>>, tap: (String) -> Unit) = page.addView(android.widget.ScrollView(this).apply {
+        layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            for ((a, b) in l) addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(20, 26, 20, 26)
+                addView(TextView(context).apply { text = a; textSize = 18f; setTextColor(-1) })
+                addView(TextView(context).apply { text = b; textSize = 13f; setTextColor(0xFF9AA4AE.toInt()) })
+                setOnClickListener { tap(a) }
+            })
+        })
+    })
+
+    private fun home() {
+        page.removeAllViews(); page.setPadding(40, 160, 40, 60)
+        rows(listOf("Good evening" to "Home", "Summer Hits" to "Playlist • Spotify", "Discover Weekly" to "Playlist • Spotify")) { log("WRONG ROW $it") }
+        foot(1)
+    }
+
+    private val mine = listOf("Liked Songs", "Gym", "Summer Vibes 2022", "Drive", "Чалга микс", "Study", "Rap BG", "House 2024", "Кафе", "Old Rock", "Party 2021", "Road Trip", "Sleep", "Coding", "Jazz", "Summer Vibes 2023", "Winter")
+
+    private fun library(filter: String) {
+        log("library ${if (filter.isEmpty()) "opened" else "searched for $filter"}")
+        page.removeAllViews()
+        page.addView(LinearLayout(this).apply {
+            addView(TextView(context).apply { text = "Your Library"; textSize = 24f; setTextColor(-1); layoutParams = LinearLayout.LayoutParams(0, 120, 1f) })
+            addView(TextView(context).apply { text = "⌕"; textSize = 26f; contentDescription = "Search Your Library"; setTextColor(-1); setPadding(30, 0, 30, 0); setOnClickListener { find() } })
+        })
+        rows(mine.filter { it.contains(filter, true) }.map { it to "Playlist • boko" }) { list(it) }
+        foot(3)
+    }
+
+    private fun find() {
+        page.removeAllViews()
+        val out = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
+        page.addView(android.widget.EditText(this).apply {
+            hint = "Search in your library"; setTextColor(-1); requestFocus()
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                override fun afterTextChanged(s: android.text.Editable?) {
+                    out.removeAllViews()
+                    log("library searched for $s")
+                    for (m in mine.filter { s.toString().isNotEmpty() && it.contains(s.toString(), true) }) out.addView(LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL; setPadding(20, 26, 20, 26); setOnClickListener { list(m) }
+                        addView(TextView(context).apply { text = m; textSize = 18f; setTextColor(-1) }); addView(TextView(context).apply { text = "Playlist • boko"; setTextColor(-1) })
+                    })
+                }
+            })
+        })
+        page.addView(out)
+        foot(3)
+    }
+
+    private fun list(name: String) {
+        log("list opened: $name")
+        page.removeAllViews()
+        page.addView(TextView(this).apply { text = name; textSize = 26f; setTextColor(-1) })
+        page.addView(LinearLayout(this).apply {
+            addView(TextView(context).apply { text = "⇄"; contentDescription = "Shuffle"; setTextColor(-1); setPadding(30, 30, 30, 30); setOnClickListener { log("shuffle pressed") } })
+            addView(TextView(context).apply { text = "▶"; textSize = 34f; contentDescription = "Play $name"; setTextColor(0xFF1ED760.toInt()); setPadding(60, 20, 60, 20); setOnClickListener { log("list playing: $name"); play("One Kiss", "Dua Lipa", 700) } })
+        })
+        rows(listOf("One Kiss" to "Dua Lipa", "Summer" to "Calvin Harris", "Levels" to "Avicii")) { log("WRONG ROW song $it") }
+        foot(3)
     }
 
     private fun play(t: String, by: String, after: Long, shy: Boolean = false) {
@@ -129,6 +215,35 @@ class Player : Activity() {
     companion object { private var first = true }
 }
 
+/** A series that this phone sends to the television: the picture and the sound are there, only the controls are here. */
+class Film : Activity() {
+    private lateinit var session: MediaSession
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        fun say(x: String) = Log.i("Stub", "film: $x")
+        setContentView(TextView(this).apply { text = "The Mentalist on the television"; textSize = 24f; setPadding(60, 200, 60, 60) })
+        session = MediaSession(this, "film")
+        fun state(s: Int) = session.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SEEK_TO).setState(s, 600_000, 1f).build())
+        session.setCallback(object : MediaSession.Callback() {
+            override fun onPlay() { say("play pressed"); state(PlaybackState.STATE_PLAYING) }
+            override fun onPause() { say("pause pressed"); state(PlaybackState.STATE_PAUSED) }
+            override fun onSeekTo(pos: Long) = say("seek to $pos")
+        })
+        session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "The Mentalist").build())
+        session.setPlaybackToRemote(object : android.media.VolumeProvider(VOLUME_CONTROL_ABSOLUTE, 100, 40) {})
+        session.isActive = true
+        state(PlaybackState.STATE_PLAYING)
+        getSystemService(AudioManager::class.java).requestAudioFocus(AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setOnAudioFocusChangeListener { f ->
+            say("focus $f")
+            if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { say("INTERRUPTED"); state(PlaybackState.STATE_PAUSED) } else if (f == AudioManager.AUDIOFOCUS_GAIN) state(PlaybackState.STATE_PLAYING)
+        }.build())
+        say("playing on the television")
+    }
+
+    override fun onDestroy() { session.release(); super.onDestroy() }
+}
+
 /** A friend who writes a message, and who gets the answer. */
 class Friend : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
@@ -146,5 +261,14 @@ class Friend : BroadcastReceiver() {
                 .setStyle(Notification.MessagingStyle(Person.Builder().setName("Me").build()).addMessage(i.getStringExtra("text") ?: "Здрасти, кога ще си на снимките?", System.currentTimeMillis(), who)).addAction(reply).build()
         )
         Log.i("Stub", "message sent")
+    }
+}
+
+/** Where the call button of a chat app would lead. */
+class Caller : Activity() {
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        Log.i("Stub", "viber call to ${intent.data?.lastPathSegment}")
+        setContentView(TextView(this).apply { text = "Viber: calling"; textSize = 26f; setPadding(60, 200, 60, 60) })
     }
 }

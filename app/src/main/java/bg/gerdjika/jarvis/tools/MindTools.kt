@@ -107,7 +107,7 @@ val mindTools = listOf(
 )
 
 object Toolbox {
-    val all: List<Tool> = PhoneTools.list + worldTools + placeTools + agendaTools + screenTools + handyTools + tvTools + stageTools + recorderTools + modeTools + healthTools + mindTools
+    val all: List<Tool> = PhoneTools.list + worldTools + placeTools + agendaTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + mindTools
     private val byName = all.associateBy { it.name }
 
     fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {
@@ -122,7 +122,7 @@ object Toolbox {
     /** Anyone within earshot can say the name; on a locked phone these would hand them the owner's private life. */
     private val personal = setOf(
         "read_notifications", "reply_to_message", "clear_notifications", "send_message", "calendar_events", "create_event", "lists", "reminders", "daily_briefing",
-        "read_screen", "look_at_screen", "tap", "type_text", "scroll", "remember", "forget", "protocol", "schedule_command", "copy_text", "adjust_jarvis",
+        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "remember", "forget", "protocol", "schedule_command", "copy_text", "adjust_jarvis",
         "photos", "send_email", "contact"
     )
 

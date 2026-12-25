@@ -45,8 +45,12 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Handed
+import bg.gerdjika.jarvis.tools.Links
 import bg.gerdjika.jarvis.tools.Modes
+import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.PhoneTools
+import bg.gerdjika.jarvis.tools.Radio
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Reminders
 import bg.gerdjika.jarvis.tools.World
@@ -65,8 +69,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -118,7 +124,11 @@ class JarvisService : Service() {
             Bus.settle()
         }
         if (!always && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) scope.launch(Dispatchers.Main) { runCatching { android.widget.Toast.makeText(this@JarvisService, shown.ifEmpty { line }, android.widget.Toast.LENGTH_LONG).show() } }
-        else scope.launch { Voice.say(line) }
+        else scope.launch {
+            Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
+            Voice.say(line)
+            if (!Bus.panel.value) Bus.far = false
+        }
     }
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -156,6 +166,8 @@ class JarvisService : Service() {
             TEXT -> i.getStringExtra("text")?.let { text(it) }
             PAUSE -> pause(60)
             TAPE_OFF -> Recorder.stop()
+            RADIO_OFF -> Radio.stop()
+            HANDED -> handed()
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
             REMIND -> remind(i.getStringExtra("text").orEmpty(), i.getBooleanExtra("command", false))
             else -> Unit
@@ -314,7 +326,8 @@ class JarvisService : Service() {
         if (round != me) return
         if (!Bus.panel.value) {
             Bus.musicWasOn = am.isMusicActive
-            am.requestAudioFocus(hush)                       // music and videos wait until the conversation is over
+            Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
+            if (!Bus.far) am.requestAudioFocus(hush)         // music and videos on this phone wait until the conversation is over
         }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
@@ -343,6 +356,7 @@ class JarvisService : Service() {
         Bus.phase.value = if (mic.wakeOn && Prefs.listening) Phase.IDLE else Phase.OFF
         am.abandonAudioFocusRequest(hush)
         Bus.musicWasOn = false
+        Bus.far = false
         wakeLock?.runCatching { if (isHeld) release() }
         wakeLock = null
     }
@@ -441,6 +455,35 @@ class JarvisService : Service() {
         } finally {
             mic.hold("talk$me")
             if (mic.wakeOn) mic.hold("wake")
+        }
+    }
+
+    /** Something has come in through "Share": a playlist goes on the shelf, about everything else he asks what to do with it. */
+    private fun handed() {
+        val h = Handed.now ?: return
+        begin { me ->
+            if (h.jpg == null && Links.parse(h.text) != null) {
+                Handed.now = null
+                Bus.phase.value = Phase.THINKING
+                Bus.note.value = "Записвам плейлиста"
+                val n = Links.keep(h.text)
+                Bus.note.value = ""
+                Bus.phase.value = Phase.SPEAKING
+                if (n != null) Bus.card.value = Card.Figure("Запомнен плейлист", n, "Кажете „Джарвис, пусни $n“")
+                val line = if (n != null) "${Words.latin(n).take(60)} is on my shelf, sir. Just ask for it." else "I could not read the name of that list, sir. Try once more when there is a network."
+                Bus.say(false, line)
+                Voice.say(line)
+                return@begin
+            }
+            val pic = h.jpg?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
+            Bus.card.value = if (pic != null) Card.Picture(pic, "Споделено с Джарвис") else Card.Rows("Споделено", listOf(Card.Row("", h.title.ifEmpty { h.text }.replace('\n', ' ').take(90), Regex("https?://([^/\\s]+)").find(h.text)?.groupValues?.get(1).orEmpty())))
+            mic.hold("talk$me")
+            Bus.phase.value = Phase.SPEAKING
+            mic.speaking = true
+            Voice.say(if (Prefs.replyLanguage == "bg") "Какво да направя с това, сър?" else "What shall I do with it, sir?")
+            mic.speaking = false
+            chat(me, null, 10_000)
+            Handed.now = null
         }
     }
 
@@ -653,7 +696,17 @@ class JarvisService : Service() {
             Modes.unfocus(early = false)?.let { interject(it, "Фокусът свърши", always = Prefs.focusLoud) }
             return
         }
-        if (command) return text(text)
+        if (text == Music.NAP) {
+            scope.launch { Music.fade() }
+            return
+        }
+        scope.launch {
+            withTimeoutOrNull(90_000) { Bus.panel.first { !it } }            // he may be in the middle of a sentence
+            if (command) text(text) else sayReminder(text)
+        }
+    }
+
+    private fun sayReminder(text: String) {
         begin { me ->
             Bus.phase.value = Phase.SPEAKING
             Bus.say(false, "Напомняне: $text")
@@ -717,6 +770,8 @@ class JarvisService : Service() {
         const val TEXT = "text"
         const val PAUSE = "pause"
         const val TAPE_OFF = "tape_off"
+        const val RADIO_OFF = "radio_off"
+        const val HANDED = "handed"
         const val RESUME = "resume"
         const val REMIND = "remind"
         private const val END_MS = 900

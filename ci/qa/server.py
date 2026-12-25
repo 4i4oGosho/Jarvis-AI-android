@@ -27,14 +27,17 @@ SPOKEN = {
     "call_maria": ("Обади се на Мария", [call("call", who="Мария")]),
     "no": ("Не, недей", "CONFIRM_NO"),
     "yes": ("Да, обади се", "CONFIRM_YES"),
+    "television": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
 }
+COMMAND_AT = {"television": (9.97, 11.07)}                        # the rest of that recording is a film
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIECES = {}
 for name in SPOKEN:
     w = wave.open(f"{HERE}/{name}.wav")
     pcm = w.readframes(w.getnframes())
     v = struct.unpack(f"<{len(pcm) // 2}h", pcm)
-    top = max(range(0, len(v) - 1600, 400), key=lambda i: sum(map(abs, v[i:i + 1600])))
+    a, b = [int(x * 16000) for x in COMMAND_AT.get(name, (0, len(v) / 16000))]
+    top = max(range(a, b - 1600, 400), key=lambda i: sum(map(abs, v[i:i + 1600])))
     PIECES[name] = pcm[top * 2:top * 2 + 1600]
 
 
@@ -47,6 +50,16 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("БГ радио", [call("radio", action="play", station="БГ Радио", more=False)]),
+    ("Спри радиото", [call("media", action="stop", what="music")]),
+    ("Summer Vibes 2023", [call("play_music", query="Summer Vibes 2023", kind="my_playlist", app="spotify", more=False)]),
+    ("Summer Vibes 1999", [call("play_music", query="Summer Vibes 1999", kind="my_playlist", app="spotify", more=False)]),
+    ("песента от началото", [call("media", action="restart", what="music")]),
+    ("на минута и половина", [call("media", action="seek_to", seconds=90, what="music")]),
+    ("Спри сериала", [call("media", action="pause", what="video")]),
+    ("след половин час", [call("media", action="stop_after", minutes=30)]),
+    ("по Viber", [call("call", who="Рени", app="viber")]),
+    ("някаква музика", [call("play_music", query="", kind="playlist", app="auto", more=False)]),
     ("Клапа", [call("slate", action="clap", scene="3", take=2, more=False)]),
     ("беше добър", [call("slate", action="good", more=False)]),
     ("дублите", [call("slate", action="list", more=False)]),
@@ -80,6 +93,7 @@ TYPED = [
     ("новини за", [say("Certainly."), call("web_search", query="diesel price Bulgaria today")]),
 ]
 AFTER = {
+    "read_page": "It is about Plovdiv, sir: one of the oldest living cities in Europe, on both banks of the Maritsa.",
     "slate": "Two takes so far, sir, and the first one is the keeper.",
     "places": "Burgas is about two and a half hours away, sir, traffic permitting.",
     "golden_hour": "The evening light turns golden shortly after four, sir, though I would keep an eye on the clouds.",
@@ -135,6 +149,11 @@ def script(req):
         log("CLIP", name or "unknown", "seconds", round((len(raw) - 44) / 32000, 2))
         if system.startswith("You are JARVIS, interpreting"):
             return [say("<heard>Джарвис, отвори"), say(" настройките</heard><to "), say("en>Would you open the settings, please?")]
+        shared = " ".join(p.get("text", "") for p in parts if "shared this with you" in p.get("text", ""))
+        if shared:
+            u = re.search(r"https?://\S+", shared)
+            log("SHARED", shared[-120:].replace("\n", " "))
+            return [say("<heard>Обобщи ми го</heard>"), call("read_page", url=u.group(0) if u else "", question="")]
         heard, ans = SPOKEN.get(name, ("(неясно)", [say("I'm afraid I didn't catch that, sir.")]))
         if isinstance(ans, str):
             m = re.search(r"\(id (a\d+)\)", req["systemInstruction"]["parts"][0]["text"])
@@ -220,7 +239,15 @@ class H(BaseHTTPRequestHandler):
                                               "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}})
         if any("googleSearch" in t for t in req.get("tools", [])):          # not part of the free plan
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota for Google Search", "status": "RESOURCE_EXHAUSTED"}})
-        parts = script(req)
+        model = m.group(1)
+        for c in req["contents"]:                                       # the real one refuses unknown fields and signatures of other models
+            if set(c) - {"role", "parts"}:
+                log("PROBLEM unknown field in contents", sorted(set(c) - {"role", "parts"}))
+            for p in c["parts"]:
+                g = p.get("thoughtSignature")
+                if g and g != "skip_thought_signature_validator" and not base64.b64decode(g).decode().endswith("@" + model):
+                    log("PROBLEM signature of another model sent to", model, base64.b64decode(g))
+        parts = [dict(p, thoughtSignature=base64.b64encode(base64.b64decode(p["thoughtSignature"]) + b"@" + model.encode()).decode()) if "thoughtSignature" in p else p for p in script(req)]
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Connection", "close")

@@ -177,6 +177,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
             }
         }
     }
+    LaunchedEffect(page, resumes) { Bus.screenOpen.value = page == Page.HOME || page == Page.TEACH }      // elsewhere the answers appear in the floating panel
     LaunchedEffect(Unit) { Updates.check(ctx) }
 }
 

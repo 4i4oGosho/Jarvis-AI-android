@@ -24,6 +24,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity android:name="bg.gerdjika.stub.Film" android:exported="true" android:launchMode="singleTask" android:taskAffinity="bg.gerdjika.stub.film" />
+        <activity android:name="bg.gerdjika.stub.Caller" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/vnd.com.viber.voip.viber_number_call" />
+            </intent-filter>
+        </activity>
         <receiver android:name="bg.gerdjika.stub.Friend" android:exported="true" />
     </application>
 </manifest>

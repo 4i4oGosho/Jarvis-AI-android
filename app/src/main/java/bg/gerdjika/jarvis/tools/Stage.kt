@@ -160,13 +160,13 @@ object Takes {
         val rate = 48_000
         val t = AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT), rate / 10 * 2))
-            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).setTransferMode(AudioTrack.MODE_STREAM).build()
+            .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT), rate * 2 / 5 * 2))
+            .setTransferMode(AudioTrack.MODE_STREAM).build()                 // a long buffer on purpose: the screen gets a third of a second to prepare
         try {
             t.play()
             var out = 0L
             val nothing = ShortArray(rate / 100)
-            repeat(40) { out += t.write(nothing, 0, nothing.size).coerceAtLeast(0) }
+            repeat(70) { out += t.write(nothing, 0, nothing.size).coerceAtLeast(0) }
             val ts = AudioTimestamp()
             val known = t.getTimestamp(ts) && ts.framePosition > 0
             val at = if (known) ts.nanoTime + (out - ts.framePosition) * 1_000_000_000L / rate

@@ -121,7 +121,7 @@ class JarvisAccessibility : AccessibilityService() {
     fun describe(): String {
         val l = scan()
         if (l.isEmpty()) return "Nothing readable on the screen."
-        return l.mapIndexed { i, it -> "[$i] ${it.kind}: ${it.label.ifEmpty { "(no label)" }}" }.joinToString("\n")
+        return l.mapIndexed { i, it -> "[$i] ${it.kind}: ${it.label.ifEmpty { "(no label)" }}${if (it.node.isSelected) " (selected)" else ""}" }.joinToString("\n")
     }
 
     /** By number from the last description, or by the words on it. */

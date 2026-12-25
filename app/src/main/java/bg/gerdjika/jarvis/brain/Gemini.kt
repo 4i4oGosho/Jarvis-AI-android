@@ -43,6 +43,9 @@ object Gemini {
 
     class Reply(val content: JSONObject, val text: String, val calls: List<JSONObject>, val finish: String, val model: String)
 
+    /** Our own note on every answer: which model gave it. It never leaves the phone. */
+    private const val BY = "_by"
+
     // -------------------------------------------------------------- which model
 
     private val sp get() = App.self.getSharedPreferences("models", Context.MODE_PRIVATE)
@@ -169,7 +172,7 @@ object Gemini {
                 if (pass == 0 && blocked(m, k)) continue
                 if (pass == 1 && !blocked(m, k)) continue
                 try {
-                    return@withContext once(m, k, body, effort ?: if ("lite" in m) null else "LOW", out)
+                    return@withContext once(m, k, body, if (smart && "lite" !in m) "LOW" else effort ?: if ("lite" in m) null else "LOW", out)
                 } catch (e: Failure) {
                     last = e
                     if (spoken) throw e
@@ -196,6 +199,14 @@ object Gemini {
 
     private suspend fun once(model: String, key: String, body: JSONObject, effort: String?, onText: (String) -> Unit): Reply {
         val req = JSONObject(body.toString())
+        // Every model signs its own thoughts and does not accept another's signature; for those there is an agreed word instead.
+        req.optJSONArray("contents")?.let { c ->
+            for (i in 0 until c.length()) {
+                val from = c.getJSONObject(i).remove(BY)?.toString() ?: continue
+                val ps = c.getJSONObject(i).optJSONArray("parts") ?: continue
+                if (from != model) for (n in 0 until ps.length()) ps.getJSONObject(n).let { if (it.has("thoughtSignature")) it.put("thoughtSignature", "skip_thought_signature_validator") }
+            }
+        }
         val think = effort != null && version(model) >= 3.0
         if (think) (req.optJSONObject("generationConfig") ?: JSONObject().also { req.put("generationConfig", it) }).put("thinkingConfig", JSONObject().put("thinkingLevel", effort))
         try {
@@ -245,7 +256,7 @@ object Gemini {
                 }
             }
             JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (first word $first), ${calls.size} calls, $finish")
-            Reply(JSONObject().put("role", "model").put("parts", merge(parts)), text.toString(), calls, finish, model)
+            Reply(JSONObject().put("role", "model").put("parts", merge(parts)).put(BY, model), text.toString(), calls, finish, model)
         }
     }
 
@@ -288,6 +299,13 @@ object Gemini {
         flush()
         if (out.length() == 0) out.put(JSONObject().put("text", " "))
         return out
+    }
+
+    /** Watches a video on YouTube and answers a question about it. */
+    suspend fun watch(url: String, question: String): String {
+        val b = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("fileData", JSONObject().put("fileUri", url))).put(JSONObject().put("text", question)))))
+            .put("generationConfig", JSONObject().put("mediaResolution", "MEDIA_RESOLUTION_LOW"))
+        return ask(b, smart = true, extra = true).text.trim()
     }
 
     /** One question with an optional picture, no tools, no history. */

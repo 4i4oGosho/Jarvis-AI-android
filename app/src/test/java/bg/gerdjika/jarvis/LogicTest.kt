@@ -1,9 +1,12 @@
 package bg.gerdjika.jarvis
 
+import bg.gerdjika.jarvis.audio.Mic
 import bg.gerdjika.jarvis.brain.Agent
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Agenda
 import bg.gerdjika.jarvis.tools.Guard
+import bg.gerdjika.jarvis.tools.Links
+import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.voice.Speech
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,6 +56,40 @@ class LogicTest {
         assertEquals(emptyList<String>(), Speech.sentences(c, false))
         assertEquals(listOf("Done"), Speech.sentences(c, true))
         assertEquals(listOf("Right away, sir.", "Next."), Speech.sentences(StringBuilder("Right away, sir.\nNext.\n"), true))
+    }
+
+    /** Eighty milliseconds of sound at so many decibels. */
+    private fun sound(db: Double) = ShortArray(1280) { (Math.pow(10.0, db / 20) * 32768 * 1.414 * Math.sin(it * .3)).toInt().toShort() }
+
+    /** Counts the pieces until the recording ends by itself, or gives -1. [levels] is what the microphone hears; all of it is speech. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun ends(room: Mic.Room?, levels: List<Double>, wait: Int = 7000): Pair<Int, ShortArray?> {
+        val c = Mic.Capture({ .9f }, 0, wait, 900, round = { room })
+        c.look()
+        c.begin(sound(-60.0))
+        for ((i, l) in levels.withIndex()) {
+            c.feed(sound(l))
+            if (c.result.isCompleted) return i + 1 to c.result.getCompleted()
+        }
+        return -1 to null
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun aTelevisionDoesNotKeepHimWaiting() {
+        val him = List(20) { if (it % 4 == 3) -31.0 else -22.0 }                 // his words, some softer than others
+        val tv = List(200) { if (it % 7 == 6) -36.0 else -41.0 }
+        val room = Mic.Room(-40f, .8f, -21f)
+        val (n, clip) = ends(room, him + tv)
+        assertTrue("ended after $n pieces", n in 30..34)
+        assertTrue(clip!!.size >= 21 * 1280)                                    // nothing of what he said is missing
+        assertEquals(-1, ends(null, him + tv.take(100)).first)                  // the way it was: he waits for the actors to finish
+        // nobody but the television: he asks "Yes, sir?" instead of recording it
+        val (m, none) = ends(room, tv, wait = 520)
+        assertTrue("gave up after $m", m in 6..8)
+        assertNull(none)
+        // in a quiet room even a soft voice counts, and a man hardly louder than the television is not cut off
+        assertFalse(Mic.Room(-68f, .5f, -30f).clear)
+        assertFalse(Mic.Room(-35f, .9f, -33f).clear)
     }
 
     private fun speak(effort: Float, vararg parts: String): List<String> {
@@ -186,5 +223,28 @@ class LogicTest {
         assertEquals("2026-12-26T18:30", Agenda.time("2026-12-26 18:30:00").toString())
         assertEquals("2026-12-26T00:00", Agenda.time("2026-12-26").toString())
         assertNull(Agenda.time("утре"))
+    }
+
+    @Test fun hisOwnPlaylistAndNoOther() {
+        fun yes(n: String, l: String) = assertTrue("$n = $l: ${Music.sameName(n, l)}", Music.sameName(n, l) > Music.SAME)
+        fun no(n: String, l: String) = assertTrue("$n is not $l: ${Music.sameName(n, l)}", Music.sameName(n, l) <= Music.SAME)
+        yes("Summer Vibes 2023", "Summer Vibes 2023, Playlist • boko")
+        yes("Summer Vibes 2023", "Playlist cover, Summer Vibes 2023, Playlist • boko")
+        yes("Summer Vibes", "Summer Vibes 2023, Playlist • boko")
+        yes("съмър вайбс 2023", "Summer Vibes 2023")
+        yes("Summer Vibes 23", "Summer Vibes 2023, Playlist • boko")
+        yes("Кола", "Кола, Плейлист • Георги")
+        no("Summer Vibes 2023", "Summer Vibes 2022, Playlist • boko")
+        no("Summer Vibes 2023", "Summer, Song • Calvin Harris")
+        no("Summer Vibes 2023", "Summertime Sadness, Song • Lana Del Rey")
+        no("Summer Vibes", "Summer, Playlist • boko")
+        no("Кола", "Колекция чалга, Плейлист • Георги")
+    }
+
+    @Test fun sharedPlaylistsAreRecognised() {
+        assertEquals("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" to Music.SPOTIFY, Links.parse("Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12"))
+        assertEquals("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M" to Music.SPOTIFY, Links.parse("https://open.spotify.com/intl-bg/playlist/37i9dQZF1DXcBWIGoYBM5M"))
+        assertEquals("https://music.youtube.com/watch?list=PLabc_-9" to Music.YTM, Links.parse("https://music.youtube.com/playlist?list=PLabc_-9&feature=share"))
+        assertNull(Links.parse("https://www.dnevnik.bg/some/article"))
     }
 }

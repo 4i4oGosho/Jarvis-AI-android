@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
+    <!-- Bulgarian radio stations that broadcast only over plain connections; nothing but their sound goes there -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">global.audio</domain>
+        <domain includeSubdomains="true">radioreklama.bg</domain>
+        <domain includeSubdomains="true">metacast.eu</domain>
+        <domain includeSubdomains="true">bnr.bg</domain>
+        <domain includeSubdomains="false">193.108.24.21</domain>
+        <domain includeSubdomains="false">193.108.24.6</domain>
+    </domain-config>
 </network-security-config>
