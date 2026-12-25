@@ -255,7 +255,7 @@ class Agent {
             val front = JarvisAccessibility.self?.app().orEmpty()
             if (front.isNotEmpty()) sb.append(" In front: ${Apps.byPackage(front)?.label ?: front}.")
             sb.append("\n- Music ${Prefs.musicApp}, navigation ${Prefs.navApp}.${if (Prefs.homeTown.isNotEmpty()) " He lives in ${Prefs.homeTown}." else ""}\n")
-            sb.append("- Protocols: ${Store.protocols().joinToString { it.name }}.")
+            sb.append("- Protocols: ${Store.protocols().joinToString { if (it.local.isEmpty()) it.name else "${it.name} (${it.local})" }}.")
             val lists = if (shut) emptySet<String>() else Store.lists().keys
             if (lists.isNotEmpty()) sb.append(" Lists: ${lists.joinToString()}.")
             if (facts.isNotEmpty()) sb.append("\n\nWHAT YOU KNOW ABOUT HIM\n").append(facts.takeLast(60).joinToString("\n") { "- $it" })

@@ -133,7 +133,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Note("Поредица от действия с едно изречение. Кажете „Джарвис, създай протокол Кино: изключи звука, намали яркостта, пусни Netflix“.")
                         for (p in Store.protocols()) {
                             val own = Store.presets.none { it.name == p.name }
-                            Tap(p.name, p.steps.take(150), end = { Icon(if (own) Ico.TRASH else Ico.PLAY, size = 18.dp, color = C.faint) }) {
+                            Tap(p.local.ifEmpty { p.name }, p.about.ifEmpty { p.steps }.take(170), end = { Icon(if (own) Ico.TRASH else Ico.PLAY, size = 18.dp, color = C.faint) }) {
                                 if (own) { Store.deleteProtocol(p.name); changed() } else { go(Page.HOME); JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", "Run the protocol ${p.name}") } }
                             }
                         }
@@ -227,7 +227,7 @@ private fun Sensitivity() {
     Column(Modifier.padding(vertical = 8.dp)) {
         Text("Чувствителност", style = T.body, color = C.ink)
         Text("Надясно се отзовава по-лесно, но и по-често погрешка.", style = T.small, color = C.dim)
-        Bar(s, .1f..0.75f) { s = it; Prefs.wakeThreshold = 1f - it }
+        Bar(s, .05f.. .60f) { s = it; Prefs.wakeThreshold = 1f - it }
         Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(C.glass)) {
             Box(Modifier.fillMaxWidth(score.coerceIn(0f, 1f)).fillMaxHeight().background(Brush.horizontalGradient(listOf(C.blue, if (score >= Prefs.wakeThreshold) C.green else C.cyan))))
         }

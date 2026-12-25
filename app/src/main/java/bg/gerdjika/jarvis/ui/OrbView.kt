@@ -139,7 +139,7 @@ class OrbView(
         private var over = false
 
         override fun run() {
-            before?.join()
+            if (before != null) before.join() else sleep(90)          // the page itself comes first
             runCatching {
                 var k = if (BuildConfig.QA && Prefs.qaCalm) .4f else 1f
                 var first = true
@@ -509,7 +509,7 @@ class OrbView(
                     frames = 24
                     busy = 0
                 }
-                if (BuildConfig.QA && Prefs.qaCalm) Thread.sleep(260)          // the emulator draws on the processor
+                if (BuildConfig.QA) Thread.sleep(if (Prefs.qaCalm) 260L else if (Prefs.qaFine) 500L else 0L)     // the emulator draws on the processor
                 // sixty frames while something happens, thirty while he rests
                 val resting = (Bus.phase.value == Phase.IDLE || Bus.phase.value == Phase.OFF) && boot >= 1f && burst == 0f
                 val pace = if (resting) 32L else 15L

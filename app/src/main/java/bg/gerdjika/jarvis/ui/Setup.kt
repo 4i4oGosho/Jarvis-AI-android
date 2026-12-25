@@ -242,7 +242,7 @@ fun Teach(back: () -> Unit) {
             }
         }
         val good = peaks.sortedDescending().take(4)
-        val t = (good.min() - .10f).coerceIn(.45f, .85f)
+        val t = (good.min() - .12f).coerceIn(.45f, .80f)
         Prefs.wakeThreshold = t
         Prefs.wakeCalibrated = true
         JLog.i("teach", "peaks ${peaks.joinToString { "%.2f".format(it) }} -> threshold ${"%.2f".format(t)}")

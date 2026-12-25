@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -32,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
@@ -164,7 +166,12 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
         modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, .15f to Color(0x9E03060B), .34f to Color(0xE003060B), .6f to Color(0xF503060B), 1f to Color(0xFC03060B))).padding(horizontal = 18.dp)
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            AndroidView({ OrbView(it, opaque = false, centerY = .5f, radius = .235f) }, Modifier.size(248.dp).offset(y = 6.dp))
+            Box(
+                Modifier.size(248.dp).offset(y = 6.dp).drawBehind {
+                    // a pool of darkness behind the light, whatever wallpaper or page lies underneath
+                    drawCircle(Brush.radialGradient(0f to Color(0xF203060B), .52f to Color(0xD903060B), 1f to Color.Transparent, radius = size.width * .66f), size.width * .66f)
+                }
+            ) { AndroidView({ OrbView(it, opaque = false, centerY = .5f, radius = .235f) }, Modifier.fillMaxSize()) }
             Hud(note.ifEmpty { caption(phase) }, color = tint)
             Gap(8.dp)
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -68,6 +68,7 @@ jobs:
           B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
           $B/apksigner verify --print-certs out/Jarvis.apk | head -3
           $B/aapt2 dump badging out/Jarvis.apk | grep -E "package:|sdkVersion|native-code"
+          unzip -l out/Jarvis.apk | grep -E "\.so|\.onnx" | awk '{print $1, $4}'
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out, retention-days: 14}
 
@@ -123,6 +124,10 @@ jobs:
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -q -m "Virtual phone test, run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
+      - name: Nothing is published unless every check has passed
+        run: |
+          test "$(ls qa-out/*_results.txt | wc -l)" = 4
+          ! grep -H FAIL qa-out/*_results.txt
 
   release:
     name: Publish the app

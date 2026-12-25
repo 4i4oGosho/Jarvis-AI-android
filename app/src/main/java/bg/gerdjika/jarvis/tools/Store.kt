@@ -69,7 +69,8 @@ object Store {
     }
 
     // protocols ------------------------------------------------------------
-    class Protocol(val name: String, val steps: String)
+    /** [local] is the Bulgarian name and [about] the Bulgarian description of the ones he comes with. */
+    class Protocol(val name: String, val steps: String, val local: String = "", val about: String = "")
 
     fun protocols(): List<Protocol> {
         val a = read("protocols.json")
@@ -78,10 +79,10 @@ object Store {
     }
 
     val presets = listOf(
-        Protocol("Good morning", "Greet the owner, then give the daily briefing in at most five short sentences: weather, calendar, reminders, battery."),
-        Protocol("Good night", "Turn on do not disturb, set the brightness to 10 percent, set media volume to 20 percent, say which alarm or first event is tomorrow and wish a good night."),
-        Protocol("Clean slate", "Clear the notifications, pause the music, set the ringer to vibrate and go to the home screen."),
-        Protocol("On set", "Turn on do not disturb, turn the media volume to zero, set the brightness to 100 percent and say the battery level and the free storage."),
+        Protocol("Good morning", "Greet the owner, then give the daily briefing in at most five short sentences: weather, calendar, reminders, battery.", "Добро утро", "Поздрав, времето, графикът, напомнянията и батерията в няколко изречения."),
+        Protocol("Good night", "Turn on do not disturb, set the brightness to 10 percent, set media volume to 20 percent, say which alarm or first event is tomorrow and wish a good night.", "Лека нощ", "„Не безпокойте“, тъмен екран, тиха медия и кога звъни алармата."),
+        Protocol("Clean slate", "Clear the notifications, pause the music, set the ringer to vibrate and go to the home screen.", "Начисто", "Маха известията, спира музиката, минава на вибрация и отваря началния екран."),
+        Protocol("On set", "Turn on do not disturb, turn the media volume to zero, set the brightness to 100 percent and say the battery level and the free storage.", "Снимачна площадка", "„Не безпокойте“, без звук, пълна яркост, и казва колко батерия и място за запис има."),
     )
 
     fun saveProtocol(name: String, steps: String) {
@@ -92,7 +93,7 @@ object Store {
         write("protocols.json", out)
     }
 
-    fun findProtocol(name: String) = Words.best(name, protocols(), 0.66) { listOf(it.name) }.firstOrNull()?.first
+    fun findProtocol(name: String) = Words.best(name, protocols(), 0.66) { listOf(it.name, it.local).filter { n -> n.isNotEmpty() } }.firstOrNull()?.first
 
     fun deleteProtocol(name: String): Boolean {
         val a = read("protocols.json")

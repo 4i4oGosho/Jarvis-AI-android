@@ -1,0 +1,28 @@
+name: Publish a tested build
+
+# Puts the very files that passed the virtual phone on the releases page, without building them again.
+on:
+  workflow_dispatch:
+    inputs:
+      run: {description: 'Number of an "Android APK" run in which every check passed', required: true}
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: {GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.run }}', REPO: '${{ github.repository }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only a green run of this branch
+        run: |
+          gh api "repos/$REPO/actions/runs/$RUN" --jq '[.conclusion,.head_branch,.path,.run_number,.head_sha]|@tsv' | tee /tmp/run
+          read -r C B P N SHA < /tmp/run
+          test "$C" = success && test "$B" = main && test "$P" = .github/workflows/android.yml
+          echo "N=$N" >> $GITHUB_ENV; echo "SHA=$SHA" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: out, run-id: '${{ inputs.run }}', github-token: '${{ github.token }}'}
+      - run: gh release create "v$N" out/Jarvis.apk out/Jarvis-Lite.apk --target "$SHA" --latest --title "Jarvis 1.0.$N" --notes-file ci/notes.md
