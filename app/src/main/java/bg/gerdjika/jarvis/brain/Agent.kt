@@ -63,7 +63,7 @@ class Agent {
                     }
                 )
                 val before = reply.length
-                val r = Gemini.ask(body()) { filter.feed(it) }
+                val r = Gemini.ask(body(), effort = if (step == 0) null else if (Bus.mini.value) "MEDIUM" else "LOW") { filter.feed(it) }
                 filter.end()
                 history += r.content
                 if (filter.ignored && r.calls.isEmpty()) {
@@ -155,7 +155,7 @@ class Agent {
         .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt()))))
         .put("contents", JSONArray(history))
         .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Toolbox.declarations())))
-        .put("generationConfig", JSONObject().put("maxOutputTokens", 4096))
+        .put("generationConfig", JSONObject().put("maxOutputTokens", 8192))
 
     /** Separates the transcript the model writes first from the words meant for the owner's ears. */
     internal class Filter(val onHeard: (String) -> Unit, val onSay: (String) -> Unit) {

@@ -146,8 +146,10 @@ object Gemini {
      * Sends [body] (without model) and streams the answer. Moves on to the next model or key by itself when one is
      * used up, overloaded or gone. [onText] gets only new text; it is never called again for a retried request.
      * An [extra] request uses something the free plan may lack, so its refusal says nothing about the models themselves.
+     * [effort] is how hard it should think (LOW, MEDIUM); the light models think as little as possible by default, which
+     * is quick, but makes them stop half-way through work that takes several steps.
      */
-    suspend fun ask(body: JSONObject, smart: Boolean = false, extra: Boolean = false, onText: (String) -> Unit = {}): Reply = withContext(Dispatchers.IO) {
+    suspend fun ask(body: JSONObject, smart: Boolean = false, extra: Boolean = false, effort: String? = null, onText: (String) -> Unit = {}): Reply = withContext(Dispatchers.IO) {
         val keys = Vault.geminiKeys.ifEmpty { throw Failure(401, "NO_KEY", "API key missing") }
         var last: Exception? = null
         var spoken = false
@@ -158,7 +160,7 @@ object Gemini {
                 if (pass == 0 && blocked(m, k)) continue
                 if (pass == 1 && !blocked(m, k)) continue
                 try {
-                    return@withContext once(m, k, body, out)
+                    return@withContext once(m, k, body, effort ?: if ("lite" in m) null else "LOW", out)
                 } catch (e: Failure) {
                     last = e
                     if (spoken) throw e
@@ -183,8 +185,19 @@ object Gemini {
         throw last ?: Failure(429, "ALL_BUSY", "every free model is used up for now")
     }
 
-    private suspend fun once(model: String, key: String, body: JSONObject, onText: (String) -> Unit): Reply {
+    private suspend fun once(model: String, key: String, body: JSONObject, effort: String?, onText: (String) -> Unit): Reply {
         val req = JSONObject(body.toString())
+        val think = effort != null && version(model) >= 3.0
+        if (think) (req.optJSONObject("generationConfig") ?: JSONObject().also { req.put("generationConfig", it) }).put("thinkingConfig", JSONObject().put("thinkingLevel", effort))
+        try {
+            return send(model, key, req, onText)
+        } catch (e: Failure) {
+            if (!think || e.code != 400 || !e.message!!.contains("thinking", true)) throw e
+            return once(model, key, body, null, onText)                    // a model without this setting
+        }
+    }
+
+    private suspend fun send(model: String, key: String, req: JSONObject, onText: (String) -> Unit): Reply {
         val t0 = System.currentTimeMillis()
         val r = Request.Builder().url("$base/v1beta/models/$model:streamGenerateContent?alt=sse")
             .header("x-goog-api-key", key).post(req.toString().toRequestBody(JSON)).build()
