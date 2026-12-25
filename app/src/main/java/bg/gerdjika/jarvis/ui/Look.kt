@@ -155,7 +155,7 @@ fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE }
+enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE, CLAP, ROLL }
 
 /** Icons drawn as strokes, so they match the hairlines of the hologram. */
 @Composable
@@ -210,6 +210,11 @@ fun Icon(i: Ico, modifier: Modifier = Modifier, size: Dp = 22.dp, color: Color =
             Ico.TV -> { drawRoundRect(color, o(3f, 5f), androidx.compose.ui.geometry.Size(18 * u, 12 * u), androidx.compose.ui.geometry.CornerRadius(2.2f * u), style = st); line(8.5f, 20.5f, 15.5f, 20.5f) }
             Ico.POWER -> { drawArc(color, -58f, 296f, false, o(4.5f, 5.5f), androidx.compose.ui.geometry.Size(15 * u, 15 * u), style = st); line(12f, 3f, 12f, 11.5f) }
             Ico.HOUSE -> { line(3.5f, 11.5f, 12f, 4f, 20.5f, 11.5f); line(6f, 9.8f, 6f, 20f, 18f, 20f, 18f, 9.8f) }
+            Ico.CLAP -> {
+                drawRoundRect(color, o(3.5f, 11f), androidx.compose.ui.geometry.Size(17 * u, 9.5f * u), androidx.compose.ui.geometry.CornerRadius(1.8f * u), style = st)
+                line(3.8f, 10.6f, 19.6f, 5.4f, 18.6f, 2.6f, 2.9f, 7.8f, 3.8f, 10.6f); line(8.2f, 6.1f, 9.8f, 8.6f); line(13f, 4.5f, 14.6f, 7f)
+            }
+            Ico.ROLL -> { line(5f, 6f, 19f, 6f); line(5f, 11f, 19f, 11f); line(5f, 16f, 12f, 16f); line(17.5f, 14f, 17.5f, 21f); line(14.8f, 18.4f, 17.5f, 21f, 20.2f, 18.4f) }
             Ico.PLUS -> { line(12f, 5f, 12f, 19f); line(5f, 12f, 19f, 12f) }
             Ico.MINUS -> line(5f, 12f, 19f, 12f)
             Ico.UP -> line(5f, 15f, 12f, 8f, 19f, 15f)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Recorder
+import bg.gerdjika.jarvis.tools.Takes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -44,7 +46,7 @@ private val skills = listOf(
     Skill("Музика", "Намира точното изпълнение, пуска го и проверява дали свири.", listOf("Пусни Back in Black на AC/DC", "Пусни ми спокойна музика за учене", "Следващата", "Превърти 30 секунди напред", "Каква е тази песен?")),
     Skill("Обаждания и съобщения", "Винаги пита, преди да звънне или да изпрати.", listOf("Прочети ми известията", "Обади се на мама", "Прати на Рени във Viber, че закъснявам", "Отговори на последното съобщение, че идвам", "Напиши имейл до клиента, че видеото е готово")),
     Skill("Лекции и срещи", "Записва звука и после пише конспект: основни точки, понятия, въпроси за изпита или задачи.", listOf("Запиши лекцията по микроикономика", "Спри записа", "Какво пише в последния конспект?", "Изпитай ме по записките")),
-    Skill("Снимане", "Светлина, пътуване и бърз поглед към кадъра.", listOf("Кога е златният час днес?", "Кога залязва слънцето в Несебър утре?", "Какво мислиш за последната ми снимка?", "Отвори камерата на видео", "Снимачна площадка")),
+    Skill("Снимане", "Светлина, клапа с опис на дублите, суфльор и бърз поглед към кадъра.", listOf("Кога е златният час днес?", "Кога залязва слънцето в Несебър утре?", "Клапа, сцена 1, дубъл 1", "Последният дубъл беше добър", "Напиши ми 30 секунди за кафене и го пусни на суфльора", "Какво мислиш за последната ми снимка?", "Снимачна площадка")),
     Skill("Път и места", "Без трафик, но с посока.", listOf("За колко време се стига до Бургас?", "Къде е най-близката бензиностанция?", "Закарай ме до Стария град", "Запомни къде паркирах", "Къде ми е колата?")),
     Skill("Режими", "Траят, докато ги спрете.", listOf("Режим шофиране", "Искам да уча 50 минути", "Превеждай ми с един италианец", "Спри режима за учене")),
     Skill("Времето и светът", "Отговаря веднага, а останалото търси в интернет.", listOf("Какво е времето?", "Как ще е тази седмица?", "Какви са новините?", "Колко е 20 процента от 1450?", "Колко лева са 300 евро?")),
@@ -56,13 +58,19 @@ private val skills = listOf(
 )
 
 @Composable
-fun Guide(back: () -> Unit) {
+fun Guide(go: (Page) -> Unit, back: () -> Unit) {
     val ctx = LocalContext.current
     Sheet {
         Column(Modifier.fillMaxSize()) {
             TopBar("Какво умее", back)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Text("Кажете „Джарвис“ и после каквото искате, със свои думи. Това са само примери. Докоснете някой, за да го опитате.", Modifier.padding(horizontal = 6.dp, vertical = 4.dp), style = T.body.copy(fontSize = 15.sp), color = C.dim)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Door(Ico.NOTE, "Записки", Modifier.weight(1f)) { go(Page.NOTES) }
+                    Door(Ico.CLAP, "Клапа", Modifier.weight(1f)) { Takes.open("SLATE") }
+                    Door(Ico.ROLL, "Суфльор", Modifier.weight(1f)) { Takes.open("PROMPTER") }
+                    Door(Ico.TV, "Телевизор", Modifier.weight(1f)) { go(Page.TV) }
+                }
                 for (s in skills) Column(Modifier.fillMaxWidth().glass().padding(horizontal = 17.dp, vertical = 14.dp)) {
                     Text(s.title, style = T.title.copy(fontSize = 17.sp), color = C.ink)
                     Text(s.about, style = T.small, color = C.dim)
@@ -81,6 +89,16 @@ fun Guide(back: () -> Unit) {
             }
         }
     }
+}
+
+/** The pages that can also be opened by hand. */
+@Composable
+private fun Door(i: Ico, name: String, modifier: Modifier, open: () -> Unit) = Column(
+    modifier.glass(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = open).padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally
+) {
+    Icon(i, size = 25.dp, color = C.cyan)
+    Gap(7.dp)
+    Text(name, style = T.small.copy(fontSize = 12.5.sp), color = C.ink, maxLines = 1)
 }
 
 /** The shelf of lectures, meetings and memos. */

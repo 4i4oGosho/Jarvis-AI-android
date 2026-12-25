@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage
 set -u
 PART=$1
 . ci/qa/lib.sh
@@ -236,25 +236,44 @@ skills() {
   clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads the message and asks" $?; shot message; qa stop; sleep 1
   clear; qa text "Отговори на Димитър"; waitlog "guard: waiting" 15; waitlog "talk: listening for the answer" 20; qa hear yes.wav; waitstub "answer received: Идвам след десет минути" 25; check "the answer reaches the friend" $?; sleep 2; quiet_now
 
-  begin "the television"
-  pip install -q androidtvremote2 pyOpenSSL 2>/dev/null || pip install -q --break-system-packages androidtvremote2 pyOpenSSL
-  ( cd $OUT && exec python3 ../ci/qa/tv.py > skills_tv.txt 2>&1 < /dev/null ) & TV=$!
-  waittv() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do grep -qF -- "$1" $OUT/skills_tv.txt && return 0; sleep 0.4; done; return 1; }
-  waittv "TV ready" 20; check "the test television is up" $?
-  $A shell input keyevent 3; qa tv 10.0.2.2; clear; qa text "Пусни Back in Black на телевизора"; waittv "CODE" 40; check "finds the television and asks to be let in" $?
-  sleep 4; shot tv_code; $A shell input text AAAAAA; sleep 3; shot tv_wrong; ! grep -q "PAIRED" $OUT/skills_tv.txt; check "a wrong code is noticed" $?
-  $A shell input text "$(cat $OUT/tv_code.txt)"; waittv "PAIRED" 15; check "the code from the screen is accepted" $?; sleep 6; shot tv_remote; quiet_now
-  clear; qa text "Пусни Back in Black на телевизора"; waittv "LINK https://www.youtube.com/watch?v=" 40; check "plays a video on the television" $?; sleep 1.5; shot tv_playing; quiet_now
-  clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
-  clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/skills_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
-  clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
-  ! grep "PROBLEM" $OUT/skills_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
-
   begin "good morning"
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
   $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
   kill $GEO 2>/dev/null
   python3 ci/qa/adts.py $OUT/tape_*.aac | tee $OUT/skills_tape.txt; [ "${PIPESTATUS[0]}" = 0 ]; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
+}
+
+stage() { # the television, and the things for filming
+  open_app; sleep 2; rights; ready calm
+  begin "the television"
+  pip install -q androidtvremote2 pyOpenSSL 2>/dev/null || pip install -q --break-system-packages androidtvremote2 pyOpenSSL
+  ( cd $OUT && exec python3 ../ci/qa/tv.py > stage_tv.txt 2>&1 < /dev/null ) & TV=$!
+  waittv() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do grep -qF -- "$1" $OUT/stage_tv.txt && return 0; sleep 0.4; done; return 1; }
+  waittv "TV ready" 20; check "the test television is up" $?
+  $A shell input keyevent 3; qa tv 10.0.2.2; clear; qa text "Пусни Back in Black на телевизора"; waittv "CODE" 40; check "finds the television and asks to be let in" $?
+  sleep 4; shot tv_code; $A shell input text AAAAAA; sleep 3; shot tv_wrong; ! grep -q "PAIRED" $OUT/stage_tv.txt; check "a wrong code is noticed" $?
+  $A shell input text "$(cat $OUT/tv_code.txt)"; waittv "PAIRED" 15; check "the code from the screen is accepted" $?; sleep 6; shot tv_remote; quiet_now
+  clear; qa text "Пусни Back in Black на телевизора"; waittv "LINK https://www.youtube.com/watch?v=" 40; check "plays a video on the television" $?; sleep 1.5; shot tv_playing; quiet_now
+  clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
+  clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/stage_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
+  clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
+  ! grep "PROBLEM" $OUT/stage_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
+
+
+  begin "the clapperboard"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Клапа, сцена 3, дубъл 2"; waitlog "slate: beep in" 40; check "claps after calling the scene" $?; sleep 0.5; shot slate_clap
+  waitlog "slate: scene 3 take 2" 10; check "writes the take down" $?; logs | grep "slate:" | tail -4 | tee -a $OUT/stage_sync.txt; sleep 4; shot slate
+  clear; qa text "Последният дубъл беше добър"; waitlog "tool: slate ok" 15; check "marks the good take" $?; quiet_now
+  clear; qa text "Покажи дублите"; waitlog "tool: slate ok" 15; check "lists the takes" $?; sleep 1.5; shot slate_list; quiet_now
+  $A emu rotate >/dev/null; sleep 3; shot slate_wide; $A shell input tap 1200 940; sleep 1; shot slate_wide_after; for _ in 1 2 3; do $A emu rotate >/dev/null; sleep 1; done; sleep 2
+
+  begin "the teleprompter"
+  clear; qa text "Пусни го на суфльора"; waitlog "tool: prompter ok" 20; check "puts the text on the prompter" $?; quiet_now; sleep 1; shot prompter
+  $A shell input tap 540 700; sleep 1; shot prompter_count; sleep 7; shot prompter_rolling; $A shell input tap 540 700; sleep 1; $A shell input keyevent 4; sleep 1; $A shell input keyevent 4; sleep 1
+
+  begin "a look at himself"
+  open_app; sleep 2; clear; qa text "Провери се"; waitlog "tool: self_check ok" 40; check "self-check" $?; sleep 1.5; shot check; logs | grep "health:" | cut -c1-300; quiet_now
+  open_app --es page SETTINGS; sleep 4; for i in 1 2 3; do $A shell input swipe 540 1800 540 450 500; sleep 1.5; done; shot settings
 }
 
 $PART

@@ -240,7 +240,13 @@ object Music {
                 YT -> youtube(q, t, kind, was)
                 else -> youtubeMusic(t, q, was)
             }
-            if (ok) return done(p, what, told)
+            if (ok) {
+                val other = if (p == SPOTIFY && t != null && kind == "song") substitute(t) else null
+                if (other == null) return done(p, what, told)
+                JLog.i("music", "Spotify has put on something else")
+                if (app != "auto" || n + 1 >= order.size) return done(p, other, false).let { Out(true, "${it.data} It is not the song he asked for: Spotify chose it. Free accounts cannot always pick.", "Spotify insists on ${Words.latin(other)} instead, sir.", end = true) }
+                sessions().firstOrNull { it.packageName == p }?.transportControls?.pause()
+            }
             JLog.i("music", "${names[p]} did not start")
             if (n + 1 < order.size) {
                 Bus.note.value = "${names[p]} мълчи, пробвам ${names[order[n + 1]]}"
@@ -252,6 +258,15 @@ object Music {
             return if (Apps.view(u)) Out(true, "No music app is installed; opened $what in the browser.", if (told) "" else "Here it is, sir.", end = true) else fail("No music app is installed.")
         }
         return fail("$what is open in ${names[order.last()]}, but it did not start playing. ${if (JarvisAccessibility.self == null) "Jarvis could not press play because screen control is off." else "The app may want an account, an update or a network connection."} Say so plainly.")
+    }
+
+    /** Spotify sometimes plays what it likes. Null when it is the right song, or an advertisement before it. */
+    private suspend fun substitute(t: Track): String? {
+        delay(600)
+        val c = sessions().firstOrNull { it.packageName == SPOTIFY } ?: return null
+        val n = title(c)
+        if (n.isEmpty() || Regex("advert|spotify|реклам", RegexOption.IGNORE_CASE).containsMatchIn("$n ${artist(c)}")) return null
+        return if (maxOf(Words.score(t.title, n), Words.score(n, t.title)) < .5) listOf(n, artist(c)).filter { it.isNotEmpty() }.joinToString(" by ") else null
     }
 
     private fun done(pkg: String, what: String, told: Boolean): Out {

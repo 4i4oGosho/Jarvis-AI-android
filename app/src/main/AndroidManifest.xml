@@ -120,6 +120,17 @@
             </intent-filter>
         </activity>
 
+        <!-- The clapperboard and the teleprompter: turn with the phone and keep the screen on -->
+        <activity
+            android:name=".ui.SetActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="fullSensor"
+            android:taskAffinity="bg.gerdjika.jarvis.set"
+            android:theme="@style/Theme.Jarvis"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ui.EyeActivity"
             android:excludeFromRecents="true"

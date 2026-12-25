@@ -83,7 +83,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, ear, life, lite, music, skills]}
+      matrix: {part: [looks, hands, ear, life, lite, music, skills, stage]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -130,7 +130,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 7
+          test "$(ls qa-out/*_results.txt | wc -l)" = 8
           ! grep -H FAIL qa-out/*_results.txt
 
   release:

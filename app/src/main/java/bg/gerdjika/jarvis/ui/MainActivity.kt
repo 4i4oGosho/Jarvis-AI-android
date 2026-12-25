@@ -171,7 +171,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
                 }
                 Page.SETTINGS -> SettingsPage(resumes, go = { page = it })
                 Page.TEACH -> Teach { page = Page.SETTINGS }
-                Page.GUIDE -> Guide { page = Page.HOME }
+                Page.GUIDE -> Guide({ page = it }) { page = Page.HOME }
                 Page.NOTES -> Notes(opened) { page = Page.HOME }
                 Page.TV -> Television { page = Page.HOME }
             }

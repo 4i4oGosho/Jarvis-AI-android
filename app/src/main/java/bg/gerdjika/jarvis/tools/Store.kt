@@ -84,7 +84,7 @@ object Store {
         Protocol("Clean slate", "Clear the notifications, pause the music, set the ringer to vibrate and go to the home screen.", "Начисто", "Маха известията, спира музиката, минава на вибрация и отваря началния екран."),
         Protocol("Drive", "Turn on driving mode, set the media volume to 70 percent, and if he has named a place start navigation there, otherwise open the navigation app.", "Шофиране", "Чете съобщенията на глас и отговаря вместо Вас, усилва звука и пуска навигацията."),
         Protocol("Study", "Start focus mode for 50 minutes for what he is studying, set the media volume to 25 percent and play the playlist deep focus study.", "Учене", "50 минути без Instagram и игри, „Не безпокойте“ и тиха музика за концентрация."),
-        Protocol("On set", "Turn on do not disturb, turn the media volume to zero, set the brightness to 100 percent and say the battery level and the free storage.", "Снимачна площадка", "„Не безпокойте“, без звук, пълна яркост, и казва колко батерия и място за запис има."),
+        Protocol("On set", "Turn on do not disturb, turn the media volume to zero, set the brightness to 100 percent, open the slate and say the battery level and the free storage.", "Снимачна площадка", "„Не безпокойте“, без звук, пълна яркост, отваря клапата и казва колко батерия и място за запис има."),
     )
 
     fun saveProtocol(name: String, steps: String) {
