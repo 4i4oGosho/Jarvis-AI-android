@@ -84,6 +84,11 @@ object Prefs {
     var focusDnd by bool(false)              // he turned "do not disturb" on himself, so he turns it off again
     var focusLoud by bool(true)              // the phone was not silenced when it began, so he may speak up
 
+    // the television
+    var tvHost by str("")
+    var tvName by str("")
+    var tvPrint by str("")                   // fingerprint of its certificate, from the introduction
+
     // where the car is
     var carLat by flt(0f)
     var carLon by flt(0f)
@@ -98,5 +103,6 @@ object Prefs {
     var qaBase by str("")                    // test server, honoured only in QA builds
     var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
     var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow
+    var qaTv by str("")                      // QA builds: where the test television is, since the emulator's network has no neighbours
     var qaStub by bool(false)                // QA builds: a stand-in for YouTube Music, which wants an account
 }
