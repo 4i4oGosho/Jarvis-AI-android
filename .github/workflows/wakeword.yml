@@ -9,6 +9,11 @@ on:
 
 permissions:
   contents: write
+  actions: read
+
+env:
+  # hours of ordinary speech are turned into features once and reused from this run; empty = do it again
+  NEG_RUN: '51694107727'
 
 concurrency:
   group: wakeword
@@ -48,6 +53,7 @@ jobs:
         with: {name: 'pos-${{ matrix.group }}', path: 'pos_${{ matrix.group }}.npz', retention-days: 3}
 
   negatives:
+    if: false            # set to true (and clear NEG_RUN) to rebuild the negative features
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -74,7 +80,7 @@ jobs:
         with: {name: 'neg-${{ strategy.job-index }}', path: neg, retention-days: 3}
 
   train:
-    needs: [speech, negatives]
+    needs: [speech]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -86,7 +92,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: 'pos-*', path: pos, merge-multiple: true}
       - uses: actions/download-artifact@v4
-        with: {pattern: 'neg-*', path: neg, merge-multiple: true}
+        with: {pattern: 'neg-*', path: neg, merge-multiple: true, run-id: '${{ env.NEG_RUN }}', github-token: '${{ github.token }}'}
       - run: ls -la pos neg && python wakeword/train.py --pos pos --neg neg --out ww | tee train.log
       - run: cp train.log ww/ && ls -la ww
       - name: Publish the trained detector
