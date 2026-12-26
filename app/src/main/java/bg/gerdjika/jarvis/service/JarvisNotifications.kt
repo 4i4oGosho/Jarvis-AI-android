@@ -13,6 +13,7 @@ import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.Triggers
+import bg.gerdjika.jarvis.tools.press
 
 /** Lets Jarvis read messages aloud, answer them, and announce who is calling. */
 class JarvisNotifications : NotificationListenerService() {
@@ -40,15 +41,21 @@ class JarvisNotifications : NotificationListenerService() {
 
     /** Puts away the notification that only says "I am here", for ten years. Android then keeps it hidden by itself, after a restart too. */
     private fun tidy(s: StatusBarNotification) {
-        if (s.packageName != packageName || s.id != JarvisService.SILENT) return
+        if (s.packageName != packageName || s.id != JarvisService.SILENT) return tidyOrb(s)
         runCatching { snoozeNotification(s.key, 10L * 365 * 24 * 3600_000) }.onSuccess { JLog.i("notes", "put my own notification away") }.onFailure { JLog.w("notes", "putting my own notification away", it) }
+    }
+
+    /** Android itself remarks that "Jarvis is displaying over other apps" for as long as the orb is there. He can see that. */
+    private fun tidyOrb(s: StatusBarNotification) {
+        if (s.packageName != "android" || !s.notification.channelId.orEmpty().let { "AlertWindow" in it && packageName in it }) return
+        runCatching { snoozeNotification(s.key, 10L * 365 * 24 * 3600_000) }.onSuccess { JLog.i("notes", "put the remark about the orb away") }.onFailure { JLog.w("notes", "putting the remark about the orb away", it) }
     }
 
     /** Is it still there for everybody to see? Null when he is not allowed to look. */
     fun untidy(): Boolean? = runCatching { activeNotifications?.any { it.packageName == packageName && it.id == JarvisService.SILENT } }.getOrNull()
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName) return tidy(sbn)
+        if (sbn.packageName == packageName || sbn.packageName == "android") return tidy(sbn)
         val n = sbn.notification
         val fresh = System.currentTimeMillis() - n.`when` < 60_000 || n.`when` == 0L
         if (n.category == Notification.CATEGORY_CALL) {
@@ -105,7 +112,7 @@ class JarvisNotifications : NotificationListenerService() {
         val b = Bundle()
         for (r in inputs) b.putCharSequence(r.resultKey, text)
         RemoteInput.addResultsToIntent(inputs, i, b)
-        return runCatching { a.actionIntent.send(this, 0, i) }.onFailure { JLog.w("notes", "reply", it) }.isSuccess
+        return a.actionIntent.press(i)
     }
 
     fun clear(app: String): Int {

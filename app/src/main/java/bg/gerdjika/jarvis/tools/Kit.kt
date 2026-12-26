@@ -1,8 +1,12 @@
 package bg.gerdjika.jarvis.tools
 
 import android.Manifest
+import android.app.ActivityOptions
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
@@ -68,6 +72,15 @@ fun JSONObject.b(k: String, d: Boolean = false): Boolean = if (isNull(k)) d else
     is Number -> v.toInt() != 0
     else -> d
 }
+
+/**
+ * Presses a button of somebody else's notification. "Answer" in Viber opens a screen, and since Android 14 whoever presses has to lend
+ * the other app his own right to do that; otherwise nothing at all happens, without a word.
+ */
+fun PendingIntent.press(fill: Intent? = null): Boolean = runCatching {
+    val lend = if (Build.VERSION.SDK_INT >= 34) ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle() else null
+    send(Kit.ctx, 0, fill, null, null, null, lend)
+}.onFailure { JLog.w("kit", "pressing a button of a notification", it) }.isSuccess
 
 object Kit {
     val ctx: Context get() = App.self

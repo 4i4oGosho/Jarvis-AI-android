@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <application android:label="@string/name" android:icon="@android:drawable/ic_media_play">
         <activity android:name="bg.gerdjika.stub.Player" android:exported="true" android:launchMode="singleTask">
             <intent-filter>
@@ -40,6 +42,8 @@
             </intent-filter>
         </activity>
         <receiver android:name="bg.gerdjika.stub.Friend" android:exported="true" />
+        <receiver android:name="bg.gerdjika.stub.Ringer" android:exported="true" />
+        <activity android:name="bg.gerdjika.stub.InCall" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" />
         <receiver android:name="bg.gerdjika.stub.Look" android:exported="true" />
         <service android:name="bg.gerdjika.stub.Eyes" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>

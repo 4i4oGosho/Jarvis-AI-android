@@ -115,8 +115,8 @@ hands() {
 
   begin "a slow model, and one that talks nonsense"
   echo "gemini-3.1-flash-lite 7" > $OUT/slow; clear; T0=$(date +%s%N); qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "does not wait for a slow model" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with a slow model" | tee -a $OUT/hands_race.txt; logs | grep "keeps him waiting" | tee -a $OUT/hands_race.txt; quiet_now
-  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow
-  for k in malformed empty leak; do echo $k > $OUT/odd; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
+  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow; sleep 7     # until the slow one is done with its nap
+  for k in malformed empty leak; do echo $k > $OUT/odd; qa fresh; sleep 0.5; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
 
   begin "reminder"
   open_app; sleep 1
@@ -397,8 +397,15 @@ rings() { # the phone's own alarm and its calls: things that ring by themselves
   $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; tap_text "Откажи" 1; waitlog "call: declined" 15; check "a finger will do too" $?; $A emu gsm cancel 0888765001 >/dev/null; sleep 2; quiet_now
   $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; $A emu gsm cancel 0888765001 >/dev/null; sleep 3; qa ping; sleep 0.5; logs | grep "qa: ping" | tail -1 | grep -qE "phase=(IDLE|OFF)"; check "falls silent when the caller gives up" $?
 
+  begin "a call inside another app"
+  app_calls() { $A shell am broadcast -f 0x20 -n com.viber.voip/bg.gerdjika.stub.Ringer --es who "'Рени Вайбър'" >/dev/null; }
+  $A shell input keyevent 3; sleep 2; clear; app_calls; waitlog "call: somebody is calling, in Viber" 15; check "hears a call in Viber" $?; waitlog "talk: listening" 40; shot app_call; sleep 0.5; qa hear yes.wav
+  waitlog "call: answered" 25; check "answers it through the button of the app itself" $?; stublog | grep -q "app call: answered"; check "and the app was allowed to open its screen" $?; sleep 1; shot app_call_open; logs | grep "call:" | cut -c40-220 | tee -a $OUT/rings_calls.txt
+  $A shell input keyevent 4; sleep 1; $A shell am force-stop com.viber.voip; sleep 2; $A shell input keyevent 3; sleep 1; quiet_now
+  clear; app_calls; waitlog "talk: listening" 40; sleep 0.5; qa hear no.wav; waitlog "call: declined" 20; stublog | grep -q "app call: declined"; check "and declines one" $?; sleep 2; quiet_now
+
   begin "the small orb"
-  $A shell input keyevent 3; sleep 3; shot orb; on_screen "Джарвис"; check "it is there above other apps" $?; clear; tap_text "Джарвис" 1; waitlog "orb: touched" 5; check "one touch" $?; waitlog "talk: listening" 15; check "and he listens" $?; qa stop; sleep 3
+  $A shell input keyevent 3; sleep 3; shot orb; on_screen "Джарвис"; check "it is there above other apps" $?; $A shell cmd notification list 2>/dev/null | tr -d '\r' > $OUT/rings_notes.txt; logs | grep "notes: put" | cut -c40-160 | tee -a $OUT/rings_notes.txt; ! grep "AlertWindow" $OUT/rings_notes.txt; check "and Android makes no remark about it" $?; clear; tap_text "Джарвис" 1; waitlog "orb: touched" 5; check "one touch" $?; waitlog "talk: listening" 15; check "and he listens" $?; qa stop; sleep 3
   $A shell monkey -p bg.gerdjika.stub.bank 1 >/dev/null 2>&1; sleep 4; ! on_screen "Джарвис"; check "not in a bank" $?; shot orb_bank; $A shell input keyevent 3; sleep 3; on_screen "Джарвис"; check "and back outside of it" $?
   Y=$(ui | python3 ci/qa/where.py "Джарвис"); H=$($A shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | cut -dx -f2); clear; $A shell input swipe $Y 300 1100 600; sleep 2; shot orb_moved; on_screen "Джарвис"; check "goes where a finger pulls it" $?
   $A shell input swipe $(ui | python3 ci/qa/where.py "Джарвис") 540 $((H - 315)) 900; waitlog "orb: put away" 6; check "and away on the cross" $?; sleep 2; ! on_screen "Джарвис"; check "it is gone" $?

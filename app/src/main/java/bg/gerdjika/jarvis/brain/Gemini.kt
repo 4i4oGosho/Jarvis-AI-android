@@ -190,6 +190,9 @@ object Gemini {
     private val crowded = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private fun on(m: Map<String, Mark>, k: String) = (m[k]?.until ?: 0) > System.currentTimeMillis()
 
+    /** For the test phone: what the models have done so far is forgotten. */
+    fun evenHands() { quick.clear(); shaky.clear(); crowded.clear() }
+
     /** What came back from [model] made no sense: for a while the others are asked before it. */
     fun distrust(model: String) { shaky[model] = Mark(System.currentTimeMillis() + 30 * 60_000) }
 
