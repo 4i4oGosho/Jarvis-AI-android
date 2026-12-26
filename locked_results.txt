@@ -1,0 +1,52 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  moves (1)
+PASS  an alarm
+PASS  without a finger
+PASS  tells when it will ring
+PASS  without a finger
+PASS  a timer
+PASS  without a finger
+PASS  a sleeping player wakes up where nobody sees it
+PASS  his own screen stays in front
+PASS  and the song is on
+PASS  without a finger
+PASS  it goes on after the conversation
+PASS  and does what it is told
+PASS  without a finger
+PASS  a switch in the quick settings (0)
+PASS  without a finger
+PASS  the camera
+PASS  without a finger
+PASS  it stands over the lock screen
+PASS  asks for it
+PASS  aloud
+PASS  sees that it has come
+PASS  and goes on by himself
+PASS  without one he lets it be
+PASS  and nothing has been opened
+PASS  his messages wait for his finger
+PASS  and are not touched before
+PASS  then he reads them without being asked again
+PASS  nobody else can switch that off
+PASS  he asks once more
+PASS  and then does as he is told
+PASS  from then on he reads them at once
+PASS  without a finger
+PASS  and sends a text message
+PASS  without a finger
+PASS  answers through the notification, in whatever app it was
+PASS  without a finger
+PASS  a chat that has to be opened asks for it after the yes
+PASS  and the message goes out
+PASS  is done on a locked phone too
+PASS  without a finger
+PASS  but only that
+PASS  sees that nothing is really locked
+PASS  moves the lock screen aside himself
+PASS  and opens the app
+PASS  and keeps nothing from him
+PASS  without a finger
+PASS  no crash in the whole part (0)
+PASS  never froze

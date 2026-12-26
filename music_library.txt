@@ -1,0 +1,5 @@
+c: opened with android.intent.action.VIEW spotify:collection:playlists 
+c: library opened
+c: library searched for Summer Vibes 2023
+c: list opened: Summer Vibes 2023
+c: list playing: Summer Vibes 2023

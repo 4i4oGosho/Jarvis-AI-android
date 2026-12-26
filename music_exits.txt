@@ -1,0 +1,8 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-26 16:55:15.842
+  package: bg.gerdjika.jarvis
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-26 16:51:59.374 pid=6118 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=253MB rss=382MB description=null state=empty trace=null

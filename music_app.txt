@@ -1,0 +1,170 @@
+12-26 16:50:12.461  1044  1044 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 16:50:21.061  2314  2314 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:50:21.068  2314  2314 I AndroidRuntime: Using default boot image
+12-26 16:50:21.068  2314  2314 I AndroidRuntime: Leaving lock profiling enabled
+12-26 16:50:21.545  2314  2314 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 16:50:21.550  2314  2314 D AndroidRuntime: Shutting down VM
+12-26 16:50:21.558  2314  2470 I AndroidRuntime: NOTE: attach of thread 'binder:2314_1' failed
+12-26 16:51:46.065  6118  6118 I Jarvis  : app: start 1.0.1 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:51:50.682  6118  6164 I Jarvis  : mic: open
+12-26 16:51:51.651  6118  6118 I Jarvis  : notes: connected
+12-26 16:51:51.653  6118  6118 I Jarvis  : notes: put my own notification away
+12-26 16:51:53.382  6118  6147 I Jarvis  : voice: local loaded in 6883 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:51:53.633  6118  6118 I Jarvis  : hands: connected
+12-26 16:51:53.803  6118  6118 I Jarvis  : assist: ready as the default assistant
+12-26 16:51:53.874  6118  6147 I Jarvis  : voice: 9 letters, 824 ms of speech in 478 ms and 13 ms of polish
+12-26 16:51:54.013  6118  6147 I Jarvis  : voice: 21 letters, 1070 ms of speech in 127 ms and 7 ms of polish
+12-26 16:51:54.082  6118  6147 I Jarvis  : voice: 4 letters, 522 ms of speech in 65 ms and 2 ms of polish
+12-26 16:51:54.237  6118  6147 I Jarvis  : voice: 16 letters, 988 ms of speech in 150 ms and 3 ms of polish
+12-26 16:51:54.373  6118  6147 I Jarvis  : voice: 10 letters, 769 ms of speech in 130 ms and 2 ms of polish
+12-26 16:51:54.582  6118  6147 I Jarvis  : voice: 15 letters, 962 ms of speech in 204 ms and 3 ms of polish
+12-26 16:51:55.297  6118  6147 I Jarvis  : voice: 36 letters, 1879 ms of speech in 691 ms and 20 ms of polish
+12-26 16:51:55.517  6118  6147 I Jarvis  : voice: 18 letters, 1056 ms of speech in 212 ms and 2 ms of polish
+12-26 16:51:55.668  6118  6147 I Jarvis  : voice: 18 letters, 1005 ms of speech in 144 ms and 2 ms of polish
+12-26 16:51:55.797  6118  6147 I Jarvis  : voice: 11 letters, 849 ms of speech in 126 ms and 1 ms of polish
+12-26 16:51:55.973  6118  6147 I Jarvis  : voice: 21 letters, 1150 ms of speech in 172 ms and 2 ms of polish
+12-26 16:51:56.128  6118  6147 I Jarvis  : voice: 16 letters, 1014 ms of speech in 151 ms and 1 ms of polish
+12-26 16:51:56.272  6118  6147 I Jarvis  : voice: 17 letters, 1090 ms of speech in 138 ms and 4 ms of polish
+12-26 16:51:56.445  6118  6147 I Jarvis  : voice: 15 letters, 978 ms of speech in 168 ms and 2 ms of polish
+12-26 16:51:56.617  6118  6147 I Jarvis  : voice: 15 letters, 928 ms of speech in 162 ms and 2 ms of polish
+12-26 16:51:56.776  6118  6147 I Jarvis  : voice: 15 letters, 1010 ms of speech in 153 ms and 3 ms of polish
+12-26 16:51:57.181  6118  6147 I Jarvis  : voice: 15 letters, 901 ms of speech in 397 ms and 6 ms of polish
+12-26 16:51:57.181  6118  6144 I Jarvis  : voice: 21 lines at hand
+12-26 16:51:57.686  6118  6144 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:51:57.853  6118  6118 I Jarvis  : qa: seed phase=IDLE hits=0
+12-26 16:51:57.976  6118  6118 I Jarvis  : qa: place phase=IDLE hits=0
+12-26 16:51:58.037  6118  6118 I Jarvis  : qa: key phase=IDLE hits=0
+12-26 16:51:58.100  6118  6118 I Jarvis  : qa: calm phase=IDLE hits=0
+12-26 16:52:00.459  6340  6340 I Jarvis  : app: start 1.0.1 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:52:00.537  6340  6340 I Jarvis  : notes: connected
+12-26 16:52:00.552  6340  6340 I Jarvis  : hands: connected
+12-26 16:52:00.555  6340  6340 I Jarvis  : assist: ready as the default assistant
+12-26 16:52:00.609  6340  6367 I Jarvis  : mic: open
+12-26 16:52:00.745  6340  6361 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-26 16:52:00.760  6340  6365 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:52:01.064  6340  6362 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:52:01.569  6340  6340 I Jarvis  : notes: put the remark about the orb away
+12-26 16:52:41.933  6340  6564 I Jarvis  : voice: local loaded in 2358 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:52:50.121  6340  6340 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:52:59.037  6340  6340 I Jarvis  : qa: stub phase=IDLE hits=0
+12-26 16:53:01.458  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:53:01.682  6340  6365 W Jarvis  : gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:53:01.861  6340  6365 I Jarvis  : gemini: gemini-3.5-flash-lite 170 ms (began 50, first word 0), 1 calls, STOP
+12-26 16:53:02.947  6340  6751 I Jarvis  : music: found it in 1081 ms, players: YouTube Music, YouTube, Spotify
+12-26 16:53:04.936  6340  6564 I Jarvis  : voice: 14 letters, 881 ms of speech in 1883 ms and 67 ms of polish
+12-26 16:53:05.874  6340  6751 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:53:06.913  6340  6564 I Jarvis  : voice: 23 letters, 1363 ms of speech in 1950 ms and 15 ms of polish
+12-26 16:53:07.989  6340  6751 I Jarvis  : music: has the song but is waiting, pressing play
+12-26 16:53:08.199  6340  6752 I Jarvis  : music: playing
+12-26 16:53:08.199  6340  6752 I Jarvis  : tool: play_music ok, 52 chars in 6336 ms
+12-26 16:53:08.380  6340  6752 I Jarvis  : speed: he fell silent, words after 1476 ms, voice after 423 ms
+12-26 16:53:15.431  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:53:16.024  6340  6365 I Jarvis  : gemini: gemini-3.5-flash-lite 511 ms (began 510, first word 0), 1 calls, STOP
+12-26 16:53:16.445  6340  6752 I Jarvis  : music: found it in 404 ms, players: Spotify, YouTube Music, YouTube
+12-26 16:53:16.999  6340  6751 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:53:21.459  6340  6752 I Jarvis  : music: nothing to press yet, opening its own search
+12-26 16:53:24.073  6340  6752 I Jarvis  : music: pressing a search result
+12-26 16:53:26.296  6340  6340 I Jarvis  : music: he listens on Spotify
+12-26 16:53:26.321  6340  6752 I Jarvis  : music: playing
+12-26 16:53:26.322  6340  6752 I Jarvis  : tool: play_music ok, 46 chars in 10287 ms
+12-26 16:53:26.326  6340  6752 I Jarvis  : speed: he fell silent, words after 1002 ms, voice after 613 ms
+12-26 16:53:32.081  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:53:32.722  6340  6365 I Jarvis  : gemini: gemini-3.5-flash-lite 509 ms (began 507, first word 0), 1 calls, STOP
+12-26 16:53:33.579  6340  6752 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:53:33.975  6340  6564 I Jarvis  : voice: 19 letters, 1253 ms of speech in 1194 ms and 2 ms of polish
+12-26 16:53:41.345  6340  6365 I Jarvis  : music: 10 lists known in Spotify
+12-26 16:53:41.351  6340  6365 I Jarvis  : music: found his list, opening it
+12-26 16:53:41.766  6340  6365 I Jarvis  : music: pressing "Play Summer Vibes 2023"
+12-26 16:53:42.579  6340  6365 I Jarvis  : music: playing
+12-26 16:53:42.579  6340  6365 I Jarvis  : tool: play_music ok, 54 chars in 9826 ms
+12-26 16:53:42.673  6340  6564 I Jarvis  : voice: 13 letters, 710 ms of speech in 91 ms and 1 ms of polish
+12-26 16:53:43.526  6340  6365 I Jarvis  : speed: he fell silent, words after 691 ms, voice after 666 ms
+12-26 16:53:44.544  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:53:45.108  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:53:45.709  6340  6365 I Jarvis  : gemini: gemini-3.5-flash-lite 513 ms (began 511, first word 0), 1 calls, STOP
+12-26 16:53:46.558  6340  6752 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:53:55.884  6340  6752 I Jarvis  : music: 9 lists known in Spotify, that is all of them
+12-26 16:53:55.900  6340  6752 I Jarvis  : music: not in the library of Spotify
+12-26 16:53:55.989  6340  6752 I Jarvis  : tool: play_music ok, 303 chars in 10250 ms
+12-26 16:53:56.235  6340  6564 I Jarvis  : voice: 33 letters, 1857 ms of speech in 241 ms and 4 ms of polish
+12-26 16:53:56.428  6340  6564 I Jarvis  : voice: 24 letters, 2449 ms of speech in 188 ms and 3 ms of polish
+12-26 16:53:56.615  6340  6564 I Jarvis  : voice: 33 letters, 2724 ms of speech in 181 ms and 4 ms of polish
+12-26 16:54:03.501  6340  6752 I Jarvis  : speed: he fell silent, words after 855 ms, voice after 637 ms
+12-26 16:54:03.502  6340  6752 I Jarvis  : talk: listening for the answer
+12-26 16:54:03.503  6340  6752 I Jarvis  : talk: listening
+12-26 16:54:03.557  6340  6340 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:54:03.689  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:54:05.218  6340  6752 I Jarvis  : links: kept one of Spotify
+12-26 16:54:06.254  6340  6564 I Jarvis  : voice: 37 letters, 2066 ms of speech in 1024 ms and 8 ms of polish
+12-26 16:54:06.514  6340  6564 I Jarvis  : voice: 16 letters, 1243 ms of speech in 255 ms and 3 ms of polish
+12-26 16:54:08.209  6340  6751 I Jarvis  : speed: first sound 1037 ms after the first words
+12-26 16:54:08.463  6340  6340 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-26 16:54:09.018  6340  6340 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-26 16:54:09.572  6340  6340 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-26 16:54:10.136  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:54:10.753  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:10.985  6340  6365 I Jarvis  : gemini: gemini-3.1-flash-lite 137 ms (began 33, first word 0), 1 calls, STOP
+12-26 16:54:11.453  6340  6365 I Jarvis  : music: found it in 451 ms, players: Spotify, YouTube Music, YouTube
+12-26 16:54:11.945  6340  6752 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:54:18.977  6340  6752 I Jarvis  : music: nothing to press yet, opening its own search
+12-26 16:54:21.909  6340  6752 I Jarvis  : music: pressing a search result
+12-26 16:54:24.150  6340  6365 I Jarvis  : music: playing
+12-26 16:54:24.150  6340  6365 I Jarvis  : tool: play_music ok, 46 chars in 13161 ms
+12-26 16:54:24.154  6340  6365 I Jarvis  : speed: he fell silent, words after 702 ms, voice after 274 ms
+12-26 16:54:29.613  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:29.618  6340  6365 I Jarvis  : music: playing on another screen, leaving it alone
+12-26 16:54:29.706  6340  6365 I Jarvis  : talk: no need to think: media restart
+12-26 16:54:29.776  6340  6365 I Jarvis  : music: Spotify: from 0:42 to 0:00
+12-26 16:54:29.777  6340  6365 I Jarvis  : tool: media ok, 45 chars in 48 ms
+12-26 16:54:30.423  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:54:31.046  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:31.078  6340  6365 I Jarvis  : talk: no need to think: media seek_to
+12-26 16:54:31.082  6340  6365 I Jarvis  : music: Spotify: from 0:42 to 1:30
+12-26 16:54:31.082  6340  6365 I Jarvis  : tool: media ok, 45 chars in 4 ms
+12-26 16:54:31.178  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:54:31.805  6340  6340 I Jarvis  : qa: talk phase=IDLE hits=0
+12-26 16:54:32.253  6340  6365 I Jarvis  : speed: first sound 35 ms after the first words
+12-26 16:54:32.481  6340  6365 I Jarvis  : talk: listening
+12-26 16:54:33.937  6340  6340 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:54:35.385  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:35.997  6340  6751 I Jarvis  : gemini: gemini-3.1-flash-lite 517 ms (began 517, first word 0), 1 calls, STOP
+12-26 16:54:36.006  6340  6751 I Jarvis  : tool: media ok, 21 chars in 7 ms
+12-26 16:54:36.652  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:54:37.227  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:37.245  6340  7355 I Jarvis  : talk: no need to think: media stop_after
+12-26 16:54:37.262  6340  7355 I Jarvis  : tool: media ok, 50 chars in 12 ms
+12-26 16:54:37.853  6340  6564 I Jarvis  : voice: 34 letters, 2199 ms of speech in 577 ms and 7 ms of polish
+12-26 16:54:38.182  6340  6362 I Jarvis  : speed: first sound 3 ms after the first words
+12-26 16:54:38.323  6340  6564 I Jarvis  : voice: 11 letters, 893 ms of speech in 439 ms and 28 ms of polish
+12-26 16:54:40.986  6340  6340 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-26 16:54:41.549  6340  6340 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-26 16:54:41.706  6340  6362 I Jarvis  : speed: he fell silent, words after 25 ms, voice after 28 ms
+12-26 16:54:42.278  6340  6340 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:54:42.900  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:42.986  6340  6362 I Jarvis  : talk: no need to think: media next
+12-26 16:54:43.009  6340  6362 I Jarvis  : tool: media ok, 9 chars in 16 ms
+12-26 16:54:50.126  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:54:50.166  6340  6362 I Jarvis  : talk: no need to think: media whats_playing
+12-26 16:54:50.197  6340  6362 I Jarvis  : tool: media ok, 32 chars in 16 ms
+12-26 16:54:51.046  6340  6564 I Jarvis  : voice: 31 letters, 2357 ms of speech in 805 ms and 41 ms of polish
+12-26 16:54:51.106  6340  6366 I Jarvis  : speed: first sound 6 ms after the first words
+12-26 16:54:53.809  6340  6366 I Jarvis  : speed: he fell silent, words after 45 ms, voice after 51 ms
+12-26 16:55:04.570  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:55:05.440  6340  6366 I Jarvis  : gemini: gemini-3.1-flash-lite 563 ms (began 562, first word 0), 1 calls, STOP
+12-26 16:55:06.236  6340  6362 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:55:06.718  6340  6564 I Jarvis  : voice: 11 letters, 824 ms of speech in 1150 ms and 97 ms of polish
+12-26 16:55:08.262  6340  6361 I Jarvis  : music: has the song but is waiting, pressing play
+12-26 16:55:10.594  6340  6366 I Jarvis  : music: playing
+12-26 16:55:10.595  6340  6366 I Jarvis  : tool: play_music ok, 30 chars in 5147 ms
+12-26 16:55:10.634  6340  6366 I Jarvis  : speed: he fell silent, words after 886 ms, voice after 881 ms
+12-26 16:55:15.116  6340  6340 I Jarvis  : qa: stub phase=IDLE hits=0
+12-26 16:55:16.171  6340  6340 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:55:16.662  6340  6361 I Jarvis  : gemini: gemini-3.1-flash-lite 161 ms (began 36, first word 0), 1 calls, STOP
+12-26 16:55:17.388  6340  6751 I Jarvis  : music: found it in 713 ms, players: YouTube Music, YouTube
+12-26 16:55:17.683  6340  6362 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:55:27.285  6340  6362 I Jarvis  : music: YouTube Music did not start
+12-26 16:55:42.194  6340  6366 I Jarvis  : music: YouTube did not start
+12-26 16:55:42.194  6340  6366 I Jarvis  : tool: play_music FAILED: Back In Black by AC/DC is open in YouTube, but it did not start playing. The app may want an account, an update or a network connection. Say so plainly. in 25527 ms
+12-26 16:55:42.763  6340  6366 I Jarvis  : gemini: gemini-3.1-flash-lite 524 ms (began 523, first word 523), 0 calls, STOP
+12-26 16:55:43.429  6340  6564 I Jarvis  : voice: 35 letters, 1588 ms of speech in 646 ms and 10 ms of polish
+12-26 16:55:45.093  6340  6362 I Jarvis  : speed: he fell silent, words after 1178 ms, voice after 464 ms

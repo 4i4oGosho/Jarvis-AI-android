@@ -1,0 +1,90 @@
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : clock: alarm: it is set
+I Jarvis  : tool: set_alarm ok, 33 chars in 3025 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : tool: show_alarms ok, 46 chars in 1 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : tool: set_timer ok, 27 chars in 152 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : music: found it in 1132 ms, players: Spotify, YouTube Music, YouTube
+I Jarvis  : music: Spotify has woken up behind the lock screen, 886 ms
+I Jarvis  : music: playing
+I Jarvis  : tool: play_music ok, 46 chars in 5401 ms
+--
+
+7 I Stub    : com.spotify.music: opened with android.intent.action.MAIN  
+7 I Stub    : com.spotify.music: search from outside: Back In Black AC/DC
+7 I Stub    : com.spotify.music: playing Back In Black
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : tool: switch_setting ok, 20 chars in 4642 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : tool: open_app ok, 23 chars in 27 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 4503 ms
+I Jarvis  : tool: open_app ok, 15 chars in 192 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: he has waved it away
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 3882 ms
+I Jarvis  : tool: read_notifications ok, 167 chars in 42 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 3522 ms
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: adjust_jarvis ok, 244 chars in 0 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : tool: confirm ok, 44 chars in 3 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : tool: read_notifications ok, 167 chars in 2 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: send_message ok, 220 chars in 52 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : chat: sms of 1: gone
+I Jarvis  : tool: confirm ok, 29 chars in 265 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: reply_to_message ok, 216 chars in 188 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : tool: confirm ok, 16 chars in 36 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: send_message ok, 222 chars in 183 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 3756 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : tool: read_notifications ok, 167 chars in 1 ms
+--
+I Jarvis  : lock: called with the phone locked, but open to him, screen off
+I Jarvis  : lock: it is not really locked, moving it aside
+I Jarvis  : lock: open after 630 ms
+I Jarvis  : tool: open_app ok, 15 chars in 136 ms
+--
+I Jarvis  : lock: called with the phone locked, but open to him, screen off
+I Jarvis  : tool: read_notifications ok, 167 chars in 1 ms
+--
