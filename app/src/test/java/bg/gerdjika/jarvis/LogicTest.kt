@@ -531,13 +531,23 @@ class LogicTest {
         assertEquals("Viber to Рени: „Обичам те“. Shall I send it?", Agent.bare("Viber to Рени: „Обичам те“. Shall I send it, sir?"))
     }
 
+    @Test fun aPhoneThatDiesInTheNightWakesNobody() {
+        val c = bg.gerdjika.jarvis.tools.Clock
+        assertFalse(c.lasts(14, 8.8f))
+        assertTrue(c.lasts(60, 8.8f))
+        assertTrue(c.lasts(28, 9f))
+        assertFalse(c.lasts(9, 2f))
+        assertTrue("half an hour is nothing", c.lasts(6, .5f))
+        assertTrue("tomorrow evening is another day", c.lasts(20, 20f))
+    }
+
     @Test fun theWeatherInAWord() {
         val w = bg.gerdjika.jarvis.tools.World
         assertEquals("Rather cold, sir.", w.air(2, 0))
-        assertEquals("Wet, sir.", w.air(12, 61))
+        assertEquals("Wet out there, sir.", w.air(12, 61))
         assertEquals("Snow, sir.", w.air(-4, 73))
         assertEquals("Freezing, sir.", w.air(-7, 1))
-        assertEquals("Hot, sir.", w.air(36, 0))
+        assertEquals("Rather hot, sir.", w.air(36, 0))
         for (t in -30..45) for (c in listOf(0, 3, 45, 51, 67, 77, 82, 86, 95, 99)) assertTrue(w.air(t, c) in w.airs)
     }
 

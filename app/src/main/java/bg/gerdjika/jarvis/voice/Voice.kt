@@ -122,7 +122,7 @@ object Voice {
         "I shall remember that, sir.", "Forgotten, sir.", "Added, sir.", "Crossed off, sir.", "Cleared, sir.", "Gone, sir.", "Captured, sir. It is in your gallery.", "Muted, sir.", "Counting down, sir.",
         "Very good, sir. I shall see to it.", "None of them is switched on.", "The television is on, sir.", "The television is off, sir.", "Got it, sir. I am writing up the notes.", "Choose where, sir.", "Typed, sir.",
         "Some music, sir.", "Music it is, sir.", "Let us see what there is, sir.", "Your favourites, sir.", "Let us see what they have for you today, sir.", "Something to watch, sir.", "Leave it to me, sir.",
-        "Running a diagnostic, sir.", "Measuring the connection, sir. Ten seconds.", "Declined, sir.", "Sent, sir.", "Shall I send it, sir?", "Good morning, sir.", "Tomorrow, sir.",
+        "Running a diagnostic, sir.", "Measuring the connection, sir. Ten seconds.", "Declined, sir.", "Message sent, sir.", "Shall I send it, sir?", "Shall I send it?", "The mail is on its way, sir.", "On its way, sir.", "Good morning, sir.", "Tomorrow, sir.",
     ) + World.airs + (1..10).map { "${it * 10} percent, sir." } }
 
     /** Cheap: only remembers where the files are. The model itself loads in [prepare]. */
@@ -229,6 +229,18 @@ object Voice {
             delay(300)
         }
         if (n > 0) JLog.i("voice", "has learnt $n lines by heart")
+    }
+
+    /** He knows already what he will say in a moment: by then it is prepared. */
+    fun ready(line: String) = scope.launch {
+        runCatching {
+            var open = false
+            for (s in pieces(line)) {
+                val (parts, still) = if (english()) Speech.tongues(s, open) else listOf(Speech.Part(s, false)) to false
+                open = still
+                for (p in parts) synth(p.text, if (p.bulgarian) "bg" else null, long = true)
+            }
+        }.onFailure { JLog.w("voice", "preparing", it) }
     }
 
     /** For how long he would be silent before this line, in milliseconds. */
@@ -381,8 +393,8 @@ object Voice {
     @Volatile private var lastWork = 0L
 
 
-    /** [shelve]: worth keeping beyond today. [keep]: worth having at hand right now. */
-    private suspend fun synth(raw: String, language: String? = null, shelve: Boolean = false, keep: Boolean = true): Pcm? {
+    /** [shelve]: worth keeping beyond today. [keep]: worth having at hand right now, even if it is [long]. */
+    private suspend fun synth(raw: String, language: String? = null, shelve: Boolean = false, keep: Boolean = true, long: Boolean = false): Pcm? {
         val own = language.isNullOrEmpty() || language == Prefs.replyLanguage
         val en = if (own) english() else language == "en"
         val kind = if (own) wanted() else if (en) "local" else "android"
@@ -393,7 +405,7 @@ object Voice {
         if (own && kind != "android") fetch(key)?.let { if (keep) hold(key, it); return it }
         val pcm = if (kind == "android") droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!)) ?: (if (en) neural("local", text) else if (language == "bg" && english()) neural(wanted().takeIf { it != "android" } ?: "local", Speech.clean(raw, true, names = true)) else null)
         else neural(kind, text)
-        if (pcm != null && text.length < 60 && keep) hold(key, pcm)
+        if (pcm != null && keep && (long || text.length < 60)) hold(key, pcm)
         if (pcm != null && own && kind != "android" && (shelve || kind == "premium" && plain.matches(raw.trim()))) scope.launch(Dispatchers.IO) { put(key, pcm) }
         return pcm
     }
@@ -460,6 +472,9 @@ object Voice {
         JLog.w("voice", "the phone has no voice for ${loc.language}")
         return null
     }
+
+    /** The owner may have fetched it meanwhile. */
+    fun lookAgain(language: String) { mute.remove(language) }
 
     /** Whether the phone itself can speak that language; the answer may take a moment the first time. */
     suspend fun speaks(language: String): Boolean = language == "en" || tongue(Locale.forLanguageTag(language)) != null

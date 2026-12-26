@@ -23,7 +23,7 @@ object Herald {
         val now = LocalTime.now()
         val today = LocalDate.now().toString()
         if (!force && (!Prefs.morning || Prefs.morningDay == today || now.hour !in 5..10)) return null
-        Prefs.morningDay = today
+        if (!rousing) Prefs.morningDay = today                          // over the alarm it only counts once it has been said
         if (Prefs.replyLanguage != "en") return null
         val out = StringBuilder("Good ${if (now.hour in 4..11) "morning" else if (now.hour in 12..17) "afternoon" else "evening"}, sir. It is ${clock(now)}.")
         if (rousing) out.append(' ').append(Wit.line("Time to rise.", "The horizontal part of your day is over.", "Your bed has been informed of your departure.", "Do try to look alive."))

@@ -50,6 +50,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Clock
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Links
@@ -82,8 +83,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
+import java.time.LocalTime
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Always there: listens for the name and runs every conversation from the first word to the last. */
 class JarvisService : Service() {
@@ -122,8 +125,27 @@ class JarvisService : Service() {
         }
     }
 
+    /** Late in the evening he looks ahead: a phone that dies in the night wakes nobody. Said once for every alarm. */
+    private fun bedtime(): Boolean {
+        val at = Clock.nextAt() ?: return false
+        if (!Prefs.lowBattery || LocalTime.now().hour !in listOf(21, 22, 23, 0, 1, 2, 3, 4) || Prefs.doomed == "$at" || Bus.panel.value || am.mode != AudioManager.MODE_NORMAL) return false
+        val left = Clock.tooLittle(at) ?: return false
+        Prefs.doomed = "$at"
+        JLog.i("clock", "$left percent will not last until the alarm")
+        val h = ((at - System.currentTimeMillis()) / 3_600_000f).roundToInt()
+        scope.launch {
+            delay(900)
+            interject(
+                "Sir, the battery is at $left percent and your alarm is $h hours away. " + Wit.line("Please plug the phone in.", "One of them will not make it.", "At this rate I shall be dead before you are awake.", "I would hate to miss your face at that hour, sir. Do plug me in."),
+                "Батерията ($left%) няма да стигне до алармата"
+            )
+        }
+        return true
+    }
+
     /** The first unlocking of the day gets a good morning, once the phone has settled and nobody is on a call. */
     private fun unlocked() {
+        if (bedtime()) return
         if (!Prefs.morning || Bus.panel.value || rousing?.isActive == true || quiet() || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive) return
         scope.launch {
             delay(900)
@@ -761,20 +783,25 @@ class JarvisService : Service() {
                 while (Bus.ringing.value.isNotEmpty()) { delay(300); if (talkingNow()) onCallGone() }
             }
             if (!Prefs.announceCalls || Bus.panel.value || quiet()) return@launch
+            val line = whoCalls(n)
+            Voice.ready(line)
             delay(1600)
-            if (Bus.ringing.value.isNotEmpty() && !Bus.panel.value) announce(n)
+            if (Bus.ringing.value.isNotEmpty() && !Bus.panel.value) announce(n, line)
         }
     }
 
     private fun talkingNow() = am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION
 
-    private fun announce(n: JarvisNotifications.Note) = begin { me ->
-        val who = n.title.ifBlank { "" }
-        val bg = Prefs.replyLanguage == "bg"
+    private fun whoCalls(n: JarvisNotifications.Note): String {
+        val who = n.title.trim()
         val number = who.isEmpty() || who.count { it.isDigit() } > 4
-        val line = if (bg) (if (number) "Сър, звъни непознат номер." else "Сър, звъни $who.")
+        return if (Prefs.replyLanguage == "bg") (if (number) "Сър, звъни непознат номер." else "Сър, звъни $who.")
         else if (number) Wit.line("An unknown number is calling, sir.", "An unknown number, sir. How thrilling.", "Nobody you know, sir. They seem optimistic.")
         else Wit.line("$who is calling, sir.", "$who is calling, sir. Look busy.", "It is $who, sir. Brace yourself.")
+    }
+
+    private fun announce(n: JarvisNotifications.Note, line: String) = begin { me ->
+        val who = n.title.trim()
         Bus.say(false, line)
         Bus.settle()
         Bus.card.value = Card.Ask("Звъни${if (n.app.isEmpty() || Regex("phone|телефон|dialer|call|обажд", RegexOption.IGNORE_CASE).containsMatchIn(n.app)) "" else " в ${n.app}"}", who.ifEmpty { "Непознат номер" }, "Кажете „вдигни“ или „откажи“", "Откажи", "Вдигни") { yes ->
@@ -854,6 +881,8 @@ class JarvisService : Service() {
             if (!Rooster.loud()) { delay(4000); if (!Rooster.loud()) return@launch JLog.i("rooster", "it makes no sound, so neither do I") }
             var n = Rooster.begin()
             var k = 0
+            val next = Rooster.line(n)                                        // the weather may take a moment, and so does the voice
+            Voice.ready(next)
             while (true) {
                 val at = Rooster.wait(k++).takeIf { it >= 0 } ?: break
                 while (System.currentTimeMillis() - t0 < at) {
@@ -863,7 +892,7 @@ class JarvisService : Service() {
                 withTimeoutOrNull(60_000) { Bus.panel.first { !it } }                     // he is talking to him already
                 if (!Rooster.ringing()) return@launch
                 if (am.mode != AudioManager.MODE_NORMAL) continue
-                wakeCall(Rooster.line(n))
+                wakeCall(if (k == 1) next else Rooster.line(n))
                 Rooster.said()
                 n++
             }

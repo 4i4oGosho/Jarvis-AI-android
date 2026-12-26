@@ -97,7 +97,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     }
 
                     Heading("Глас")
-                    Panel { VoicePicker(::changed) }
+                    Panel { VoicePicker(resumes, ::changed) }
 
                     Heading("Характер")
                     Panel { Character(::changed) }
@@ -343,7 +343,7 @@ private fun Sensitivity() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VoicePicker(changed: () -> Unit) {
+private fun VoicePicker(resumes: Int, changed: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val err by Bus.voiceError.collectAsState()
@@ -383,6 +383,20 @@ private fun VoicePicker(changed: () -> Unit) {
         Bar(speed, .75f..1.35f, done = { Prefs.voiceSpeed = speed; Voice.refresh(); scope.launch { Voice.say("This is how fast I shall speak, sir.") } }) { speed = it }
         Row2("Ефект „холограма“", "По-плътен глас с лек отзвук на зала.", Prefs.hologram) { Prefs.hologram = it; Voice.refresh(); changed(); scope.launch { Voice.say("Is this more to your liking, sir?") } }
         Choice("Отговаря на", listOf("en" to "Английски, британски", "bg" to "Български"), Prefs.replyLanguage) { Prefs.replyLanguage = it; Voice.refresh(); changed() }
+        if (Prefs.replyLanguage == "en") {
+            var has by remember { mutableStateOf<Boolean?>(null) }
+            LaunchedEffect(resumes) { Voice.lookAgain("bg"); has = withContext(Dispatchers.IO) { Voice.speaks("bg") } }
+            VoiceRow("Български глас", if (has == false) "Телефонът няма такъв. Засега съобщенията ги чете британският." else "Чете съобщенията, които са на български", false) {
+                scope.launch { Voice.open().run { language = "bg"; feed("Така звучат съобщенията на български, сър."); end(); await() } }
+            }
+            if (has == false) Pill("Изтегли български глас (безплатен, на Google)", Modifier.fillMaxWidth()) {
+                val i = listOf(
+                    Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage("com.google.android.tts"), Intent("com.android.settings.TTS_SETTINGS"),
+                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.google.android.tts"))
+                )
+                i.firstOrNull { runCatching { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
+            }
+        }
         if (Voice.lastGap > 0) Note("Последният отговор прозвуча ${if (Voice.lastGap < 100) "веднага след" else "${"%.1f".format(Locale("bg"), Voice.lastGap / 1000f)} сек. след"} написания.")
         if (Prefs.replyLanguage == "bg") Note("На български говори системният глас на телефона. По-роботски е от английския.")
     }

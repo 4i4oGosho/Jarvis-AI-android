@@ -229,7 +229,7 @@ object World {
     }.getOrNull()
 
     /** What it is like out there in a word or two. He knows them by heart, so they are heard while the figures are being prepared. */
-    val airs = listOf("Dramatic, sir.", "Snow, sir.", "Wet, sir.", "Foggy, sir.", "Freezing, sir.", "Rather cold, sir.", "On the cool side, sir.", "Pleasant, sir.", "Warm, sir.", "Hot, sir.")
+    val airs = listOf("Dramatic, sir.", "Snow, sir.", "Wet out there, sir.", "Foggy, sir.", "Freezing, sir.", "Rather cold, sir.", "On the cool side, sir.", "Pleasant, sir.", "Warm, sir.", "Rather hot, sir.")
     internal fun air(temp: Int, code: Int) = airs[when {
         code >= 95 -> 0
         code in 71..77 || code in 85..86 -> 1

@@ -107,7 +107,7 @@ object PhoneTools {
             val s = JarvisNotifications.self ?: return@Tool noNotes()
             val n = s.findReplyable(a.s("who")) ?: return@Tool fail("There is no message from ${a.s("who")} that can be answered from the notifications.")
             val t = a.s("text")
-            Kit.askFirst("Reply to ${n.title}: „$t“ Shall I send it, sir?", "Отговор до ${n.title} (${n.app}): „$t“", said = "Sent, sir.") {
+            Kit.askFirst("Reply to ${n.title}: „$t“ Shall I send it, sir?", "Отговор до ${n.title} (${n.app}): „$t“", said = "Message sent, sir.") {
                 if (s.reply(n, t)) "Sent to ${n.title}." else throw Snag("${n.app} would not take the answer, sir. Nothing has been sent.")
             }
         },

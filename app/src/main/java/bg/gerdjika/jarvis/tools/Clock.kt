@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.tools
 import android.app.AlarmManager
 import android.content.Intent
 import android.provider.AlarmClock
+import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
@@ -42,6 +43,15 @@ object Clock {
         }
     }
 
+    /** With him listening a night costs some two and a half percent an hour, and an alarm needs a little to ring with. */
+    internal fun lasts(percent: Int, hours: Float) = hours < 1.5f || hours > 14 || percent >= 5 + 2.5f * hours
+
+    /** The percentage that is left, when that will not be enough to see the alarm at [at]. */
+    fun tooLittle(at: Long): Int? {
+        val (left, plugged, _) = PhoneTools.battery()
+        return left.takeIf { !plugged && it >= 0 && !lasts(it, (at - System.currentTimeMillis()) / 3_600_000f) }
+    }
+
     suspend fun set(h: Int, m: Int, label: String, days: String): Out {
         if (h !in 0..23 || m !in 0..59) return fail("There is no such time. Ask him again.")
         val on = days.lowercase().split(',', ' ').mapNotNull { DAYS[it.trim().take(3)] }.distinct()
@@ -69,7 +79,10 @@ object Clock {
         JLog.i("clock", "alarm: ${if (sure) "it is set" else if (n?.isBefore(at) == true) "another one comes first" else "the phone does not know of it"}")
         if (!sure && n?.isBefore(at) != true) return ok("The clock app was asked for an alarm at $t, but the phone does not know of it yet. Something may be waiting for him there: show_alarms with more=true shows it. Do not claim that it is set.")
         Bus.card.value = Card.Figure("Аларма", t, left(at, now))
-        return ok("Alarm set for $t, ${until(at, now)}.${if (sure) "" else " An earlier one rings first, at ${n!!.toLocalTime().toString().take(5)}."}", "Alarm set for $t, sir, ${until(at, now)}.")
+        val weak = tooLittle(at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+        if (weak != null) JLog.i("clock", "$weak percent will not last until then")
+        val but = if (weak == null) "" else " " + Wit.line("The battery is at $weak percent, though. Do plug the phone in.", "The battery is at $weak percent, though. It will not live to see that.", "At $weak percent the battery will be the first of you to fall asleep.")
+        return ok("Alarm set for $t, ${until(at, now)}.${if (sure) "" else " An earlier one rings first, at ${n!!.toLocalTime().toString().take(5)}."}${if (weak == null) "" else " The battery is at $weak percent and will not last until then; he should charge the phone."}", "Alarm set for $t, sir, ${until(at, now)}.$but")
     }
 
     private fun left(at: LocalDateTime, now: LocalDateTime): String {

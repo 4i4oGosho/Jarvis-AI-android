@@ -80,9 +80,10 @@ object Prefs {
     var rings by str("")                     // when that alarm was to go off, the last few times
     var orb by bool(true)                    // the small orb above the other apps
     var orbX by flt(1f)                      // which edge, 0 left, 1 right
-    var orbY by flt(.42f)                    // and how far down
+    var orbY by flt(.58f)                    // and how far down
     var ringWas by int(0)                    // the volume of the ringtone while it steps back for his voice
     var wit by int(2)                        // 1 an impeccable butler ... 4 Tony Stark on a Monday
+    var doomed by str("")                    // the alarm about whose battery he has warned already
     var lowBattery by bool(true)             // says it once when the battery is running out
     var readMessages by bool(false)          // the text too, not only who it is from
     var driving by bool(false)               // reads messages aloud and offers to answer

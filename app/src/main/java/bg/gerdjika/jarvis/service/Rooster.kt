@@ -183,7 +183,7 @@ object Rooster {
     }
 
     fun wait(k: Int): Long = times.getOrNull(k)?.times(1000L) ?: -1
-    fun said() { count++; lastAt = System.currentTimeMillis() }
+    fun said() { count++; lastAt = System.currentTimeMillis(); Prefs.morningDay = java.time.LocalDate.now().toString() }
 
     suspend fun line(n: Int): String {
         val now = LocalTime.now()
