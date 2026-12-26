@@ -161,6 +161,24 @@ object Ears {
     /** The same from his own sentence, when there is a list in it at all. */
     fun listIn(heard: String): String = if (heard.split(Regex("[^\\p{L}\\d]+")).none { Words.norm(it) in listWord }) "" else listName(heard)
 
+    /**
+     * The one of his lists that is named somewhere in [heard], however much else is in there. Every word of its name has to be there, for
+     * "Summer" alone is another list; and when he has said a number, it has to be that number.
+     */
+    fun listAmong(heard: String, names: List<String>, min: Double = .86): String? {
+        val said = Words.norm(bare(heard)).split(' ').filter { it.isNotEmpty() }
+        val numbers = said.filter { w -> w.all { it.isDigit() } }
+        fun fit(n: String): Double {
+            val own = Words.norm(n).split(' ').filter { it.isNotEmpty() }
+            val dates = own.filter { w -> w.all { it.isDigit() } }
+            val letters = own - dates.toSet()
+            if (letters.isEmpty() || dates.isNotEmpty() && numbers.isNotEmpty() && dates.none { d -> numbers.any { it == d || it.length == 2 && d.endsWith(it) } }) return 0.0
+            val each = letters.map { w -> said.filter { it !in order }.maxOfOrNull { if (w.length < 3 || it.length < 3) (if (it == w) 1.0 else 0.0) else Words.score(it, w) } ?: 0.0 }
+            return if (each.any { it < min - .1 }) 0.0 else each.average() + (if (dates.isNotEmpty() && numbers.isNotEmpty()) .03 else 0.0) + letters.size * .001
+        }
+        return names.map { it to fit(it) }.filter { it.second >= min }.maxByOrNull { it.second }?.first
+    }
+
     /** Any run of up to three words in [heard] that could be one of [names]; the best one, with what it was heard as. */
     fun <T> among(heard: String, names: List<T>, min: Double = .8, name: (T) -> String): Pair<T, Double>? {
         val w = bare(heard).split(' ').filter { it.isNotEmpty() }

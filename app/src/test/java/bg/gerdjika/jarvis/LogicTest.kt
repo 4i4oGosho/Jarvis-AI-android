@@ -712,4 +712,22 @@ class LogicTest {
             "Любими песни, Плейлист • 120 песни" to null, "Liked Music, Auto playlist" to null, "Нов плейлист" to null, "Back in Black, Песен • AC/DC" to null, "Начало" to null, "Библиотека, Раздел 3 от 3" to null, "Епизоди за по-късно, Автоматичен плейлист" to null
         )) assertEquals(label, name, Music.listIn(label))
     }
+
+    /** Summer Vibes 1999 is not Summer Vibes 2023, and Summer alone is neither. */
+    @Test fun whichOfHisLists() {
+        val his = listOf("Summer Vibes 2023", "Summer Hits", "Discover Weekly", "Gym", "Summer Vibes 2022", "Drive", "Чалга", "Phonk", "Rap BG", "99 Problems", "На път")
+        for ((said, name) in listOf(
+            "Пусни моя плейлист Summer Vibes 1999 от Spotify" to null, "Пусни моя плейлист Summer Vibes 2022 от Spotify" to "Summer Vibes 2022", "Пусни ми плейлиста фънк ама по-силно" to "Phonk",
+            "Пусни Summer" to null, "Пусни ми чалга" to "Чалга", "Пусни Рап БГ" to "Rap BG", "Пусни ми Summer Vibes 23" to "Summer Vibes 2023"
+        )) assertEquals(said, name, bg.gerdjika.jarvis.brain.Ears.listAmong(said, his, Music.SAME))
+        assertEquals(null, bg.gerdjika.jarvis.brain.Ears.listAmong("Пусни Back in Black", his))
+    }
+
+    /** With a film on the television and a song on the phone it matters which of them is wound. */
+    @Test fun theSongAndNotTheFilm() {
+        for ((said, what) in listOf(
+            "Пусни песента от началото" to "music", "Превърти песента на минута и половина" to "music", "Следващата" to "", "Спри сериала" to "video", "Пусни филма отначало" to "video",
+            "Спри музиката" to "music", "Превърти клипа напред" to "video", "Пауза" to "", "Next song" to "music"
+        )) assertEquals(said, what, Music.about(said))
+    }
 }

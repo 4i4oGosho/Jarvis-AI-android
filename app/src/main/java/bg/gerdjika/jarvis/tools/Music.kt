@@ -435,8 +435,16 @@ object Music {
     /** Every list he is known to have, the one he listened to last first. */
     fun lists(): List<String> = (listOf(Prefs.lastList) + shelves().map { it.name }).filter { it.isNotBlank() }.distinctBy { Words.norm(it) }
 
-    /** The list of his that is called something like [name], and where it is; [only]: he has named the app as well. */
-    fun kept(name: String, only: String? = null): Kept? = if (name.isBlank()) null else shelves().filter { only == null || it.pkg == only }.map { it to sameName(name, it.name) }.filter { it.second > SAME }.maxByOrNull { it.second }?.first
+    /** Those of his lists that [name] could mean, the likeliest first: Summer Vibes may be the one of 2022 or the one of 2023. */
+    private fun alike(name: String, only: String? = null): List<Kept> {
+        if (name.isBlank()) return emptyList()
+        val l = shelves().filter { only == null || it.pkg == only }.map { it to sameName(name, it.name) }.filter { it.second > SAME }
+        val top = l.maxOfOrNull { it.second } ?: return emptyList()
+        return l.filter { it.second > top - .04 }.sortedWith(compareBy({ -it.second }, { if (it.first.pkg == Prefs.lastMusicApp) 0 else 1 })).map { it.first }
+    }
+
+    /** The list of his that is called something like [name], and where it is; [only]: he has named the app as well. Null when it could be several. */
+    fun kept(name: String, only: String? = null): Kept? = alike(name, only).takeIf { l -> l.distinctBy { Words.norm(it.name) }.size == 1 }?.first()
 
     /** Numbers have to be the same ones: Summer Vibes 2023 is not Summer Vibes 2022. */
     fun sameName(name: String, label: String): Double {
@@ -544,14 +552,15 @@ object Music {
 
     /** He has several, and it is not clear which one he means: better a question than a walk through every library. */
     private fun which(said: String): Out {
-        val l = lists().let { l -> if (said.isEmpty()) l else l.sortedByDescending { Words.score(said, it) } }
+        val several = alike(said).distinctBy { Words.norm(it.name) }.map { it.name }.takeIf { it.size > 1 }
+        val l = several ?: lists().let { l -> if (said.isEmpty()) l else l.sortedByDescending { Words.score(said, it) } }
         if (l.isEmpty()) return fail("${if (said.isEmpty()) "He has not said which playlist." else "There is no playlist called \"$said\"."} Ask him for its name. He can also open the playlist, tap Share and choose Jarvis; then it always starts at once.")
         missing = said to System.currentTimeMillis()
         Bus.card.value = Card.Rows("Кой плейлист?", l.take(6).map { n -> Card.Row("", n, kept(n)?.let { names[it.pkg] }.orEmpty()) { Kit.scope.launch { bg.gerdjika.jarvis.service.JarvisService.live?.stopTalking(); Kit.heard = ""; play(n, "my_playlist", "auto") } } })
         val few = l.take(3)
         return Out(
-            true, "NOT PLAYED: ${if (said.isEmpty()) "he has not said which playlist" else "none of his playlists is called \"$said\""}. He has: ${l.take(30).joinToString()}. He has just been asked which one. When he answers, call play_music with kind=my_playlist and exactly that name.",
-            (if (said.isEmpty()) "Which one, sir: " else "I have no list by that name, sir. ") + (if (few.size == 1) (if (said.isEmpty()) "${few[0]}?" else "Did you mean ${few[0]}?") else (if (said.isEmpty()) "" else "Is it ") + "${few.dropLast(1).joinToString(", ")} or ${few.last()}?")
+            true, "NOT PLAYED: ${if (said.isEmpty()) "he has not said which playlist" else if (several != null) "\"$said\" may be any of these" else "none of his playlists is called \"$said\""}. He has: ${l.take(30).joinToString()}. He has just been asked which one. When he answers, call play_music with kind=my_playlist and exactly that name.",
+            (if (said.isEmpty() || several != null) "Which one, sir: " else "I have no list by that name, sir. ") + (if (few.size == 1) (if (said.isEmpty()) "${few[0]}?" else "Did you mean ${few[0]}?") else (if (said.isEmpty() || several != null) "" else "Is it ") + "${few.dropLast(1).joinToString(", ")} or ${few.last()}?")
         )
     }
 
@@ -561,7 +570,10 @@ object Music {
         if (only == SPOTIFY && !Apps.has(SPOTIFY)) return if (sure) fail("Spotify is not installed on this phone.") else null
         // the model hands over "Posne playlist funk" as readily as "funk"; his own words come first
         val asked = listOf(Ears.listIn(Kit.heard), Ears.listName(q)).filter { it.isNotBlank() }.distinctBy { Words.norm(it) }
-        var list = asked.firstNotNullOfOrNull { kept(it, only) } ?: Ears.among(Kit.heard, lists(), .86) { it }?.let { kept(it.first, only) }
+        var list = asked.firstNotNullOfOrNull { kept(it, only) }
+        if (list == null) asked.firstOrNull { alike(it, only).size > 1 }?.let { return which(it) }
+        // "плейлиста ми фънк, ама по-силно": the name is in there, among other things
+        if (list == null) list = Ears.listAmong(Kit.heard, lists(), if (sure) SAME else .86)?.let { kept(it, only) }
         if (list == null && !sure) return null
         if (list == null && asked.isEmpty()) list = kept(Prefs.lastList, only) ?: return which("")
         val name = list?.name ?: asked.first()
@@ -1009,8 +1021,15 @@ object Music {
         else fail("$name does not offer that from outside. Open it with open_app more=true, tap the song at the bottom, then tap the button on its page.")
     }
 
-    suspend fun control(action: String, seconds: Int, what: String, minutes: Int, times: Int = 1): Out {
+    private val aSong = Regex("песен|песн|музик|парче|плейлист|албум|song|track|music|tune", RegexOption.IGNORE_CASE)
+    private val aFilm = Regex("филм|сериал|епизод|видео|клип|серия|movie|film|video|clip|episode|series", RegexOption.IGNORE_CASE)
+
+    /** Which of the two he means, going by his own words. */
+    internal fun about(words: String) = if (aSong.containsMatchIn(words)) "music" else if (aFilm.containsMatchIn(words)) "video" else ""
+
+    suspend fun control(action: String, seconds: Int, which: String, minutes: Int, times: Int = 1): Out {
         if (action == "stop_after") return sleepAfter(minutes)
+        val what = which.ifEmpty { about(Kit.heard) }                          // the song is wound and not the film that is running on the television
         if (action == "whats_playing") return playing(what)
         // "stop" with a clip in front of him means the clip, not the song that has been waiting since this morning
         val c = player(what)?.takeUnless { what.isEmpty() && clip() && it.packageName !in stage && !busy(it) }

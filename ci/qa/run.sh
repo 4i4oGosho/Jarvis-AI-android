@@ -378,8 +378,8 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
   misheard "Сложи аларма, Джарвис" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "an alarm without an hour is not set for midnight" $?; [ "$(alarms)" = 0 ]; check "it asks for the hour instead" $?; qa stop; sleep 1
   echo gone > $OUT/pen; misheard "Пусни фенерчето" alarm; waitlog "has written it down instead" 15; check "somebody else writes when the one who does only that is not to be had" $?; waitlog "tool: flashlight ok" 15; check "and his words count just the same" $?; [ "$(alarms)" = 0 ]; check "still no alarm" $?; quiet_now
   echo mute > $OUT/pen; misheard "" echo; waitlog "it has not heard him" 20; check "a note of ours is never taken for his words" $?; sleep 6; [ "$(alarms)" = 0 ]; check "and nothing is done on the strength of it" $?; qa stop; sleep 1
-  misheard "" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "midnight is doubted even when nobody could write down his words" $?; [ "$(alarms)" = 0 ]; check "no alarm" $?; qa stop; sleep 1
-  misheard "" torch; waitlog "tool: flashlight ok" 15; check "without the one who writes everything else goes on as before" $?; as_usual
+  qa fresh; misheard "" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "midnight is doubted even when nobody could write down his words" $?; [ "$(alarms)" = 0 ]; check "no alarm" $?; qa stop; sleep 1
+  qa fresh; misheard "" torch; waitlog "tool: flashlight ok" 15; check "without the one who writes everything else goes on as before" $?; as_usual
   echo new > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "ears: gemini-transcribe-1" 15; waitlog "words" 5; check "writes without the list of names when that is not wanted" $?; as_usual
 
   begin "I am driving"
@@ -404,14 +404,15 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
   misheard "Пиши на Рене по Viber, че закъснявам с десет минути" reni; waitlog "guard: waiting for his yes" 20; check "finds Рени when it sounds like Рене" $?; clear; waitlog "talk: listening" 20; echo "Да" > $OUT/words; echo yes > $OUT/brain; sleep 0.4; qa hear yes.wav; waitstub "sent to" 25; check "the message is sent" $?; waitlog "road: back to Waze" 15; check "and then the map is back" $?; quiet_now
 
   begin "a clip that shows nobody its player"
-  qa drive 0; $A shell settings put global tube_hidden 1; $A shell am force-stop bg.gerdjika.stub.tube; $A shell input keyevent 3; sleep 1; rm -f $OUT/words $OUT/brain
+  qa drive 0; $A shell settings put global tube_hidden 1; $A shell am force-stop bg.gerdjika.stub.tube; $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1; rm -f $OUT/words $OUT/brain
   clear; qa text "Пусни видео за торнадо"; waitstub "tube can be heard" 30; check "a clip is on" $?; waitlog "music: playing" 15; quiet_now
   misheard "Спри клипа" stop_clip; waitstub "tube has stopped for good" 15; check "stops when he says so" $?; quiet_now; sleep 2; $A logcat -d -s Stub:V | tail -3 | grep -q "tube goes on" && false; ! $A logcat -d -s Stub:V | sed -n '/stopped for good/,$p' | grep -q "tube goes on"; check "and does not begin again by itself" $?
   misheard "Пусни клипа" go_on; waitstub "play video pressed" 15; check "goes on when he wants it to" $?; quiet_now
   $A shell settings put global tube_hidden 0; as_usual
 
   begin "a weak signal"
-  qa narrow 1; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 15; check "a packed recording is understood" $?; grep "PEN" $OUT/server.log | tail -1 | cut -c1-140 | tee -a $OUT/road_sizes.txt; grep "PEN" $OUT/server.log | tail -1 | grep -q "audio/aac"; check "it is sent packed" $?; qa narrow 0; as_usual
+  qa narrow 1; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 15; check "a packed recording is understood" $?; grep "PEN" $OUT/server.log | tail -1 | cut -c1-140 | tee -a $OUT/road_sizes.txt; grep "PEN" $OUT/server.log | tail -1 | grep -q "audio/aac"; check "it is sent packed" $?; as_usual
+  echo no > $OUT/packed; misheard "Пусни фенерчето" torch; waitlog "from now on it goes as it is" 15; check "notices that nobody wants a packed recording" $?; waitlog "tool: flashlight ok" 15; check "and sends it once more as it is" $?; rm -f $OUT/packed; qa narrow 0; as_usual
   echo lazy > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 6; check "does not wait for his words when what is to be done is harmless" $?; as_usual
 
   begin "learning his lists"

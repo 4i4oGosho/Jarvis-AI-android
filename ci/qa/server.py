@@ -393,6 +393,9 @@ class H(BaseHTTPRequestHandler):
             words = open("words", encoding="utf8").read().strip() if os.path.exists("words") else SPOKEN.get(name, ("", 0))[0]
             log("PEN", model, "stands in |", words)
             return self.stream([say(words or "-")], model)
+        if os.path.exists("packed") and any("audio/aac" in p.get("inlineData", {}).get("mimeType", "") for c in req.get("contents", []) for p in c.get("parts", [])):
+            log("PACKED", model, "refused")
+            return self.reply(400, {"error": {"code": 400, "message": "Unsupported MIME type: audio/aac", "status": "INVALID_ARGUMENT"}})
         if os.path.exists("busy") and model in open("busy").read().split():      # the way it looks on the evening when the whole world asks the same model
             log("BUSY", model)
             return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})

@@ -195,7 +195,7 @@ object Gemini {
     /** For the test phone: what the models have done so far is forgotten. */
     fun evenHands() {
         quick.clear(); shaky.clear(); crowded.clear(); pace = 900f
-        sp.edit().apply { sp.all.keys.filter { it.startsWith("until_") && "transcribe" in it }.forEach { remove(it) } }.apply()
+        sp.edit().apply { sp.all.keys.filter { it.startsWith("until_") }.forEach { remove(it) } }.apply()
     }
 
     /**

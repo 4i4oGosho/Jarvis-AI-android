@@ -275,12 +275,21 @@ class Agent {
                     )
                     val f = filter
                     got = race(pen.takeIf { opening && loud && words == null }, ::written, { called() || !tried && plain() != null || words == "" && (followUp || !sure) }) {
+                        suspend fun anew() = Gemini.ask(body(history, if (loud) room(followUp) else ""), smart = deep && stuck >= 2, effort = if (opening) null else if (deep) "MEDIUM" else "LOW", rush = true, avoid = poor) { f.feed(it) }
                         try {
-                            early?.read { f.feed(it) }
-                        } catch (e: java.io.IOException) {
-                            if (f.touched || e is Gemini.Failure && !e.quota) throw e
-                            null                                              // it only stumbled; ask again in the ordinary way
-                        } ?: Gemini.ask(body(history, if (loud) room(followUp) else ""), smart = deep && stuck >= 2, effort = if (opening) null else if (deep) "MEDIUM" else "LOW", rush = true, avoid = poor) { f.feed(it) }
+                            try {
+                                early?.read { f.feed(it) }
+                            } catch (e: java.io.IOException) {
+                                if (f.touched || e is Gemini.Failure && !e.quota) throw e
+                                null                                          // it only stumbled; ask again in the ordinary way
+                            } ?: anew()
+                        } catch (e: Gemini.Failure) {
+                            if (e.code != 400 || e.badKey || f.touched || !loud || audio == null || sound == null || !Sound.isPacked(sound) || Prefs.wavOnly) throw e
+                            JLog.w("talk", "it does not take a packed recording, from now on it goes as it is")
+                            Prefs.wavOnly = true
+                            user.put("parts", turn(txt(Ears.NOTE), withContext(Dispatchers.IO) { Sound.part(audio) }, gift = gift).getJSONArray("parts"))
+                            anew()
+                        }
                     }
                     early?.let { d -> if (got == null) d.dropAnswer() }
                     early = null
