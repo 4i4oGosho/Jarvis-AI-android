@@ -2,17 +2,52 @@ name: Bench
 on:
   push:
     branches: [bench]
-permissions: {contents: write}
+permissions: {contents: read}
 jobs:
-  arm:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - run: bash bench.sh 2>&1 | tee result.txt
       - run: |
-          mkdir out && cp result.txt out/ && cp -r wav out/ 2>/dev/null || true
-          cd out && git init -q -b bench-results
-          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
-          git add -A && git commit -q -m "Bench ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" bench-results
+          cat > a.py <<'P'
+          import json, urllib.request, datetime, collections, re, html, urllib.parse
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"
+          def post(q, params="EgIQAQ%3D%3D"):
+              day=(datetime.date.today()-datetime.timedelta(days=1)).strftime("%Y%m%d")
+              b={"query":q,"params":params,"context":{"client":{"clientName":"WEB","clientVersion":f"2.{day}.00.00","hl":"en","gl":"BG"}}}
+              r=urllib.request.Request("https://www.youtube.com/youtubei/v1/search?prettyPrint=false",json.dumps(b).encode(),{"Content-Type":"application/json","User-Agent":UA,"Origin":"https://www.youtube.com"})
+              return json.load(urllib.request.urlopen(r,timeout=20))
+          def dig(o,k):
+              if isinstance(o,dict):
+                  for a,v in o.items():
+                      if a==k: yield v
+                      else: yield from dig(v,k)
+              elif isinstance(o,list):
+                  for v in o: yield from dig(v,k)
+          for q in ["черни дупки документален","смешни котки","Dune 3 trailer","funny fails"]:
+              j=post(q)
+              c=collections.Counter()
+              def walk(o):
+                  if isinstance(o,dict):
+                      for a,v in o.items():
+                          if a.endswith("Renderer") or a.endswith("ViewModel"): c[a]+=1
+                          walk(v)
+                  elif isinstance(o,list):
+                      for v in o: walk(v)
+              walk(j)
+              print("==",q,{k:v for k,v in c.items() if k in("videoRenderer","lockupViewModel","reelItemRenderer","shortsLockupViewModel","adSlotRenderer","itemSectionRenderer")})
+              for r in list(dig(j,"videoRenderer"))[:9]:
+                  print("  ",r.get("videoId"),"|","".join(x["text"] for x in r.get("title",{}).get("runs",[]))[:60],"|",r.get("lengthText",{}).get("simpleText"),"|",r.get("viewCountText",{}).get("simpleText"),"|",[list(x.keys())[0]+":"+str(list(x.values())[0].get("style")) for x in r.get("thumbnailOverlays",[]) if "TimeStatus" in list(x.keys())[0]],"|",[b.get("metadataBadgeRenderer",{}).get("label") for b in r.get("badges",[])])
+          # a page of search results that leads to the very page of a song
+          for q in ['"Back In Black" AC/DC open.spotify.com track','site:open.spotify.com/track Blinding Lights The Weeknd','site:open.spotify.com/track Азис Хоп']:
+              try:
+                  r=urllib.request.Request("https://html.duckduckgo.com/html/?kl=bg-bg&q="+urllib.parse.quote(q),headers={"User-Agent":UA})
+                  h=urllib.request.urlopen(r,timeout=20).read().decode("utf8","replace")
+                  print("ddg",q,len(h),re.findall(r"open\.spotify\.com%2F(?:intl-\w+%2F)?track%2F(\w{22})",h)[:4],re.findall(r'class="result__a"[^>]*>(.*?)</a>',h)[:4])
+              except Exception as e: print("ddg",q,e)
+          for u in ["https://speed.cloudflare.com/__down?bytes=2000000","https://speed.cloudflare.com/meta"]:
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA}),timeout=20); d=r.read(); print(u,r.status,len(d),d[:200] if len(d)<2000 else "")
+              except Exception as e: print(u,e)
+          P
+          python3 a.py
