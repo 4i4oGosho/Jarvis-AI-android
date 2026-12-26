@@ -645,7 +645,7 @@ object Music {
 
     /** How the app describes a video to those who cannot see it: what it is called, how long it is, whose it is. */
     private val card = Regex("(\\d+|една|an?) ?(second|minute|hour|секунд|минут|час).*(view|показван|гледан|play video|пускане на видео|възпроизв)", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-    private val notCard = Regex("sponsored|спонсорир|advertis|реклам|(^|\\W)ad(\\W|$)|shorts?(\\W|$)|live now|на живо|playlist|плейлист|premiere|премиера", RegexOption.IGNORE_CASE)
+    private val notCard = Regex("sponsored|спонсорир|advertis|реклам|(^|\\W)ad(\\W|$)|(^|\\W)shorts(\\W|$)|(play|пускане на|възпроизвеждане на)( \\p{L}+)? short|live now|на живо|playlist|плейлист|premiere|премиера", RegexOption.IGNORE_CASE)
     internal fun isVideoCard(label: String) = card.containsMatchIn(label) && !notCard.containsMatchIn(label)
 
     /** "Put something on": nobody knows his taste better than the first page of his own YouTube. */

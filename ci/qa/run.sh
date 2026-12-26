@@ -350,7 +350,7 @@ errands() { # what is only done when it is done to the end
   clear; qa text "Колко аларми имам?"; waitlog "tool: show_alarms ok" 20; check "reads the list" $?; sleep 2; shot alarms; quiet_now; $A shell input keyevent 3; sleep 1
 
   begin "how fast the internet is"
-  clear; qa text "Колко бърз е интернетът?"; waitlog "net: " 45; check "measures the connection" $?; logs | grep "net:" | cut -c40- | tee -a $OUT/errands_net.txt; sleep 1.5; shot speed; quiet_now
+  clear; qa text "Колко бърз е интернетът?"; waitlog "net: " 45; check "measures the connection" $?; waitlog "tool: internet_speed ok" 5; sleep 4; [ $(logs | grep -c "ms of speech") -ge 2 ]; check "and tells him what it has found" $?; logs | grep "net:" | cut -c40- | tee -a $OUT/errands_net.txt; sleep 1.5; shot speed; quiet_now
 
   begin "what was said before"
   quiet_now; restart; sleep 12; open_app; sleep 5; shot home_after; clear; qa text "Направи го пак"; waitlog "tool: flashlight" 20; tail -1 $OUT/requests.jsonl | grep -q "EARLIER CONVERSATIONS"; tail -3 $OUT/requests.jsonl | grep -q "Колко бърз е интернетът"; check "after a restart he still knows what they talked about" $?; quiet_now

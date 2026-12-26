@@ -295,8 +295,6 @@ class Agent {
     private fun trimTo(n: Int) { while (history.size > n) history.removeAt(history.size - 1) }
     private fun startsTurn(o: JSONObject) = o.getString("role") == "user" && o.getJSONArray("parts").optJSONObject(0)?.has("functionResponse") != true
 
-    private val joiners = Regex("(^|\\s)(и|and|после|then|след това|също|also|плюс|protocol|протокол)(\\s|$)", RegexOption.IGNORE_CASE)
-    private fun compound(h: String) = h.isBlank() || h.length > 90 || joiners.containsMatchIn(h)
 
     /** Things that take a moment, and whose answer needs another round trip. */
     private fun slow(c: JSONObject) = when (c.optString("name")) {
@@ -420,6 +418,13 @@ class Agent {
     }
 
     companion object {
+        private const val NUMBER = "(?:[0-9]{1,4}|един|една|едно|два|две|три|четири|пет|шест|седем|осем|девет|десет|единайсет|дванайсет|тринайсет|четиринайсет|петнайсет|двайсет|двадесет|трийсет|тридесет|четирийсет|четиридесет|петдесет|половина|четвърт|нещо)"
+        private val sums = Regex("(^|[^а-я0-9])($NUMBER) +и +(?=$NUMBER([^а-я0-9]|$))", RegexOption.IGNORE_CASE)
+        private val joiners = Regex("(^|\\s)(и|and|после|then|след това|също|also|плюс|protocol|протокол)(\\s|$)", RegexOption.IGNORE_CASE)
+
+        /** More than one thing at once; "seven and a half" is one thing. */
+        internal fun compound(h: String) = h.isBlank() || h.length > 90 || joiners.containsMatchIn(sums.replace(h, "$1$2 "))
+
         private val none = Regex("^[^\\p{L}\\d]{0,3}IGNORE(?![\\p{L}\\d])")
         private val maybe = Regex("^[^\\p{L}\\d]{0,3}I?G?N?O?R?E?$")
         private val oneLine = Regex("^(.*[А-Яа-я].*?[.!?…])\\s+([A-Z][^А-Яа-я]{12,})$")

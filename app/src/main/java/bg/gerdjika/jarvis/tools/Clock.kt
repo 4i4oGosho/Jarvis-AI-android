@@ -25,16 +25,18 @@ object Clock {
     /** The first time after [now] at which a clock shows [t]. */
     internal fun coming(t: LocalTime, now: LocalDateTime): LocalDateTime = now.toLocalDate().atTime(t).let { if (it.isAfter(now)) it else it.plusDays(1) }
 
+    private fun minutes(at: LocalDateTime, now: LocalDateTime) = (Duration.between(now, at).seconds + 59) / 60
+
     /** "in eight hours and ten minutes": the way to notice that eleven in the evening has been understood as eleven in the morning. */
     internal fun until(at: LocalDateTime, now: LocalDateTime): String {
-        val m = Duration.between(now, at).toMinutes() + 1
+        val m = minutes(at, now)
         val h = m / 60
         val r = m % 60
         fun n(x: Long, s: String) = "$x $s${if (x == 1L) "" else "s"}"
         return when {
             h >= 48 -> "in ${n(h / 24, "day")}"
             h == 0L -> "in ${n(m, "minute")}"
-            r < 5 || h >= 10 -> "in ${n(if (r > 35) h + 1 else h, "hour")}"
+            r !in 5..54 || h >= 10 -> "in ${n(if (r > 35) h + 1 else h, "hour")}"
             else -> "in ${n(h, "hour")} and ${n(r, "minute")}"
         }
     }
@@ -70,7 +72,7 @@ object Clock {
     }
 
     private fun left(at: LocalDateTime, now: LocalDateTime): String {
-        val m = Duration.between(now, at).toMinutes() + 1
+        val m = minutes(at, now)
         return "след " + (if (m >= 60) "${m / 60} ч " else "") + "${m % 60} мин"
     }
 

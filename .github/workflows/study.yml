@@ -39,7 +39,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {part: [errands, hands]}}
+    strategy: {fail-fast: false, matrix: {part: [looks, life, music, skills, stage, taps, lite, ear, errands]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

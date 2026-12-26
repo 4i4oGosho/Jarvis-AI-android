@@ -100,9 +100,10 @@ object Net {
         Bus.card.value = Card.Rows("Скорост на интернета", listOf(Card.Row("Сваляне", "${nice(down)} Mbps"), Card.Row("Качване", "${nice(up)} Mbps"), Card.Row("Забавяне", "$delayMs ms"), Card.Row("Мрежа", if (wifi) "Wi-Fi" + (if (mhz > 5900) ", 6 GHz" else if (mhz > 4900) ", 5 GHz" else if (mhz > 0) ", 2.4 GHz" else "") else "Мобилна")))
         val verdict = when { down >= 100 -> "Splendid."; down >= 25 -> "Perfectly respectable."; down >= 8 -> "Adequate, no more."; else -> "I have seen carrier pigeons do better." }
         val hint = if (wifi && down < 25 && mhz in 1..4000) " You are on the slower band of the wifi." else ""
+        val line = "${nice(down)} megabits down and ${nice(up)} up, sir, with $delayMs milliseconds of delay. $verdict$hint"
         return ok(
             "Download ${nice(down)} Mbps, upload ${nice(up)} Mbps, delay $delayMs ms, on ${if (wifi) "wifi${if (mhz > 0) " at $mhz MHz" else ""}" else "mobile data"}.",
-            "${nice(down)} megabits down and ${nice(up)} up, sir, with $delayMs milliseconds of delay. $verdict$hint"
+            if (Kit.tell(line)) "" else line                              // he has already said that he is measuring; this comes after it
         )
     }
 }

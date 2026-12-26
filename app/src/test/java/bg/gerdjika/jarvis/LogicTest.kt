@@ -433,4 +433,20 @@ class LogicTest {
         assertEquals(0.0, n.rate(emptyList()), .0)
         assertTrue(n.rate(listOf(250L to 0L, 500L to 100_000L, 750L to 300_000L)) > 0)              // a short test is better than none
     }
+
+    @Test fun sevenAndAHalfIsOneThing() {
+        for (h in listOf("Направи ми аларма за седем и пет", "събуди ме в 7 и половина", "Аларма за Седем и Половина утре", "колко е двайсет и пет по четири", "Пусни Back in Black", "9 и 30")) assertFalse(h, Agent.compound(h))
+        for (h in listOf("пусни музика и намали светлината", "аларма за седем и пет и ми кажи времето", "открий Рени и ѝ пиши", "после ми пусни нещо", "")) assertTrue(h, Agent.compound(h))
+    }
+
+    @Test fun theAppHeNamesIsTheAppHeGets() {
+        val l = listOf(
+            "YT Music" to "com.google.android.apps.youtube.music", "YouTube Music" to "com.google.android.apps.youtube.music", "YouTube" to "com.google.android.youtube", "Google" to "com.google.android.googlequicksearchbox",
+            "Maps" to "com.google.android.apps.maps", "Play Store" to "com.android.vending", "Viber" to "com.viber.voip", "Часовник" to "com.sec.android.app.clockpackage", "Настройки" to "com.android.settings", "Photos" to "com.google.android.apps.photos"
+        ).map { (n, p) -> bg.gerdjika.jarvis.tools.Apps.Entry(n, p, "x") }
+        for ((said, pkg) in listOf(
+            "YouTube" to "com.google.android.youtube", "ютуб" to "com.google.android.youtube", "YouTube Music" to "com.google.android.apps.youtube.music", "ютуб мюзик" to "com.google.android.apps.youtube.music", "Google" to "com.google.android.googlequicksearchbox",
+            "Google Maps" to "com.google.android.apps.maps", "карти" to "com.google.android.apps.maps", "вайбър" to "com.viber.voip", "Clock" to "com.sec.android.app.clockpackage", "Google Play" to "com.android.vending", "Settings" to "com.android.settings", "Google Photos" to "com.google.android.apps.photos"
+        )) assertEquals(said, pkg, bg.gerdjika.jarvis.tools.Apps.find(said, l).firstOrNull()?.first?.pkg)
+    }
 }
