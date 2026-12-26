@@ -108,9 +108,17 @@ class Agent {
     /** What can be done without thinking about it. */
     private fun simple(w: String, asked: Boolean): LocalBrain.Plan? = if (w.isBlank()) null else LocalBrain.reflex(w, music = !asked && Music.any(), free = !asked)
 
+    /** Something waits for his yes, and he has said yes or no and nothing else. What comes after the yes has a line of its own, or it is one step of something longer and the model has to go on. */
+    private fun consent(w: String): LocalBrain.Plan? {
+        val p = Bus.pending.value ?: return null
+        if (Modes.interpreting != null || Voice.over || Bus.ringing.value.isNotEmpty() || Rooster.asking) return null
+        val yes = Guard.plainly(w, if (Regex("^(Обаждане|Видеоразговор)").containsMatchIn(p.detail)) true else if (Regex("send|прат", RegexOption.IGNORE_CASE).containsMatchIn(p.question)) false else null) ?: return null
+        return if (yes && p.said == null) null else LocalBrain.Plan.Use("confirm", mapOf("id" to p.id, "approve" to yes))
+    }
+
     /** The same question without the sound, for whoever is quicker at reading; null when nobody has to think about it at all. */
     private fun inWriting(w: String, past: List<JSONObject>, gift: JSONArray?, asked: Boolean): JSONObject? =
-        if (w.isBlank() || Ears.onlyName(w) || stuck(w) != null || gift == null && calm && simple(w, asked) != null) null else body(past + turn(txt(w), gift = gift))
+        if (w.isBlank() || Ears.onlyName(w) || stuck(w) != null || consent(w) != null || gift == null && calm && simple(w, asked) != null) null else body(past + turn(txt(w), gift = gift))
 
     /** A command that nobody has answered, and when that was. He does not have to say it again: "try again" will do. */
     @Volatile private var lost: Pair<String, Long>? = null
@@ -216,7 +224,7 @@ class Agent {
         val did = ArrayList<String>()                                         // for "do that again" tomorrow
         val calm = calm
         fun called() = calm && !followUp && audio != null && Ears.onlyName(words ?: heard)
-        fun plain(): LocalBrain.Plan? = if (!calm || gift != null) null else simple(words ?: heard, asked)
+        fun plain(): LocalBrain.Plan? = consent(words ?: heard) ?: if (!calm || gift != null) null else simple(words ?: heard, asked)
         /** For whoever is asked while his words are still being written down. */
         val plainer = if (pen == null || draft != null) null else Kit.scope.async(Dispatchers.IO) { runCatching { pen.await()?.let { inWriting(it, past, gift, asked) } }.getOrNull() }
         busy = true
@@ -255,8 +263,9 @@ class Agent {
                     Bus.note.value = status(p.tool)
                     val o = Toolbox.run(p.tool, a)
                     Bus.note.value = ""
-                    val line = if (p.quiet && o.ok) "" else if (!o.ok && p.tool == "play_music") Lines.his("That list would not start, sir.") else o.speak
-                    if (!o.ok && p.tool != "play_music" || line == null) return false
+                    val line = if (p.quiet && o.ok) "" else if (!o.ok && p.tool == "play_music") Lines.his("That list would not start, sir.") else o.speak ?: if (p.tool == "confirm") Lines.his(if (o.ok) "Done, sir." else "That did not work, I'm afraid, sir.") else null
+                    if (!o.ok && p.tool != "play_music" && p.tool != "confirm" || line == null) return false
+                    if (p.tool == "confirm") begun = true                     // whatever has come of it, it is not done twice
                     if (o.ok) { did += p.tool + a.toString().take(140); begun = true }
                     if (o.end || p.quiet) end = true
                     val q = Bus.pending.value?.takeIf { it.bornTurn == Kit.turn }        // a call waits for his yes, whoever has understood that he wants it
@@ -337,7 +346,7 @@ class Agent {
                             try {
                                 early?.read { f.feed(it) }
                             } catch (e: java.io.IOException) {
-                                if (f.touched || e is Gemini.Failure && !e.quota) throw e
+                                if (f.touched || e is Gemini.Silence || e is Gemini.Failure && !e.quota) throw e          // whoever has waited for everybody does not do it twice
                                 null                                          // it only stumbled; ask again in the ordinary way
                             } ?: anew()
                         } catch (e: Gemini.Failure) {
@@ -456,6 +465,7 @@ class Agent {
                     val opens = name in setOf("open_app", "open_url", "search_in_app", "open_settings", "show_alarms") && args.optBoolean("more")
                     if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen", "look_at_screen", "switch_setting", "phone_button") || opens) Bus.mini.value = true
                     if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen") || opens) deep = true
+                    if (name == "play_music" && did.any { it.startsWith("protocol") }) voice.caughtUp(25_000)           // first what he has to say, then the song
                     val o = if (his || !Ears.lasts(name) || fits(c, known)) Toolbox.run(name, args) else {
                         JLog.w("talk", "$name: nobody has asked for that")
                         Out(false, if (name == "set_alarm" && known && Ears.hourMissing(heard)) "NOT SET: he has not said for when. Ask him for what time, in a few words." else "NOT DONE: he has not asked for this. ${if (known) "His words were: \"$heard\". Do that instead" else "Nobody knows what he has said"}; if it is unclear, ask him in a few words what he would like.")

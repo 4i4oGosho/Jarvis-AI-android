@@ -175,3 +175,20 @@ QUIET:Обади се => nothing
 QUIET:Вдигни => call_control action=answer
 QUIET:Затвори телефона => call_control action=hang_up
 QUIET:Затвори => nothing
+// after a question of his: a whole command is still a command, but these may be the answer to it
+ASKED:Говори на български => adjust_jarvis setting=language value=bg
+ASKED:Отвори Spotify => open_app name=Spotify more=false
+ASKED:Пусни фенерчето => flashlight on=true
+ASKED:Таймер за 10 минути => set_timer seconds=600
+ASKED:Колко е часът => clock
+ASKED:Намали яркостта => brightness change=down
+ASKED:Назад => nothing
+ASKED:Нищо => nothing
+ASKED:Благодаря => nothing
+ASKED:Това е всичко => nothing
+ASKED:Вдигни => nothing
+ASKED:Следващата => nothing
+ASKED:Пауза => nothing
+ASKED:Phonk => nothing
+ASKED:Втората => nothing
+ASKED:10 минути => nothing

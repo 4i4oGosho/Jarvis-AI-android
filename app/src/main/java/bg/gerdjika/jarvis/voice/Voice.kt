@@ -650,14 +650,24 @@ object Voice {
 
         private fun push(s: String) {
             saidAnything = true
-            if (language != null) { pieces.trySend(Piece(s, language)); return }
-            if (!english()) { pieces.trySend(Piece(s, if (Lines.foreign(s)) "en" else null)); return }
+            if (language != null) return send(Piece(s, language))
+            if (!english()) return send(Piece(s, if (Lines.foreign(s)) "en" else null))
             val (parts, open) = Speech.tongues(s, quoting)
             quoting = open
-            for (p in parts) pieces.trySend(Piece(p.text, if (p.bulgarian) "bg" else null))
+            for (p in parts) send(Piece(p.text, if (p.bulgarian) "bg" else null))
         }
 
+        /** How many pieces he has not come to yet. */
+        internal val owed = java.util.concurrent.atomic.AtomicInteger()
+        private fun send(p: Piece) { if (pieces.trySend(p).isSuccess) owed.incrementAndGet() }
+
         suspend fun await() = finished.await()
+
+        /** Until everything that there is to say so far has been heard, but no longer than [ms]: for the song that comes after his words. */
+        suspend fun caughtUp(ms: Long) {
+            feed("\n")
+            withTimeoutOrNull(ms) { while (alive && !finished.isCompleted && (owed.get() > 0 || isSpeaking)) delay(40) }
+        }
         val alive get() = gen == generation
     }
 
@@ -709,6 +719,8 @@ object Voice {
         .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)          // otherwise media goes through the deep, slow buffer
         .setTransferMode(AudioTrack.MODE_STREAM).build().also { if (over && gain < 1f) it.setVolume(gain) }
 
+    private val ownName = Regex("jarvis|джарвис", RegexOption.IGNORE_CASE)
+
     private suspend fun play(st: Stream, gen: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)
         val ready = Channel<Pair<Pcm, Boolean>>(4)
@@ -716,9 +728,8 @@ object Voice {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
-                    if (hushed) continue
-                    val a = runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
-                    if (a != null) ready.send(a to p.text.contains("jarvis", true))
+                    val a = if (hushed) null else runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
+                    if (a != null) ready.send(a to ownName.containsMatchIn(p.text)) else st.owed.decrementAndGet()
                 }
             } finally {
                 ready.close()
@@ -783,6 +794,7 @@ object Voice {
                     i += w
                     written += w
                 }
+                st.owed.decrementAndGet()
                 if (st.skip) breakOff()
                 if (st.written > 0 && st.heard > 0 && lastGapOf != gen) {
                     lastGapOf = gen

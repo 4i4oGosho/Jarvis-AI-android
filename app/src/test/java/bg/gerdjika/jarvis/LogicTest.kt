@@ -289,6 +289,16 @@ class LogicTest {
         assertEquals(false, Guard.consent("Не, недей"))
         assertEquals(true, Guard.consent("yes please"))
         assertNull(Guard.consent("колко е часът"))
+        fun plainly(vararg said: String, call: Boolean?, want: Boolean?) = said.forEach { assertEquals("$it, asked about ${if (call == null) "something else" else if (call) "a call" else "a message"}", want, Guard.plainly(it, call)) }
+        for (c in listOf(true, false, null)) {
+            plainly("Да", "Да.", "Давай", "Добре", "Да, моля", "Yes, please", "Разбира се", "Да, да, да", "Може", "Да, сър", call = c, want = true)
+            plainly("Не", "Не, недей", "Недей", "Откажи", "Не, благодаря", "Няма нужда", "No", "Не сега", "Остави", call = c, want = false)
+            plainly("Да, но му кажи, че закъснявам", "Не, изпрати го на Мария", "Да, не", "Добре, но по-късно", "Колко е часът", "Да видим", "Обади се на Димитър", "", "Може би", "Дали да", call = c, want = null)
+        }
+        plainly("Да, обади се", "Звънни му", "Обади ѝ се", call = true, want = true)
+        plainly("Да, изпрати го", "Ок, прати го", "Изпрати го.", "Да, изпрати съобщението", call = false, want = true)
+        plainly("Звъни му", "Да, обади му се", "Не го изпращай", call = false, want = null)
+        plainly("Прати му съобщение", "Да, изпрати му", "Не се обаждай", call = true, want = null)
     }
 
     @Test fun momentsInTime() {
@@ -701,7 +711,7 @@ class LogicTest {
         for (l in javaClass.getResourceAsStream("/reflex.txt")!!.bufferedReader().readLines()) {
             if (l.isBlank() || l.startsWith("//")) continue
             val (said, meant) = l.split(" => ")
-            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.removePrefix("QUIET:"), !said.startsWith("QUIET:"), { nick[it.lowercase()] }, { it == "Рени" }) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
+            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.substringAfter("QUIET:").substringAfter("ASKED:"), !said.startsWith("QUIET:") && !said.startsWith("ASKED:"), { nick[it.lowercase()] }, { it == "Рени" }, free = !said.startsWith("ASKED:")) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
             if (got != meant) wrong += "$said: $got instead of $meant"
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())

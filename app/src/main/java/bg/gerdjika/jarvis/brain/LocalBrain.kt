@@ -225,8 +225,15 @@ object LocalBrain {
     private val tidy = rx("^(изчисти|изтрий|махни|прибери|разчисти)( ми)?( всички(те)?)? (известия(та)?|нотификации(те)?)( ми)?$")
     private val lasting = rx("^(изключи|спри|край на|излез от|махни|стига)( от)?( режим(а|ът)?)?( за| на)? (фокус(а|ът)?|преводача?|превода|превеждане(то)?)$")
 
-    /** [app]: the name of an installed app when exactly one can be meant; [person]: somebody whom he can call without having to ask who that is. */
-    private fun quick(t: String, l: String, app: (String) -> String?, person: (String) -> Boolean): Plan? {
+    /** After a question these may just as well be the answer to it. */
+    private val loose = rx("^(назад|върни се( назад)?|back|go back|home|начало|батерията|(вдигни|приеми)( .*)?|(затвори|прекъсни|край на) .*|заключи|lock)$")
+
+    /**
+     * [app]: the name of an installed app when exactly one can be meant; [person]: somebody whom he can call without having to ask who that is.
+     * [free]: nothing has been asked that this could be the answer to.
+     */
+    private fun quick(t: String, l: String, app: (String) -> String?, person: (String) -> Boolean, free: Boolean): Plan? {
+        if (!free && (closing.matches(l) || loose.matches(l))) return null
         tongue.find(l)?.let { return use("adjust_jarvis", "setting" to "language", "value" to if (rx("българ|bulgar").containsMatchIn(l)) "bg" else "en") }
         if (closing.matches(l)) return Plan.Say("Always a pleasure, sir.")
         if (tidy.matches(l)) return use("clear_notifications")
@@ -256,7 +263,7 @@ object LocalBrain {
     /**
      * Things that one says in two or three words and that leave no room for doubt. Whatever the model makes of them, they are done as he has said
      * them: the next song is one press of a button and no reason to go through his library. [music]: there is something they can be about.
-     * [free]: he has not been asked anything; as an answer "back" or "nothing" may mean something else.
+     * [free]: he has not been asked anything. As an answer "back" or "nothing" may mean something else; "open Spotify" may not.
      */
     internal fun reflex(
         said: String, music: Boolean, app: (String) -> String? = { bg.gerdjika.jarvis.tools.Apps.surely(it) }, person: (String) -> Boolean = { People.surely(it) }, free: Boolean = true,
@@ -267,7 +274,7 @@ object LocalBrain {
         if (l.isEmpty() || l.length > 80 || several.containsMatchIn(l)) return null
         Ears.driving(t)?.let { on -> return if (on && bg.gerdjika.jarvis.tools.Store.ownDriving()) null else use("mode", "which" to "driving", "on" to on) }
         // while music is playing a number of percent would only talk over it; there the same words are done in silence, further down
-        if (free && !(music && (louder.matches(l) || exactly.matches(l)))) quick(t, l, app, person)?.let { return it }
+        if (!(music && (louder.matches(l) || exactly.matches(l)))) quick(t, l, app, person, free)?.let { return it }
         if (elsewhere.containsMatchIn(l)) return null
         if (Ears.listIn(t).let { it.isNotEmpty() } && rx("^(\\S+\\s+){0,5}?(пусни|пускай|включи|дай|искам|сложи|play|put on)|^(моят|моя|моята)?\\s*плейлист").containsMatchIn(l)) kept(Ears.listIn(t))?.let { return use("play_music", "query" to it, "kind" to "my_playlist", "app" to "auto", "more" to false) }
         if (!music) return null
