@@ -149,7 +149,6 @@ class Tube : Activity() {
         setContentView(page)
     }
 
-    override fun onDestroy() { track?.release(); track = null; super.onDestroy() }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -198,5 +197,5 @@ class Tube : Activity() {
         })
     }
 
-    override fun onDestroy() { session.release(); super.onDestroy() }
+    override fun onDestroy() { track?.release(); track = null; session.release(); super.onDestroy() }
 }
