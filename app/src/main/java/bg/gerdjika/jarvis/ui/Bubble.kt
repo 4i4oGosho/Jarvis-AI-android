@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.ui
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
@@ -23,6 +24,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
+import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
@@ -30,7 +32,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * The small orb above the other apps: one touch and he listens. It rests half hidden at the edge of the screen, goes where a finger
+ * The small orb above the other apps: one touch and he listens, held a little longer it lets one write. It rests half hidden at the edge of the screen, goes where a finger
  * pulls it, and is put away by dropping it on the cross. It draws nothing while it rests, so it costs nothing.
  */
 @SuppressLint("ClickableViewAccessibility")
@@ -169,6 +171,14 @@ class Bubble(private val ctx: Context) {
         cross = null
     }
 
+    /** Held instead of touched: when speaking aloud would not do, one can write. */
+    private fun held(v: View) {
+        JLog.i("orb", "held")
+        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        Bus.wantsToWrite.value = true
+        runCatching { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("page", Page.HOME.name)) }.onFailure { JLog.w("orb", "opening the page to write on", it) }
+    }
+
     private fun touched() {
         JLog.i("orb", "touched")
         val s = JarvisService.live
@@ -182,6 +192,9 @@ class Bubble(private val ctx: Context) {
         private var px = 0
         private var py = 0
         private var moving = false
+        private var long = false
+        private var hold: Runnable? = null
+        private fun letGo(v: View) { hold?.let(v::removeCallbacks); hold = null }
 
         private fun target() = area().let { it.width() / 2f to it.height() - 120 * d }
 
@@ -192,11 +205,15 @@ class Bubble(private val ctx: Context) {
                     slide?.cancel()
                     x0 = e.rawX; y0 = e.rawY; px = l.x; py = l.y
                     moving = false
+                    long = false
+                    hold = Runnable { long = true; hold = null; v.animate().scaleX(1f).scaleY(1f).setDuration(90).start(); held(v) }.also { v.postDelayed(it, ViewConfiguration.getLongPressTimeout() + 60L) }
                     v.animate().alpha(1f).scaleX(.92f).scaleY(.92f).setDuration(90).start()
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    if (long) return true
                     if (!moving && hypot(e.rawX - x0, e.rawY - y0) > slop) {
                         moving = true
+                        letGo(v)
                         v.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
                         val w = (84 * d).toInt()
                         cross = Cross().also { c -> runCatching { wm.addView(c, params(w, touch = false).apply { x = (target().first - w / 2).toInt(); y = (target().second - w / 2).toInt() }) } }
@@ -211,11 +228,13 @@ class Bubble(private val ctx: Context) {
                     }
                 }
                 MotionEvent.ACTION_UP -> {
+                    letGo(v)
                     v.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
-                    if (!moving) { v.performClick(); v.animate().alpha(rest()).setDuration(500).start() }
+                    if (long) v.alpha = rest()
+                    else if (!moving) { v.performClick(); v.animate().alpha(rest()).setDuration(500).start() }
                     else if (near(l)) dismissed() else dock(v, l)
                 }
-                MotionEvent.ACTION_CANCEL -> { v.animate().scaleX(1f).scaleY(1f).setDuration(90).start(); if (moving) dock(v, l) else v.alpha = rest() }
+                MotionEvent.ACTION_CANCEL -> { letGo(v); v.animate().scaleX(1f).scaleY(1f).setDuration(90).start(); if (moving) dock(v, l) else v.alpha = rest() }
             }
             return true
         }
