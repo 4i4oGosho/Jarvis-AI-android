@@ -516,6 +516,25 @@ class LogicTest {
         assertEquals("media action=pause", p("спри", ""))
     }
 
+    /** While "As you wish, sir." is heard, the rest is being prepared; one "sir" in a breath is enough. */
+    @Test fun afterANodTheLineDoesWithoutItsSir() {
+        assertEquals("Alarm set for 11:00, in 8 hours and 50 minutes.", Agent.bare("Alarm set for 11:00, sir, in 8 hours and 50 minutes."))
+        assertEquals("Shall I call Рени?", Agent.bare("Shall I call Рени, sir?"))
+        assertEquals("Back in Black by AC/DC. Coming right up.", Agent.bare("Back in Black by AC/DC. Coming right up, sir."))
+        assertEquals("", Agent.bare("One moment, sir."))
+        assertEquals("Viber to Рени: „Обичам те“. Shall I send it?", Agent.bare("Viber to Рени: „Обичам те“. Shall I send it, sir?"))
+    }
+
+    @Test fun theWeatherInAWord() {
+        val w = bg.gerdjika.jarvis.tools.World
+        assertEquals("Rather cold, sir.", w.air(2, 0))
+        assertEquals("Wet, sir.", w.air(12, 61))
+        assertEquals("Snow, sir.", w.air(-4, 73))
+        assertEquals("Freezing, sir.", w.air(-7, 1))
+        assertEquals("Hot, sir.", w.air(36, 0))
+        for (t in -30..45) for (c in listOf(0, 3, 45, 51, 67, 77, 82, 86, 95, 99)) assertTrue(w.air(t, c) in w.airs)
+    }
+
     @Test fun hisTongueFollowsTheSlider() {
         val w = bg.gerdjika.jarvis.brain.Wit
         assertEquals(4, w.kinds.size)

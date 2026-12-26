@@ -138,6 +138,7 @@ class MainActivity : ComponentActivity() {
         resumes.intValue++
         // the microphone may only be opened from a visible screen, so every visit is a chance to bring him back
         if (JarvisService.live?.hearing != true) JarvisService.start(this) else JarvisService.live?.applyListening()
+        Voice.stir()                                                     // whoever opens this screen is about to ask for something
     }
 
     override fun onStart() {
@@ -416,7 +417,11 @@ private fun TalkButton(phase: Phase, tint: Color, onClick: () -> Unit) {
 private fun Composer(onClose: () -> Unit, send: (String) -> Unit) {
     var t by remember { mutableStateOf("") }
     val f = remember { FocusRequester() }
-    LaunchedEffect(Unit) { f.requestFocus() }
+    LaunchedEffect(Unit) {
+        f.requestFocus()
+        Voice.stir()
+        kotlinx.coroutines.withContext(Dispatchers.IO) { bg.gerdjika.jarvis.brain.Gemini.warm() }
+    }
     BackHandler { onClose() }
     fun go() {
         if (t.isBlank()) return

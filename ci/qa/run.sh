@@ -251,7 +251,7 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
     $A uninstall $P >/dev/null; curl -fsSL --retry 3 -o out/before.apk https://github.com/${GITHUB_REPOSITORY:-4i4oGosho/Jarvis-AI-android}/releases/latest/download/Jarvis.apk
     $A install -r -g out/before.apk >/dev/null; check "the published one installs" $?; open_app; in_log "36 letters" 90; $A shell "echo '- mark' >> /data/data/$P/files/mark"
     $A install -r -g out/Jarvis.apk >/dev/null; check "the new one goes over it" $?; $A shell grep -q mark /data/data/$P/files/mark; check "and keeps what was there" $?
-    $A shell rm /data/data/$P/files/jarvis.log; open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
+    $A shell rm -r /data/data/$P/files/jarvis.log /data/data/$P/files/said; open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
     B=$($A shell pidof $P); sleep 20; [ -n "$B" ] && [ "$B" = "$($A shell pidof $P)" ]; check "and he stays on his feet" $?; shot release
     log_of > $OUT/arm_release.log; grep -E "letters|loaded" $OUT/arm_release.log | tail -6; ! grep -qiE "crash|wake: model did not load" $OUT/arm_release.log; check "nothing went wrong" $?
     $A uninstall $P >/dev/null; $A install -r -g out/qa.apk >/dev/null
@@ -269,6 +269,9 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
   in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25
   qa calm 1; sleep 1; clear; qa text "Какво можеш?"; waitlog "voice after" 30; check "and answers in it" $?; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt; log_of > $OUT/arm_voice.log
+  quiet_now; $A shell input keyevent 3; sleep 1; clear; qa text "Настрой аларма за 7:30"; waitlog "voice after" 30; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt
+  M=$(logs | grep "first sound" | tail -1 | grep -oE "sound [0-9]+" | grep -oE "[0-9]+"); [ "${M:-9999}" -lt 400 ]; check "a nod hides the time that a long sentence takes ($M ms)" $?
+  quiet_now; restart; clear; open_app; in_log "all of them from the shelf" 40; check "after a restart the ready lines come from the shelf" $?; $A shell ls /data/data/$P/files/said | wc -l | tee -a $OUT/arm_speed.txt
   quiet_now; clear; qa say "Рени Петрова is calling, sir."; waitlog "ms of speech" 40; M=$(logs | grep "ms of speech" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "a Bulgarian name takes $M ms in the natural voice" | tee -a $OUT/arm_speed.txt; [ "${M:-9999}" -gt 1100 ] && [ "$M" -lt 3600 ]; check "a Bulgarian name is said and not spelled out" $?
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
   grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?

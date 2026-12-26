@@ -89,10 +89,13 @@ class Agent {
         var reply = ""
         var end = false
         var asks = false
-        Kit.teller = { line ->
-            reply = (reply.trimEnd() + " " + line.trim()).trim()
-            voice.feed("\n" + line.trim() + "\n")
-            Bus.say(false, reply, live = true)
+        Kit.teller = { said ->
+            val line = lead(said.trim(), voice)
+            if (line.isNotEmpty()) {
+                reply = (reply.trimEnd() + " " + line).trim()
+                voice.feed("\n" + line + "\n")
+                Bus.say(false, reply, live = true)
+            }
         }
         fun say(d: String) {
             reply += d
@@ -188,8 +191,11 @@ class Agent {
                     break
                 }
 
-                // a second of silence feels like a minute: say that he has been heard while something is being fetched
-                if (!voice.saidAnything && Prefs.replyLanguage == "en" && r.calls.any { slow(it) }) voice.filler(Voice.fillers.random())
+                // a second of silence feels like a minute: say that he has been heard while something is being fetched or done
+                if (!voice.saidAnything && Prefs.replyLanguage == "en") {
+                    if (r.calls.any { slow(it) }) voice.filler(Voice.fillers.random())
+                    else if (r.calls.any { tardy(it) }) voice.filler(Wit.ack())
+                }
                 val outs = ArrayList<Pair<JSONObject, Out>>()
                 for (c in r.calls) {
                     val name = c.getString("name")
@@ -234,7 +240,7 @@ class Agent {
                 if (end && !more || simple) {
                     if (said.isEmpty() && english) {
                         val line = outs.mapNotNull { it.second.speak }.lastOrNull { it.isNotBlank() }.orEmpty()
-                        if (line.isNotEmpty()) speak(line, voice) { reply = it }
+                        if (line.isNotEmpty()) speak(line, voice, nod = outs.none { (c, _) -> c.optString("name") == "end_conversation" }) { reply = it }
                     }
                     history += model(reply.ifBlank { "Done." })
                     break
@@ -284,9 +290,21 @@ class Agent {
     private fun useless(r: Gemini.Reply, f: Filter, reply: String) =
         r.calls.isEmpty() && !f.ignored && !refused(r) && (f.leaked || reply.isBlank() || r.finish.startsWith("MALFORMED") || r.finish in setOf("UNEXPECTED_TOOL_CALL", "TOO_MANY_TOOL_CALLS", "OTHER"))
 
-    private inline fun speak(line: String, voice: Voice.Stream, set: (String) -> Unit) {
-        val s = line.trim()
-        set(s)
+    /**
+     * The natural voice needs a good second to prepare a long sentence. A short one that lies ready says at once that he has understood,
+     * and the wait disappears behind it. The line itself then does without its "sir".
+     */
+    private fun lead(line: String, voice: Voice.Stream, nod: Boolean = true): String {
+        if (nod && !voice.saidAnything && Voice.cost(line) > 420 && !Regex("already|^You |^No |^Sir\\b", RegexOption.IGNORE_CASE).containsMatchIn(line)) voice.filler(Wit.ack())
+        if (!voice.led) return line
+        voice.led = false
+        return bare(line)
+    }
+
+    private inline fun speak(line: String, voice: Voice.Stream, nod: Boolean = true, set: (String) -> Unit) {
+        val s = lead(line.trim(), voice, nod)
+        set(s.ifEmpty { line.trim() })
+        if (s.isEmpty()) return
         voice.feed("\n$s")
         Bus.say(false, s, live = true)
     }
@@ -301,6 +319,14 @@ class Agent {
         "web_search", "read_page", "news", "daily_briefing", "look_with_camera", "look_at_screen", "places", "photos", "convert_currency", "golden_hour" -> true
         "weather" -> c.optJSONObject("args")?.optBoolean("plain") != true
         "tv" -> c.optJSONObject("args")?.optString("action") in setOf("play", "on")
+        else -> false
+    }
+
+    /** Things that are done rather than looked up, but not in the blink of an eye either. */
+    private fun tardy(c: JSONObject) = when (c.optString("name")) {
+        "play_music", "switch_setting" -> true
+        "radio" -> c.optJSONObject("args")?.optString("action") != "stop"
+        "open_app", "search_in_app", "open_url", "open_settings" -> c.optJSONObject("args")?.optBoolean("more") == true
         else -> false
     }
 
@@ -425,6 +451,12 @@ class Agent {
         /** More than one thing at once; "seven and a half" is one thing. */
         internal fun compound(h: String) = h.isBlank() || h.length > 90 || joiners.containsMatchIn(sums.replace(h, "$1$2 "))
 
+        /** The same line after "As you wish, sir.": without a second "sir", and nothing at all if it only asked for patience. */
+        internal fun bare(line: String): String {
+            val s = line.replaceFirst(Regex(",? sir(?=[,.!?])"), "").trim()
+            return if (s == "One moment.") "" else s
+        }
+
         private val none = Regex("^[^\\p{L}\\d]{0,3}IGNORE(?![\\p{L}\\d])")
         private val maybe = Regex("^[^\\p{L}\\d]{0,3}I?G?N?O?R?E?$")
         private val oneLine = Regex("^(.*[А-Яа-я].*?[.!?…])\\s+([A-Z][^А-Яа-я]{12,})$")
@@ -483,6 +515,7 @@ class Agent {
             sb.append("SPEAKING\n")
             sb.append("- He speaks Bulgarian, often mixed with English names. Understand both. Always reply in ${if (bg) "Bulgarian, addressing him as \"сър\"" else "British English, whatever language he uses, unless he asks for a text in another language"}.\n")
             sb.append("- Your words are spoken aloud: one or two short sentences. No lists, markdown, emoji or web addresses. Go longer only when he asks for detail or a story.\n")
+            if (!live && Voice.slow()) sb.append("- Your voice starts as soon as your first sentence is complete, so let that one be very short, two to five words, and put the rest into the next: Rather late, sir. It is ten to five.\n")
             if (!bg) sb.append("- Write the names of Bulgarian people, streets, towns and shops in Cyrillic, everything around them in English: Рени is calling from Пловдив. The voice knows how to say them. Say times and numbers the way a person would.\n")
             if (!live) {
                 sb.append("- When he spoke, your first line is a # and his exact words, in the language he used, like this: # Пусни нещо спокойно. Your reply starts on the next line. For typed text leave that line out.\n")
@@ -504,7 +537,7 @@ class Agent {
             sb.append("- You cannot repair yourself and you keep no list of faults. Never say that you have noted, logged or reported a problem, or that you will fix it.\n")
             sb.append("- Store lasting facts he tells you about himself with remember. Use what you know only when it helps.\n")
             sb.append("- Where he has put something, and where something is: things.\n")
-            sb.append("- Asked what you can do: name three or four useful examples, not the whole list.\n")
+            sb.append("- Asked what you can do: name three or four useful examples, not the whole list. Asked what is new with you: you speak over the song of his alarm and are stopped or put off by voice, say who is calling and pick up or decline, float as an orb over other apps, have a character from butler to sarcastic, remember where he puts his things, and say Bulgarian names properly.\n")
             sb.append("- If he wants to be quizzed, ask one question at a time, wait for his answer, say honestly whether it was right, and go on.\n")
             sb.append("- What a tool has marked ALREADY SAID ALOUD he has heard; do not repeat it.\n")
             sb.append("\nLIMITS\n")

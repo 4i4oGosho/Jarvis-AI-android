@@ -39,6 +39,15 @@ object Wit {
         return if (now.id < 3 && luck < .6) l[0] else l[(luck * l.size).toInt().coerceIn(0, l.size - 1)]
     }
 
+    private val nods = listOf("Right away, sir.", "As you wish, sir.", "Very well, sir.", "Of course, sir.", "Certainly, sir.", "Very good, sir.")
+    private val shrugs = listOf("If I must, sir.", "Naturally, sir.", "With boundless joy, sir.", "Since you ask so nicely, sir.")
+
+    /** That he has understood and is about it. Prepared in advance, so it is heard at once, and whatever takes longer is done meanwhile. */
+    fun acks(): List<String> = when (now.id) { 1, 2 -> nods; 3 -> nods + shrugs.take(2); else -> nods.take(3) + shrugs }
+    private var nodded = ""
+    @Synchronized
+    fun ack(): String = acks().filter { it != nodded }.random().also { nodded = it }
+
     // ------------------------------------------------------------------ getting him out of bed
 
     private val patient = listOf(

@@ -375,7 +375,7 @@ object Music {
     /** "Play some music": first whatever was playing last, then a station made from the last song he asked for. */
     private suspend fun anything(app: String): Out {
         val order = order(app)
-        val told = Kit.tell(listOf("Some music, sir.", "Certainly, sir. Let us see what there is.", "Music it is, sir.").random())
+        val told = Kit.tell(listOf("Some music, sir.", "Let us see what there is, sir.", "Music it is, sir.").random())
         for (c in sessions().filter { c -> title(c).isNotEmpty() && order.any { real(it) == c.packageName } }.sortedBy { c -> order.indexOfFirst { real(it) == c.packageName } }) {
             c.transportControls.play()
             if (sounding(c.packageName, 3500, "", null)) return done(c.packageName, title(c), told)
@@ -652,7 +652,7 @@ object Music {
     private suspend fun something(): Out {
         val p = real(YT)
         val h = JarvisAccessibility.self
-        val told = Kit.tell(listOf("Let us see what they have for you today, sir.", "Something to watch. Certainly, sir.", "Leave it to me, sir.").random())
+        val told = Kit.tell(listOf("Let us see what they have for you today, sir.", "Something to watch, sir.", "Leave it to me, sir.").random())
         if (h != null && Apps.has(p) && !Apps.locked()) {
             val was = title(sessions().firstOrNull { it.packageName == p })
             Bus.mini.value = true
