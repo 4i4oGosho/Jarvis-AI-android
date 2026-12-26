@@ -422,6 +422,7 @@ class JarvisService : Service() {
         // everything that can be made ready while he is still speaking
         Voice.stir()
         scope.launch(Dispatchers.IO) { Gemini.warm() }
+        scope.launch(Dispatchers.IO) { runCatching { bg.gerdjika.jarvis.brain.Familiar.words() } }
         scope.launch(Dispatchers.IO) { runCatching { World.refresh() } }
     }
 
@@ -494,7 +495,7 @@ class JarvisService : Service() {
                 if (Voice.over) Rooster.hush(false)
             }
             if (clip == null && heardText.isNullOrBlank()) return
-            val r = answer(clip, heardText, followUp)
+            val r = answer(clip, heardText, followUp, sure)
             clip = null
             if (r != null && !r.ignored && !followUp) mic.itWasHim()
             if (r != null && !r.ignored) Rooster.alive()
@@ -508,8 +509,10 @@ class JarvisService : Service() {
                 JLog.i("talk", "nothing in it, asking him once more")
                 Bus.phase.value = Phase.SPEAKING
                 mic.speaking = true
-                Bus.say(false, if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY)
-                Voice.say(if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY)
+                // right after the name there may have been nothing but the road: then he has only called, and "yes, sir?" is the answer
+                val line = if (first != null && Prefs.askYesSir) greeting() else if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY
+                Bus.say(false, line)
+                Voice.say(line)
                 mic.speaking = false
                 wait = 6000
                 continue
@@ -618,7 +621,7 @@ class JarvisService : Service() {
         }
     }
 
-    private suspend fun answer(clip: ShortArray?, text: String?, followUp: Boolean): Agent.Result? {
+    private suspend fun answer(clip: ShortArray?, text: String?, followUp: Boolean, sure: Boolean = true): Agent.Result? {
         Bus.phase.value = Phase.THINKING
         val v = Voice.open()
         mic.speaking = true
@@ -641,13 +644,14 @@ class JarvisService : Service() {
         return try {
             val r = if (Vault.geminiKeys.isEmpty()) local(text.orEmpty(), v) else try {
                 if (text != null && Gemini.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v, text) }
-                agent.handle(clip, text, v, followUp, early)
+                agent.handle(clip, text, v, followUp, early, sure)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                if (text != null) {                              // we have words: simple commands still work without the network
-                    val a = LocalBrain.handle(text)
-                    if (!a.lost) return finish(a, v, text)
+                val words = text ?: bg.gerdjika.jarvis.tools.Kit.heard.takeIf { it.isNotBlank() }
+                if (words != null) {                             // we have words: simple commands still work without the model
+                    val a = LocalBrain.handle(words)
+                    if (!a.lost) return finish(a, v, words)
                 }
                 val (spoken, shown) = Agent.excuse(e)
                 // What he has said was meant for Gemini's ears. Google's dictation will understand it, so that the simple commands really do still work.

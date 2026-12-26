@@ -25,7 +25,8 @@ object Past {
     @Synchronized
     fun all(): List<Turn> = cached ?: runCatching {
         val a = JSONArray(file.readText())
-        (0 until a.length()).map { a.getJSONObject(it).let { o -> Turn(o.getLong("at"), o.optString("he"), o.optString("me"), o.optString("did")) } }
+        // turns in which a note of mine has been taken for his words are not worth remembering; they would only be believed once more
+        (0 until a.length()).map { a.getJSONObject(it).let { o -> Turn(o.getLong("at"), o.optString("he"), o.optString("me"), o.optString("did")) } }.filter { !Ears.echo(it.he) }
     }.getOrDefault(emptyList()).also { cached = it }
 
     @Synchronized
@@ -57,7 +58,7 @@ object Past {
     /** The last few exchanges from before [until], in as few words as possible; null when there is nothing to tell. */
     fun brief(until: Long, now: Long = System.currentTimeMillis()): String? = brief(all(), until, now)
 
-    internal fun brief(l: List<Turn>, until: Long, now: Long): String? = l.filter { it.at < until && now - it.at < 7 * 24 * 3600_000L }.takeLast(SHOWN).joinToString("\n") { t ->
+    internal fun brief(l: List<Turn>, until: Long, now: Long): String? = l.filter { !Ears.echo(it.he) && it.at < until && now - it.at < 7 * 24 * 3600_000L }.takeLast(SHOWN).joinToString("\n") { t ->
         "- ${ago(now - t.at)}, he: ${t.he.ifEmpty { "(something unclear)" }.take(160)}" + (if (t.did.isNotEmpty()) " | you did: ${t.did.take(220)}" else "") + (if (t.me.isNotEmpty()) " | you said: ${t.me.take(140)}" else "")
     }.ifEmpty { null }
 

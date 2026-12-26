@@ -91,6 +91,9 @@ object Prefs {
     var lowBattery by bool(true)             // says it once when the battery is running out
     var readMessages by bool(false)          // the text too, not only who it is from
     var driving by bool(false)               // reads messages aloud and offers to answer
+    var shelf by str("[]")                   // the playlists that have been seen in his libraries, and where
+    var lastList by str("")                  // the one he listened to last, by name
+    var wavOnly by bool(false)               // Google has refused a packed recording: from then on they go as they are
 
     // working in peace
     var focusUntil by long(0L)
@@ -132,5 +135,6 @@ object Prefs {
     var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow
     var qaTv by str("")                      // QA builds: where the test television is, since the emulator's network has no neighbours
     var qaPlace by str("")                   // QA builds: where the test phone is, "42.13,24.74"
+    var qaNarrow by bool(false)              // QA builds: as on the road, with a weak signal
     var qaStub by bool(false)                // QA builds: a stand-in for YouTube Music, which wants an account
 }

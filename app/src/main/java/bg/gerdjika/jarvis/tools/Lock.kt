@@ -51,8 +51,9 @@ object Lock {
         "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "open_url", "search_in_app", "open_settings", "navigate_to", "identify_song" -> true
         "open_app" -> a.b("more") || !Apps.isCamera(a.s("name"))
         "open_camera" -> a.s("mode") == "video"
-        "navigate" -> a.s("action") !in setOf("lock_screen", "screenshot", "power_menu")
+        "phone_button" -> a.s("action") !in setOf("lock_screen", "screenshot", "power_menu")
         "show_alarms" -> a.b("more")
+        "mode" -> a.s("which") == "driving" && a.b("on", true)
         "photos" -> a.s("action") != "look"
         "contact" -> a.s("action") == "add"
         "places" -> a.s("action") == "find_car"

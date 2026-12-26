@@ -112,15 +112,47 @@ object LocalBrain {
         }
     }
 
+    private fun set(s: String) = s.split(' ').toSet()
+    private val nextWords = set("следваща следващата следващо следващото следващия следващият друга другата друго другото нататък next another other")
+    private val previousWords = set("предишна предишната предишно предишното предишния предна предната предно предното предходна предходната миналата previous")
+    private val songWords = set("песен песента песни песните песничка песничката парче парчето парчета тракът трак song songs track tracks tune")
+    private val thisWords = set("тази тая това я го нея него този тоя it this that one the")
+    private val skipWords = set("превърти превъртиш превъртай превъртаме превъртва прескочи прескочиш прескачай пропусни пропуснеш пропускай скипни скипнеш скипвай скип смени смениш сменяй премини мини минеш минавай skip change")
+    private val putWords = set("пусни пуснеш пускай пусне дай дайте сложи искам включи хайде play put give")
+    private val little = set("ми си моля те сега веднага бе де ма малко още на към с със да ако обичаш някоя някаква някое просто напред след вече от а едно една един едната може ли можеш please now to for i want on after и")
+    private val backWords = set("върни върнеш назад преди обратно back go before")
+    private val counts = mapOf("две" to 2, "два" to 2, "три" to 3, "четири" to 4, "пет" to 5, "шест" to 6, "седем" to 7, "осем" to 8, "девет" to 9, "десет" to 10, "two" to 2, "three" to 3, "four" to 4, "five" to 5)
+
+    /** "Следващата", "дай друга песен", "превърти две песни", "песента след тази": one press of a button, whatever words he finds for it. */
+    private fun skip(l: String): Plan? {
+        val w = l.split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }
+        if (w.isEmpty() || w.size > 9) return null
+        fun any(s: Set<String>) = w.any { it in s }
+        val n = w.firstNotNullOfOrNull { counts[it] ?: it.toIntOrNull()?.takeIf { x -> x in 2..20 } } ?: 1
+        if (w.any { it !in nextWords && it !in previousWords && it !in songWords && it !in thisWords && it !in skipWords && it !in putWords && it !in little && it !in backWords && it !in counts && it.toIntOrNull() == null }) return null
+        if (if (n > 1) w.none { it in songWords } else w.any { x -> x.any { it.isDigit() } }) return null            // thirty what? seconds, most likely
+        val times = if (n > 1) listOf("times" to n) else emptyList()
+        fun go(a: String) = Plan.Use("media", (listOf("action" to a) + times).toMap(), quiet = true)
+        val song = any(songWords)
+        return when {
+            any(previousWords) || song && any(backWords) && (n > 1 || "една" in w || "преди" in w) -> go("previous")
+            any(backWords) -> null
+            any(nextWords) && (song || w.size <= 4 || any(skipWords)) -> go("next")
+            any(skipWords) && (song && "напред" !in w || n > 1 && song || w.size in 2..3 && any(thisWords) || w[0] in set("скип скипни skip") && w.size == 1) -> go("next")
+            song && "след" in w && any(thisWords) -> go("next")
+            else -> null
+        }
+    }
+
     /** What the player can do with the song that is on. */
     private fun transport(l: String): Plan? = when {
         rx("(коя|каква) (е )?(тази|тая) песен|какво (свири|звучи)|коя песен (свири|е това)|what('s| is) (playing|this song)").containsMatchIn(l) -> use("media", "action" to "whats_playing")
         rx("(спри|изключи|stop).*(след|after|in) ").containsMatchIn(l) && rx("музик|песн|всичко|music|(спри|изключи) (я )?след").containsMatchIn(l) -> span(l)?.let { use("media", "action" to "stop_after", "minutes" to maxOf(1, it / 60)) }
-        rx("^(следващ(а|ата|о|ото)|смени (я|песента)|next|skip)( ?(песен|песента|song|one))?$|^(пусни |дай )?следващата( песен)?$").containsMatchIn(l) -> use("media", "action" to "next", quiet = true)
-        rx("^(пусни |върни |дай )?(предишн|предходн|предн)(а|ата)( песен)?$|^(the )?previous( song)?$").containsMatchIn(l) -> use("media", "action" to "previous", quiet = true)
+        skip(l) != null -> skip(l)
         rx("от начало(то)?|отначало|from the (beginning|start)|start (it )?over").containsMatchIn(l) && !rx("приложени|app").containsMatchIn(l) -> use("media", "action" to "restart", quiet = true)
         rx("превърти|прескочи|върни (я )?с |forward|rewind|skip (ahead|back)").containsMatchIn(l) -> when {
             rx("(^|\\s)(на|до|to) ").containsMatchIn(l) && !rx("назад|back").containsMatchIn(l) -> moment(l)?.let { use("media", "action" to "seek_to", "seconds" to it) }
+            rx("песен|песн|парче|song|track").containsMatchIn(l) && !rx("напред|назад|върни|back|rewind|forward|секунд|минут|second|minute|\\d").containsMatchIn(l) -> use("media", "action" to "next", quiet = true)
             else -> use("media", "action" to if (rx("назад|върни|back|rewind").containsMatchIn(l)) "rewind" else "forward", "seconds" to (span(l) ?: number(l) ?: 15), quiet = true)
         }
         rx("^(повтаряй|повтори) (я|песента|тази песен)|^repeat( (it|this song))?$").containsMatchIn(l) -> use("media", "action" to "repeat_song")
@@ -130,6 +162,32 @@ object LocalBrain {
             use("media", *listOfNotNull("action" to "pause", if (rx("видео|филм|сериал|клип|video").containsMatchIn(l)) "what" to "video" else null).toTypedArray(), quiet = true)
         rx("^(продължи|пусни|resume|play)( (я|го|музиката|песента|видеото|филма|сериала|нататък|it|the music))?$").containsMatchIn(l) -> use("media", "action" to "play", quiet = true)
         else -> null
+    }
+
+    private val several = rx("(^|[\\s,])(и|and|после|then|след това|а)\\s+(усил|намал|увелич|пусн|спр|отвор|каж|обад|звънн|прат|пиш|изключ|включ|напомн|слож|направ|смен|превърт|open|play|stop|call|tell|send|turn|set|skip)")
+    private val elsewhere = rx("телевизор|(^|\\s)(tv|тв)($|\\s)|радио|radio|филм|сериал|епизод|таймер|аларм|запис|презентац|телефона|обаждан|разкаж|прочети|обясн")
+    private val louder = rx("^((още|малко|и)\\s+)*(по-?\\s?силно|по-?\\s?тихо|усили|намали|увеличи|louder|quieter|turn (it|the (music|volume)) (up|down))(\\s+(го|я|звука|звук|музиката|песента|малко|още|пак|now|the music|the volume|моля))*$")
+
+    /**
+     * Things that one says in two or three words and that leave no room for doubt. Whatever the model makes of them, they are done as he has said
+     * them: the next song is one press of a button and no reason to go through his library. [music]: there is something they can be about.
+     */
+    internal fun reflex(said: String, music: Boolean, kept: (String) -> String? = { bg.gerdjika.jarvis.tools.Music.kept(it)?.name }): Plan.Use? {
+        val t = said.trim().replace(rx("^((хей|ей|hey|ok|okay|абе|добре)[ ,]+)?(джарвис|jarvis|жарвис|джарвиз)[ ,.!]*|[ ,]+(джарвис|jarvis)[.!?]*$"), "").trim().trimEnd('.', '!', '?', ',').trim()
+        val l = t.lowercase()
+        if (l.isEmpty() || l.length > 80 || several.containsMatchIn(l)) return null
+        Ears.driving(t)?.let { return use("mode", "which" to "driving", "on" to it) }
+        if (elsewhere.containsMatchIn(l)) return null
+        if (Ears.listIn(t).let { it.isNotEmpty() } && rx("^(\\S+\\s+){0,5}?(пусни|пускай|включи|дай|искам|сложи|play|put on)|^(моят|моя|моята)?\\s*плейлист").containsMatchIn(l)) kept(Ears.listIn(t))?.let { return use("play_music", "query" to it, "kind" to "my_playlist", "app" to "auto", "more" to false) }
+        if (!music) return null
+        if (louder.matches(l)) return use("volume", "change" to if (rx("силно|усили|увелич|louder|up").containsMatchIn(l)) "up" else "down", "which" to "media", quiet = true)
+        val p = transport(l) as? Plan.Use ?: return null
+        return when (p.args["action"]) {
+            "next", "previous", "seek_to", "forward", "rewind" -> p
+            "pause" -> p.takeIf { l != "стоп" && l != "спри" && l != "stop" || bg.gerdjika.jarvis.core.Bus.musicWasOn }
+            "restart" -> p.takeIf { rx("песен|песн|парче|музик|пусни|превърти|върни|song|play").containsMatchIn(l) }
+            else -> null                                                       // "go on" may just as well mean the story he was telling
+        }
     }
 
     /** "на минута и половина", "на 1:30", "на 45 секунда": the moment inside the song, in seconds. */
@@ -194,6 +252,7 @@ object LocalBrain {
             l.isEmpty() -> Plan.Say("Yes, sir?", asks = true)
             has("^(благодаря|мерси|това е всичко|чао|довиждане|нищо|thanks|thank you|goodbye|never ?mind|that's all)") -> Plan.Say("Always a pleasure, sir.")
             reminder(t, now) != null -> reminder(t, now)!!
+            Ears.driving(t) != null -> use("mode", "which" to "driving", "on" to Ears.driving(t)!!)
             has("^(обади се на|звънни на|набери|call |phone )") -> phone(t) ?: Plan.Lost
             tv && has("телевизор|(^|\\s)tv($|\\s)") && television(l) != null -> television(l)!!
             has("радио|radio") -> when {
@@ -233,11 +292,11 @@ object LocalBrain {
             has("навигация|навигирай|(закарай|заведи|откарай) ме|navigate to|directions to|take me") ->
                 use("navigate_to", "place" to t.replace(rx(".*?(навигация|навигирай|(закарай|заведи|откарай) ме|navigate to|directions to|take me)(\\s+(до|към|в|във|to)(?=\\s))?\\s*"), "").trim())
             has("известия|съобщения|notifications|messages") && has("прочети|какви|има ли|имам ли|нови|read|any|new") -> use("read_notifications", "limit" to 3)
-            has("^(отиди (на|в) )?(начало|начален екран|началния екран|home|go home)$") -> use("navigate", "action" to "home", quiet = true)
-            has("^(назад|върни се( назад)?|back|go back)$") -> use("navigate", "action" to "back", quiet = true)
-            has("снимка на екрана|скрийншот|screenshot") -> use("navigate", "action" to "screenshot")
-            has("^(заключи|lock)( (телефона|екрана|the phone|the screen))?$") -> use("navigate", "action" to "lock_screen", quiet = true)
-            has("^(отключи|unlock)( (телефона|екрана|the phone|the screen))?$") -> use("navigate", "action" to "unlock")
+            has("^(отиди (на|в) )?(начало|начален екран|началния екран|home|go home)$") -> use("phone_button", "action" to "home", quiet = true)
+            has("^(назад|върни се( назад)?|back|go back)$") -> use("phone_button", "action" to "back", quiet = true)
+            has("снимка на екрана|скрийншот|screenshot") -> use("phone_button", "action" to "screenshot")
+            has("^(заключи|lock)( (телефона|екрана|the phone|the screen))?$") -> use("phone_button", "action" to "lock_screen", quiet = true)
+            has("^(отключи|unlock)( (телефона|екрана|the phone|the screen))?$") -> use("phone_button", "action" to "unlock")
             has("(скрий|махни|покажи|върни|пусни) (ми )?(кълбото|топката|орба|orb)|(hide|show) the orb") -> use("adjust_jarvis", "setting" to "floating_orb", "value" to if (has("скрий|махни|hide")) "off" else "on")
             thing(t) != null -> thing(t)!!
             tune(t) != null -> tune(t)!!

@@ -101,7 +101,7 @@ val screenTools = listOf(
         }
     },
     Tool(
-        "navigate", "System buttons.",
+        "phone_button", "The buttons of the phone itself: home, back, notifications, screenshot, lock. It takes nobody anywhere; the way to a place is navigate_to.",
         schema(str("action", "Which", true, listOf("home", "back", "recent_apps", "notifications", "quick_settings", "lock_screen", "unlock", "screenshot", "power_menu", "split_screen")))
     ) { a ->
         if (a.s("action") == "unlock") return@Tool ok("The phone is unlocked.", "There you are, sir.")            // done already, before a word of this is read

@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.tools
 import android.Manifest
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import bg.gerdjika.jarvis.brain.Ears
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
@@ -69,6 +70,15 @@ object People {
 
     // ------------------------------------------------------------------ which of them
 
+    /** The model writes a name down the way it has understood it; in his own words, written down by somebody who knows his people, it may still be there. */
+    private fun named(heard: String): List<Person> {
+        if (heard.isBlank()) return emptyList()
+        val all = all()
+        val n = Ears.among(heard, all.map { it.name }.distinct(), .88) { it }?.first ?: return emptyList()
+        JLog.i("people", "the name was in his words, not in the model's")
+        return same(all.filter { it.name == n })
+    }
+
     /** "Which one, sir?" waits for an answer; [go] is what will be done with the one he means. */
     private class Asked(val who: String, val names: List<String>, val at: Long, val go: suspend (List<Person>) -> Out)
 
@@ -127,7 +137,7 @@ object People {
      * same question is not put to him tomorrow. A finger on the list is an answer too, and with [touch] also his yes.
      */
     suspend fun meant(who: String, pick: Int, title: String, touch: Boolean = false, go: suspend (List<Person>) -> Out): Out {
-        val l = find(who)
+        val l = find(who).ifEmpty { named(Kit.heard) }
         val names = l.map { it.name }.distinct()
         val q = waiting
         val again = q != null && Words.norm(q.who) == Words.norm(who)
@@ -137,7 +147,7 @@ object People {
                 ?: if (again) answer(q.names, Kit.heard) else if (names.size == 1) names[0].takeIf { it in q.names } else answer(q.names, who)
             if (n != null) return take(q, n, go)
         }
-        if (l.isEmpty()) return fail("No contact resembling \"$who\". Ask for the exact name or number.")
+        if (l.isEmpty()) return fail(if (Ears.soundsLikeDriving(who)) "No contact resembling \"$who\". Most likely he has said that he is driving: call mode with which=driving, on=true." else "No contact resembling \"$who\". Ask for the exact name or number.")
         if (names.size == 1) {
             asked = null
             return go(l)

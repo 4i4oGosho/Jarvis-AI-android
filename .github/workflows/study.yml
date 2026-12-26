@@ -32,14 +32,14 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           JARVIS_STUBS=1 gradle :app:assembleFullQa :app:assembleLiteQa :stub:assembleDebug --no-daemon --console=plain 2>&1 | grep -E "^e: |error:|FAILED|BUILD|What went wrong"
           mkdir -p out && cp app/build/outputs/apk/full/qa/*.apk out/qa.apk && cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk || exit 1
-          for f in ytmusic spotify film tube viber insta bank; do [ -d ci/stub/build/outputs/apk/$f ] && cp ci/stub/build/outputs/apk/$f/debug/*.apk out/stub-$f.apk; done; true
+          for f in ytmusic spotify film tube viber insta bank waze; do [ -d ci/stub/build/outputs/apk/$f ] && cp ci/stub/build/outputs/apk/$f/debug/*.apk out/stub-$f.apk; done; true
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out, retention-days: 2}
   phone:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {part: [locked]}}
+    strategy: {fail-fast: false, matrix: {part: [road]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -67,8 +67,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {pattern: 'qa-*', path: qa-out, merge-multiple: true}
+      - run: cat qa-out/*_requests.jsonl > /tmp/all.jsonl && python3 ci/qa/validate.py /tmp/all.jsonl | tee qa-out/schema.txt || true
       - run: |
           cd qa-out && git init -q -b study-results
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"

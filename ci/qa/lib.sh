@@ -70,7 +70,7 @@ phone() {
 }
 
 stubs() { # stand-ins for a music player with an account, for Spotify, for YouTube, for the apps in which he writes to people, and for a friend who writes to him
-  local f r=0; for f in ytmusic spotify film tube viber insta bank; do $A install -r -g out/stub-$f.apk >/dev/null || r=1; done; check "stand-in apps install" $r
+  local f r=0; for f in ytmusic spotify film tube viber insta bank waze; do $A install -r -g out/stub-$f.apk >/dev/null || r=1; done; check "stand-in apps install" $r
   sleep 2; qa stub 1
 }
 stublog() { $A logcat -d -s Stub:V 2>/dev/null; }

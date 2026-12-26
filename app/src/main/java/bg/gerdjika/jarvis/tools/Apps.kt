@@ -86,6 +86,9 @@ object Apps {
         return start(i)
     }
 
+    /** Brings an app back the way he has left it, as its icon does. */
+    fun front(pkg: String): Boolean = Kit.ctx.packageManager.getLaunchIntentForPackage(pkg)?.let { start(it.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)) } ?: false
+
     fun locked() = Lock.up
 
     /** Opens a screen from wherever we are. Tools have seen to the lock before they come here; for a finger on one of his cards it is done now. */

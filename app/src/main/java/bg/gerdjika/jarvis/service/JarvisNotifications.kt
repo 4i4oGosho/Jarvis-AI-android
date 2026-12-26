@@ -101,6 +101,9 @@ class JarvisNotifications : NotificationListenerService() {
 
     fun hasFrom(pkg: String, since: Long) = pkg.isNotEmpty() && runCatching { activeNotifications.any { it.packageName == pkg && it.postTime >= since } }.getOrDefault(false)
 
+    /** Which of these apps is at work at this moment, whether or not it is in front: the navigation says so for as long as it guides him. */
+    fun ongoing(of: Set<String>): String? = runCatching { activeNotifications.filter { it.packageName in of && it.isOngoing }.maxByOrNull { it.postTime }?.packageName }.getOrNull()
+
     fun findReplyable(who: String): Note? {
         val l = list().filter { replyAction(it.sbn.notification) != null }
         if (who.isBlank()) return l.firstOrNull()

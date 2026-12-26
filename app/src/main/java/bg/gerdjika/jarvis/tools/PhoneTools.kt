@@ -125,7 +125,7 @@ object PhoneTools {
         },
 
         Tool(
-            "play_music", "Find a song, artist, album, playlist or video and start it playing at once, in YouTube, YouTube Music or Spotify. The only right way to play something: never open the player or its search for it.",
+            "play_music", "Find a song, artist, album, playlist or video that he NAMES and start it playing at once, in YouTube, YouTube Music or Spotify. The only right way to play something: never open the player or its search for it. Never for the next or another song of what is on already: that is media.",
             schema(
                 str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. For a video the subject in his own language. Empty when he only wants some music, or just something to watch", true),
                 str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video")),
@@ -135,13 +135,13 @@ object PhoneTools {
         ) { a -> Music.play(a.s("query"), a.s("kind").ifEmpty { "song" }, a.s("app").ifEmpty { "auto" }, a.b("any")) },
 
         Tool(
-            "media", "Control whatever is playing already, down to the second: from the beginning (restart), to a moment (seek_to), again and again, shuffled, liked, or off after a while. When he says that nothing should follow the song or that he is falling asleep: stop_after.",
+            "media", "Control whatever is playing already: the next song (следващата, друга песен, превърти/прескочи/смени песента), the previous one, pause, from the beginning (restart), to a moment (seek_to), again and again, shuffled, liked, or off after a while. When he says that nothing should follow the song or that he is falling asleep: stop_after.",
             schema(
                 str("action", "What to do", true, listOf("play", "pause", "next", "previous", "stop", "restart", "seek_to", "forward", "rewind", "repeat_song", "repeat_all", "repeat_off", "shuffle_on", "shuffle_off", "like", "stop_after", "whats_playing")),
-                int("seconds", "forward and rewind: by how much, default 15; seek_to: the moment counted from the beginning, 1:30 is 90"), int("minutes", "stop_after: how long it may still play; 0 cancels"),
+                int("seconds", "forward and rewind: by how much, default 15; seek_to: the moment counted from the beginning, 1:30 is 90"), int("minutes", "stop_after: how long it may still play; 0 cancels"), int("times", "next, previous: how many songs, default 1"),
                 str("what", "Only if he says which: the song, or the film, series or video", false, listOf("music", "video"))
             )
-        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(0, 6 * 3600), a.s("what"), a.i("minutes", 30).coerceIn(0, 600)) },
+        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(0, 6 * 3600), a.s("what"), a.i("minutes", 30).coerceIn(0, 600), a.i("times", 1).coerceIn(1, 20)) },
 
         Tool("identify_song", "Find out what song is sounding in the room, on a radio or in a shop.", schema()) { Music.listenToRoom() },
 
@@ -324,10 +324,12 @@ object PhoneTools {
             }
             if (lit(t) == on) { r = Flip.DONE; break }
             val was = t.kind + t.label
-            h.tap(t)
+            suspend fun touch() = h.touch(t.box.exactCenterX(), t.box.exactCenterY(), 60)
+            if (Lock.up) touch() else h.tap(t)                                    // over the lock screen only a finger is believed
             r = Flip.STUCK
-            for (k in 0 until 10) {
+            for (k in 0 until 12) {
                 delay(300)
+                if (k == 5 && !Lock.up) touch()
                 val n = tile() ?: continue
                 if (lit(n) == on || n.kind + n.label != was) { r = Flip.DONE; break }
             }

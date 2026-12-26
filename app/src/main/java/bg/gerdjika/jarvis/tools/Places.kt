@@ -6,6 +6,7 @@ import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Duration
@@ -54,6 +55,9 @@ object Places {
     fun isHome(w: String) = w.trim().lowercase() in homeWords
     private fun shelf(): JSONObject = runCatching { JSONObject(Prefs.places) }.getOrDefault(JSONObject())
 
+    /** The names he has given to places. */
+    fun names(): List<String> = shelf().keys().asSequence().filter { it != "home" }.toList()
+
     fun saved(w: String): World.Spot? {
         val s = shelf()
         val key = if (isHome(w)) "home" else s.keys().asSequence().filter { it != "home" }.map { it to Words.score(w, it) }.filter { it.second > .82 }.maxByOrNull { it.second }?.first ?: return null
@@ -69,6 +73,20 @@ object Places {
         if (isHome(q)) return null
         if (q.none { it.isDigit() } && q.split(' ', ',').size <= 3) World.find(q)?.takeIf { Words.score(q, it.town) > .85 }?.let { return World.Spot(it.lat, it.lon, "town:" + it.name, it.label, it.town) }
         return geocode(q, World.here())
+    }
+
+    private val anyOf = Regex("бензиностанц|аптек|банкомат|паркинг|супермаркет|магазин|ресторант|кафе|болниц|хотел|най-?близ|nearest|petrol|gas station|parking|pharmacy", RegexOption.IGNORE_CASE)
+
+    /** Somewhere one can set off for without asking back: a place of his own, a town, or an address that is really called so. */
+    suspend fun target(w: String): World.Spot? {
+        val q = w.trim()
+        saved(q)?.let { return it }
+        if (q.isEmpty() || anyOf.containsMatchIn(q)) return null
+        val me = World.here()
+        fun near(s: World.Spot, km: Int) = me == null || metres(me.lat, me.lon, s.lat, s.lon) < km * 1000
+        if (q.none { it.isDigit() } && q.split(' ', ',').count { it.isNotEmpty() } <= 3) World.find(q)?.takeIf { Words.score(q, it.town) > .85 && near(it, 900) }?.let { return it }
+        val plain = q.replace(Regex("(^|\\s)(улица|булевард|площад|квартал|ул|бул|пл|кв|жк|ж\\.к|гр|с)\\.?\\s+", RegexOption.IGNORE_CASE), " ").trim()
+        return geocode(q, me)?.takeIf { Words.score(plain, it.name) > .8 && near(it, 400) }
     }
 
     suspend fun keep(name: String, where: String): Out {
@@ -95,7 +113,7 @@ object Places {
         val km = r.getDouble("distance") / 1000
         val min = (r.getDouble("duration") / 60).roundToInt()
         val time = if (min < 60) "$min мин" else "${min / 60} ч ${min % 60} мин"
-        Bus.card.value = Card.Figure("${me.label.ifEmpty { me.town.ifEmpty { "Оттук" } }} → ${there.label.ifEmpty { there.name }}", time, "%.0f км, без трафик. Докоснете за навигация.".format(Locale("bg"), km)) { World.navigate(to, "", mode) }
+        Bus.card.value = Card.Figure("${me.label.ifEmpty { me.town.ifEmpty { "Оттук" } }} → ${there.label.ifEmpty { there.name }}", time, "%.0f км, без трафик. Докоснете за навигация.".format(Locale("bg"), km)) { Kit.scope.launch { World.navigate(to, "", mode) } }
         return ok(JSONObject().put("from", me.name).put("to", there.name).put("km", (km * 10).roundToInt() / 10.0).put("minutes", min).put("note", "typical time without traffic").toString())
     }
 

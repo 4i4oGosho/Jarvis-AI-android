@@ -47,6 +47,7 @@ object Bus {
         lines.update { old ->
             val last = old.lastOrNull()
             if (last != null && last.live && last.mine == mine) old.dropLast(1) + last.copy(text = text, live = live)
+            else if (mine && last != null && last.live) old.dropLast(1) + Line(true, text) + last          // his words have been written down while the answer had already begun
             else (old + Line(mine, text, live = live)).takeLast(60)
         }
     }

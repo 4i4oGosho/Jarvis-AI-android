@@ -1,7 +1,7 @@
 package bg.gerdjika.jarvis.brain
 
-import android.util.Base64
 import bg.gerdjika.jarvis.audio.Mic
+import bg.gerdjika.jarvis.audio.Sound
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
@@ -14,14 +14,26 @@ import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Modes
+import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.Out
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Recorder
+import bg.gerdjika.jarvis.tools.Road
 import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.tools.Toolbox
 import bg.gerdjika.jarvis.tools.Tv
+import bg.gerdjika.jarvis.tools.b
+import bg.gerdjika.jarvis.tools.i
+import bg.gerdjika.jarvis.tools.s
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDateTime
@@ -54,20 +66,31 @@ class Agent {
         if (history.isEmpty()) since = System.currentTimeMillis()
     }
 
-    private fun user(audio: ShortArray?, text: String?, followUp: Boolean): JSONObject {
-        val parts = JSONArray()
-        if (audio != null) {
-            parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", Base64.encodeToString(Mic.wav(audio), Base64.NO_WRAP))))
-            parts.put(JSONObject().put("text", (if (followUp) "(He may be continuing the conversation, or talking to someone else.)" else "(His spoken words.)") + if (Mic.noisy) " (A television or other people can be heard behind him. Only the nearest, clearest voice is his; leave the rest out of the # line.)" else ""))
-        } else parts.put(JSONObject().put("text", text ?: ""))
-        Handed.now?.parts()?.let { for (i in 0 until it.length()) parts.put(it.getJSONObject(i)) }
-        return JSONObject().put("role", "user").put("parts", parts)
-    }
+    private fun txt(t: String) = JSONObject().put("text", t)
+    private fun turn(vararg parts: JSONObject, gift: JSONArray? = null) = JSONObject().put("role", "user").put("parts", JSONArray().apply {
+        parts.forEach { put(it) }
+        gift?.let { for (i in 0 until it.length()) put(it.getJSONObject(i)) }
+    })
+
+    /**
+     * What is special about the sound this time. It stands among the instructions and not next to the recording: there it was taken for
+     * his own words now and then, and whoever takes a note for his words has not heard him at all.
+     */
+    private fun room(followUp: Boolean): String = listOfNotNull(
+        "- He has not called you by name this time. He may be going on with the conversation or talking to somebody else; when in doubt, IGNORE.".takeIf { followUp },
+        "- A television or other people can be heard behind him. Only the nearest, clearest voice is his; leave the rest out of the # line.".takeIf { Mic.noisy },
+        "- He is in a car: the engine, the road and the radio are only noise.".takeIf { Road.on }
+    ).joinToString("\n")
 
     /** Starts on the answer while it is still possible that he has only drawn breath. */
     fun draft(scope: CoroutineScope, audio: ShortArray, followUp: Boolean): Draft {
         freshen()
-        return Draft(scope, body(history + user(audio, null, followUp)))
+        val past = history.toList()
+        val gift = Handed.now?.parts()
+        return Draft(scope) {
+            val sound = Sound.part(audio)
+            Draft.Order(body(past + turn(txt(Ears.NOTE), sound, gift = gift), room(followUp)), sound, if (Modes.interpreting == null) Familiar.words() else null)
+        }
     }
 
     /** Something Jarvis has said by himself, so that "tell him yes" has something to refer to. */
@@ -78,21 +101,58 @@ class Agent {
         history += model(said)
     }
 
-    /** [audio] is 16 kHz speech; [text] is a typed or scheduled command. One of them is given. [draft] is an answer to the same words that is already on its way. */
-    suspend fun handle(audio: ShortArray?, text: String?, voice: Voice.Stream, followUp: Boolean = false, draft: Draft? = null): Result {
+    private fun textOf(o: JSONObject) = o.getJSONArray("parts").let { a -> (0 until a.length()).joinToString(" ") { a.getJSONObject(it).optString("text") } }.trim()
+
+    /** What he has said just before, as far as it explains what he says now: the question he is answering, or what "по-рано" is about. */
+    private fun before(said: String, upTo: Int): String {
+        val past = history.take(upTo)
+        val me = past.lastOrNull { it.getString("role") == "model" }?.let { textOf(it) }.orEmpty()
+        val he = past.lastOrNull { startsTurn(it) }?.let { textOf(it) }.orEmpty().take(300)
+        return if (me.endsWith("?")) "$he | ${me.takeLast(300)}" else if (Ears.leans(said)) he else ""
+    }
+
+    /**
+     * Two are at work on every recording: the one who acts, with all his tools, and one who only writes down what has been said. The words of
+     * the second one count. When they are plain enough nobody has to think about them any more; and when the first one is about to do
+     * something they do not support, he is asked again, this time in writing.
+     * Returns null when the words have come first and [enough] says that they will do.
+     */
+    private suspend fun race(pen: Deferred<String?>?, written: (String) -> Unit, enough: () -> Boolean, brain: suspend () -> Gemini.Reply): Gemini.Reply? = coroutineScope {
+        val b = async { brain() }
+        val first: String? = if (pen == null) null else select {
+            pen.onAwait { it.orEmpty().also { w -> if (it != null) written(w) } }
+            b.onAwait { null }
+        }
+        if (first != null && enough()) {
+            b.cancel()
+            null
+        } else b.await()
+    }
+
+    /**
+     * [audio] is 16 kHz speech; [text] is a typed or scheduled command. One of them is given. [draft] is an answer to the same words that is
+     * already on its way. [sure]: he has called by name, so there is something that he wants.
+     */
+    suspend fun handle(audio: ShortArray?, text: String?, voice: Voice.Stream, followUp: Boolean = false, draft: Draft? = null, sure: Boolean = true): Result {
         freshen()
+        val quiet = System.currentTimeMillis() - lastAt > 3 * 60_000
         lastAt = System.currentTimeMillis()
         Kit.turn++
         Bus.card.value = null
 
-        val user = user(audio, text, followUp)
         val gift = Handed.now?.parts()
         Handed.now = null
+        val sound = if (audio == null) null else draft?.sound() ?: withContext(Dispatchers.IO) { Sound.part(audio) }
+        val pen: Deferred<String?>? = if (sound == null || Modes.interpreting != null) null else draft?.written ?: Kit.scope.async(Dispatchers.IO) { Gemini.write(sound, Familiar.words()) }
+        var user = if (sound != null) turn(txt(Ears.NOTE), sound, gift = gift) else turn(txt(text ?: ""), gift = gift)
         val mark = history.size
+        val asked = !quiet && history.lastOrNull()?.let { it.getString("role") == "model" && textOf(it).endsWith("?") } == true          // he may be answering
         history += user
 
         var heard = text ?: ""
         Kit.heard = heard
+        var words: String? = text                                             // as somebody has written them down; "" when there were none in it
+        var loud = sound != null                                              // it is still the recording that is being answered, not its words
         var reply = ""
         var end = false
         var asks = false
@@ -109,7 +169,23 @@ class Agent {
             voice.feed(d)
             Bus.say(false, reply.trim(), live = true)
         }
+        /** These are his words, whoever has written something else before. */
+        fun written(w: String) {
+            words = w
+            if (w.isBlank()) return
+            if (heard.isEmpty()) Bus.say(true, w) else if (heard != w) Bus.correct(w)
+            heard = w
+            Kit.heard = w
+        }
+        /** For a moment longer, when it matters what he has really said. */
+        suspend fun waitForWords(ms: Long) {
+            if (words != null || pen == null) return
+            withTimeoutOrNull(ms) { pen.await() }?.let { written(it) }
+        }
         val did = ArrayList<String>()                                         // for "do that again" tomorrow
+        val calm = Modes.interpreting == null && !Voice.over && Bus.ringing.value.isEmpty() && !Rooster.asking && Bus.pending.value == null
+        fun called() = calm && !followUp && audio != null && Ears.onlyName(words ?: heard)
+        fun plain(): LocalBrain.Plan.Use? = if (!calm || gift != null) null else (words ?: heard).let { w -> if (w.isBlank()) null else LocalBrain.reflex(w, music = !asked && Music.any()) }
         busy = true
         try {
             var deep = false                                                  // working inside another app
@@ -121,60 +197,153 @@ class Agent {
             var kept = ""                                                     // his last words, held back until it is certain that they are the last
             var checkAt = 0
             var early = draft
-            for (step in 0 until 34) {
-                val before = reply.length
+            var first = 0                                                     // the step at which his words are being looked at, as opposed to what has come of them
+            var tried = false                                                 // what is plain has been done, and it did not work out that way
+            var again = false                                                 // he has been asked once more, in writing
+
+            /** Once more from the beginning, with his words in place of the sound. */
+            fun afresh(step: Int, why: String) {
+                JLog.i("talk", "$why, asking again in writing")
+                trimTo(mark)
+                user = turn(txt(heard), gift = gift)
+                history += user
+                loud = false
+                again = true
+                first = step + 1
+            }
+
+            /** Something that needs no thinking about. True when it has been done. */
+            suspend fun atOnce(p: LocalBrain.Plan.Use): Boolean {
+                tried = true
+                JLog.i("talk", "no need to think: ${p.tool} ${p.args["action"] ?: p.args["change"] ?: p.args["which"] ?: ""}")
+                val a = JSONObject(p.args)
+                Bus.note.value = status(p.tool)
+                val o = Toolbox.run(p.tool, a)
+                Bus.note.value = ""
+                val line = if (p.quiet && o.ok) "" else if (!o.ok && p.tool == "play_music") "That list would not start, sir." else o.speak
+                if (!o.ok && p.tool != "play_music" || line == null || line.isNotBlank() && Prefs.replyLanguage != "en") return false
+                if (o.ok) did += p.tool + a.toString().take(140)
+                if (o.end || p.quiet) end = true
+                if (line.isNotBlank()) speak(line, voice) { reply = (reply.trimEnd() + " " + it).trim() }
+                trimTo(mark)
+                user = turn(txt(heard), gift = gift)
+                history += user
+                history += model(reply.ifBlank { "Done." })
+                loud = false
+                return true
+            }
+
+            /** He has said nothing but the name, and whatever the model makes of that it has made up. */
+            fun greet() {
+                JLog.i("talk", "he has only called")
+                trimTo(mark)
+                loud = false
+                reply = ""
+                val g = if (Prefs.replyLanguage == "bg") "Да, сър?" else Wit.greeting()
+                speak(g, voice, nod = false) { reply = it }
+                user = turn(txt("Джарвис"))
+                history += user
+                history += model(g)
+                asks = true
+            }
+
+            val typed = if (text != null) plain() else null
+            val over = typed != null && atOnce(typed)
+            if (!over) for (step in 0 until 34) {
+                val opening = step == first
+                val from = reply.length
                 val hold = checking || deep && worked && checks < 2
                 val aside = StringBuilder()
                 val poor = LinkedHashSet<String>()                            // models that have answered this very question with nothing one could use
+                var strange = false                                           // the model has written down my own note, or nothing at all, where his words should be
                 lateinit var filter: Filter
-                lateinit var r: Gemini.Reply
+                var got: Gemini.Reply?
                 while (true) {
                     aside.setLength(0)
+                    strange = false
                     filter = Filter(
                         spoken = audio != null,
                         onHeard = { h ->
-                            if (audio != null && (step == 0 || heard.isEmpty())) {              // what he has typed is known already
-                                if (heard.isEmpty()) Bus.say(true, h) else Bus.correct(h)
-                                heard = h
-                                Kit.heard = h
+                            if (loud && words == null && (opening || heard.isEmpty())) {              // what has been typed or written down is known already
+                                if (Ears.echo(h)) strange = true
+                                else {
+                                    if (heard.isEmpty()) Bus.say(true, h) else Bus.correct(h)
+                                    heard = h
+                                    Kit.heard = h
+                                }
                             }
                         },
-                        onSay = { d -> if (hold) aside.append(d) else say(d) },
+                        onSay = { d -> if (strange) Unit else if (hold) aside.append(d) else say(d) },
                         onLanguage = { voice.language = it }
                     )
-                    r = try {
-                        early?.read { filter.feed(it) }
-                    } catch (e: java.io.IOException) {
-                        if (filter.touched || e is Gemini.Failure && !e.quota) throw e
-                        null                                                  // it only stumbled; ask again in the ordinary way
-                    } ?: Gemini.ask(body(history), smart = deep && stuck >= 2, effort = if (step == 0) null else if (deep) "MEDIUM" else "LOW", rush = true, avoid = poor) { filter.feed(it) }
+                    val f = filter
+                    got = race(pen.takeIf { opening && loud && words == null }, ::written, { called() || !tried && plain() != null || words == "" && (followUp || !sure) }) {
+                        try {
+                            early?.read { f.feed(it) }
+                        } catch (e: java.io.IOException) {
+                            if (f.touched || e is Gemini.Failure && !e.quota) throw e
+                            null                                              // it only stumbled; ask again in the ordinary way
+                        } ?: Gemini.ask(body(history, if (loud) room(followUp) else ""), smart = deep && stuck >= 2, effort = if (opening) null else if (deep) "MEDIUM" else "LOW", rush = true, avoid = poor) { f.feed(it) }
+                    }
+                    early?.let { d -> if (got == null) d.dropAnswer() }
                     early = null
+                    val r = got ?: break
                     filter.end()
-                    if (poor.size == 2 || !useless(r, filter, if (hold) aside.toString() else reply)) break
+                    if (poor.size == 2 || !strange && !useless(r, filter, if (hold) aside.toString() else reply)) break
                     poor += r.model
                     Gemini.distrust(r.model)
-                    JLog.w("talk", "${r.model} has said nothing one could use (${r.finish}${if (filter.leaked) ", a command among the words" else ""}), asking another")
+                    JLog.w("talk", "${r.model} has said nothing one could use (${r.finish}${if (filter.leaked) ", a command among the words" else if (strange) ", it has not heard him" else ""}), asking another")
                 }
+
+                // ---- his own words come first
+                if (opening && audio != null && Modes.interpreting == null) {
+                    if (words == null && (got == null || got.calls.isNotEmpty() || filter.ignored || strange)) waitForWords(1700)
+                    if (called()) { greet(); break }
+                    if (words == "" && (got == null || got.calls.isNotEmpty() || strange || filter.ignored) && (calm || Bus.pending.value != null)) {               // there is nothing in it, and nobody acts on nothing
+                        JLog.i("talk", "no words in it")
+                        trimTo(mark)
+                        return Result(asks = false, end = true, ignored = true)
+                    }
+                    val p = if (tried) null else plain()
+                    if (p != null) {
+                        reply = ""
+                        if (atOnce(p)) break
+                    }
+                    if (got == null || strange) {
+                        if (words.isNullOrBlank()) {
+                            trimTo(mark)
+                            return Result(asks = false, end = true, ignored = true)
+                        }
+                        afresh(step, if (strange) "nobody has made sense of the sound" else "it was not as simple as that")
+                        continue
+                    }
+                }
+                val r = got ?: break
                 history += r.content
-                if (filter.ignored && r.calls.isEmpty() && step == 0) {
+                if (filter.ignored && r.calls.isEmpty() && opening) {
+                    // nobody ignores a man who has called by name and then said something that could be written down
+                    if (loud && sure && !followUp && !again && !words.isNullOrBlank() && (!Mic.noisy || Road.on)) {
+                        afresh(step, "it was not meant for him, says ${r.model}, but he has called")
+                        continue
+                    }
                     trimTo(mark)
                     return Result(asks = false, end = true, ignored = true, heard = heard)
                 }
-                val words = aside.toString().trim()
+                val aloud = aside.toString().trim()
                 if (r.calls.isEmpty() && hold && !checking) {
                     // It wants to stop. The light models often do so one step before the end; so it is shown his words and the screen once more.
                     checks++
                     checking = true
-                    kept = words
+                    kept = aloud
                     checkAt = history.size
-                    history += JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", lookAgain(heard))))
+                    history += turn(txt(lookAgain(heard)))
                     continue
                 }
                 if (r.calls.isEmpty() && checking) {
-                    val done = words.isEmpty() || Regex("^\\W*DONE\\b", RegexOption.IGNORE_CASE).containsMatchIn(words)
+                    val done = aloud.isEmpty() || Regex("^\\W*DONE\\b", RegexOption.IGNORE_CASE).containsMatchIn(aloud)
                     JLog.i("talk", if (done) "looked again: it is finished" else "looked again: it cannot go on")
                     trimTo(checkAt)                                           // that was between him and himself
-                    val last = (if (done) kept else words).ifBlank { "Done, sir." }
+                    val last = (if (done) kept else aloud).ifBlank { "Done, sir." }
                     if (last != kept) history[history.size - 1] = model(last)
                     say(last)
                     break
@@ -182,7 +351,7 @@ class Agent {
                 if (checking) {
                     JLog.i("talk", "looked again: something is still missing")
                     checking = false
-                } else if (hold && words.isNotEmpty()) say(words)
+                } else if (hold && aloud.isNotEmpty()) say(aloud)
                 if (r.calls.isEmpty()) {
                     if (reply.isBlank()) {
                         val s = if (refused(r)) "I'm afraid I can't help with that one, sir." else "I'm afraid I didn't catch that, sir."
@@ -198,6 +367,22 @@ class Agent {
                     break
                 }
 
+                // ---- does he really want that?
+                val known = !words.isNullOrBlank()
+                fun fits(c: JSONObject): Boolean {
+                    val n = c.getString("name")
+                    val a = c.optJSONObject("args") ?: JSONObject()
+                    if (!known) return !(n == "set_alarm" && a.i("hour", 7) == 0 && a.i("minute", 0) < 5)          // nobody has written his words down; only the hour that stands for nothing gives it away
+                    val tool = if (n == "mode" && a.s("which") == "driving" && a.b("on", true)) "driving" else n
+                    return Ears.fits(tool, heard, before(heard, mark), a.i("hour", 7), a.i("minute", 0), a.s("name"))
+                }
+                val his = audio == null || !calm || gift != null || did.any { it.startsWith("protocol") }                                // typed, or part of something bigger that he has asked for
+                if (!his && !again && known && opening && r.calls.any { !fits(it) }) {
+                    afresh(step, "${r.calls.first { !fits(it) }.getString("name")} is not what he has said")
+                    reply = ""
+                    continue
+                }
+
                 // a second of silence feels like a minute: say that he has been heard while something is being fetched or done
                 if (!voice.saidAnything && Prefs.replyLanguage == "en") {
                     if (r.calls.any { slow(it) }) voice.filler(Voice.fillers.random())
@@ -206,11 +391,15 @@ class Agent {
                 val outs = ArrayList<Pair<JSONObject, Out>>()
                 for (c in r.calls) {
                     val name = c.getString("name")
+                    val args = c.optJSONObject("args") ?: JSONObject()
                     Bus.note.value = status(name)
-                    val opens = name in setOf("open_app", "open_url", "search_in_app", "open_settings", "show_alarms") && c.optJSONObject("args")?.optBoolean("more") == true
-                    if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen", "look_at_screen", "switch_setting", "navigate") || opens) Bus.mini.value = true
+                    val opens = name in setOf("open_app", "open_url", "search_in_app", "open_settings", "show_alarms") && args.optBoolean("more")
+                    if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen", "look_at_screen", "switch_setting", "phone_button") || opens) Bus.mini.value = true
                     if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen") || opens) deep = true
-                    val o = Toolbox.run(name, c.optJSONObject("args") ?: JSONObject())
+                    val o = if (his || !Ears.lasts(name) || fits(c)) Toolbox.run(name, args) else {
+                        JLog.w("talk", "$name: nobody has asked for that")
+                        Out(false, if (name == "set_alarm" && known && Ears.hourMissing(heard)) "NOT SET: he has not said for when. Ask him for what time, in a few words." else "NOT DONE: he has not asked for this. ${if (known) "His words were: \"$heard\". Do that instead" else "Nobody knows what he has said"}; if it is unclear, ask him in a few words what he would like.")
+                    }
                     if (name == "end_conversation" || o.end) end = true
                     if (o.ok && (name in setOf("tap", "tap_picture", "type_text") || opens)) worked = true
                     if (deep) {
@@ -218,7 +407,7 @@ class Agent {
                         if (!o.ok || now.isNotEmpty() && now == page) stuck++ else if (stuck > 0) stuck--
                         if (now.isNotEmpty()) page = now
                     }
-                    if (o.ok) did += name + (c.optJSONObject("args")?.toString()?.take(140) ?: "")
+                    if (o.ok) did += name + args.toString().take(140)
                     outs += c to o
                 }
                 Bus.note.value = ""
@@ -229,8 +418,12 @@ class Agent {
                     back.put(JSONObject().put("functionResponse", fr))
                 }
                 history += JSONObject().put("role", "user").put("parts", back)
+                if (loud && known) {                                          // from here on his words will do; the sound has travelled far enough
+                    user.put("parts", turn(txt(heard), gift = gift).getJSONArray("parts"))
+                    loud = false
+                }
 
-                val said = reply.substring(before).trim()
+                val said = reply.substring(minOf(from, reply.length)).trim()
                 val waiting = Bus.pending.value
                 if (waiting != null && waiting.bornTurn == Kit.turn) {              // the question decides everything
                     if (!said.endsWith("?")) speak(waiting.question, voice) { reply = it }
@@ -243,7 +436,9 @@ class Agent {
                 val more = outs.any { (c, _) -> c.optJSONObject("args")?.optBoolean("more") == true }
                 // the ready lines are English; in Bulgarian the model finds the words itself
                 val english = Prefs.replyLanguage == "en"
-                val simple = outs.all { it.second.ok && it.second.speak.let { s -> s != null && (english || s.isBlank()) } } && (told || step == 0 && !compound(heard)) && !more
+                val ready = outs.all { it.second.ok && it.second.speak.let { s -> s != null && (english || s.isBlank()) } } && !more
+                if (ready && !told && opening) waitForWords(700)             // still quicker than another round trip only to hear "done"
+                val simple = ready && (told || opening && !compound(heard))
                 if (end && !more || simple) {
                     if (said.isEmpty() && english) {
                         val line = outs.mapNotNull { it.second.speak }.lastOrNull { it.isNotBlank() }.orEmpty()
@@ -261,27 +456,32 @@ class Agent {
                     say("I have tried for a while, sir, and it is not finished. What you see on the screen is how far I got.")
                 }
             }
+            if (loud) waitForWords(60)                                       // they may be there by now, and for tomorrow they are the better ones
         } catch (e: Throwable) {
             trimTo(mark)
             throw e
         } finally {
+            pen?.cancel()
             Kit.teller = null
             open = open || !Lock.shut
             busy = false
             if (wipe) { wipe = false; history.clear() }
         }
-        Bus.settle()
+        return finish(mark, user, loud, heard, reply, did, asks, end)
+    }
 
+    private fun finish(mark: Int, user: JSONObject, loud: Boolean, heard: String, reply: String, did: List<String>, asks: Boolean, end: Boolean): Result {
+        Bus.settle()
         // keep the words, not the sound: the next question stays small and fast
-        if (audio != null) user.put("parts", JSONArray().put(JSONObject().put("text", heard.ifBlank { "(unclear speech)" })).apply { gift?.let { for (i in 0 until it.length()) put(it.getJSONObject(i)) } })
+        if (loud) user.getJSONArray("parts").let { a -> user.put("parts", JSONArray().put(txt(heard.ifBlank { "…" })).apply { for (i in 2 until a.length()) put(a.getJSONObject(i)) }) }
         while (history.size > 40) {
             history.removeAt(0)
             while (history.isNotEmpty() && !startsTurn(history[0])) history.removeAt(0)
         }
         lastAt = System.currentTimeMillis()
-        if (Modes.interpreting == null) Past.keep(heard, reply.trim(), did)
-        if (reply.trim().endsWith("?") && Modes.interpreting == null) asks = true
-        return Result(asks, end && !asks, false, heard)
+        if (Modes.interpreting == null && (did.isNotEmpty() || !Ears.onlyName(heard))) Past.keep(heard, reply.trim(), did)
+        val question = asks || reply.trim().endsWith("?") && Modes.interpreting == null
+        return Result(question, end && !question, false, heard)
     }
 
     /** What he is asked before he may say that a job in another app is done. */
@@ -338,8 +538,8 @@ class Agent {
         else -> false
     }
 
-    private fun body(contents: List<JSONObject>) = JSONObject()
-        .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt(before = since)))))
+    private fun body(contents: List<JSONObject>, room: String = "") = JSONObject()
+        .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt(before = since) + if (room.isEmpty() || Modes.interpreting != null) "" else "\n\nTHE RECORDING\n$room"))))
         .put("contents", JSONArray(contents))
         .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Toolbox.declarations(if (Modes.interpreting != null) setOf("mode") else null))))
         .put("generationConfig", JSONObject().put("maxOutputTokens", 8192))
@@ -479,7 +679,7 @@ class Agent {
             "radio" -> "Търся станцията"
             "weather" -> "Проверявам времето"
             "read_screen", "look_at_screen" -> "Гледам екрана"
-            "tap", "tap_picture", "type_text", "scroll", "navigate", "switch_setting" -> "Работя по екрана"
+            "tap", "tap_picture", "type_text", "scroll", "phone_button", "switch_setting" -> "Работя по екрана"
             "look_with_camera", "take_photo" -> "Гледам през камерата"
             "read_notifications" -> "Чета известията"
             "calendar_events", "create_event" -> "Отварям календара"
@@ -533,10 +733,13 @@ class Agent {
             sb.append("- Act, do not describe. If a tool can do it, call it at once. Sensible defaults beat questions.\n")
             sb.append("- For simple actions write one short line and call the tool in the same reply.\n")
             sb.append("- Music and videos: play_music, also when he says to open YouTube or Spotify first. It opens the app, finds the thing and starts it. Nothing named: an empty query.\n")
+            sb.append("- What is on already - the next song, another one, the previous, pause, from the beginning, louder - is media or volume, never play_music.\n")
+            sb.append("- Шофирам, карам, протокол шофиране, режим шофьор: he is behind the wheel. mode with which=driving, at once and without a question.\n")
+            sb.append("- An alarm, a timer, a reminder or an event only when he has just asked for one. If you have not understood him, say so in a few words; never do something else instead.\n")
             sb.append("- Messages: send_message, also when he says to open the chat first. It opens the app, writes, asks him and sends.\n")
             sb.append("- play_music, weather with plain=true and end_conversation speak for themselves: call them without writing any words of your own.\n")
             sb.append("- Several things asked: do all of them.\n")
-            sb.append("- There is a way to do almost anything on this phone. When no tool fits, do it as he would, inside the app: open_app with more=true shows you the screen, then tap, type_text, scroll and read_screen, step by step until it is really finished. An icon without a name: tap_picture. Lost: navigate back or look_at_screen. Do not hand the job back to him half-way, do not ask whether you should go on, and do not stop at opening the app. After three failed attempts at the same thing say how far you got and what stands in the way.\n")
+            sb.append("- There is a way to do almost anything on this phone. When no tool fits, do it as he would, inside the app: open_app with more=true shows you the screen, then tap, type_text, scroll and read_screen, step by step until it is really finished. An icon without a name: tap_picture. Lost: phone_button back or look_at_screen. Do not hand the job back to him half-way, do not ask whether you should go on, and do not stop at opening the app. After three failed attempts at the same thing say how far you got and what stands in the way.\n")
             sb.append("- Never put something similar in the place of what he asked for. If his playlist, contact or file is not there, say so.\n")
             sb.append("- Pass people's names exactly as you heard them. Write app names in Latin letters.\n")
             sb.append("- Anything recent, local or uncertain: web_search. Never invent facts, prices, messages or results.\n")
@@ -563,10 +766,11 @@ class Agent {
             sb.append("- Protocols: ${Store.protocols().joinToString { if (it.local.isEmpty()) it.name else "${it.name} (${it.local})" }}.")
             val lists = if (shut) emptySet<String>() else Store.lists().keys
             if (lists.isNotEmpty()) sb.append(" Lists: ${lists.joinToString()}.")
+            Familiar.brief(shut).let { if (it.isNotEmpty()) sb.append("\n\nNAMES HE USES. What sounds like one of these most likely is this one; write it exactly like this.\n").append(it) }
             if (facts.isNotEmpty()) sb.append("\n\nWHAT YOU KNOW ABOUT HIM\n").append(facts.takeLast(60).joinToString("\n") { "- $it" })
             if (!shut) Past.brief(before)?.let { sb.append("\n\nEARLIER CONVERSATIONS, oldest first. For \"again\", \"the other one\", \"as I told you\"; do not bring them up yourself.\n").append(it) }
             if (Modes.focusing) sb.append("\n\nFOCUS MODE is on for ${Modes.left()} more minutes${Prefs.focusWhat.let { if (it.isEmpty()) "" else ", for $it" }}.")
-            if (Prefs.driving) sb.append("\n\nHE IS DRIVING: be even shorter, never ask him to look at the screen, use the hands-free ways.")
+            if (Prefs.driving) sb.append("\n\nHE IS DRIVING: be even shorter, never ask him to look at the screen or to press anything, use the hands-free ways. The navigation stays in front of him; after music or a message it comes back by itself.")
             Recorder.tape.value?.let { sb.append("\n\nRECORDING NOW: ${it.title}, for ${(System.currentTimeMillis() - it.since) / 60_000} minutes. recorder with action=stop ends it.") }
             if (Bus.ringing.value.isNotEmpty()) sb.append(
                 "\n\nTHE PHONE IS RINGING: ${Bus.ringing.value}. His next words are most likely about that. Вдигни, приеми, да: call_control answer. Откажи, не, не сега: call_control decline. If he also wants that person told something, such as that he will call back: decline first, then send_message to ${Bus.ringing.value}."
