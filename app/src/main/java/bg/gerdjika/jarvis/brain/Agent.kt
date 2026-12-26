@@ -156,8 +156,10 @@ class Agent {
         var reply = ""
         var end = false
         var asks = false
+        var told = false                                                      // a tool has said something while it was at work
         Kit.teller = { said ->
             val line = lead(said.trim(), voice)
+            told = true
             if (line.isNotEmpty()) {
                 reply = (reply.trimEnd() + " " + line).trim()
                 voice.feed("\n" + line + "\n")
@@ -244,11 +246,21 @@ class Agent {
                 asks = true
             }
 
+            /** Whether what he has said can have led to this. */
+            fun fits(c: JSONObject, known: Boolean): Boolean {
+                val n = c.getString("name")
+                val a = c.optJSONObject("args") ?: JSONObject()
+                if (!known) return !(n == "set_alarm" && a.i("hour", 7) == 0 && a.i("minute", 0) < 5)          // nobody has written his words down; only the hour that stands for nothing gives it away
+                val tool = if (n == "mode" && a.s("which") == "driving" && a.b("on", true)) "driving" else n
+                return Ears.fits(tool, heard, before(heard, mark), a.i("hour", 7), a.i("minute", 0), a.s("name"))
+            }
+
             val typed = if (text != null) plain() else null
             val over = typed != null && atOnce(typed)
             if (!over) for (step in 0 until 34) {
                 val opening = step == first
                 val from = reply.length
+                told = false
                 val hold = checking || deep && worked && checks < 2
                 val aside = StringBuilder()
                 val poor = LinkedHashSet<String>()                            // models that have answered this very question with nothing one could use
@@ -261,7 +273,7 @@ class Agent {
                     filter = Filter(
                         spoken = audio != null,
                         onHeard = { h ->
-                            if (loud && words == null && (opening || heard.isEmpty())) {              // what has been typed or written down is known already
+                            if (loud && words.isNullOrEmpty() && (opening || heard.isEmpty())) {      // what has been typed or written down is known already
                                 if (Modes.interpreting == null && Ears.echo(h)) strange = true
                                 else {
                                     if (heard.isEmpty()) Bus.say(true, h) else Bus.correct(h)
@@ -305,6 +317,10 @@ class Agent {
                 if (opening && audio != null && Modes.interpreting == null) {
                     if (words == null && (got == null || got.calls.isNotEmpty() || filter.ignored || strange)) waitForWords(1700)
                     if (called()) { greet(); break }
+                    if (words == "" && got != null && got.calls.isNotEmpty() && !strange && !filter.ignored && sure && !followUp && heard.isNotBlank() && got.calls.all { fits(it, true) }) {
+                        JLog.i("talk", "no words in it for the one who writes, but ${got.model} has heard some, and they fit")
+                        words = heard
+                    }
                     if (words == "" && (got == null || got.calls.isNotEmpty() || strange || filter.ignored) && (calm || Bus.pending.value != null)) {               // there is nothing in it, and nobody acts on nothing
                         JLog.i("talk", "no words in it")
                         trimTo(mark)
@@ -375,16 +391,9 @@ class Agent {
 
                 // ---- does he really want that?
                 val known = !words.isNullOrBlank()
-                fun fits(c: JSONObject): Boolean {
-                    val n = c.getString("name")
-                    val a = c.optJSONObject("args") ?: JSONObject()
-                    if (!known) return !(n == "set_alarm" && a.i("hour", 7) == 0 && a.i("minute", 0) < 5)          // nobody has written his words down; only the hour that stands for nothing gives it away
-                    val tool = if (n == "mode" && a.s("which") == "driving" && a.b("on", true)) "driving" else n
-                    return Ears.fits(tool, heard, before(heard, mark), a.i("hour", 7), a.i("minute", 0), a.s("name"))
-                }
                 val his = audio == null || !calm || gift != null || did.any { it.startsWith("protocol") }                                // typed, or part of something bigger that he has asked for
-                if (!his && !again && known && opening && r.calls.any { !fits(it) }) {
-                    afresh(step, "${r.calls.first { !fits(it) }.getString("name")} is not what he has said")
+                if (!his && !again && known && opening && r.calls.any { !fits(it, true) }) {
+                    afresh(step, "${r.calls.first { !fits(it, true) }.getString("name")} is not what he has said")
                     reply = ""
                     continue
                 }
@@ -402,7 +411,7 @@ class Agent {
                     val opens = name in setOf("open_app", "open_url", "search_in_app", "open_settings", "show_alarms") && args.optBoolean("more")
                     if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen", "look_at_screen", "switch_setting", "phone_button") || opens) Bus.mini.value = true
                     if (name in setOf("tap", "tap_picture", "type_text", "scroll", "read_screen") || opens) deep = true
-                    val o = if (his || !Ears.lasts(name) || fits(c)) Toolbox.run(name, args) else {
+                    val o = if (his || !Ears.lasts(name) || fits(c, known)) Toolbox.run(name, args) else {
                         JLog.w("talk", "$name: nobody has asked for that")
                         Out(false, if (name == "set_alarm" && known && Ears.hourMissing(heard)) "NOT SET: he has not said for when. Ask him for what time, in a few words." else "NOT DONE: he has not asked for this. ${if (known) "His words were: \"$heard\". Do that instead" else "Nobody knows what he has said"}; if it is unclear, ask him in a few words what he would like.")
                     }
@@ -438,18 +447,18 @@ class Agent {
                     break
                 }
                 // about music the model's word is enough that this was all; for the rest his own words have to do
-                val told = outs.all { (c, _) -> c.optString("name") == "play_music" && c.optJSONObject("args")?.optBoolean("more") != true }
+                val tune = outs.all { (c, _) -> c.optString("name") == "play_music" && c.optJSONObject("args")?.optBoolean("more") != true }
                 val more = outs.any { (c, _) -> c.optJSONObject("args")?.optBoolean("more") == true }
                 // the ready lines are English; in Bulgarian the model finds the words itself
                 val english = Prefs.replyLanguage == "en"
                 val ready = outs.all { it.second.ok && it.second.speak.let { s -> s != null && (english || s.isBlank()) } } && !more
-                if (ready && !told && opening) waitForWords(700)             // still quicker than another round trip only to hear "done"
-                val simple = ready && (told || opening && !compound(heard))
+                if (ready && !tune && opening) waitForWords(700)             // still quicker than another round trip only to hear "done"
+                val simple = ready && (tune || opening && !compound(heard))
                 if (end && !more || simple) {
-                    if (said.isEmpty() && english) {
-                        val line = outs.mapNotNull { it.second.speak }.lastOrNull { it.isNotBlank() }.orEmpty()
-                        if (line.isNotEmpty()) speak(line, voice, nod = outs.none { (c, _) -> c.optString("name") == "end_conversation" }) { reply = it }
-                    }
+                    val line = outs.mapNotNull { it.second.speak }.lastOrNull { it.isNotBlank() }?.trim().orEmpty()
+                    // after "let me look for it" the outcome is news, and a question has to be asked whatever has been said before it
+                    if (english && line.isNotEmpty() && (said.isEmpty() || told || line.endsWith("?") && !said.endsWith("?")))
+                        speak(line, voice, nod = outs.none { (c, _) -> c.optString("name") == "end_conversation" }) { reply = (if (said.isEmpty()) "" else reply.trim() + " ") + it }
                     history += model(reply.ifBlank { "Done." })
                     break
                 }

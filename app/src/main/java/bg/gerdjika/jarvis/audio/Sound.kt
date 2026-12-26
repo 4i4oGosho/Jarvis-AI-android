@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.audio
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Base64
+import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Kit
@@ -15,7 +16,7 @@ object Sound {
 
     /** On the road a second of sound takes a second to send; packed it is a sixth of the size, and nobody hears the difference. At home it goes as it is. */
     private fun narrow(): Boolean {
-        if (Prefs.qaNarrow) return true
+        if (BuildConfig.QA) return Prefs.qaNarrow
         val cm = Kit.ctx.getSystemService(ConnectivityManager::class.java)
         return cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
     }

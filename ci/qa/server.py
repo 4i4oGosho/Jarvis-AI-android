@@ -33,6 +33,7 @@ SPOKEN = {
 # what a light model makes of a recording when it has misheard it; a file called "brain" says which one it is today
 BRAIN = {
     "alarm": [call("set_alarm", hour=0, minute=0)],                                                  # out of nothing at all
+    "heard": [say("# Пусни фенерчето\n"), call("flashlight", on=True)],                              # it has heard him, whatever the other one says
     "echo": [say("# (His spoken words.)\n"), call("set_alarm", hour=0, minute=1)],                   # it has taken a note of ours for his words
     "echo_only": [say("# (His spoken words.)\nThe alarm is set for one minute past midnight, sir.")],
     "song": [call("play_music", query="Song", kind="my_playlist", app="auto", more=False)],

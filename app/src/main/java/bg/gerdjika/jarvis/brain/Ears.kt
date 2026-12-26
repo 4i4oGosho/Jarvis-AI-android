@@ -89,6 +89,7 @@ object Ears {
         "driving" to rx("шоф|кара|път|тръгв|кола|волан|driv|waze|уейз|вейз|режим|протокол|(^|\\W)(car|road|mode)(\\W|$)"),
         "end_conversation" to rx("благодар|мерси|чао|довижд|това е|нищо|стига|край|остави|няма|добре|супер|спри|достатъч|лека|приятн|млъкни|тихо|ясно|разбрах|готово|(^|[^\\p{L}])(не|да|ок|окей|аха|айде|хайде)([^\\p{L}]|$)|thank|bye|mind|that'?s all|nothing|stop|enough|good ?night|(^|\\W)(ok|okay|no|yes|fine|great)(\\W|$)"),
     )
+    private val winds = rx("(^|[^\\p{L}])(превърт|прескоч|скипн|скипва|пропусн)")
     private val opens = rx("отвор|пусн|покаж|стартир|включ|влез|виж|дай|уейз|вейз|open|start|launch|show|go")
 
     /**
@@ -98,6 +99,7 @@ object Ears {
     fun fits(tool: String, words: String, before: String = "", hour: Int = 7, minute: Int = 0, name: String = ""): Boolean = when {
         lasts(tool) -> asks(tool, words, before, hour, minute)
         "?" in before -> true
+        tool == "play_music" && winds.containsMatchIn(words) && !opens.containsMatchIn(words) -> false          // the song that is on is to be wound or skipped, and nobody has to look for one
         tool == "open_app" -> opens.containsMatchIn(words) || name.isNotEmpty() && among(words, listOf(name), .6) { it } != null
         else -> needs[tool]?.containsMatchIn(words) ?: true
     }

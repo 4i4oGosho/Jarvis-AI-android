@@ -22,7 +22,44 @@ QUIET:Протокол шофиране => mode which=driving on=true
 Джарвис, пусни ми моя плейлист Phonk от YouTube Music => play_music query=Phonk kind=my_playlist app=auto more=false
 Плейлиста фонк => play_music query=Phonk kind=my_playlist app=auto more=false
 QUIET:Искам плейлиста ми фънк => play_music query=Phonk kind=my_playlist app=auto more=false
+Давай следващата => media action=next
+Айде следващата песен => media action=next
+Махни тая песен => media action=next
+Смени песента, че ми омръзна => media action=next
+Не ми харесва тази песен => media action=next
+Тая не ми харесва, дай друга => media action=next
+Следващата песен от плейлиста => media action=next
+Отиди на следващата песен => media action=next
+Превърти още една => media action=next
+Още една песен напред => media action=next
+Би ли пуснал следващата песен => media action=next
+Не, следващата => media action=next
+Върни се на предишната песен => media action=previous
+Превърти една назад => media action=previous
+Изключи музиката => media action=pause
+Паузирай музиката => media action=pause
+Сложи на пауза => media action=pause
+Моля те, спри музиката => media action=pause
+Спри музиката, че ще звъня => media action=pause
+Продължи музиката => media action=play
+Пусни пак музиката => media action=play
+Върни песента в началото => media action=restart
+Върни 10 секунди => media action=rewind seconds=10
+Превърти я малко => media action=forward seconds=15
+Пусни я по-силно => volume change=up which=media
+Надуй я малко => volume change=up which=media
+Направи го по-тихо => volume change=down which=media
+Намали звука на трийсет => volume percent=30 which=media
 // not without music, and not when there is more to it
+Продължи нататък => nothing
+Не превъртай => nothing
+Не я сменяй => nothing
+Пусни друг плейлист => nothing
+Пусни друга музика => nothing
+Следващата песен на Азис => nothing
+Махни тази аларма => nothing
+Върни песента => nothing
+QUIET:Не ми харесва тази песен => nothing
 QUIET:Следващата => nothing
 QUIET:Пауза => nothing
 QUIET:По-силно => nothing
