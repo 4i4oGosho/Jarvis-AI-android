@@ -158,6 +158,12 @@ ear() {
   sleep 5; shot locked_answer; sleep 6
   $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 2
 
+  begin "two claps"
+  $A shell input keyevent 3; sleep 2; clear; qa claps call; qa hear claps.wav; waitlog "claps: two, but not for him" 12; check "claps mean nothing while the phone is in use" $?
+  $A shell input keyevent 223; sleep 3; clear; qa hear claps.wav; waitlog "claps: two, and he comes" 12; check "two claps call him when the screen is dark" $?; waitlog "talk: listening" 14; check "and he listens" $?; sleep 1; shot claps; qa stop; sleep 1
+  $A shell input keyevent 223; sleep 3; clear; qa hear speech.wav; sleep 24; ! logs | grep -q "claps: two"; check "speech is not applause" $?
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; clear; qa claps home; $A shell input keyevent 223; sleep 3; qa hear claps.wav; waitlog "claps: two, and he comes" 12; waitlog "tool: play_music" 40; check "and he welcomes him home with music" $?; sleep 2; shot home; qa stop; qa claps off; sleep 1; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
+
   begin "live conversation"
   open_app; sleep 2
   clear; qa live 1; qa talk; waitlog "live: ready" 12; check "live mode connects" $?
@@ -277,7 +283,7 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
   grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?
   qa tongue bg; in_log "Bulgarian loaded in" 60; check "the Bulgarian voice loads" $?; sleep 25; for l in "Часът е седем и половина, сър." "Режимът за шофиране е включен." "Батерията е на четиридесет и три процента, а до алармата има още седем часа."; do clear; qa say "$l"; waitlog "letters in Bulgarian" 20; logs | grep "letters in Bulgarian" | cut -c30-160 | tee -a $OUT/arm_speed.txt; quiet_now; sleep 4; done
-  log_of | grep -E "Bulgarian loaded|lines at hand" | tail -3 | cut -c20- | tee -a $OUT/arm_speed.txt; tail -4 $OUT/arm_speed.txt | grep -oE "[0-9]+ ms of speech in [0-9]+" | awk '{n++; s+=$6/$1} END {printf "%.3f s of work for a second of Bulgarian\n", s/n; exit !(n>2 && s/n<0.35)}' | tee -a $OUT/arm_speed.txt; [ "${PIPESTATUS[2]}" = 0 ]; check "a second of Bulgarian takes less than a third" $?
+  log_of | grep -E "Bulgarian loaded|lines at hand" | tail -3 | cut -c20- | tee -a $OUT/arm_speed.txt; grep "letters in Bulgarian" $OUT/arm_speed.txt | grep -oE "[0-9]+ ms of speech in [0-9]+" | awk '{n++; s+=$6/$1} END {printf "%.3f s of work for a second of Bulgarian\n", s/n; exit !(n>2 && s/n<0.35)}' | tee -a $OUT/arm_speed.txt; [ "${PIPESTATUS[2]}" = 0 ]; check "a second of Bulgarian takes less than a third" $?
   $A shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
 }
 

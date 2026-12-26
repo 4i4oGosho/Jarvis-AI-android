@@ -565,7 +565,7 @@ class Agent {
      * and the wait disappears behind it. The line itself then does without its "sir".
      */
     private fun lead(line: String, voice: Voice.Stream, nod: Boolean = true): String {
-        if (nod && !voice.saidAnything && Voice.cost(line) > 420 && !Regex("already|^You |^No |^Sir\\b", RegexOption.IGNORE_CASE).containsMatchIn(line)) voice.filler(Wit.ack())
+        if (nod && !line.endsWith("?") && !voice.saidAnything && Voice.cost(line) > 420 && !Regex("already|^You |^No |^Sir\\b|^(вече|не|няма|вие|сър|още) ", RegexOption.IGNORE_CASE).containsMatchIn(line)) voice.filler(Wit.ack())
         if (!voice.led) return line
         voice.led = false
         return bare(line)
@@ -815,7 +815,7 @@ class Agent {
             sb.append("- You cannot repair yourself and you keep no list of faults. Never say that you have noted, logged or reported a problem, or that you will fix it.\n")
             sb.append("- Store lasting facts he tells you about himself with remember. Use what you know only when it helps.\n")
             sb.append("- Where he has put something, and where something is: things.\n")
-            sb.append("- Asked what you can do: name three or four useful examples, not the whole list. Asked what is new with you: you speak over the song of his alarm and are stopped or put off by voice, say who is calling and pick up or decline, float as an orb over other apps, have a character from butler to sarcastic, remember where he puts his things, and say Bulgarian names properly.\n")
+            sb.append("- Asked what you can do: name three or four useful examples, not the whole list. Asked what is new with you: you speak Bulgarian too, with a natural man's voice, as soon as he says so; simple commands are done the moment he has said them; a command is no longer lost when Google is slow, and \"try again\" is enough; he can come home to a welcome and Back in Black (\"прибрах се\"), with two claps if he likes.\n")
             sb.append("- If he wants to be quizzed, ask one question at a time, wait for his answer, say honestly whether it was right, and go on.\n")
             sb.append("- What a tool has marked ALREADY SAID ALOUD he has heard; do not repeat it.\n")
             sb.append("\nLIMITS\n")

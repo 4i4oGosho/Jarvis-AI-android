@@ -70,6 +70,7 @@ object Prefs {
     var announceCalls by bool(true)
     var announceMessages by bool(false)
     var homeTown by str("")
+    var claps by str("off")                  // what two claps mean: off | call | home
     var openWhenLocked by bool(false)        // private things even while the phone is locked
     var clockBehind by bool(false)           // the clock of this phone has been seen to take an alarm behind the lock screen
     var lastMusicApp by str("")              // the package that really played last

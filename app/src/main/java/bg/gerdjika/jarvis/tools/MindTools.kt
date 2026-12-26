@@ -75,8 +75,8 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app", "private_when_locked")),
-            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); private_when_locked on: messages, calendar, lists and photos also while the phone is locked", true)
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "two_claps", "navigation_app", "music_app", "private_when_locked")),
+            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home) or off; private_when_locked on: messages, calendar, lists and photos also while the phone is locked", true)
         )
     ) { a ->
         val v = a.s("value").lowercase()
@@ -117,6 +117,11 @@ val mindTools = listOf(
                 return@Tool Kit.askFirst(
                     "Then anybody who says my name can hear your messages while the phone is locked. Shall I, sir?", "Личните неща и при заключен екран: всеки наблизо ще може да ги поиска на глас", said = "Very well, sir. No finger needed from now on."
                 ) { Prefs.openWhenLocked = true; "Private things now work on the locked phone." }
+            }
+            "two_claps" -> {
+                Prefs.claps = if (v == "home" || "protocol" in v) "home" else if (v == "call" || on) "call" else "off"
+                JarvisService.live?.applyListening()
+                return@Tool ok("Done. He listens for them while the screen is dark or his own screen is open, never while music plays from the phone.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
             }
             "wake_check" -> { Prefs.wakeCheck = on; return@Tool ok("Done.", if (on) "I shall look in on you, sir." else "I shall take your word for it, sir.") }
             "floating_orb" -> { Prefs.orb = on; JarvisService.live?.orb(); return@Tool ok("Done.", if (on) "I am at the edge of your screen, sir." else "Out of sight, sir.") }

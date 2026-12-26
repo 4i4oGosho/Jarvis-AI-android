@@ -281,6 +281,7 @@ class JarvisService : Service() {
         val charging = !Prefs.onlyCharging || PhoneTools.battery().second
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val want = Prefs.listening && charging && !paused && hearing
+        mic.onClaps = if (want && Prefs.claps != "off") ::clapped else null
         scope.launch(Dispatchers.IO) {
             if (want) mic.hold("wake") else mic.release("wake")
             mic.wakeOn = want
@@ -315,6 +316,17 @@ class JarvisService : Service() {
             return
         }
         if (!impatient()) talk(byVoice = true)
+    }
+
+    /**
+     * Two claps are for a phone that lies on the table: with the screen dark, or with his own screen in front. In a hand every tap on the glass
+     * sounds much the same from inside, and so does the drum in a song.
+     */
+    private fun clapped() {
+        val dark = !getSystemService(PowerManager::class.java).isInteractive
+        if (Bus.calibrating || Bus.panel.value || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive || !dark && !Bus.screenOpen.value || Rooster.ringing() || session != null) return JLog.i("claps", "two, but not for him")
+        JLog.i("claps", "two, and he comes")
+        if (Prefs.claps == "home") text("Run the protocol Home") else talk(byVoice = false)
     }
 
     /** The answer that is still being looked for, and the ear that finds out whether he only asks after it. */

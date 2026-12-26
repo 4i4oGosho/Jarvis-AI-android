@@ -116,6 +116,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         }
                         Row2("Казва „Yes, sir?“", "Ако е изключено, направо слуша.", Prefs.askYesSir) { Prefs.askYesSir = it; changed() }
                         Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
+                        ClapsChoice(::changed)
                         LockedSwitch(::changed)
                         Row2("Леко вибрира, когато Ви чуе", "", Prefs.vibrateOnWake) { Prefs.vibrateOnWake = it; changed() }
                         Row2("Без постоянно известие", "„Джарвис е на линия“ не се вижда никъде. Появява се само при запис, на пауза или ако не може да слуша.", Prefs.hideNotice) { Prefs.hideNotice = it; JarvisService.live?.applyListening(); changed() }
@@ -226,6 +227,11 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
                     Panel { Note("Простите команди тръгват направо от думите Ви: „отвори Instagram“, „пусни фенерчето“, „таймер за 10 минути“, „назад“, „намали звука“, „колко е часът“. За тях вече не чака Google.") }
                     Heading("Нищо не се губи")
                     Panel { Note("Когато Google се бави, Джарвис казва, че работи, и пита и друг модел. Повикате ли го междувременно, командата продължава. А ако никой не отговори, стига „Джарвис, пробвай пак“, без да повтаряте всичко.") }
+                    Heading("„Прибрах се“")
+                    Panel {
+                        Note("Кажете „Джарвис, прибрах се“: посреща Ви, казва какво сте пропуснали и пуска Back in Black. Ако искате, и с две пляскания, когато телефонът лежи на масата.")
+                        ClapsChoice(::changed)
+                    }
                     Heading("Слухът")
                     Panel { Note("Всяко изречение вече го записва и отделен модел, който знае имената на Вашите плейлисти, хора и места. Ако нещо не съвпада с думите Ви, Джарвис пита пак, вместо да гадае. Аларма слага само когато сте я поискали. Ако не Ви чуе в шума, повторете „Джарвис“.") }
                     Heading("Зад волана")
@@ -285,6 +291,12 @@ private fun DrivingSwitch(changed: () -> Unit) =
 @Composable
 private fun LockedSwitch(changed: () -> Unit) =
     Row2("Личните неща и при заключен екран", "Чете и праща съобщения, гледа календара, списъците и снимките без отключване. Всеки наблизо може да ги поиска на глас. Изключено: иска пръст и продължава сам.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
+
+@Composable
+private fun ClapsChoice(changed: () -> Unit) {
+    Choice("Две пляскания", listOf("off" to "Нищо", "call" to "Викат Джарвис", "home" to "Протокол „Прибрах се“"), Prefs.claps) { Prefs.claps = it; JarvisService.live?.applyListening(); changed() }
+    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях. Слуша за това само когато екранът е загасен или Джарвис е отворен, и нищо не свири от телефона.")
+}
 
 @Composable
 private fun RoosterSwitch(changed: () -> Unit) =

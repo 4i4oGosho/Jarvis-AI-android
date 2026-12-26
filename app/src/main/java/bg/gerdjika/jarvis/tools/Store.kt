@@ -83,6 +83,7 @@ object Store {
 
     val presets = listOf(
         Protocol("Good morning", "Greet the owner, then give the daily briefing in at most five short sentences: weather, calendar, reminders, battery.", "Добро утро", "Поздрав, времето, графикът, напомнянията и батерията в няколко изречения."),
+        Protocol("Home", "Welcome the owner home with one short dry sentence. Only if the phone is unlocked, say in one or two more what he has missed: who has written or called (read_notifications) and what is still on his calendar today; on a locked phone leave that out and do not mention it. Last of all play Back in Black AC/DC with play_music.", "Прибрах се", "Посреща Ви, казва кой Ви е търсил и пуска Back in Black."),
         Protocol("Good night", "Turn on do not disturb, set the brightness to 10 percent, set media volume to 20 percent, say which alarm or first event is tomorrow, tell him to plug the phone in if the battery is below 30 percent and not charging, and wish a good night.", "Лека нощ", "„Не безпокойте“, тъмен екран, тиха медия и кога звъни алармата."),
         Protocol("Clean slate", "Clear the notifications, pause the music, set the ringer to vibrate and go to the home screen.", "Начисто", "Маха известията, спира музиката, минава на вибрация и отваря началния екран."),
         Protocol("Drive", "Turn on driving mode (mode with which=driving). It opens the navigation and makes the sound loud enough by itself; if he has named a place, give it along.", "Шофиране", "Чете съобщенията на глас и отговаря вместо Вас, усилва звука и пуска навигацията."),

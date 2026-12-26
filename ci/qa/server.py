@@ -72,6 +72,7 @@ def which(raw):
 TYPED = [
     ("Светни ми", [call("flashlight", on=True)]),                      # what nobody can do from the words alone
     ("Стига толкова светлина", [call("flashlight", on=False)]),
+    ("the protocol Home", [say("Welcome home, sir. The silence was becoming unbearable. "), call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]),
     ("клип за черни дупки", [say("Certainly, sir. "), call("open_app", name="YouTube", more=True)]),            # the light models set out on foot
     ("ютуб и пусни нещо", [call("play_music", query="", kind="video", app="youtube", more=False)]),
     ("пиши на Рени по Viber", [call("send_message", to="Рени Вайбър", text="Закъснявам с десет минути", app="viber")]),
