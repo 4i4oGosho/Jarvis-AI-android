@@ -190,7 +190,7 @@ object Voice {
 
     /** Raised when the same letters begin to sound different: what has been prepared before is then worth nothing. */
     private const val SOUNDS = 1
-    private const val SHELF = 260
+    private const val SHELF = 360                                        // both languages, so that changing over does not mean learning everything again
 
     private fun shelf() = File(ctx.filesDir, "said")
     private fun slot(key: String) = File(shelf(), MessageDigest.getInstance("SHA-1").digest("$SOUNDS|$key".toByteArray()).joinToString("") { "%02x".format(it) }.take(24))

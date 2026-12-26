@@ -118,7 +118,7 @@ object World {
 
     private val sky = mapOf(
         0 to "clear", 1 to "mostly clear", 2 to "partly cloudy", 3 to "overcast", 45 to "fog", 48 to "freezing fog", 51 to "light drizzle", 53 to "drizzle", 55 to "heavy drizzle",
-        56 to "freezing drizzle", 57 to "freezing drizzle", 61 to "light rain", 63 to "rain", 65 to "heavy rain", 66 to "freezing rain", 67 to "freezing rain", 71 to "light snow",
+        56 to "freezing drizzle", 57 to "freezing drizzle", 61 to "light rain", 63 to "rain", 65 to "heavy rain", 66 to "freezing rain", 67 to "freezing rain", 68 to "light sleet", 69 to "sleet", 71 to "light snow",
         73 to "snow", 75 to "heavy snow", 77 to "snow grains", 80 to "light showers", 81 to "showers", 82 to "violent showers", 85 to "snow showers", 86 to "heavy snow showers",
         95 to "thunderstorm", 96 to "thunderstorm with hail", 99 to "thunderstorm with heavy hail"
     )
@@ -126,7 +126,22 @@ object World {
     private class Known(val spot: Spot, val json: JSONObject, val at: Long)
     @Volatile private var known: Known? = null
 
-    private suspend fun forecast(s: Spot): JSONObject = JSONObject(
+    /** Until then the first source has had enough of this address. */
+    @Volatile private var tired = 0L
+
+    private suspend fun forecast(s: Spot): JSONObject {
+        if (System.currentTimeMillis() > tired) try {
+            return meteo(s)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            JLog.i("world", "Open-Meteo: ${e.message}, asking in Norway")
+            tired = System.currentTimeMillis() + if (e is java.io.IOException) 60_000 else 10 * 60_000
+        }
+        return Norway.forecast(s.lat, s.lon)
+    }
+
+    private suspend fun meteo(s: Spot): JSONObject = JSONObject(
         get(
             "https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&timezone=auto&forecast_days=7" +
                 "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,is_day" +
@@ -237,7 +252,7 @@ object World {
     internal fun air(temp: Int, code: Int) = airs[when {
         code >= 95 -> 0
         code in 71..77 || code in 85..86 -> 1
-        code in 51..67 || code in 80..82 -> 2
+        code in 51..69 || code in 80..82 -> 2
         code in 45..48 -> 3
         temp < -2 -> 4
         temp < 7 -> 5
@@ -249,7 +264,7 @@ object World {
 
     private val небе = mapOf(
         0 to "ясно", 1 to "почти ясно", 2 to "разкъсана облачност", 3 to "облачно", 45 to "мъгла", 48 to "ледена мъгла", 51 to "лек ръмеж", 53 to "ръмеж", 55 to "силен ръмеж", 56 to "леден ръмеж", 57 to "леден ръмеж",
-        61 to "слаб дъжд", 63 to "дъжд", 65 to "силен дъжд", 66 to "леден дъжд", 67 to "леден дъжд", 71 to "слаб сняг", 73 to "сняг", 75 to "обилен сняг", 77 to "суграшица", 80 to "слаби превалявания", 81 to "превалявания",
+        61 to "слаб дъжд", 63 to "дъжд", 65 to "силен дъжд", 66 to "леден дъжд", 67 to "леден дъжд", 68 to "слаб дъжд със сняг", 69 to "дъжд със сняг", 71 to "слаб сняг", 73 to "сняг", 75 to "обилен сняг", 77 to "суграшица", 80 to "слаби превалявания", 81 to "превалявания",
         82 to "проливни дъждове", 85 to "снежни превалявания", 86 to "силни снеговалежи", 95 to "гръмотевична буря", 96 to "буря с градушка", 99 to "буря с едра градушка"
     )
 

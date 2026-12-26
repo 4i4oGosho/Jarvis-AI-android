@@ -754,6 +754,46 @@ class LogicTest {
         assertEquals("forgotten since yesterday", true, over(700, 0, front = true))
     }
 
+    /** The other weather service says the same things in other words, and in another time zone. */
+    @Test fun theWeatherFromNorway() {
+        val start = java.time.Instant.parse("2026-12-27T08:00:00Z")
+        fun o(vararg p: Pair<String, Any>) = org.json.JSONObject(p.toMap())
+        fun next(symbol: String, rain: Double?) = o("summary" to o("symbol_code" to symbol), "details" to (if (rain == null) o("precipitation_amount" to 0.0) else o("precipitation_amount" to 0.0, "probability_of_precipitation" to rain)))
+        val a = org.json.JSONArray()
+        fun put(h: Int, temp: Double, symbol: String, rain: Double?, hourly: Boolean, last: Boolean = false) {
+            val d = o("instant" to o("details" to o("air_temperature" to temp, "relative_humidity" to 80.0, "wind_speed" to 5.0, "cloud_area_fraction" to 40.0)))
+            if (!last) { if (hourly) d.put("next_1_hours", next(symbol, null)); d.put("next_6_hours", next(symbol, rain)) }
+            a.put(o("time" to start.plusSeconds(h * 3600L).toString(), "data" to d))
+        }
+        // Sunday from ten in the morning, two degrees and fair, warmer until three; on Monday it rains; then only every six hours, with snow on Wednesday
+        for (h in 0 until 54) put(h, if (h < 5) 2.0 + h else if (h < 14) 5.0 - h * .3 else 3.0, if (h < 14) "fair_day" else if (h in 20..30) "heavyrain" else "cloudy", if (h in 20..30) 88.6 else 4.0, true)
+        for (h in 58 until 220 step 6) put(h, -3.5, if (h in 60..80) "snow" else "clearsky_night", 60.0, false)
+        put(220, -9.0, "", null, false, last = true)
+        val zone = java.time.ZoneId.of("Europe/Sofia")
+        val j = bg.gerdjika.jarvis.tools.Norway.read(o("properties" to o("timeseries" to a)), zone, start.plusSeconds(3600 + 1500)) { it.atTime(7, 50) to it.atTime(17, 0) }
+        val c = j.getJSONObject("current")
+        assertEquals("the hour that has begun, by his clock", "2026-12-27T11:00", c.getString("time"))
+        assertEquals(3.0, c.getDouble("temperature_2m"), .01)
+        assertEquals("kilometres an hour", 18.0, c.getDouble("wind_speed_10m"), .01)
+        assertTrue("wind makes it colder", c.getDouble("apparent_temperature") < 1.5)
+        assertEquals(1, c.getInt("is_day"))
+        assertEquals("fair", 1, c.getInt("weather_code"))
+        val h = j.getJSONObject("hourly")
+        assertEquals("only real hours", 54, h.getJSONArray("time").length())
+        assertEquals("2026-12-28T06:00", h.getJSONArray("time").getString(20))
+        assertEquals("the chance of the next six hours will do", 88, h.getJSONArray("precipitation_probability").getInt(20))
+        val d = j.getJSONObject("daily")
+        assertEquals(7, d.getJSONArray("time").length())
+        assertEquals("[2026-12-27, 2026-12-28, 2026-12-29]", (0..2).map { d.getJSONArray("time").getString(it) }.toString())
+        assertEquals("Sunday: at worst cloudy", 3, d.getJSONArray("weather_code").getInt(0))
+        assertEquals("Monday: heavy rain", 65, d.getJSONArray("weather_code").getInt(1))
+        assertEquals("Wednesday: snow", 73, d.getJSONArray("weather_code").getInt(3))
+        assertEquals(6.0, d.getJSONArray("temperature_2m_max").getDouble(0), .01)
+        assertEquals("2026-12-27T07:50", d.getJSONArray("sunrise").getString(0))
+        for ((s, n) in listOf("clearsky_night" to 0, "partlycloudy_day" to 2, "cloudy" to 3, "fog" to 45, "lightrain" to 61, "rainshowers_day" to 81, "lightsleet" to 68, "heavysnow" to 75, "snowshowers_night" to 85, "lightssnowshowersandthunder_day" to 95))
+            assertEquals(s, n, bg.gerdjika.jarvis.tools.Norway.code(s))
+    }
+
     /** Two claps, and not one, not three, not applause, not a knock on the door. */
     @Test fun twoClaps() {
         val r = java.util.Random(7)

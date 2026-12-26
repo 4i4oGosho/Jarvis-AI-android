@@ -193,7 +193,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Tap("Спри Джарвис напълно", "До следващото отваряне на приложението", C.red) { ctx.stopService(Intent(ctx, JarvisService::class.java)); Prefs.listening = false; changed() }
                     }
                     Gap(16.dp)
-                    Note("Разпознаване на името: openWakeWord ембединги. Английски глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Български глас: bgmtts2 от Mony Dochev (MIT). Време: Open-Meteo. Списъкът с лицензи е в GitHub.")
+                    Note("Разпознаване на името: openWakeWord ембединги. Английски глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Български глас: bgmtts2 от Mony Dochev (MIT). Време: Open-Meteo, а когато откаже, MET Norway (CC BY 4.0). Списъкът с лицензи е в GitHub.")
                     Gap(30.dp)
                 }
             }
