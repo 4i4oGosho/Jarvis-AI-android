@@ -80,12 +80,16 @@ hands() {
   sleep 1.5; shot overlay_after_tap; front; sleep 6
   clear; qa text "Изтрий това"; waitlog "tool: tap" 15; check "looks for what he was told to press" $?; sleep 3; shot after_risky; sleep 5
   $A shell am force-stop com.android.settings; $A shell input keyevent 3; sleep 1
-  clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on inside an app he has opened" $?; sleep 2; front; sleep 6
+  clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on inside an app he has opened" $?; waitlog "looked again: it is finished" 20; check "and looks whether it is finished" $?; front; quiet_now
+  $A shell am force-stop com.android.settings; $A shell input keyevent 3; sleep 1
+  clear; qa text "Включи тъмния режим"; waitlog "tool: tap ok" 60; check "goes on when the model stops half-way" $?; [ $(logs | grep -c "looked again: something is still missing") = 2 ]; check "because he has looked again" $?; quiet_now 30
+  clear; qa text "Натисни копчето за ракетата"; waitlog "tool: tap FAILED" 20; sleep 7; grep -q "POST gemini-3.8-flash" $OUT/server.log; check "asks the wiser model when he is stuck" $?; quiet_now
+  echo "gemini-3.8-flash gemini-3.6-flash" > $OUT/busy; clear; T0=$(date +%s%N); qa text "Натисни копчето за ракетата"; waitlog "said 503" 20; check "the wiser one is overrun" $?; waitlog "speed: first sound" 12; check "and he does not wait for it" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with an overrun model" | tee -a $OUT/hands_race.txt; rm -f $OUT/busy; quiet_now
   $A shell am start -a android.intent.action.SHOW_ALARMS >/dev/null; sleep 5; qa panel mini; sleep 4; shot overlay_mini; qa panel off; sleep 1     # Settings hides everybody's floating windows, the clock does not
   $A shell input keyevent 3; sleep 2
   clear; qa text "Какво можеш?"; sleep 4; shot overlay_home; sleep 2; qa stop; sleep 2; shot overlay_gone
 
-  grep -q "POST gemini-3.8-flash" $OUT/server.log; check "thinks with the stronger model inside other apps" $?; ! grep "PROBLEM" $OUT/server.log; check "and the two models understand each other's history" $?
+  ! grep "PROBLEM" $OUT/server.log; check "and the two models understand each other's history" $?
 
   begin "calls need a yes"
   person "Мария Иванова" 0888123456
@@ -316,6 +320,42 @@ music() { # "play this" has to end with the song playing
   qa stub 0; $A shell am force-stop bg.gerdjika.stub.music; $A shell pm uninstall com.spotify.music >/dev/null
   clear; qa text "Пусни Back in Black"; waitlog "tool: play_music" 75; logs | grep -E "music:" | tail -6
   logs | grep -q "tool: play_music FAILED"; check "admits it when the song does not start" $?; sleep 2; shot refused; sleep 4
+}
+
+errands() { # what is only done when it is done to the end
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  person "Рени Вайбър" 0888765001; person "Стоян Колев" 0888765777; person "Петя Илиева" 0888765888; person "Гошо Димов" 0888765999; person "Мария Иванова" 0888123456
+
+  begin "a message that is sent, and not only written"
+  $A shell input keyevent 3; sleep 1
+  clear; qa text "пиши на Рени по Viber, че закъснявам"; waitlog "guard: waiting for his yes" 25; check "asks before it is sent" $?; ! stublog | grep -q "sent to"; check "and sends nothing before the yes" $?; waitlog "talk: listening for the answer" 20; shot viber_ask
+  tap_text "Да, давай" 1; waitstub "sent to +359888765001: Закъснявам с десет минути" 25; check "a finger on yes, and the message is gone" $?; waitlog "chat: Viber: gone" 10; check "and he has seen it leave" $?; sleep 1; shot viber_sent; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; qa text "пиши на Стоян по Viber"; reply yes.wav "guard: he says yes"; waitstub "sent to +359888765777: Къде си?" 25; check "a button that only believes a real finger" $?; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; qa text "пиши на Петя по Viber"; reply yes.wav "guard: he says yes"; waitstub "sent to +359888765888: Ще дойда утре" 25; check "an app that has left the box empty" $?; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; qa text "пиши на Гошо по Viber"; reply yes.wav "guard: he says yes"; waitlog "tool: confirm FAILED" 40; check "says so when there is no conversation" $?; ! stublog | grep -q "sent to"; check "and nothing has been sent" $?; quiet_now
+  ! $A logcat -d -s Stub:V | grep -q WRONG; check "nothing else was pressed on the way" $?
+  $A shell input keyevent 3; sleep 1; clear; qa text "пиши на Димитър в Instagram"; waitlog "guard: waiting for his yes" 45; check "finds him among the people on Instagram" $?; waitlog "talk: listening for the answer" 20; shot insta_ask; ! stublog | grep -q "direct to"; check "and still waits for the yes" $?
+  reply yes.wav "guard: he says yes"; waitstub "direct to dimitar.visionary: Утре снимаме в десет" 20; check "the message goes to him alone" $?; ! stublog | grep -q WRONG; check "and not into the stories" $?; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; qa text "Прати SMS на Мария"; reply yes.wav "guard: he says yes"; waitlog "chat: sms of" 30; logs | grep "chat: sms"; logs | grep -q "chat: sms of .*: gone"; check "an ordinary text message, confirmed by the network" $?; quiet_now
+  logs > /dev/null; ! $A shell cat /data/data/$P/files/jarvis.log | grep -E "Закъснявам|Къде си|Ще дойда|снимаме"; check "the diary holds none of the words" $?
+
+  begin "a clip, with a subject and without"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Отвори ютуб и пусни клип за черни дупки"; waitstub "video playing: Video" 45; check "a clip on a subject plays at once" $?; waitlog "music: playing" 10; check "and he knows it" $?; ! stublog | grep -q WRONG; check "without walking through the app" $?; quiet_now
+  $A shell am force-stop bg.gerdjika.stub.tube; $A shell input keyevent 3; sleep 1
+  clear; qa text "Отвори ютуб и пусни нещо"; waitstub "video playing:" 45; stublog | grep -qE "video playing: (Why|Rebuilding)"; check "with no subject it is one from his own first page" $?; ! stublog | grep -q WRONG; check "and neither an advertisement nor a short" $?; stublog | grep "tube\|playing" | tail -4; quiet_now
+
+  begin "an alarm that is really there"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Направи ми аларма за седем и пет"; waitlog "clock: alarm: it is set" 25; check "the phone knows of the alarm" $?; sleep 1; shot alarm; quiet_now
+  clear; qa text "Направи ми аларма за седем и пет"; waitlog "tool: set_alarm ok" 15; ! logs | grep -q "clock: alarm"; check "and gets no second one for the same time" $?; quiet_now
+  clear; qa text "Колко аларми имам?"; waitlog "tool: show_alarms ok" 20; check "reads the list" $?; sleep 2; shot alarms; quiet_now; $A shell input keyevent 3; sleep 1
+
+  begin "how fast the internet is"
+  clear; qa text "Колко бърз е интернетът?"; waitlog "net: " 45; check "measures the connection" $?; logs | grep "net:" | cut -c40- | tee -a $OUT/errands_net.txt; sleep 1.5; shot speed; quiet_now
+
+  begin "what was said before"
+  quiet_now; restart; sleep 12; open_app; sleep 5; shot home_after; clear; qa text "Направи го пак"; waitlog "tool: flashlight" 20; tail -1 $OUT/requests.jsonl | grep -q "EARLIER CONVERSATIONS"; tail -3 $OUT/requests.jsonl | grep -q "Колко бърз е интернетът"; check "after a restart he still knows what they talked about" $?; quiet_now
+  $A shell input tap 916 2170; sleep 3; shot talk
+  clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
 }
 
 skills() {

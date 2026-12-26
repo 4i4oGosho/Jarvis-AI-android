@@ -35,7 +35,11 @@ class Agent {
     private var lastAt = 0L
     private var since = System.currentTimeMillis()                            // when the conversation in [history] began
 
-    fun forgetConversation() = history.clear()
+    @Volatile private var busy = false
+    @Volatile private var wipe = false
+
+    /** Asked for in the middle of a sentence, it happens at the end of it. */
+    fun forgetConversation() { if (busy) wipe = true else history.clear() }
 
     /** After a while a new conversation begins; what was said before is then only a note in the margin, see [Past]. */
     private fun freshen() {
@@ -96,6 +100,7 @@ class Agent {
             Bus.say(false, reply.trim(), live = true)
         }
         val did = ArrayList<String>()                                         // for "do that again" tomorrow
+        busy = true
         try {
             var deep = false                                                  // working inside another app
             var worked = false                                                // he has pressed or written something there, so it matters whether it is finished
@@ -248,6 +253,8 @@ class Agent {
             throw e
         } finally {
             Kit.teller = null
+            busy = false
+            if (wipe) { wipe = false; history.clear() }
         }
         Bus.settle()
 

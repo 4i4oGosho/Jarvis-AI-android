@@ -19,6 +19,8 @@ object Past {
     private const val SHOWN = 14
     private val file get() = File(Kit.ctx.filesDir, "talk.json")
     private var cached: List<Turn>? = null
+    /** The words with which he has had it wiped are not the beginning of the next one. */
+    @Volatile private var mute = -1
 
     @Synchronized
     fun all(): List<Turn> = cached ?: runCatching {
@@ -37,11 +39,12 @@ object Past {
     }
 
     fun keep(he: String, me: String, did: List<String>) {
-        if (he.isBlank() && me.isBlank()) return
+        if (he.isBlank() && me.isBlank() || Kit.turn == mute) return
         save((all() + Turn(System.currentTimeMillis(), he.take(400), me.take(400), did.takeLast(6).joinToString("; ").take(400))).takeLast(KEPT))
     }
 
     fun forget() {
+        mute = Kit.turn
         save(emptyList())
         Bus.lines.value = emptyList()
     }

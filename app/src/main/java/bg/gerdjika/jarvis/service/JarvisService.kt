@@ -882,7 +882,7 @@ class JarvisService : Service() {
 
         /** The conversation on the screen, the one in his head and the notes in the margin. */
         fun forgetTalk() {
-            Past.forget()
+            Past.forget()                                                  // the page is empty at once
             live?.agent?.forgetConversation()
         }
 
