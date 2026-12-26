@@ -362,6 +362,30 @@ errands() { # what is only done when it is done to the end
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
 }
 
+probe() { # what a phone locked with a PIN lets through; only for finding out
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 2
+  T=$OUT/probe.txt; h() { echo "## $1" | tee -a $T; }
+  acts() { $A shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity|\* Hist|state=[A-Z]+|KeyguardShowing|mOccluded|mKeyguardShowing" | sed 's/^ *//' | cut -c1-170 | head -${1:-24} | tee -a $T; }
+  alarm() { $A shell dumpsys alarm | grep -A3 "Next alarm clock information" | tail -3 | tee -a $T; }
+  guard() { $A shell dumpsys window policy | grep -E "showing=|occluded=|secure=|trusted|mIsShowing|deviceLocked" | sed 's/^ *//' | sort -u | head -8 | tee -a $T; $A shell dumpsys trust | grep -iE "deviceLocked|trusted=" | head -4 | tee -a $T; }
+  h "unlocked"; guard; alarm
+  $A shell locksettings set-pin 1234; $A shell input keyevent 223; sleep 3; $A shell input keyevent 224; sleep 2
+  h "locked, screen on"; guard; shot probe_locked
+  h "alarm behind the lock"; $A shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 5 --ei android.intent.extra.alarm.MINUTES 10 --ez android.intent.extra.alarm.SKIP_UI true 2>&1 | tee -a $T; sleep 4; alarm; acts 10
+  h "timer behind the lock"; $A shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 600 --ez android.intent.extra.alarm.SKIP_UI true 2>&1 | tee -a $T; sleep 4; $A shell cmd notification list | grep -i clock | tee -a $T; $A shell dumpsys alarm | grep -iE "deskclock" | head -8 | tee -a $T
+  h "spotify behind the lock"; $A logcat -c; $A shell monkey -p com.spotify.music 1 >/dev/null 2>&1; sleep 4; stublog | tee -a $T; acts 14; $A shell dumpsys media_session | grep -E "package=|state=|active=" | head -12 | tee -a $T; shot probe_spotify; guard
+  h "a search behind the lock"; $A logcat -c; $A shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p com.spotify.music --es query "'Back in Black'" 2>&1 | tee -a $T; sleep 13; stublog | tee -a $T; acts 14
+  h "a link behind the lock"; $A logcat -c; $A shell am start -a android.intent.action.VIEW -d "'https://music.youtube.com/watch?v=abc'" -p bg.gerdjika.stub.music 2>&1 | tee -a $T; sleep 4; stublog | tee -a $T; acts 14
+  h "his own screen over the lock, then another app from it"; $A shell am start -n $P/.ui.AssistActivity 2>&1 | tee -a $T; sleep 4; acts 14; shot probe_assist; guard; $A logcat -c; $A shell monkey -p com.spotify.music 1 >/dev/null 2>&1; sleep 3; acts 14; shot probe_assist_covered; qa ping; sleep 1; logs | tail -4 | tee -a $T
+  $A shell am start -n $P/.ui.AssistActivity --es from service >/dev/null 2>&1; sleep 2; acts 8; shot probe_assist_back; qa stop; sleep 3
+  h "secure camera"; $A shell am start -a android.media.action.STILL_IMAGE_CAMERA_SECURE 2>&1 | tee -a $T; sleep 6; acts 8; shot probe_camera; guard; $A shell input keyevent 4; sleep 2
+  h "quick settings"; $A shell cmd statusbar expand-settings; sleep 2.5; shot probe_qs; ui > $OUT/probe_qs.xml; $A shell cmd statusbar collapse; sleep 1
+  h "media button"; $A shell settings get secure media_button_receiver | tee -a $T; $A shell settings get system media_button_receiver | tee -a $T; $A shell dumpsys media_session | grep -iE "button|last|receiver" | head -10 | tee -a $T
+  h "screen off"; $A shell input keyevent 223; sleep 3; $A shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 4 --ei android.intent.extra.alarm.MINUTES 20 --ez android.intent.extra.alarm.SKIP_UI true 2>&1 | tee -a $T; sleep 5; alarm; acts 8; $A shell dumpsys power | grep -m1 mWakefulness= | tee -a $T
+  h "swipe only"; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 2; $A shell locksettings clear --old 1234; $A shell input keyevent 223; sleep 3; $A shell input keyevent 224; sleep 2; guard; shot probe_swipe
+  cat $T; true; check "probed" $?
+}
+
 pulls() { # only on demand: does the phone ever take the orb for its own "back"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 4
   for i in $(seq 1 14); do Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; [ "${Y%% *}" -gt 540 ] && T=300 || T=800; $A shell input swipe $Y $T $((900 + 60 * i)) $((400 + 50 * (i % 5))); sleep 2; echo "$i from $Y towards $T: now $(ui | python3 ci/qa/where.py "Джарвис"); $(logs | grep "orb:" | cut -c40-140 | tr '\n' ';')"
