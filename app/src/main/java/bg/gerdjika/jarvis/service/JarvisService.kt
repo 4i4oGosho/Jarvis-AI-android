@@ -228,7 +228,7 @@ class JarvisService : Service() {
         Bus.serviceUp.value = true
         when (i?.action) {
             TALK -> talk(byVoice = false)
-            TEXT -> i.getStringExtra("text")?.let { text(it) }
+            TEXT -> i.getStringExtra("text")?.let { text(it, i.getBooleanExtra("mute", false)) }
             PAUSE -> pause(60)
             TAPE_OFF -> Recorder.stop()
             RADIO_OFF -> Radio.stop()
@@ -317,7 +317,11 @@ class JarvisService : Service() {
     /** From the wake word, the side button, the widget, the tile or the big button on the main screen. */
     fun talk(byVoice: Boolean) = begin { me -> converse(me, byVoice) }
 
-    fun text(command: String) = begin { me -> typed(me, command) }
+    /** [mute]: he writes because somebody is asleep; then the answer is written too. */
+    fun text(command: String, mute: Boolean = false) = begin { me ->
+        Voice.hushed = mute
+        try { typed(me, command, mute) } finally { Voice.hushed = false }
+    }
 
     private fun begin(run: suspend (Int) -> Unit) {
         val old = talk
@@ -599,12 +603,13 @@ class JarvisService : Service() {
         chat(me, null, 9000)
     }
 
-    private suspend fun typed(me: Int, command: String) {
+    private suspend fun typed(me: Int, command: String, mute: Boolean = false) {
         Bus.say(true, command)
         mic.hold("talk$me")
         val r = answer(null, command, false) ?: return
+        if (mute) JLog.i("talk", "written, not said")
         if (r.end) leave = true
-        if ((r.asks || Modes.interpreting != null) && round == me) {
+        if (!mute && (r.asks || Modes.interpreting != null) && round == me) {
             JLog.i("talk", "listening for the answer")
             chat(me, null, if (r.asks) 9000 else 40_000)
         }

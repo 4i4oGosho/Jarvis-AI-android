@@ -362,6 +362,14 @@ errands() { # what is only done when it is done to the end
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
 }
 
+pulls() { # only on demand: does the phone ever take the orb for its own "back"
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 4
+  for i in $(seq 1 14); do Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; [ "${Y%% *}" -gt 540 ] && T=300 || T=800; $A shell input swipe $Y $T $((900 + 60 * i)) $((400 + 50 * (i % 5))); sleep 2; echo "$i from $Y towards $T: now $(ui | python3 ci/qa/where.py "Джарвис"); $(logs | grep "orb:" | cut -c40-140 | tr '\n' ';')"
+    [ $((i % 4)) = 0 ] && { $A shell monkey -p bg.gerdjika.stub.bank 1 >/dev/null 2>&1; sleep 3; $A shell input keyevent 3; sleep 3; }; done | tee $OUT/pulls.txt
+  $A shell dumpsys window displays | grep -iE "exclusion" | head -5 | tee -a $OUT/pulls.txt; $A shell dumpsys activity service com.android.systemui 2>/dev/null | grep -A40 "EdgeBackGestureHandler" | head -60 | tee -a $OUT/pulls.txt
+  true; check "pulled" $?
+}
+
 rings() { # the phone's own alarm and its calls: things that ring by themselves
   open_app; sleep 2; rights; ready calm; stubs; eyes_on; person "Рени Вайбър" 0888765001
   ring_volume() { $A shell cmd media_session volume --stream 2 --get 2>/dev/null | grep -oE "volume is [0-9]+" | grep -oE "[0-9]+"; }
@@ -407,7 +415,7 @@ rings() { # the phone's own alarm and its calls: things that ring by themselves
   begin "the small orb"
   $A shell input keyevent 3; sleep 3; shot orb; on_screen "Джарвис"; check "it is there above other apps" $?; $A shell cmd notification list 2>/dev/null | tr -d '\r' > $OUT/rings_notes.txt; logs | grep "notes: put" | cut -c40-160 | tee -a $OUT/rings_notes.txt; ! grep "AlertWindow" $OUT/rings_notes.txt; check "and Android makes no remark about it" $?; clear; tap_text "Джарвис" 1; waitlog "orb: touched" 5; check "one touch" $?; waitlog "talk: listening" 15; check "and he listens" $?; qa stop; sleep 3
   $A shell monkey -p bg.gerdjika.stub.bank 1 >/dev/null 2>&1; sleep 4; ! on_screen "Джарвис"; check "not in a bank" $?; shot orb_bank; $A shell input keyevent 3; sleep 3; on_screen "Джарвис"; check "and back outside of it" $?
-  Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; $A shell input swipe $Y $Y 900; waitlog "orb: held" 6; sleep 3; on_screen "Напишете на Джарвис"; check "held a little longer it lets one write" $?; shot orb_write; $A shell input keyevent 4; sleep 1; $A shell input keyevent 3; sleep 3
+  Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; $A shell input swipe $Y $Y 900; waitlog "orb: held" 6; sleep 3; on_screen "отговарям писмено"; check "held a little longer it lets one write" $?; shot orb_write; clear; $A shell input text "hello"; $A shell input keyevent 66; waitlog "talk: written" 25; sleep 1; ! logs | grep -q "speed: first sound"; check "and is answered without a sound" $?; shot orb_written; $A shell input keyevent 4; sleep 1; $A shell input keyevent 3; sleep 3
   Y=$(ui | python3 ci/qa/where.py "Джарвис"); H=$($A shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | cut -dx -f2); clear; $A shell input swipe $Y 300 1100 600; sleep 2; shot orb_moved; X=$(ui | python3 ci/qa/where.py "Джарвис" | cut -d" " -f1); echo "pulled from $Y to ${X:-nowhere}"; [ "${X:-999}" -lt 540 ]; check "goes where a finger pulls it, and the phone does not take it for a step back" $?
   $A shell input swipe $(ui | python3 ci/qa/where.py "Джарвис") 540 $((H - 315)) 900; waitlog "orb: put away" 6; check "and away on the cross" $?; sleep 2; ! on_screen "Джарвис"; check "it is gone" $?
   clear; qa text "Покажи кълбото"; waitlog "tool: adjust_jarvis ok" 15; quiet_now; sleep 1; on_screen "Джарвис"; check "and comes back when called" $?
