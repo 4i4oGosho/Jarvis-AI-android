@@ -24,7 +24,11 @@ import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.Caller
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisNotifications
+import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.ui.AssistActivity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
@@ -313,6 +317,7 @@ object PhoneTools {
             val t = tile()
             if (BuildConfig.QA) JLog.i("phone", "page $page of ${h.app()}: ${t?.let { it.kind + " " + it.label }} among ${h.scan(140).joinToString(" | ") { it.kind.take(8) + " " + it.label.take(24) }.take(700)}")
             if (t == null) {
+                if (h.app() == ctx.packageName && Lock.up) break                 // the panel has not come, and a swipe would only close his own screen
                 h.swipe("right")
                 delay(600)
                 continue
@@ -342,7 +347,14 @@ object PhoneTools {
             return ok("Auto rotate is ${if (on) "on" else "off"}.", "Done, sir.")
         }
         JarvisAccessibility.self?.let { h ->
+            // the panel opens over the lock screen, but not over his own screen in front of it
+            val his = AssistActivity.current?.takeIf { Lock.up }
+            if (his != null) {
+                withContext(Dispatchers.Main) { his.moveTaskToBack(true) }
+                delay(700)
+            }
             var r = flip(h, what, on)
+            if (his != null && Lock.up) JarvisService.live?.appear()
             if (Lock.up) JLog.i("phone", "$what on the locked phone: ${r.name.lowercase()}")
             if (r != Flip.DONE && Lock.up) {                                // some switches the phone keeps for those who can unlock it
                 Lock.need()
