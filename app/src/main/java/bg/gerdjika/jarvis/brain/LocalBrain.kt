@@ -237,6 +237,7 @@ object LocalBrain {
             has("^(назад|върни се( назад)?|back|go back)$") -> use("navigate", "action" to "back", quiet = true)
             has("снимка на екрана|скрийншот|screenshot") -> use("navigate", "action" to "screenshot")
             has("^(заключи|lock)( (телефона|екрана|the phone|the screen))?$") -> use("navigate", "action" to "lock_screen", quiet = true)
+            has("^(отключи|unlock)( (телефона|екрана|the phone|the screen))?$") -> use("navigate", "action" to "unlock")
             has("(скрий|махни|покажи|върни|пусни) (ми )?(кълбото|топката|орба|orb)|(hide|show) the orb") -> use("adjust_jarvis", "setting" to "floating_orb", "value" to if (has("скрий|махни|hide")) "off" else "on")
             thing(t) != null -> thing(t)!!
             tune(t) != null -> tune(t)!!

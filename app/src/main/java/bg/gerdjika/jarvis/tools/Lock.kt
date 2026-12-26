@@ -10,6 +10,7 @@ import bg.gerdjika.jarvis.ui.AssistActivity
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /**
  * The lock screen. Most of what he does needs nothing from behind it. For the rest the phone itself asks for a finger, a face or the
@@ -31,6 +32,35 @@ object Lock {
 
     /** His private things stay behind it. */
     val shut: Boolean get() = firm && !Prefs.openWhenLocked && !ordered
+
+    private val personal = setOf(
+        "read_notifications", "reply_to_message", "clear_notifications", "send_message", "calendar_events", "create_event", "lists", "reminders", "daily_briefing",
+        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "remember", "forget", "schedule_command", "when_happens", "copy_text", "adjust_jarvis",
+        "photos", "send_email", "contact"
+    )
+
+    /** Anyone within earshot can say the name; on a locked phone this would hand them the owner's private life. */
+    internal fun secret(name: String, a: JSONObject): Boolean = when (name) {
+        "protocol" -> a.s("action") != "run"                               // its steps are looked at one by one
+        "recorder" -> a.s("action") in setOf("list", "read")
+        else -> name in personal
+    }
+
+    /** What makes no sense where nobody can see it: another app in front, or its buttons. Music and messages find out for themselves. */
+    internal fun visible(name: String, a: JSONObject): Boolean = when (name) {
+        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "open_url", "search_in_app", "open_settings", "navigate_to", "identify_song" -> true
+        "open_app" -> a.b("more") || !Apps.isCamera(a.s("name"))
+        "open_camera" -> a.s("mode") == "video"
+        "navigate" -> a.s("action") !in setOf("lock_screen", "screenshot", "power_menu")
+        "show_alarms" -> a.b("more")
+        "photos" -> a.s("action") != "look"
+        "contact" -> a.s("action") == "add"
+        "places" -> a.s("action") == "find_car"
+        "tv" -> a.s("action") == "connect"
+        "slate" -> a.s("action") in setOf("open", "clap")
+        "prompter" -> a.s("action") == "open"
+        else -> false
+    }
 
     /** For the diary: "it did nothing" means something else on a phone that lies locked in a pocket. */
     fun state() = if (!up) "unlocked" else if (firm) "locked" else "locked, but open to him"

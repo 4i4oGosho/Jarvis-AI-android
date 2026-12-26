@@ -1,6 +1,7 @@
 package bg.gerdjika.jarvis.tools
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityService
 import android.app.NotificationManager
 import android.content.Intent
 import android.hardware.camera2.CameraCharacteristics
@@ -17,6 +18,7 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.Caller
@@ -293,38 +295,61 @@ object PhoneTools {
         "battery_saver" to listOf("Power saving", "Battery Saver", "Енергоспестяване", "Пестене на енергия", "Пестене на батерията"), "nfc" to listOf("NFC")
     )
 
+    /** What has become of a switch: it stands as he wants it, it would not move, or it is not there at all. */
+    private enum class Flip { DONE, STUCK, MISSING }
+
+    /** Finds the switch in the quick settings, which open over the lock screen as well, presses it, and looks whether it has really moved. */
+    private suspend fun flip(h: JarvisAccessibility, what: String, on: Boolean): Flip {
+        h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
+        delay(1100)
+        fun tile() = h.scan(140).filter { it.kind != "text" }.map { i -> i to tiles[what]!!.maxOf { tileScore(it, i.label) } }.maxByOrNull { it.second }?.takeIf { it.second > .8 }?.first
+        fun lit(i: JarvisAccessibility.Item) = when (i.kind) {
+            "switch on" -> true
+            "switch off" -> false
+            else -> Regex("(^|[, ])(on|вкл\\.?|включен[оа]?|свързан[оа]?|connected)($|[, .])").containsMatchIn(i.label.lowercase())
+        }
+        var r = Flip.MISSING
+        for (page in 0..2) {
+            val t = tile()
+            if (t == null) {
+                h.swipe("right")
+                delay(600)
+                continue
+            }
+            if (lit(t) == on) { r = Flip.DONE; break }
+            val was = t.kind + t.label
+            h.tap(t)
+            r = Flip.STUCK
+            for (k in 0 until 10) {
+                delay(300)
+                val n = tile() ?: continue
+                if (lit(n) == on || n.kind + n.label != was) { r = Flip.DONE; break }
+            }
+            if (r == Flip.STUCK) h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)          // whatever it has opened instead
+            break
+        }
+        delay(200)
+        if (Build.VERSION.SDK_INT >= 31) h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)      // "back" could take him out of the app underneath
+        else repeat(2) { h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(150) }
+        delay(250)
+        return r
+    }
+
     private suspend fun toggle(what: String, on: Boolean): Out {
         if (what == "auto_rotate" && Settings.System.canWrite(ctx)) {
             Settings.System.putInt(ctx.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
             return ok("Auto rotate is ${if (on) "on" else "off"}.", "Done, sir.")
         }
-        val hands = JarvisAccessibility.self
-        if (hands != null) {
-            hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
-            delay(1100)
-            for (page in 0..2) {
-                val l = hands.scan(140)
-                val hit = l.filter { it.kind != "text" }.maxByOrNull { x -> tiles[what]!!.maxOf { t -> tileScore(t, x.label) } }
-                if (hit != null && tiles[what]!!.maxOf { tileScore(it, hit.label) } > 0.8) {
-                    val lab = hit.label.lowercase()
-                    val state = when {
-                        hit.kind == "switch on" -> true
-                        hit.kind == "switch off" -> false
-                        Regex("(^|[, ])(on|вкл\\.?|включен[оа]?|свързан[оа]?|connected)($|[, .])").containsMatchIn(lab) -> true
-                        else -> false
-                    }
-                    if (state != on) hands.tap(hit)
-                    delay(450)
-                    hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-                    delay(150)
-                    hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-                    return ok("$what is now ${if (on) "on" else "off"}.", "Done, sir.")
-                }
-                hands.swipe("right")
-                delay(600)
+        JarvisAccessibility.self?.let { h ->
+            var r = flip(h, what, on)
+            if (r != Flip.DONE && Lock.up) {                                // some switches the phone keeps for those who can unlock it
+                Lock.need()
+                r = flip(h, what, on)
             }
-            hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            JLog.i("phone", "$what ${if (on) "on" else "off"}: ${r.name.lowercase()}")
+            if (r == Flip.DONE) return ok("$what is now ${if (on) "on" else "off"}.", "Done, sir.")
         }
+        Lock.need()
         val panel = when (what) {
             "wifi", "mobile_data" -> Settings.Panel.ACTION_INTERNET_CONNECTIVITY
             "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS

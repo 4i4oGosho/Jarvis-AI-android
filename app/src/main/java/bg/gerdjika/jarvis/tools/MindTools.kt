@@ -152,41 +152,11 @@ object Toolbox {
         }
     }
 
-    private val personal = setOf(
-        "read_notifications", "reply_to_message", "clear_notifications", "calendar_events", "create_event", "lists", "reminders", "daily_briefing",
-        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "remember", "forget", "schedule_command", "when_happens", "copy_text", "adjust_jarvis",
-        "photos", "send_email", "contact"
-    )
-
-    /** Anyone within earshot can say the name; on a locked phone this would hand them the owner's private life. */
-    internal fun secret(name: String, a: JSONObject): Boolean = when (name) {
-        "protocol" -> a.s("action") != "run"                               // its steps are looked at one by one
-        "recorder" -> a.s("action") in setOf("list", "read")
-        "send_message" -> !bg.gerdjika.jarvis.service.Caller.justNow(a.s("to"))
-        else -> name in personal
-    }
-
-    /** What makes no sense where nobody can see it: another app in front, or its buttons. Music and messages find out for themselves. */
-    internal fun visible(name: String, a: JSONObject): Boolean = when (name) {
-        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "open_url", "search_in_app", "open_settings", "navigate_to", "identify_song" -> true
-        "open_app" -> a.b("more") || !Apps.isCamera(a.s("name"))
-        "open_camera" -> a.s("mode") == "video"
-        "navigate" -> a.s("action") !in setOf("lock_screen", "screenshot", "power_menu")
-        "show_alarms" -> a.b("more")
-        "photos" -> a.s("action") != "look"
-        "contact" -> a.s("action") == "add"
-        "places" -> a.s("action") == "find_car"
-        "tv" -> a.s("action") == "connect"
-        "slate" -> a.s("action") in setOf("open", "clap")
-        "prompter" -> a.s("action") == "open"
-        else -> false
-    }
-
     suspend fun run(name: String, args: JSONObject): Out {
         val t = byName[name] ?: return fail("There is no tool called $name.")
         // one finger is enough for everything he has asked for: the lock goes first, and then all is as on an open phone
-        val secret = Lock.shut && secret(name, args)
-        if ((secret || Lock.up && visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), it.line) }
+        val secret = Lock.shut && Lock.secret(name, args) && !(name == "send_message" && bg.gerdjika.jarvis.service.Caller.justNow(args.s("to")))
+        if ((secret || Lock.up && Lock.visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), it.line) }
         val t0 = System.currentTimeMillis()
         val r = try {
             t.run(args)

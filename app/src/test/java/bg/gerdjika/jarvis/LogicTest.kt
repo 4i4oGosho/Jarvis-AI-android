@@ -568,4 +568,32 @@ class LogicTest {
         assertEquals(4, w.kinds.size)
         assertEquals(listOf(1, 2, 3, 4), w.kinds.map { it.id })
     }
+
+    @Test fun whatALockedPhoneKeepsToItself() {
+        val l = bg.gerdjika.jarvis.tools.Lock
+        fun o(vararg p: Pair<String, Any>) = org.json.JSONObject(p.toMap())
+        for (t in listOf("read_notifications", "send_message", "calendar_events", "lists", "photos", "contact", "adjust_jarvis", "schedule_command", "when_happens")) assertTrue(t, l.secret(t, o()))
+        for (t in listOf("weather", "play_music", "media", "set_alarm", "set_timer", "flashlight", "volume", "call", "radio", "web_search", "take_photo")) assertFalse(t, l.secret(t, o()) || l.visible(t, o()))
+        assertFalse("a protocol may run; its steps are looked at one by one", l.secret("protocol", o("action" to "run")))
+        assertTrue(l.secret("protocol", o("action" to "save")))
+        assertFalse(l.secret("recorder", o("action" to "start")))
+        assertTrue(l.secret("recorder", o("action" to "read")))
+    }
+
+    @Test fun whatIsOfNoUseWhereNobodySeesIt() {
+        val l = bg.gerdjika.jarvis.tools.Lock
+        fun o(vararg p: Pair<String, Any>) = org.json.JSONObject(p.toMap())
+        for (t in listOf("navigate_to", "open_url", "open_settings", "read_screen", "tap")) assertTrue(t, l.visible(t, o()))
+        assertTrue(l.visible("open_app", o("name" to "Spotify")))
+        assertFalse("the camera opens over the lock screen", l.visible("open_app", o("name" to "Camera", "more" to false)))
+        assertFalse(l.visible("open_app", o("name" to "камерата")))
+        assertFalse(l.visible("open_camera", o("mode" to "photo")))
+        assertTrue("but its film mode does not", l.visible("open_camera", o("mode" to "video")))
+        assertFalse(l.visible("navigate", o("action" to "lock_screen")))
+        assertTrue(l.visible("navigate", o("action" to "unlock")))
+        assertFalse("when the next alarm rings can simply be said", l.visible("show_alarms", o("more" to false)))
+        assertTrue(l.visible("show_alarms", o("more" to true)))
+        assertFalse(l.visible("photos", o("action" to "look")))
+        assertTrue(l.visible("photos", o("action" to "share")))
+    }
 }

@@ -102,8 +102,9 @@ val screenTools = listOf(
     },
     Tool(
         "navigate", "System buttons.",
-        schema(str("action", "Which", true, listOf("home", "back", "recent_apps", "notifications", "quick_settings", "lock_screen", "screenshot", "power_menu", "split_screen")))
+        schema(str("action", "Which", true, listOf("home", "back", "recent_apps", "notifications", "quick_settings", "lock_screen", "unlock", "screenshot", "power_menu", "split_screen")))
     ) { a ->
+        if (a.s("action") == "unlock") return@Tool ok("The phone is unlocked.", "There you are, sir.")            // done already, before a word of this is read
         val h = JarvisAccessibility.self
         if (h == null) {
             if (a.s("action") == "home") {
