@@ -96,7 +96,7 @@ class Agent {
         return Draft(scope, {
             val sound = Sound.part(audio)
             Draft.Order(body(past + turn(txt(Ears.NOTE), sound, gift = gift), room(followUp)), sound, if (Modes.interpreting == null) Familiar.words() else null)
-        }) { inWriting(it, past, gift, asked) }
+        }) { inWriting(it, past, gift, asked, followUp) }
     }
 
     /** Nothing else is going on that his words could be about. */
@@ -108,17 +108,26 @@ class Agent {
     /** What can be done without thinking about it. */
     private fun simple(w: String, asked: Boolean): LocalBrain.Plan? = if (w.isBlank()) null else LocalBrain.reflex(w, music = !asked && Music.any(), free = !asked)
 
-    /** Something waits for his yes, and he has said yes or no and nothing else. What comes after the yes has a line of its own, or it is one step of something longer and the model has to go on. */
-    private fun consent(w: String): LocalBrain.Plan? {
+    /** With a television in the room a yes may have come out of it, and only somebody who has heard it can tell. A no does no harm. */
+    private val doubtful get() = Mic.noisy && !Road.on
+
+    /**
+     * Something waits for his yes, and he has said yes or no and nothing else. What comes after the yes has a line of its own, or it is one
+     * step of something longer and the model has to go on. [typed]: these are his own letters and nobody else's voice.
+     */
+    private fun consent(w: String, typed: Boolean = false): LocalBrain.Plan? {
         val p = Bus.pending.value ?: return null
         if (Modes.interpreting != null || Voice.over || Bus.ringing.value.isNotEmpty() || Rooster.asking) return null
         val yes = Guard.plainly(w, if (Regex("^(Обаждане|Видеоразговор)").containsMatchIn(p.detail)) true else if (Regex("send|прат", RegexOption.IGNORE_CASE).containsMatchIn(p.question)) false else null) ?: return null
-        return if (yes && p.said == null) null else LocalBrain.Plan.Use("confirm", mapOf("id" to p.id, "approve" to yes))
+        return if (yes && (p.said == null || doubtful && !typed)) null else LocalBrain.Plan.Use("confirm", mapOf("id" to p.id, "approve" to yes))
     }
 
-    /** The same question without the sound, for whoever is quicker at reading; null when nobody has to think about it at all. */
-    private fun inWriting(w: String, past: List<JSONObject>, gift: JSONArray?, asked: Boolean): JSONObject? =
-        if (w.isBlank() || Ears.onlyName(w) || stuck(w) != null || consent(w) != null || gift == null && calm && simple(w, asked) != null) null else body(past + turn(txt(w), gift = gift))
+    /**
+     * The same question without the sound, for whoever is quicker at reading; null when nobody has to think about it at all, or when it takes
+     * ears to tell who has said it: a film is on, and he has not called by name.
+     */
+    private fun inWriting(w: String, past: List<JSONObject>, gift: JSONArray?, asked: Boolean, followUp: Boolean): JSONObject? =
+        if (followUp && doubtful || w.isBlank() || Ears.onlyName(w) || stuck(w) != null || Bus.pending.value != null && (doubtful || consent(w) != null) || gift == null && calm && simple(w, asked) != null) null else body(past + turn(txt(w), gift = gift))
 
     /** A command that nobody has answered, and when that was. He does not have to say it again: "try again" will do. */
     @Volatile private var lost: Pair<String, Long>? = null
@@ -224,9 +233,9 @@ class Agent {
         val did = ArrayList<String>()                                         // for "do that again" tomorrow
         val calm = calm
         fun called() = calm && !followUp && audio != null && Ears.onlyName(words ?: heard)
-        fun plain(): LocalBrain.Plan? = consent(words ?: heard) ?: if (!calm || gift != null) null else simple(words ?: heard, asked)
+        fun plain(): LocalBrain.Plan? = consent(words ?: heard, typed = text != null) ?: if (!calm || gift != null || followUp && doubtful) null else simple(words ?: heard, asked)
         /** For whoever is asked while his words are still being written down. */
-        val plainer = if (pen == null || draft != null) null else Kit.scope.async(Dispatchers.IO) { runCatching { pen.await()?.let { inWriting(it, past, gift, asked) } }.getOrNull() }
+        val plainer = if (pen == null || draft != null) null else Kit.scope.async(Dispatchers.IO) { runCatching { pen.await()?.let { inWriting(it, past, gift, asked, followUp) } }.getOrNull() }
         busy = true
         begun = false
         try {
