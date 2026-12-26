@@ -831,12 +831,15 @@ object Music {
             if (kind == "playlist") putString("android.intent.extra.playlist", q)
         }
         for (pkg in order.take(if (named) 1 else 2).map { real(it) }.filter { it != real(YT) && (deaf[it] ?: 0) < 2 }) {
+            val asleep = sessions().none { it.packageName == pkg }
             val c = wake(pkg)
             if (c == null) { deaf[pkg] = (deaf[pkg] ?: 0) + 1; continue }
-            val was = title(c)
-            val ear = Ear(pkg, was, t.takeIf { kind == "song" }, exact = kind == "song" && t != null)
-            c.transportControls.playFromSearch(words, x)
-            if (ear.wait(6500)) { deaf.remove(pkg); return pkg }
+            val ear = Ear(pkg, title(c), t.takeIf { kind == "song" }, exact = kind == "song" && t != null)
+            for (round in if (asleep) 1..2 else 2..2) {                       // one that has only just woken up may not have been listening yet
+                c.transportControls.playFromSearch(words, x)
+                if (ear.wait(if (round == 1) 4500 else 6500)) { deaf.remove(pkg); return pkg }
+                if (ear.other.isNotEmpty()) break
+            }
             JLog.i("music", "${nice(pkg)} was told what to play and ${if (ear.other.isEmpty()) "did nothing" else "put on something else"}")
             if (ear.other.isNotEmpty()) sessions().firstOrNull { it.packageName == pkg }?.transportControls?.pause()
             deaf[pkg] = (deaf[pkg] ?: 0) + 1

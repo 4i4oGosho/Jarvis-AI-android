@@ -65,9 +65,10 @@ object Lock {
     /** For the diary: "it did nothing" means something else on a phone that lies locked in a pocket. */
     fun state() = if (!up) "unlocked" else if (firm) "locked" else "locked, but open to him"
 
-    fun plea(private: Boolean): String =
-        if (private) Wit.line("That is for you alone, sir. Unlock the phone, please.", "I do not read your letters to strangers, sir. Your finger, please.")
-        else Wit.line("Unlock the phone, sir, and I shall carry on.", "Your finger, sir, and I shall do the rest.", "I would unlock it myself, sir, but nobody has given me fingers.")
+    private val forWork = listOf("Unlock the phone, sir, and I shall carry on.", "Your finger, sir, and I shall do the rest.", "I would unlock it myself, sir, but nobody has given me fingers.")
+    private val forSecrets = listOf("That is for you alone, sir. Unlock the phone, please.", "I do not read your letters to strangers, sir. Your finger, please.")
+    val pleas = forWork + forSecrets
+    private fun plea(private: Boolean) = (if (private) forSecrets else forWork).let { Wit.line(it[0], *it.drop(1).toTypedArray()) }
 
     /**
      * Gets the lock screen out of the way and says whether that has worked. Without a PIN, or while the phone trusts him, it simply goes;

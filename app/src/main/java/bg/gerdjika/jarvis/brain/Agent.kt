@@ -39,13 +39,18 @@ class Agent {
 
     @Volatile private var busy = false
     @Volatile private var wipe = false
+    private var open = false                                                 // something in [history] was said with his private things in reach
 
     /** Asked for in the middle of a sentence, it happens at the end of it. */
     fun forgetConversation() { if (busy) wipe = true else history.clear() }
 
     /** After a while a new conversation begins; what was said before is then only a note in the margin, see [Past]. */
     private fun freshen() {
-        if (System.currentTimeMillis() - lastAt > 12 * 60_000) history.clear()
+        // what was said while the phone was open to him is not for whoever finds it locked a minute later
+        if (System.currentTimeMillis() - lastAt > 12 * 60_000 || open && Lock.shut) {
+            history.clear()
+            open = false
+        }
         if (history.isEmpty()) since = System.currentTimeMillis()
     }
 
@@ -261,6 +266,7 @@ class Agent {
             throw e
         } finally {
             Kit.teller = null
+            open = open || !Lock.shut
             busy = false
             if (wipe) { wipe = false; history.clear() }
         }

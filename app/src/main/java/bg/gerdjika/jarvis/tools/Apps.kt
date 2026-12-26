@@ -107,12 +107,12 @@ object Apps {
      * For what has nothing to show: an alarm that is handed to the clock, a player that only has to wake up. On a locked phone it runs
      * behind the lock screen, where one can neither see nor touch it, and nobody has to unlock anything.
      */
-    suspend fun behind(i: Intent): Boolean {
+    fun behind(i: Intent): Boolean {
         val his = locked() && Bus.panel.value && AssistActivity.current != null
         if (!go(i)) return false
-        if (his) {
+        if (his) Kit.scope.launch {                                      // his own screen has gone behind it as well
             delay(900)
-            if (locked() && Bus.panel.value && AssistActivity.current?.seen != true) JarvisService.live?.appear()       // his own screen has gone behind it as well
+            if (locked() && Bus.panel.value) JarvisService.live?.appear()
         }
         return true
     }
