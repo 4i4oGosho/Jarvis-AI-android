@@ -25,6 +25,8 @@ object Bus {
     val wakeHits = MutableStateFlow(0)
     @Volatile var calibrating = false                // the owner is teaching the name: hear it, do not answer
     val voiceReady = MutableStateFlow(false)
+    /** Somebody has held the orb: at this hour he would rather write. */
+    val wantsToWrite = MutableStateFlow(false)
     val voiceError = MutableStateFlow("")
     val mini = MutableStateFlow(false)              // Jarvis is touching the screen: keep out of the way
     val ringing = MutableStateFlow("")              // who is calling right now

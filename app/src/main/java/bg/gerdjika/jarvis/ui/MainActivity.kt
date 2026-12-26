@@ -203,6 +203,8 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
     val tape by Recorder.tape.collectAsState()
     var typing by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(false) }
+    val write by Bus.wantsToWrite.collectAsState()
+    LaunchedEffect(write) { if (write) { history = false; typing = true; Bus.wantsToWrite.value = false } }
     val missing = remember(resumes) { Steps.missing(ctx) }
     val now = lines.filter { it.at > System.currentTimeMillis() - 15 * 60_000 }                       // yesterday's words belong on their own page
     val scope = androidx.compose.runtime.rememberCoroutineScope()
