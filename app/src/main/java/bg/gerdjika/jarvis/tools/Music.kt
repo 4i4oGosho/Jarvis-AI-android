@@ -482,6 +482,7 @@ object Music {
         delay(900)
 
         fun row(): JarvisAccessibility.Item? {
+            if (h.app() != pkg) return null                                 // whatever is on the screen now, it is not his library
             val l = h.scan(190).filter { it.kind != "field" && it.box.top > high * .08f && it.box.centerY() < high * .84f && it.label.length in 2..160 }
             l.filter { it.kind == "button" }.forEach { i -> seen += i.label.substringBefore(",").take(50); listIn(i.label)?.let { lists += it } }
             if (name == null) return null
@@ -511,19 +512,20 @@ object Music {
         }
         var still = 0
         var last = ""
-        for (i in 0 until 14) {
-            if (hit != null) break
+        var end = false
+        for (i in 0 until if (name == null) 24 else 14) {
+            if (hit != null || h.app() != pkg) break
             h.swipe("down")
             delay(520)
             hit = row()
             val now = h.scan(60).joinToString("|") { it.label }
-            if (now == last) { if (++still >= 2) break } else still = 0
+            if (now == last) { if (++still >= 2) { end = h.app() == pkg; break } } else still = 0
             last = now
         }
         // the one that has been found is on the shelf from now on, however its row may be built
         val called = hit?.let { h1 -> listIn(h1.label) ?: h1.label.split(Regex("\\s*[,•·|\\n]\\s*")).firstOrNull { x -> name != null && x.length in 2..60 && sameName(name, x) > SAME } ?: name }
         called?.let { lists += it }
-        note(p, lists, all = hit == null)
+        note(p, lists, all = hit == null && end)
         // how the rows are built, without a word of what is in them: enough to see in the diary why nothing was recognised
         if (lists.isEmpty()) JLog.i("music", "no lists recognised in ${names[p]}; its rows: " + h.scan(120).filter { it.kind == "button" && it.label.length > 8 }.take(5).joinToString(" | ") { it.label.take(60).map { c -> if (c.isLetter()) 'x' else if (c.isDigit()) '9' else c }.joinToString("") })
         if (name == null) return Shelf(lists.isNotEmpty(), "")

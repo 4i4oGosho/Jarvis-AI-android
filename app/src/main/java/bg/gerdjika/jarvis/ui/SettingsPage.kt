@@ -59,6 +59,7 @@ import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Recorder
+import bg.gerdjika.jarvis.tools.Road
 import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.tools.Things
 import bg.gerdjika.jarvis.tools.Tv
@@ -273,7 +274,7 @@ private fun Playlists() {
 
 @Composable
 private fun DrivingSwitch(changed: () -> Unit) =
-    Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори, а навигацията остава отпред. Включва се и с „шофирам“.", Prefs.driving) { Prefs.driving = it; changed() }
+    Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори, а навигацията остава отпред. Включва се и с „шофирам“, а щом пътуването свърши, се изключва сам.", Road.driving) { Road.mark(it); changed() }
 
 @Composable
 private fun LockedSwitch(changed: () -> Unit) =

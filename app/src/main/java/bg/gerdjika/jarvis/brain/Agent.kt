@@ -786,7 +786,7 @@ class Agent {
             if (facts.isNotEmpty()) sb.append("\n\nWHAT YOU KNOW ABOUT HIM\n").append(facts.takeLast(60).joinToString("\n") { "- $it" })
             if (!shut) Past.brief(before)?.let { sb.append("\n\nEARLIER CONVERSATIONS, oldest first. For \"again\", \"the other one\", \"as I told you\"; do not bring them up yourself.\n").append(it) }
             if (Modes.focusing) sb.append("\n\nFOCUS MODE is on for ${Modes.left()} more minutes${Prefs.focusWhat.let { if (it.isEmpty()) "" else ", for $it" }}.")
-            if (Prefs.driving) sb.append("\n\nHE IS DRIVING: be even shorter, never ask him to look at the screen or to press anything, use the hands-free ways. The navigation stays in front of him; after music or a message it comes back by itself.")
+            if (Road.driving) sb.append("\n\nHE IS DRIVING: be even shorter, never ask him to look at the screen or to press anything, use the hands-free ways. The navigation stays in front of him; after music or a message it comes back by itself.")
             Recorder.tape.value?.let { sb.append("\n\nRECORDING NOW: ${it.title}, for ${(System.currentTimeMillis() - it.since) / 60_000} minutes. recorder with action=stop ends it.") }
             if (Bus.ringing.value.isNotEmpty()) sb.append(
                 "\n\nTHE PHONE IS RINGING: ${Bus.ringing.value}. His next words are most likely about that. Вдигни, приеми, да: call_control answer. Откажи, не, не сега: call_control decline. If he also wants that person told something, such as that he will call back: decline first, then send_message to ${Bus.ringing.value}."

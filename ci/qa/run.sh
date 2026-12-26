@@ -404,6 +404,10 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
   begin "a message on the way"
   misheard "Пиши на Рене по Viber, че закъснявам с десет минути" reni; waitlog "guard: waiting for his yes" 20; check "finds Рени when it sounds like Рене" $?; clear; waitlog "talk: listening" 20; echo "Да" > $OUT/words; echo yes > $OUT/brain; sleep 0.4; qa hear yes.wav; waitstub "sent to" 25; check "the message is sent" $?; waitlog "road: back to Waze" 15; check "and then the map is back" $?; quiet_now
 
+  begin "the journey is over"
+  $A shell input keyevent 3; sleep 1; qa drive 1; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads a message aloud on the road" $?; qa stop; sleep 1
+  $A shell cmd notification cancel_all >/dev/null 2>&1; qa arrived; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend --es text "Стигна_ли" >/dev/null; waitlog "road: the journey is over" 20; check "notices by himself that he has arrived" $?; sleep 4; ! logs | grep -q "talk: listening for the answer"; check "and reads nothing aloud in his living room" $?; quiet_now
+
   begin "a clip that shows nobody its player"
   qa drive 0; $A shell settings put global tube_hidden 1; $A shell am force-stop bg.gerdjika.stub.tube; $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1; rm -f $OUT/words $OUT/brain
   clear; qa text "Пусни видео за торнадо"; waitstub "tube can be heard" 30; check "a clip is on" $?; waitlog "music: playing" 15; quiet_now

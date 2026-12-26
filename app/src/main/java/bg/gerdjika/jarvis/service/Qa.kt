@@ -45,7 +45,8 @@ class Qa : BroadcastReceiver() {
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "private" -> Prefs.openWhenLocked = i.getStringExtra("v") == "1"
             "narrow" -> Prefs.qaNarrow = i.getStringExtra("v") == "1"
-            "drive" -> Prefs.driving = i.getStringExtra("v") == "1"
+            "drive" -> bg.gerdjika.jarvis.tools.Road.mark(i.getStringExtra("v") == "1")
+            "arrived" -> bg.gerdjika.jarvis.tools.Road.longAgo()
             "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
             "hear" -> {
                 val b = File(ctx.filesDir, i.getStringExtra("v") ?: return).takeIf { it.exists() }?.readBytes() ?: return JLog.w("qa", "no such clip")
