@@ -48,6 +48,7 @@ class Live(private val mic: Mic) {
     @Volatile private var lastSound = System.currentTimeMillis()
     private val heard = StringBuilder()
     private val said = StringBuilder()
+    private val did = java.util.concurrent.CopyOnWriteArrayList<String>()
     private var fresh = true
 
     fun start() {
@@ -161,6 +162,9 @@ class Live(private val mic: Mic) {
         }
         if (c.optBoolean("turnComplete")) {
             fresh = true
+            Past.keep(heard.toString().trim(), said.toString().trim(), did.toList())
+            did.clear()
+            heard.setLength(0)
             said.setLength(0)
             Bus.settle()
             lastSound = System.currentTimeMillis()
@@ -174,6 +178,7 @@ class Live(private val mic: Mic) {
             val name = c.getString("name")
             Bus.note.value = Agent.status(name)
             val o = Toolbox.run(name, c.optJSONObject("args") ?: JSONObject())
+            if (o.ok) did += name + (c.optJSONObject("args")?.toString()?.take(140) ?: "")
             // with a song playing an open ear would only hear the singer
             if (name == "end_conversation" || o.end && c.optJSONObject("args")?.optBoolean("more") != true) ending = true
             out.put(JSONObject().put("id", c.optString("id")).put("name", name).put("response", JSONObject().put(if (o.ok) "result" else "error", o.data)))

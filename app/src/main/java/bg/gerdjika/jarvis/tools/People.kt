@@ -9,10 +9,6 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisService
-import bg.gerdjika.jarvis.ui.answer as press
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -76,7 +72,6 @@ object People {
     /** "Which one, sir?" waits for an answer; [go] is what will be done with the one he means. */
     private class Asked(val who: String, val names: List<String>, val at: Long, val go: suspend (List<Person>) -> Out)
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     @Volatile private var asked: Asked? = null
     private val waiting get() = asked?.takeIf { System.currentTimeMillis() - it.at < 180_000 }
 
@@ -157,14 +152,14 @@ object People {
         val people = all()
         Bus.card.value = Card.Rows(title, names.mapIndexed { i, n ->
             Card.Row("${i + 1}", n, people.filter { it.name == n }.joinToString { it.number }.take(40)) {
-                scope.launch {
+                Kit.scope.launch {
                     val him = JarvisService.live
                     him?.stopTalking()
                     Bus.card.value = null
                     val o = runCatching { take(ask, n) }.getOrElse { fail(it.message.orEmpty()) }
                     val p = Bus.pending.value
                     if (!o.ok) Bus.say(false, "Не стана: ${o.data}")
-                    else if (p != null && touch) press(p.id, true)
+                    else if (p != null && touch) Kit.byHand(p.id, true)
                     else if (p != null) him?.askAloud()
                 }
             }

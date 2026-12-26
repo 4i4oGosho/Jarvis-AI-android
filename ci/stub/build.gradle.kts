@@ -17,6 +17,9 @@ android {
     productFlavors {
         create("ytmusic") { dimension = "who"; applicationId = "bg.gerdjika.stub.music"; resValue("string", "name", "Test Music") }
         create("spotify") { dimension = "who"; applicationId = "com.spotify.music"; resValue("string", "name", "Spotify") }
+        create("tube") { dimension = "who"; applicationId = "bg.gerdjika.stub.tube"; resValue("string", "name", "Test Tube") }
+        create("viber") { dimension = "who"; applicationId = "com.viber.voip"; resValue("string", "name", "Viber") }
+        create("insta") { dimension = "who"; applicationId = "com.instagram.android"; resValue("string", "name", "Instagram") }
         create("film") { dimension = "who"; applicationId = "bg.gerdjika.stub.film"; resValue("string", "name", "Web Video") }
     }
     compileOptions {

@@ -51,6 +51,21 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("клип за черни дупки", [say("Certainly, sir. "), call("open_app", name="YouTube", more=True)]),            # the light models set out on foot
+    ("ютуб и пусни нещо", [call("play_music", query="", kind="video", app="youtube", more=False)]),
+    ("пиши на Рени по Viber", [call("send_message", to="Рени Вайбър", text="Закъснявам с десет минути", app="viber")]),
+    ("пиши на Стоян по Viber", [call("send_message", to="Стоян", text="Къде си?", app="viber")]),
+    ("пиши на Петя по Viber", [call("send_message", to="Петя", text="Ще дойда утре", app="viber")]),
+    ("пиши на Гошо по Viber", [call("send_message", to="Гошо", text="Здрасти", app="viber")]),
+    ("пиши на Димитър в Instagram", [call("send_message", to="Dimitar", text="Утре снимаме в десет", app="instagram")]),
+    ("Прати SMS на Мария", [call("send_message", to="Мария", text="Обади ми се, като можеш", app="sms")]),
+    ("аларма за седем и пет", [call("set_alarm", hour=7, minute=5)]),
+    ("Колко аларми имам", [call("show_alarms", more=True)]),
+    ("Колко бърз е интернетът", [call("internet_speed")]),
+    ("тъмния режим", [say("Right away, sir. "), call("open_app", name="Settings", more=True)]),
+    ("Направи го пак", [call("flashlight", on=True)]),
+    ("Забрави разговора", [call("forget", what="the conversation")]),
+    ("ракетата", [call("tap", target="Rocket launch")]),
     ("Звънни на Рени", [call("call", who="Рени")]),
     ("Щом включа зарядното", [call("when_happens", action="add", event="charger_on", say="Your coffee is ready, sir.", often="always", more=False)]),
     ("Когато ми пише Димитър", [call("when_happens", action="add", event="message", what="Димитър", command="Колко е 20 процента от 1450?", often="once", more=False)]),
@@ -123,6 +138,15 @@ def script(req):
             return [say("Лекторът обясни еластичността на търсенето: с колко процента се променя търсеното количество, когато цената се промени с един процент. Пример: хлябът е с нееластично търсене.")]
     if "These are rough notes" in parts[-1].get("text", ""):
         return [say("Еластичност на търсенето\n\nНакратко:\nКак търсеното количество реагира на промяна в цената и защо това решава дали поскъпването носи повече приходи.\n\nОсновни точки:\n- Еластичността сравнява процентни промени.\n- При нееластично търсене по-високата цена увеличава приходите.\n\nПонятия:\n- Нееластично търсене: количеството се променя по-слабо от цената.\n\nВъзможни въпроси на изпита:\n- Защо хлябът е с нееластично търсене? Защото няма близък заместител.")]
+    look = parts[0].get("text", "")
+    if look.startswith("(Not from him: a look back"):
+        log("LOOK BACK", re.search(r'asked for this: "(.*?)"', look).group(1), "| the screen came along:", "On the screen now" in look)
+        if "тъмния режим" in look and H.dark < 2:                     # it had stopped at the door
+            H.dark += 1
+            return [call("scroll", direction="down")] if H.dark == 1 else [call("tap", target="Display")]
+        if "мрежата" in look and "Влез" in look or H.dark:
+            return [say("DONE")]
+        return [say("DONE.")]
     fr = [p["functionResponse"] for p in parts if "functionResponse" in p]
     if fr:
         # every signature must come back untouched
@@ -133,6 +157,17 @@ def script(req):
         r = fr[-1]
         body = json.dumps(r["response"], ensure_ascii=False)
         n = r["name"]
+        if n == "open_app" and "play_music" in body and "error" in r["response"]:
+            return [call("play_music", query="черни дупки", kind="video", app="youtube", any=True, more=False)]
+        if n in ("open_app", "scroll") and any("тъмния режим" in p.get("text", "") for c0 in c for p in c0["parts"]):
+            return [say("There you are, sir.")]                       # the light models like to stop one step before the end
+        if n == "tap" and "error" in r["response"]:                    # it tries the same thing again, as they do
+            at = max(i for i, c0 in enumerate(c) if "ракетата" in c0["parts"][0].get("text", "")) if any("ракетата" in c0["parts"][0].get("text", "") for c0 in c) else len(c)
+            if at < len(c) and sum("functionResponse" in p for c0 in c[at:] for p in c0["parts"]) < 2:
+                return [call("tap", target="The rocket button")]
+        if n == "show_alarms":
+            times = re.findall(r"\b\d{1,2}:\d\d\b", body)
+            return [say(f"You have {len(set(times))} alarms, sir.")]
         if n == "open_app" and any("Влез" in p.get("text", "") for c0 in c[-3:] for p in c0["parts"]):
             n = "read_screen"                                      # it has already brought the screen with it
         if n == "weather":
@@ -220,7 +255,7 @@ class H(BaseHTTPRequestHandler):
             return self.reply(400, {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT"}})
         g = ["generateContent", "countTokens"]
         self.reply(200, {"models": [
-            {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": g},
+            {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.6-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": g},
             {"name": "models/gemini-3.1-flash-lite", "supportedGenerationMethods": g}, {"name": "models/gemini-3.8-flash-tts", "supportedGenerationMethods": g},
             {"name": "models/gemini-3.8-live", "supportedGenerationMethods": ["bidiGenerateContent"]}]})
 
@@ -230,6 +265,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
 
     hits = {}
+    dark = 0
 
     def do_POST(self):
         raw = self.rfile.read(int(self.headers["Content-Length"]))
@@ -254,6 +290,9 @@ class H(BaseHTTPRequestHandler):
         if any("googleSearch" in t for t in req.get("tools", [])):          # not part of the free plan
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota for Google Search", "status": "RESOURCE_EXHAUSTED"}})
         model = m.group(1)
+        if os.path.exists("busy") and model in open("busy").read().split():      # the way it looks on the evening when the whole world asks the same model
+            log("BUSY", model)
+            return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})
         if os.path.exists("slow"):                                      # "<model> <seconds>": today everybody wants that one
             who, sec = open("slow").read().split()
             if who == model:

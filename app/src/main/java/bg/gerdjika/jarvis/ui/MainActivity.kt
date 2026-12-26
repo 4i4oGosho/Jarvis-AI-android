@@ -100,6 +100,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.World
@@ -199,6 +200,7 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
     var typing by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(false) }
     val missing = remember(resumes) { Steps.missing(ctx) }
+    val now = lines.filter { it.at > System.currentTimeMillis() - 15 * 60_000 }                       // yesterday's words belong on their own page
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var fell by remember { mutableStateOf(System.currentTimeMillis() - Prefs.fellAt < 24 * 3600_000L) }
     val tint by animateColorAsState(C.of(phase), tween(500), label = "tint")
@@ -240,7 +242,7 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
             }
             Gap(12.dp)
 
-            Words(lines, Modifier.padding(horizontal = 24.dp).heightIn(max = if (keyboard) 180.dp else if (card != null) 112.dp else 210.dp)) { history = true }
+            Words(now, Modifier.padding(horizontal = 24.dp).heightIn(max = if (keyboard) 180.dp else if (card != null) 112.dp else 210.dp)) { history = true }
             if (!keyboard) AnimatedVisibility(card != null, enter = fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 6 }, exit = fadeOut(tween(140))) {
                 var kept by remember { mutableStateOf(card) }
                 if (card != null) kept = card
@@ -249,7 +251,7 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
 
             tape?.let { Taping(it.title, it.since) }
             pending?.let { p -> Ask(p.id, p.detail) }
-            AnimatedVisibility(lines.isEmpty() && !typing && pending == null, enter = fadeIn(), exit = fadeOut()) { Ideas(missing.isEmpty()) }
+            AnimatedVisibility(now.isEmpty() && !typing && pending == null, enter = fadeIn(), exit = fadeOut()) { Ideas(missing.isEmpty()) }
             if (!typing && !panel) {
                 update?.let { u -> Banner("Има нова версия ${u.name}", "Изтегли", C.cyan) { Apps.view(u.url) } }
                     ?: if (fell) Banner("Преди малко се затворих заради моя грешка. Дневникът ще покаже каква.", "Изпрати", C.amber) {
@@ -333,18 +335,15 @@ private fun Words(lines: List<Line>, modifier: Modifier, more: () -> Unit) {
 
 @Composable
 private fun Ask(id: String, detail: String) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).glass(tint = C.amber).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(detail, style = T.body, color = C.ink, textAlign = TextAlign.Center)
         Gap(12.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Pill("Не", tint = C.dim) { scope.launchIt { answer(id, false) } }
-            Pill("Да, давай", strong = true, tint = C.amber) { scope.launchIt { answer(id, true) } }
+            Pill("Не", tint = C.dim) { Kit.byHand(id, false) }
+            Pill("Да, давай", strong = true, tint = C.amber) { Kit.byHand(id, true) }
         }
     }
 }
-
-private fun kotlinx.coroutines.CoroutineScope.launchIt(f: suspend () -> Unit) { launch(block = { f() }) }
 
 /** A red light and a clock while a lecture or a meeting is being recorded. */
 @Composable
@@ -440,7 +439,11 @@ private fun History(lines: List<Line>, close: () -> Unit) {
     val st = rememberLazyListState()
     LaunchedEffect(lines.size) { if (lines.isNotEmpty()) st.scrollToItem(lines.size - 1) }
     Column(Modifier.fillMaxSize().background(Color(0xF003060B)).statusBarsPadding().navigationBarsPadding()) {
-        TopBar("Разговорът", close)
+        var sure by remember { mutableStateOf(false) }
+        LaunchedEffect(sure) { if (sure) { delay(4000); sure = false } }
+        TopBar(if (sure) "Още веднъж, за да изтрия" else "Разговорът", close) {
+            if (lines.isNotEmpty()) Round(Ico.TRASH, "Изтрий разговора", size = 44.dp, tint = if (sure) C.red else C.dim) { if (sure) JarvisService.forgetTalk() else sure = true }
+        }
         if (lines.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Още не сте говорили.\nТук ще остава записано какво сте казали и какво е отговорил Джарвис.", style = T.body, color = C.dim, textAlign = TextAlign.Center, modifier = Modifier.padding(40.dp)) }
         SelectionContainer {
             LazyColumn(Modifier.fillMaxSize(), st, PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -448,7 +451,7 @@ private fun History(lines: List<Line>, close: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (l.mine) Arrangement.End else Arrangement.Start) {
                         Column(Modifier.widthIn(max = 310.dp).then(if (l.mine) Modifier.clip(RoundedCornerShape(20.dp)).background(C.cyan.copy(alpha = .14f)) else Modifier.glass(RoundedCornerShape(20.dp))).padding(horizontal = 16.dp, vertical = 11.dp)) {
                             Text(l.text, style = T.body, color = C.ink)
-                            Hud(SimpleDateFormat("HH:mm", Locale.US).format(Date(l.at)), Modifier.padding(top = 4.dp), C.faint)
+                            Hud(SimpleDateFormat(if (System.currentTimeMillis() - l.at < 18 * 3600_000L) "HH:mm" else "d MMM, HH:mm", Locale("bg")).format(Date(l.at)), Modifier.padding(top = 4.dp), C.faint)
                         }
                     }
                 }

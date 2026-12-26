@@ -66,9 +66,7 @@ jobs:
           cp app/build/outputs/apk/lite/release/*.apk out/Jarvis-Lite.apk
           cp app/build/outputs/apk/full/qa/*.apk out/qa.apk
           cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk
-          cp ci/stub/build/outputs/apk/ytmusic/debug/*.apk out/stub-music.apk
-          cp ci/stub/build/outputs/apk/spotify/debug/*.apk out/stub-spotify.apk
-          cp ci/stub/build/outputs/apk/film/debug/*.apk out/stub-film.apk
+          for f in ytmusic spotify film tube viber insta; do cp ci/stub/build/outputs/apk/$f/debug/*.apk out/stub-$f.apk; done
           ls -la out
           B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
           $B/apksigner verify --print-certs out/Jarvis.apk | head -3
@@ -84,7 +82,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, ear, life, lite, music, skills, stage, taps]}
+      matrix: {part: [looks, hands, errands, ear, life, lite, music, skills, stage, taps]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -146,7 +144,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 10
+          test "$(ls qa-out/*_results.txt | wc -l)" = 11
           ! grep -H FAIL qa-out/*_results.txt
 
   release:

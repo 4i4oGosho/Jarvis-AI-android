@@ -354,4 +354,99 @@ class LogicTest {
         assertFalse("another network", woken(r("wifi_on", "Home_5G"), "wifi_on", "UNSS-Free"))
         assertFalse("a network whose name is hidden", woken(r("wifi_on", "Home_5G"), "wifi_on", ""))
     }
+
+    @Test fun theButtonThatSendsAndNoOther() {
+        fun yes(id: String, word: String = "") = assertTrue("$id / $word", bg.gerdjika.jarvis.service.JarvisAccessibility.sends(id, word))
+        fun no(id: String, word: String = "") = assertFalse("$id / $word", bg.gerdjika.jarvis.service.JarvisAccessibility.sends(id, word))
+        for (id in listOf("btn_send", "send", "send_button", "sendButton", "send_message_button", "chat_send_button", "fab_send", "button_send", "composer_send", "send_message_button_container")) yes(id)
+        for (w in listOf("send", "изпрати", "изпращане", "send message", "send now", "изпрати съобщение", "send sms", "изпращане на съобщение")) yes("", w)
+        for (id in listOf("send_text", "sender_name", "btn_send_money", "send_sticker", "voice_send", "btn_attach", "composer_mic", "resend", "send_gif_button", "scroll_down_fab", "")) no(id)
+        for (w in listOf("search", "send money", "send voice message", "изпрати пари", "send a photo", "sent", "гласово съобщение", "sender")) no("", w)
+        no("send", "Гласово съобщение")                                              // while the box is empty the same button records
+    }
+
+    @Test fun theSongHeAskedForAndNotTheOldOne() {
+        fun t(title: String, by: String = "") = Music.Track("x", title, by, "")
+        for ((a, b, by) in listOf(
+            Triple(t("Back In Black", "AC/DC"), "Back In Black - Remastered 2003", "AC/DC"), Triple(t("Back In Black", "AC/DC"), "Back In Black", "AC/DC"), Triple(t("Ветрове", "Лили Иванова"), "Vetrove", "Lili Ivanova"),
+            Triple(t("Thunderstruck (Official Video)", "AC/DC"), "Thunderstruck", "AC/DC"), Triple(t("Take on Me", "a-ha"), "Take on Me (2016 Remaster)", "a-ha"), Triple(t("Summer", "Calvin Harris"), "Summer", "Calvin Harris")
+        )) assertTrue("${a.title} = $b", Music.sameSong(a, b, by))
+        for ((a, b, by) in listOf(
+            Triple(t("Back In Black", "AC/DC"), "Summer", "Calvin Harris"), Triple(t("Back In Black", "AC/DC"), "Highway to Hell", "AC/DC"), Triple(t("Summer Vibes", "X"), "Winter Tale", "Queen"), Triple(t("Back In Black", "AC/DC"), "", "")
+        )) assertFalse("${a.title} is not $b", Music.sameSong(a, b, by))
+    }
+
+    @Test fun aClipWorthWatching() {
+        val j = org.json.JSONObject("""{"contents":[
+            {"videoRenderer":{"videoId":"aaaaaaaaaaa","title":{"runs":[{"text":"Live now"}]},"ownerText":{"runs":[{"text":"TV"}]},"badges":[{"metadataBadgeRenderer":{"style":"BADGE_STYLE_TYPE_LIVE_NOW"}}],"viewCountText":{"runs":[{"text":"900"}]}}},
+            {"videoRenderer":{"videoId":"bbbbbbbbbbb","title":{"runs":[{"text":"Black holes in 30 seconds"}]},"ownerText":{"runs":[{"text":"S"}]},"lengthText":{"simpleText":"0:30"},"viewCountText":{"simpleText":"5,000,000 views"}}},
+            {"videoRenderer":{"videoId":"ccccccccccc","title":{"runs":[{"text":"What a machine wrote about black holes"}]},"ownerText":{"runs":[{"text":"Bot"}]},"lengthText":{"simpleText":"9:12"},"viewCountText":{"simpleText":"112 views"}}},
+            {"videoRenderer":{"videoId":"ddddddddddd","title":{"runs":[{"text":"Black holes explained"}]},"ownerText":{"runs":[{"text":"K"}]},"lengthText":{"simpleText":"5:56"},"viewCountText":{"simpleText":"21,034,112 views"}}},
+            {"lockupViewModel":{"contentId":"eeeeeeeeeee","contentType":"LOCKUP_CONTENT_TYPE_VIDEO","contentImage":{"x":{"text":"1:02:10"}},"metadata":{"lockupMetadataViewModel":{"title":{"content":"A long evening with black holes"},"metadata":{"y":{"content":"Cosmos"}}}}}},
+            {"lockupViewModel":{"contentId":"PLfffffffff","contentType":"LOCKUP_CONTENT_TYPE_PLAYLIST"}}]}""")
+        val l = Music.videos(j)
+        assertEquals(listOf("aaaaaaaaaaa" to 0, "bbbbbbbbbbb" to 30, "ccccccccccc" to 552, "ddddddddddd" to 356, "eeeeeeeeeee" to 3730), l.map { it.id to it.seconds })
+        assertEquals(21_034_112L, l[3].views)
+        assertEquals("bbbbbbbbbbb", Music.choice(l, false, emptyList(), .5)?.id)               // he has named it: the search knows best
+        for (luck in listOf(0.0, .3, .6, .99)) assertTrue(Music.choice(l, true, emptyList(), luck)?.id in setOf("ddddddddddd", "eeeeeeeeeee"))
+        assertEquals("eeeeeeeeeee", Music.choice(l, true, listOf("ddddddddddd"), .0)?.id)      // not the same one as yesterday
+        assertEquals("ddddddddddd", Music.choice(l.take(4), true, listOf("ddddddddddd"), .0)?.id)
+        assertNull(Music.choice(emptyList(), true, emptyList(), .5))
+
+        for (c in listOf(
+            "Why black holes sing - 12 minutes, 34 seconds - Go to channel - Cosmos - 1.2M views - 3 days ago - play video", "Как се прави сирене - 8 минути и 3 секунди - Отваряне на канала - 45 хил. показвания - преди 2 дни - пускане на видеоклипа",
+            "Short documentary about bees, 21 minutes, 310K views, play video"
+        )) assertTrue(c, Music.isVideoCard(c))
+        for (c in listOf("Buy more things - Sponsored - 30 seconds - Shop - play video", "Funny cat, 2.1 million views - play Short", "Реклама - 15 секунди - пускане на видеоклипа", "My mix - Playlist - 50 videos", "Home", "")) assertFalse(c, Music.isVideoCard(c))
+        for (h in listOf("отвори ютуб и ми пусни нещо", "Пускай клип за котки", "искам да гледам нещо в YouTube", "play something on YouTube")) assertTrue(h, Music.wanted(h))
+        for (h in listOf("отвори ютуб", "отвори Spotify и влез в настройките")) assertFalse(h, Music.wanted(h))
+    }
+
+    @Test fun yesterdayInAFewWords() {
+        val now = 1_800_000_000_000L
+        fun turn(ago: Long, he: String, me: String = "Done, sir.", did: String = "") = bg.gerdjika.jarvis.brain.Past.Turn(now - ago, he, me, did)
+        val l = listOf(turn(9 * 86_400_000L, "преди девет дни"), turn(7_200_000, "Пусни фенера", did = "flashlight{\"on\":true}"), turn(300_000, "Колко е часът?", "Half past three, sir."), turn(1000, "това е сега"))
+        val b = bg.gerdjika.jarvis.brain.Past.brief(l, now - 60_000, now)!!
+        assertEquals("- 2 h ago, he: Пусни фенера | you did: flashlight{\"on\":true} | you said: Done, sir.\n- 5 min ago, he: Колко е часът? | you said: Half past three, sir.", b)
+        assertNull(bg.gerdjika.jarvis.brain.Past.brief(emptyList(), now, now))
+        assertEquals(14, bg.gerdjika.jarvis.brain.Past.brief(List(60) { turn(100_000L + it, "x") }, now, now)!!.lines().size)
+    }
+
+    @Test fun alarmsAndTheTimeUntilThem() {
+        val c = bg.gerdjika.jarvis.tools.Clock
+        fun at(d: Int, h: Int, m: Int, s: Int = 0) = java.time.LocalDateTime.of(2026, 12, d, h, m, s)
+        assertEquals(at(26, 11, 0), c.coming(java.time.LocalTime.of(11, 0), at(26, 2, 4)))
+        assertEquals(at(27, 11, 0), c.coming(java.time.LocalTime.of(11, 0), at(26, 11, 0)))
+        assertEquals("in 9 hours", c.until(at(26, 11, 0), at(26, 2, 4, 30)))
+        assertEquals("in 7 hours and 30 minutes", c.until(at(26, 7, 30), at(26, 0, 0, 10)))
+        assertEquals("in 1 hour", c.until(at(26, 3, 0), at(26, 2, 0, 5)))
+        assertEquals("in 25 minutes", c.until(at(26, 3, 0), at(26, 2, 35, 5)))
+        assertEquals("in 1 minute", c.until(at(26, 3, 0), at(26, 2, 59, 30)))
+        assertEquals("in 23 hours", c.until(at(27, 1, 50), at(26, 2, 49)))
+    }
+
+    @Test fun howFastTheNetIs() {
+        val n = bg.gerdjika.jarvis.tools.Net
+        // slow for the first second, then 12.5 megabytes a second
+        val m = (1..24).map { it * 250L to if (it <= 4) it * 250_000L else 1_000_000L + (it - 4) * 3_125_000L }
+        assertEquals(100.0, n.rate(m), .5)
+        assertEquals(0.0, n.rate(emptyList()), .0)
+        assertTrue(n.rate(listOf(250L to 0L, 500L to 100_000L, 750L to 300_000L)) > 0)              // a short test is better than none
+    }
+
+    @Test fun sevenAndAHalfIsOneThing() {
+        for (h in listOf("Направи ми аларма за седем и пет", "събуди ме в 7 и половина", "Аларма за Седем и Половина утре", "колко е двайсет и пет по четири", "Пусни Back in Black", "9 и 30")) assertFalse(h, Agent.compound(h))
+        for (h in listOf("пусни музика и намали светлината", "аларма за седем и пет и ми кажи времето", "открий Рени и ѝ пиши", "после ми пусни нещо", "")) assertTrue(h, Agent.compound(h))
+    }
+
+    @Test fun theAppHeNamesIsTheAppHeGets() {
+        val l = listOf(
+            "YT Music" to "com.google.android.apps.youtube.music", "YouTube Music" to "com.google.android.apps.youtube.music", "YouTube" to "com.google.android.youtube", "Google" to "com.google.android.googlequicksearchbox",
+            "Maps" to "com.google.android.apps.maps", "Play Store" to "com.android.vending", "Viber" to "com.viber.voip", "Часовник" to "com.sec.android.app.clockpackage", "Настройки" to "com.android.settings", "Photos" to "com.google.android.apps.photos"
+        ).map { (n, p) -> bg.gerdjika.jarvis.tools.Apps.Entry(n, p, "x") }
+        for ((said, pkg) in listOf(
+            "YouTube" to "com.google.android.youtube", "ютуб" to "com.google.android.youtube", "YouTube Music" to "com.google.android.apps.youtube.music", "ютуб мюзик" to "com.google.android.apps.youtube.music", "Google" to "com.google.android.googlequicksearchbox",
+            "Google Maps" to "com.google.android.apps.maps", "карти" to "com.google.android.apps.maps", "вайбър" to "com.viber.voip", "Clock" to "com.sec.android.app.clockpackage", "Google Play" to "com.android.vending", "Settings" to "com.android.settings", "Google Photos" to "com.google.android.apps.photos"
+        )) assertEquals(said, pkg, bg.gerdjika.jarvis.tools.Apps.find(said, l).firstOrNull()?.first?.pkg)
+    }
 }

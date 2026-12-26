@@ -12,11 +12,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
-import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.telecom.TelecomManager
-import android.telephony.SmsManager
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
@@ -26,7 +24,6 @@ import bg.gerdjika.jarvis.service.JarvisNotifications
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
 import kotlin.math.roundToInt
 
 /** Apps, calls, messages, sound, light, alarms: everything the phone does by itself. */
@@ -38,13 +35,14 @@ object PhoneTools {
         private set
 
     val list = listOf(
-        Tool("open_app", "Open an installed app by name.", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true), MORE)) { a ->
+        Tool("open_app", "Open an installed app by name. Not for playing something in it (play_music does that) and not for writing to somebody (send_message).", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true), MORE)) { a ->
             val name = a.s("name")
             val more = a.b("more")
             val hit = Apps.find(name)
             val sure = hit.firstOrNull()
             val fallback = Apps.builtIn(name)
             when {
+                more && sure != null && sure.second > .84 && Music.isPlayer(sure.first.pkg) && Music.wanted(Kit.heard) -> Music.instead(sure.first.pkg)
                 sure != null && (sure.second > 0.84 || fallback == null) ->
                     if (Apps.launch(sure.first)) { if (more) arrive("Opened ${sure.first.label}.", sure.first.pkg) else ok("Opened ${sure.first.label}.", "Opening ${sure.first.label}, sir.") } else fail("${sure.first.label} did not open.")
                 fallback != null -> if (Apps.start(fallback)) { if (more) arrive("Opened $name.") else ok("Opened $name.", "Right away, sir.") } else fail("$name did not open.")
@@ -66,7 +64,7 @@ object PhoneTools {
                 val t = p.firstOrNull { it.primary } ?: p.first()
                 val app = a.s("app").ifEmpty { if (a.b("video")) "whatsapp" else "phone" }
                 if (app != "phone") chatCall(p, app, a.b("video"), who)
-                else Kit.askFirst("Shall I call ${Words.latin(t.name)}, sir?", "Обаждане до ${t.name} (${t.number})", no = { People.forget(who) }) {
+                else Kit.askFirst("Shall I call ${Words.latin(t.name)}, sir?", "Обаждане до ${t.name} (${t.number})", no = { People.forget(who) }, said = "", last = true) {
                     val x = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, a.b("speaker")) }
                     ctx.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", t.number, null), x)
                     "Calling ${t.name}."
@@ -82,13 +80,13 @@ object PhoneTools {
         },
 
         Tool(
-            "send_message", "Send a text message to a contact by SMS or a chat app. Asks the owner first.",
+            "send_message", "Write AND send a message to a person by SMS or in a chat app, to the end. The only right way to send one: never open the chat app for it. Asks the owner first.",
             schema(
                 str("to", "Contact name exactly as heard, or a number", true),
                 str("text", "The message, in the language the owner wants it written", true),
-                str("app", "Which app; sms if he did not say", false, listOf("sms", "whatsapp", "viber", "telegram", "messenger", "instagram")), PICK
+                str("app", "Which app; sms if he did not say", false, Chats.apps), PICK
             )
-        ) { a -> message(a.s("to"), a.s("text"), a.s("app").ifEmpty { "sms" }, a.i("pick", 0)) },
+        ) { a -> Chats.message(a.s("to"), a.s("text"), a.s("app").ifEmpty { "sms" }, a.i("pick", 0)) },
 
         Tool(
             "read_notifications", "Read the messages and notifications currently on the phone.",
@@ -108,8 +106,8 @@ object PhoneTools {
             val s = JarvisNotifications.self ?: return@Tool noNotes()
             val n = s.findReplyable(a.s("who")) ?: return@Tool fail("There is no message from ${a.s("who")} that can be answered from the notifications.")
             val t = a.s("text")
-            Kit.askFirst("Reply to ${Words.latin(n.title)}: ${Words.latin(t)}. Shall I send it, sir?", "Отговор до ${n.title} (${n.app}): „$t“") {
-                if (s.reply(n, t)) "Sent to ${n.title}." else error("the app did not accept the reply")
+            Kit.askFirst("Reply to ${Words.latin(n.title)}: ${Words.latin(t)}. Shall I send it, sir?", "Отговор до ${n.title} (${n.app}): „$t“", said = "Sent, sir.") {
+                if (s.reply(n, t)) "Sent to ${n.title}." else throw Snag("${n.app} would not take the answer, sir. Nothing has been sent.")
             }
         },
 
@@ -119,13 +117,14 @@ object PhoneTools {
         },
 
         Tool(
-            "play_music", "Find a song, artist, album, playlist or video and start it playing at once. The only right way to play something: never open the player's search for it.",
+            "play_music", "Find a song, artist, album, playlist or video and start it playing at once, in YouTube, YouTube Music or Spotify. The only right way to play something: never open the player or its search for it.",
             schema(
-                str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. Empty when he only wants some music", true),
+                str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. For a video the subject in his own language. Empty when he only wants some music, or just something to watch", true),
                 str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video")),
-                str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")), ALSO
+                str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")),
+                flag("any", "video: true when he names a subject and any good video about it will do, or wants another one; false when he means one particular video"), ALSO
             )
-        ) { a -> Music.play(a.s("query"), a.s("kind").ifEmpty { "song" }, a.s("app").ifEmpty { "auto" }) },
+        ) { a -> Music.play(a.s("query"), a.s("kind").ifEmpty { "song" }, a.s("app").ifEmpty { "auto" }, a.b("any")) },
 
         Tool(
             "media", "Control whatever is playing already, down to the second: from the beginning (restart), to a moment (seek_to), again and again, shuffled, liked, or off after a while. When he says that nothing should follow the song or that he is falling asleep: stop_after.",
@@ -197,32 +196,6 @@ object PhoneTools {
             if (Apps.start(Intent(act)) || Apps.start(Intent(Settings.ACTION_SETTINGS))) { if (a.b("more")) arrive("Opened.") else ok("Opened.", "Here you are, sir.") } else fail("Settings did not open.")
         },
 
-        Tool(
-            "set_alarm", "Set an alarm in the clock app.",
-            schema(int("hour", "0-23", true), int("minute", "0-59", true), str("label", "Name"), str("days", "Comma separated: mon,tue,wed,thu,fri,sat,sun for a repeating alarm"))
-        ) { a ->
-            val h = a.i("hour", 7)
-            val m = a.i("minute", 0)
-            val i = Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, m).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-            a.s("label").takeIf { it.isNotEmpty() }?.let { i.putExtra(AlarmClock.EXTRA_MESSAGE, it) }
-            val map = mapOf("mon" to Calendar.MONDAY, "tue" to Calendar.TUESDAY, "wed" to Calendar.WEDNESDAY, "thu" to Calendar.THURSDAY, "fri" to Calendar.FRIDAY, "sat" to Calendar.SATURDAY, "sun" to Calendar.SUNDAY)
-            val days = a.s("days").lowercase().split(',', ' ').mapNotNull { map[it.trim().take(3)] }
-            if (days.isNotEmpty()) i.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(days))
-            val t = "%02d:%02d".format(h, m)
-            if (Apps.start(i)) ok("Alarm set for $t.", "Alarm set for $t, sir.") else fail("The clock app did not accept the alarm.")
-        },
-
-        Tool("show_alarms", "Open the list of alarms, for changing or deleting them.", schema()) {
-            if (Apps.start(Intent(AlarmClock.ACTION_SHOW_ALARMS))) ok("Opened the alarms.", "Here they are, sir.") else fail("The clock did not open.")
-        },
-
-        Tool("set_timer", "Start a countdown timer.", schema(int("seconds", "Length in seconds", true), str("label", "Name"))) { a ->
-            val s = a.i("seconds", 60).coerceIn(1, 86_400)
-            val i = Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, s).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-            a.s("label").takeIf { it.isNotEmpty() }?.let { i.putExtra(AlarmClock.EXTRA_MESSAGE, it) }
-            if (Apps.start(i)) ok("Timer started: $s seconds.", "Counting down, sir.") else fail("The clock app did not accept the timer.")
-        },
-
         Tool("device_status", "Battery, temperature, storage, network and other facts about the phone.", schema()) { ok(status()) },
 
         Tool("find_phone", "Make the phone ring loudly and flash so the owner can find it.", schema()) {
@@ -242,12 +215,12 @@ object PhoneTools {
         val (who, line) = people.firstNotNullOfOrNull { p -> People.line(p, app, video)?.let { p to it } }
             ?: return fail("$nice has no ${if (video) "video " else ""}call button for ${people.first().name}: either that person does not use $nice, or $nice may not see the contacts. An ordinary call is possible.")
         val kind = if (video) "video call" else "call"
-        return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}", no = { People.forget(said) }) {
+        return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}", no = { People.forget(said) }, said = "", last = true) {
             val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.content.ContentUris.withAppendedId(android.provider.ContactsContract.Data.CONTENT_URI, line.id), line.mime)
             // straight into the app it belongs to, without a question which one to use
             val able = runCatching { ctx.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList())
             (able.firstOrNull { app.take(6) in it } ?: able.firstOrNull())?.let { i.setPackage(it) }
-            if (!Apps.start(i)) error("$nice did not open")
+            if (!Apps.start(i)) throw Snag("$nice did not open, sir. Nobody has been called.")
             "$nice is calling ${who.name}."
         }
     }
@@ -370,61 +343,6 @@ object PhoneTools {
     private fun tileScore(want: String, label: String): Double {
         val head = label.split(',', '\n').first().trim()
         return maxOf(Words.score(want, head), if (label.startsWith(want, true)) 0.95 else 0.0)
-    }
-
-    private suspend fun message(to: String, text: String, app: String, pick: Int): Out {
-        if (text.isEmpty()) return fail("What should the message say? Ask the owner.")
-        if (app == "messenger" || app == "instagram") {
-            JarvisNotifications.self?.findReplyable(to)?.let { n ->
-                if (Words.score(to, n.title) > 0.78) return Kit.askFirst("To ${Words.latin(n.title)}: ${Words.latin(text)}. Shall I send it, sir?", "До ${n.title} (${n.app}): „$text“") {
-                    if (JarvisNotifications.self?.reply(n, text) == true) "Sent." else error("the app did not accept it")
-                }
-            }
-            JarvisAccessibility.self ?: return noHands()
-            return ok("$app has no direct way to send. Do it on the screen: open_app $app, read_screen, tap the search field, type_text the name, tap the person, tap the message field, type_text the message, then tap send.")
-        }
-        if (!to.any { it.isDigit() } && !Kit.may(Manifest.permission.READ_CONTACTS)) return Kit.lacks(Manifest.permission.READ_CONTACTS)
-        val nice = mapOf("sms" to "SMS", "whatsapp" to "WhatsApp", "viber" to "Viber", "telegram" to "Telegram")[app] ?: app
-        return People.meant(to, pick, "На кого да го изпратя?") { p ->
-            val t = p.firstOrNull { it.primary } ?: p.first()
-            Kit.askFirst("$nice to ${Words.latin(t.name)}: ${Words.latin(text)}. Shall I send it, sir?", "$nice до ${t.name}: „$text“", no = { People.forget(to) }) { deliver(t, text, app) }
-        }
-    }
-
-    private suspend fun deliver(t: People.Person, text: String, app: String): String {
-        if (app == "sms") {
-            if (BuildConfig.FULL && Kit.may(Manifest.permission.SEND_SMS)) {
-                @Suppress("DEPRECATION")
-                val sm = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(SmsManager::class.java) else SmsManager.getDefault()
-                sm.sendMultipartTextMessage(t.number, null, sm.divideMessage(text), null, null)
-                return "SMS sent to ${t.name}."
-            }
-            if (!Apps.start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(t.number))).putExtra("sms_body", text))) error("no messages app")
-            return pressSend("the messages app")
-        }
-        val n = People.e164(t.number)
-        val e = Uri.encode(text)
-        val done = when (app) {
-            "whatsapp" -> Apps.view("https://wa.me/$n?text=$e", "com.whatsapp") || Apps.view("https://wa.me/$n?text=$e", "com.whatsapp.w4b")
-            "viber" -> Apps.view("viber://chat?number=%2B$n&draft=$e", "com.viber.voip")
-            else -> Apps.view("https://t.me/+$n?text=$e", "org.telegram.messenger") || Apps.view("tg://resolve?phone=$n&text=$e")
-        }
-        if (!done) error("$app is not installed")
-        return pressSend(app)
-    }
-
-    /** The owner has already said yes to this exact message, so the last tap may be made for him. */
-    suspend fun pressSend(where: String): String {
-        val hands = JarvisAccessibility.self ?: return "The message is written in $where; the owner has to tap send himself."
-        repeat(14) {
-            delay(450)
-            val b = hands.scan(140).firstOrNull { i ->
-                i.kind != "text" && (listOf("Send", "Изпращане", "Изпрати", "Send message", "Изпращане на съобщение", "Send SMS").any { it.equals(i.label, true) } ||
-                    i.node.viewIdResourceName?.let { r -> r.endsWith("/send") || r.endsWith("send_button") || r.endsWith("btn_send") || r.endsWith("send_message_button") } == true)
-            }
-            if (b != null && hands.tap(b)) return "Sent."
-        }
-        return "The message is written in $where, but the send button was not found. The owner has to tap it."
     }
 
     fun battery(): Triple<Int, Boolean, Float> {

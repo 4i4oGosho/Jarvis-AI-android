@@ -36,6 +36,7 @@ class Player : Activity() {
     private val spotify get() = packageName == "com.spotify.music"
     private var title = ""
     private var searches = 0
+    private var fetching = false
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -43,13 +44,26 @@ class Player : Activity() {
         setContentView(page)
         session = MediaSession(this, "stub").apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() { log("play pressed"); if (title.isNotEmpty()) sound() }
+                override fun onPlay() {
+                    log("play pressed")
+                    if (fetching) {                                             // the real one does the same: "play" is taken for "go on with what was there"
+                        log("WRONG the old song has come back")
+                        hand.removeCallbacksAndMessages(null)
+                        fetching = false
+                    }
+                    if (title.isNotEmpty()) sound()
+                }
                 override fun onPause() { log("pause pressed"); state(PlaybackState.STATE_PAUSED); track?.pause() }
                 override fun onSkipToNext() { log("next pressed"); play("Thunderstruck", "AC/DC", 300) }
                 override fun onSeekTo(pos: Long) = log("seek to $pos")
                 override fun onPlayFromSearch(q: String?, e: Bundle?) = log("search from outside: $q")
             })
             isActive = true
+        }
+        if (spotify) {                                                          // what he listened to yesterday is still in the player
+            title = "Summer"
+            session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title).putString(MediaMetadata.METADATA_KEY_ARTIST, "Calvin Harris").build())
+            state(PlaybackState.STATE_PAUSED)
         }
         open(intent)
     }
@@ -85,7 +99,7 @@ class Player : Activity() {
             hand.postDelayed({
                 if (me != searches) return@postDelayed
                 log("results are here")
-                line("Back In Black", "Song • AC/DC") { log("song pressed"); play("Back In Black", "AC/DC", 900) }
+                line("Back In Black", "Song • AC/DC") { log("song pressed"); play("Back In Black - Remastered 2003", "AC/DC", 2200, slow = true) }
                 line("Back In Black Radio", "Playlist") { log("WRONG ROW playlist") }
             }, if (me == 1) 9000 else 2500)
         } else {
@@ -183,9 +197,11 @@ class Player : Activity() {
         foot(3)
     }
 
-    private fun play(t: String, by: String, after: Long, shy: Boolean = false) {
-        state(PlaybackState.STATE_BUFFERING)
+    /** [slow]: for a while nothing can be seen of the new song, only that the old one is still paused. */
+    private fun play(t: String, by: String, after: Long, shy: Boolean = false, slow: Boolean = false) {
+        if (slow) fetching = true else state(PlaybackState.STATE_BUFFERING)
         hand.postDelayed({
+            fetching = false
             title = t
             session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, t).putString(MediaMetadata.METADATA_KEY_ARTIST, by).build())
             if (shy) { log("waiting for somebody to press play"); state(PlaybackState.STATE_PAUSED) } else sound()

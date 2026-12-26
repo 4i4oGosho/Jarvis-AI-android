@@ -69,8 +69,8 @@ phone() {
   settle 45
 }
 
-stubs() { # stand-ins for a music player with an account, for Spotify, and for a friend who writes
-  $A install -r -g out/stub-music.apk >/dev/null && $A install -r -g out/stub-spotify.apk >/dev/null && $A install -r -g out/stub-film.apk >/dev/null; check "stand-in apps install" $?
+stubs() { # stand-ins for a music player with an account, for Spotify, for YouTube, for the apps in which he writes to people, and for a friend who writes to him
+  local f r=0; for f in ytmusic spotify film tube viber insta; do $A install -r -g out/stub-$f.apk >/dev/null || r=1; done; check "stand-in apps install" $r
   sleep 2; qa stub 1
 }
 stublog() { $A logcat -d -s Stub:V 2>/dev/null; }

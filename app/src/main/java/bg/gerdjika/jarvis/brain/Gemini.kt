@@ -59,8 +59,8 @@ object Gemini {
     private val sp get() = App.self.getSharedPreferences("models", Context.MODE_PRIVATE)
 
     /** The newest light model is not the best one here: with sound it is slower than the one before it and mishears more. */
-    private val FAST = listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
-    private val SMART = listOf("gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash")
+    private val FAST = listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
+    private val SMART = listOf("gemini-3.8-flash", "gemini-3.6-flash")
 
     private val known: List<Pair<String, Set<String>>>
         get() = runCatching {
@@ -82,7 +82,8 @@ object Gemini {
         fun rank(l: List<String>) = l.sortedWith(compareBy({ "latest" in it }, { "preview" in it }, { -version(it) }))
         val lite = FAST.filter { it in all } + rank(text.filter { "lite" in it && it !in FAST })
         val full = SMART.filter { it in all } + rank(text.filter { "lite" !in it && it !in SMART })
-        val out = if (smart) full + lite else lite + full
+        // the wise ones are often overrun; the one that jumps in for them has to be one that is not
+        val out = if (smart) full.take(1) + lite.take(1) + full.drop(1).take(1) + lite.drop(1) + full.drop(2) else lite + full
         return out.ifEmpty { if (smart) SMART + FAST else FAST + SMART }.distinct()
     }
 
@@ -123,7 +124,8 @@ object Gemini {
                 }
                 page = j.optString("nextPageToken")
             } while (page.isNotEmpty())
-            sp.edit().clear().putString("list", out.toString()).putLong("listed", System.currentTimeMillis()).apply()
+            val gone = sp.all.filter { (k, v) -> k.startsWith("until_") && v is Long && v > System.currentTimeMillis() + 24 * 3600_000L }          // what is on the list and still refused
+            sp.edit().clear().putString("list", out.toString()).putLong("listed", System.currentTimeMillis()).apply { gone.forEach { (k, v) -> putLong(k, v as Long) } }.apply()
             JLog.i("gemini", "key ok, ${out.length()} models, chain ${chain(false).take(4)} live ${liveModel()}")
             null
         } catch (e: Failure) {
@@ -184,6 +186,8 @@ object Gemini {
     /** A model that began to answer while the usual one kept him waiting, and one whose answer could not be used. */
     private val quick = java.util.concurrent.ConcurrentHashMap<String, Mark>()
     private val shaky = java.util.concurrent.ConcurrentHashMap<String, Mark>()
+    /** How often in a row a model has been too busy to answer. */
+    private val crowded = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private fun on(m: Map<String, Mark>, k: String) = (m[k]?.until ?: 0) > System.currentTimeMillis()
 
     /** What came back from [model] made no sense: for a while the others are asked before it. */
@@ -242,7 +246,7 @@ object Gemini {
 
             start()
             var last: Exception = Failure(429, "ALL_BUSY", "every free model is used up for now")
-            var patience = began + if (smart) 7000 else 1300                         // by then a healthy light model has begun
+            var patience = began + if (smart) 4500 else 1300                         // by then a healthy light model has begun
             var helpers = 0
             while (true) {
                 val mayHelp = rush && !extra && first.get() == null && helpers < 2 && queue.firstOrNull()?.blocked == false
@@ -256,7 +260,7 @@ object Gemini {
                     if (first.get() != null) continue
                     if (!mayHelp) { stop(); lost(); throw IOException("nobody answered in time") }
                     helpers++
-                    patience = System.currentTimeMillis() + if (smart) 7000 else 3000
+                    patience = System.currentTimeMillis() + if (smart) 4500 else 3000
                     JLog.i("gemini", "${running.keys.joinToString { it.model }} keeps him waiting, asking ${queue.first().model} too")
                     start()
                     continue
@@ -270,7 +274,7 @@ object Gemini {
                 }
                 if (running.remove(l) == null) continue                              // one that has been sent away already
                 val r = (n as News.Done).r
-                r.getOrNull()?.let { stop(); lostAt = 0; return@supervisorScope it }
+                r.getOrNull()?.let { stop(); lostAt = 0; crowded.remove(l.model); return@supervisorScope it }
                 val e = r.exceptionOrNull()
                 if (e is Beaten) continue
                 if (e !is Exception || e is CancellationException) { stop(); throw e!! }
@@ -285,10 +289,12 @@ object Gemini {
                             val daily = e.message!!.contains("PerDay", true) || e.message!!.contains("per day", true)
                             block(l.model, l.key, if (daily) nextReset() else System.currentTimeMillis() + 60_000)
                         }
-                        e.code == 404 -> block(l.model, l.key, System.currentTimeMillis() + 24 * 3600_000L)
+                        e.code == 404 -> block(l.model, l.key, System.currentTimeMillis() + 30 * 24 * 3600_000L)      // Google has taken it away; the list says so only much later
                         e.code == 400 -> if (running.isEmpty()) throw e          // the question itself is wrong; but the other one may already be answering it
                         else -> {
-                            block(l.model, l.key, System.currentTimeMillis() + 20_000)
+                            // one that is overrun stays so for a while: it is asked less and less often until it answers again
+                            val n = crowded.merge(l.model, 1) { a, b -> a + b } ?: 1
+                            block(l.model, l.key, System.currentTimeMillis() + minOf(15 * 60_000L, 20_000L * (1L shl minOf(2 * (n - 1), 12))))
                             if (!l.second) queue.addLast(Lane(l.model, l.key, blocked = true, second = true))        // overloaded for a moment only, usually
                         }
                     }
@@ -434,6 +440,6 @@ object Gemini {
         parts.put(JSONObject().put("text", prompt))
         val b = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
         if (search) b.put("tools", JSONArray().put(JSONObject().put("googleSearch", JSONObject())))
-        return ask(b, smart, extra = search).text.trim()
+        return ask(b, smart, extra = search, rush = !search).text.trim()
     }
 }
