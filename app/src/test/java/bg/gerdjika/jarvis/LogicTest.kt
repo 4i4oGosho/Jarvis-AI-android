@@ -785,7 +785,7 @@ class LogicTest {
         val d = j.getJSONObject("daily")
         assertEquals(7, d.getJSONArray("time").length())
         assertEquals("[2026-12-27, 2026-12-28, 2026-12-29]", (0..2).map { d.getJSONArray("time").getString(it) }.toString())
-        assertEquals("Sunday: at worst cloudy", 3, d.getJSONArray("weather_code").getInt(0))
+        assertEquals("Sunday: fair", 1, d.getJSONArray("weather_code").getInt(0))
         assertEquals("Monday: heavy rain", 65, d.getJSONArray("weather_code").getInt(1))
         assertEquals("Wednesday: snow", 73, d.getJSONArray("weather_code").getInt(3))
         assertEquals(6.0, d.getJSONArray("temperature_2m_max").getDouble(0), .01)

@@ -415,7 +415,7 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
 
   begin "the journey is over"
   $A shell input keyevent 3; sleep 1; qa drive 1; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "talk: listening for the answer" 40; check "reads a message aloud on the road" $?; qa stop; sleep 1
-  $A shell cmd notification cancel_all >/dev/null 2>&1; qa arrived; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend --es text "Стигна_ли" >/dev/null; waitlog "road: the journey is over" 20; check "notices by himself that he has arrived" $?; sleep 4; ! logs | grep -q "talk: listening for the answer"; check "and reads nothing aloud in his living room" $?; quiet_now
+  $A shell am force-stop com.waze; sleep 1; qa arrived; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend --es text "Стигна_ли" >/dev/null; waitlog "road: the journey is over" 20; check "notices by himself that he has arrived" $?; sleep 4; ! logs | grep -q "talk: listening for the answer"; check "and reads nothing aloud in his living room" $?; quiet_now
 
   begin "a clip that shows nobody its player"
   qa drive 0; $A shell settings put global tube_hidden 1; $A shell am force-stop bg.gerdjika.stub.tube; $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1; rm -f $OUT/words $OUT/brain
@@ -626,7 +626,7 @@ tongue() { # what he can do from the words alone, what happens when nobody at Go
   clear; qa text "Начален екран"; waitlog "tool: phone_button ok" 8; check "the button for the home screen" $?; quiet_now
   clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight ok" 8; check "the torch" $?; quiet_now
   clear; qa text "Намали яркостта"; waitlog "tool: brightness" 8; check "the brightness" $?; quiet_now
-  clear; qa text "Таймер за 2 минути"; waitlog "tool: set_timer ok" 12; check "a timer" $?; quiet_now
+  clear; qa text "Таймер за 40 минути"; waitlog "tool: set_timer ok" 12; check "a timer" $?; quiet_now          # a shorter one would ring in the middle of what follows, and then everything he says is about that
   clear; qa text "Колко е часът?"; waitlog "no need to think" 5; waitlog "ms of speech" 10; check "the time" $?; quiet_now
   clear; qa text "Обади се на Рени"; waitlog "guard: waiting for his yes" 10; check "a call still waits for his yes" $?; waitlog "talk: listening for the answer" 20; reply no.wav "tool: confirm ok"; quiet_now
   clear; qa text "Благодаря"; waitlog "a courtesy" 5; check "a thank you" $?; sleep 5; ! logs | grep -q "talk: listening"; check "ends the conversation" $?
