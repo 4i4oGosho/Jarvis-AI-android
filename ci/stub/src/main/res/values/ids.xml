@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="send_text" type="id" />
+    <item name="btn_send" type="id" />
+    <item name="composer_mic" type="id" />
+    <item name="btn_sticker" type="id" />
+</resources>

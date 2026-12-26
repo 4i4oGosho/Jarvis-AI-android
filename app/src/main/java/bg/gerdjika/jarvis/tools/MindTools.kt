@@ -18,7 +18,11 @@ val mindTools = listOf(
         Store.remember(f)
         ok("Remembered.", "I shall remember that, sir.")
     },
-    Tool("forget", "Delete something from memory.", schema(str("what", "What to forget", true))) { a ->
+    Tool("forget", "Delete something from memory.", schema(str("what", "What to forget; the word conversation for everything the two of you have said so far", true))) { a ->
+        if (Regex("^(the |our |this )?(whole )?(conversation|chat|talk)s?$", RegexOption.IGNORE_CASE).matches(a.s("what"))) {
+            JarvisService.forgetTalk()
+            return@Tool ok("The conversation has been wiped.", "What conversation, sir?")
+        }
         val gone = Store.forget(a.s("what"))
         if (gone.isEmpty()) fail("Nothing like that is in memory.") else ok("Forgotten: ${gone.joinToString("; ")}", "Forgotten, sir.")
     },
@@ -108,7 +112,7 @@ val mindTools = listOf(
 )
 
 object Toolbox {
-    val all: List<Tool> = PhoneTools.list + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + mindTools
+    val all: List<Tool> = PhoneTools.list + clockTools + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + netTools + mindTools
     private val byName = all.associateBy { it.name }
 
     fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {

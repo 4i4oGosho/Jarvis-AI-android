@@ -8,8 +8,10 @@ enum class Phase { OFF, IDLE, LISTENING, THINKING, SPEAKING, ERROR }
 /** One line of the conversation on screen. */
 data class Line(val mine: Boolean, val text: String, val at: Long = System.currentTimeMillis(), val live: Boolean = false)
 
-/** Something Jarvis will not do until he hears "yes". */
-data class Pending(val id: String, val question: String, val detail: String, val bornTurn: Int, val no: () -> Unit = {}, val run: suspend () -> String)
+/** Something Jarvis will not do until he hears "yes". [said]: the words for when it is done, empty for nothing at all; [last]: after it there is nothing left to talk about. */
+data class Pending(
+    val id: String, val question: String, val detail: String, val bornTurn: Int, val no: () -> Unit = {}, val said: String? = null, val last: Boolean = false, val run: suspend () -> String
+)
 
 /** What the screens, the overlay and the service all look at. */
 object Bus {

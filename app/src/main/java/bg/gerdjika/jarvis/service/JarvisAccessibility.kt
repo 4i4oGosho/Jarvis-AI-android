@@ -198,25 +198,142 @@ class JarvisAccessibility : AccessibilityService() {
         return gesture(p, 260)
     }
 
-    suspend fun type(text: String, into: String?): String {
-        val field = if (into.isNullOrBlank()) {
-            findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }?.let { Item(it, "", "field", Rect(), it.isPassword) }
-                ?: scan().firstOrNull { it.kind == "field" }
-        } else find(into)?.takeIf { it.node.isEditable } ?: scan().firstOrNull { it.kind == "field" }
-        field ?: return "There is no text field on the screen."
-        if (field.secret || field.node.isPassword) return "That is a password field. Passwords are for the owner to type."
-        field.node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+    // ------------------------------------------------------------------ writing
+
+    private fun flat(s: CharSequence?) = s?.filter { !it.isWhitespace() }?.toString().orEmpty()
+
+    private fun seen(from: List<AccessibilityNodeInfo> = roots().take(2), visit: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        fun walk(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (n == null || !n.isVisibleToUser) return null
+            if (visit(n)) return n
+            for (i in 0 until n.childCount) walk(n.getChild(i))?.let { return it }
+            return null
+        }
+        return from.firstNotNullOfOrNull { walk(it) }
+    }
+
+    private fun holds(n: AccessibilityNodeInfo, text: String): Boolean {
+        val want = flat(text).take(60)
+        return want.isNotEmpty() && !n.isShowingHintText && flat(n.text).contains(want)
+    }
+
+    /** The box in which [text] stands and waits to be sent. */
+    fun holding(text: String): AccessibilityNodeInfo? = seen { it.isEditable && holds(it, text) }
+
+    /** Everything one can write into, from the top of the page to the bottom. */
+    fun boxes(): List<AccessibilityNodeInfo> {
+        val l = ArrayList<Pair<AccessibilityNodeInfo, Int>>()
+        seen { n -> if (n.isEditable) l += n to Rect().also { n.getBoundsInScreen(it) }.top; false }
+        return l.sortedBy { it.second }.map { it.first }
+    }
+
+    private suspend fun took(n: AccessibilityNodeInfo, text: String, ms: Long): Boolean {
+        val end = System.currentTimeMillis() + ms
+        do {
+            if (runCatching { n.refresh() }.getOrDefault(false) && holds(n, text) || holding(text) != null) return true
+            delay(120)
+        } while (System.currentTimeMillis() < end)
+        return false
+    }
+
+    /**
+     * Puts [text] into the box in place of whatever is there. The polite way works nearly everywhere; some apps only listen to a
+     * keyboard, so he becomes one for a moment, and what is left is pasting. True only when the words can be seen in the box.
+     */
+    suspend fun write(box: AccessibilityNodeInfo, text: String): Boolean {
         val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
-        if (field.node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return "typed"
-        tap(field)
-        delay(350)
-        val again = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-        return if (again?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) == true) "typed" else "The field did not accept the text."
+        box.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+        if (box.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) && took(box, text, 700)) return true
+        tap(Item(box, "", "field", Rect().also { box.getBoundsInScreen(it) }, false))
+        delay(400)
+        fun active() = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable && !it.isPassword }
+        val at = active() ?: box
+        if (at.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) && took(at, text, 700)) return true
+        if (Build.VERSION.SDK_INT >= 33 && asKeyboard(text) && took(at, text, 900)) {
+            JLog.i("hands", "written as a keyboard")
+            return true
+        }
+        runCatching {
+            getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Jarvis", text))
+            at.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, at.text?.length ?: 0) })
+            at.performAction(AccessibilityNodeInfo.ACTION_PASTE)
+        }
+        return took(at, text, 900).also { JLog.i("hands", if (it) "pasted" else "the box takes no words") }
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private suspend fun asKeyboard(text: String): Boolean {
+        val was = serviceInfo?.flags ?: return false
+        val flag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR
+        return runCatching {
+            serviceInfo = serviceInfo.apply { flags = was or flag }
+            var c: android.accessibilityservice.InputMethod.AccessibilityInputConnection? = null
+            for (i in 0 until 8) { delay(150); c = inputMethod?.takeIf { it.currentInputStarted }?.currentInputConnection; if (c != null) break }
+            c?.performContextMenuAction(android.R.id.selectAll)
+            c?.commitText(text, 1, null)
+            c != null
+        }.getOrDefault(false).also { runCatching { serviceInfo = serviceInfo.apply { flags = was } } }
+    }
+
+    /** [into] is a number, the words on a field, or on something that has to be pressed before there is a field at all. */
+    suspend fun type(text: String, into: String?): String {
+        val meant = if (into.isNullOrBlank()) null else find(into)
+        if (meant?.secret == true || meant?.node?.isPassword == true) return SECRET
+        var box = meant?.node?.takeIf { it.isEditable } ?: if (meant == null) findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } ?: boxes().firstOrNull() else null
+        if (box == null && meant != null) {
+            tap(meant)
+            for (i in 0 until 10) { delay(220); box = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } ?: boxes().firstOrNull(); if (box != null) break }
+        }
+        box ?: return "There is no text field on the screen. If there is a magnifying glass or a button that opens one, tap that first."
+        if (box.isPassword) return SECRET
+        return if (write(box, text)) "typed" else "The field did not take the text."
     }
 
     fun enter(): Boolean {
         val f = findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
         return f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+    }
+
+    // ------------------------------------------------------------------ sending
+
+    /**
+     * The button that sends. It is known by its name inside the app, by the word on it, or, where it has neither, by its place: to the
+     * right of the box in which [text] stands, where a thumb expects it. Of several the one nearest to [by].
+     */
+    fun sendButton(text: String?, by: Rect? = null): Item? {
+        val box = text?.let { holding(it) }?.let { n -> Rect().also { n.getBoundsInScreen(it) } }
+        val dm = resources.displayMetrics
+        val dp = dm.density
+        class Hit(val item: Item, val how: Int)
+        val l = ArrayList<Hit>()
+        seen { n ->
+            val id = n.viewIdResourceName?.substringAfter('/').orEmpty()
+            val word = label(n).trim().lowercase()
+            val can = n.isClickable && n.isEnabled
+            if (!n.isEditable && (can || sends(id, word))) {
+                val r = Rect().also { n.getBoundsInScreen(it) }
+                val sane = r.width() > 8 && r.height() > 8 && r.height() < 160 * dp && r.bottom > 0 && r.top < dm.heightPixels + 200
+                val beside = box == null || kotlin.math.abs(r.centerY() - box.centerY()) < 220 * dp          // a conversation may have other things to send
+                val how = when {
+                    !sane || !beside || notSend.containsMatchIn(id) || notSend.containsMatchIn(word) -> 0
+                    sends(id, word) -> 3
+                    can && box != null && r.width() < 110 * dp && r.centerX() > box.centerX() && r.left >= box.right - 60 * dp && r.centerY() > box.top - 12 * dp && r.centerY() < box.bottom + 64 * dp -> 1
+                    else -> 0
+                }
+                if (how > 0) l += Hit(Item(n, if (how == 3) id.ifEmpty { "by its word" } else "by its place", "button", r, false), how)
+            }
+            false
+        }
+        val best = l.maxOfOrNull { it.how } ?: return null
+        val top = l.filter { it.how == best }.map { it.item }
+        return if (best == 1) top.maxByOrNull { it.box.right } else if (by != null) top.minByOrNull { kotlin.math.abs(it.box.centerY() - by.centerY()) } else top.maxByOrNull { it.box.bottom }
+    }
+
+    /** What the buttons and boxes on the page are called inside the app, for the diary. Never what is written on them: that may be somebody's message. */
+    fun names(): String {
+        val l = LinkedHashSet<String>()
+        seen { n -> if (n.isClickable || n.isEditable) l += (if (n.isEditable) "[" else "") + (n.viewIdResourceName?.substringAfter('/') ?: n.className?.toString()?.substringAfterLast('.').orEmpty()) + (if (n.isEditable) "]" else ""); l.size > 40 }
+        return l.joinToString(" ").take(700)
     }
 
     suspend fun shot(maxSide: Int = 1280): ByteArray? {
@@ -242,6 +359,15 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     companion object {
+        private const val SECRET = "That is a password field. Passwords are for the owner to type."
+
+        /** What the makers of chat apps call the button that sends, and what they never mean by it. */
+        private val sendId = Regex("(^|[_:./])(btn|button|composer|message|chat|fab)?_?send(_?(btn|button|message|message_button|icon|image|imagebutton|view|fab|sms|mms|text_button|arrow))?(_?(sms|mms|container|layout|wrapper|[0-9]+))?$", RegexOption.IGNORE_CASE)
+        private val sendWord = Regex("^(send|изпрати|изпращане|прати)( (now|to chat|encrypted|unencrypted|шифровано|на|as))?( .{0,14})?( ?(message|sms|mms|съобщение|смс))?$")
+        private val notSend = Regex("sender|resend|send_?(money|sticker|gif|location|contact|voice|photo|file|gift|later|schedule|options)|voice|record|mic|camera|sticker|emoji|attach|gallery|photo|scroll|down|payment|money|pay|гласов|микрофон|камера|стикер|емотикон|прикач|снимк|запис|надолу|пари", RegexOption.IGNORE_CASE)
+
+        internal fun sends(id: String, word: String) = (sendId.containsMatchIn(id) || word.length < 42 && sendWord.matches(word)) && !notSend.containsMatchIn(id) && !notSend.containsMatchIn(word)
+
         @Volatile var self: JarvisAccessibility? = null
             private set
         @Volatile var front = ""

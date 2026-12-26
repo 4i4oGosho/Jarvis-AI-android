@@ -8,6 +8,12 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Pending
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.service.JarvisService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -50,6 +56,9 @@ fun schema(vararg p: Param): JSONObject {
 
 fun ok(data: String, speak: String? = null) = Out(true, data, speak)
 fun fail(why: String) = Out(false, why)
+
+/** Work that has stopped half-way: [line] tells him how far it got, [why] tells the model. Neither ever holds what somebody has written. */
+class Snag(val line: String, why: String = line) : Exception(why)
 
 fun JSONObject.s(k: String): String = if (isNull(k)) "" else optString(k, "").trim()
 fun JSONObject.i(k: String, d: Int): Int = if (isNull(k)) d else optDouble(k, d.toDouble()).let { if (it.isNaN()) d else it.toInt() }
@@ -96,9 +105,10 @@ object Kit {
      * Holds an action back until the owner agrees. The model cannot confirm on his behalf: an approval only counts
      * when it comes after the owner has spoken again.
      */
-    fun askFirst(question: String, detail: String, no: () -> Unit = {}, run: suspend () -> String): Out {
+    fun askFirst(question: String, detail: String, no: () -> Unit = {}, said: String? = null, last: Boolean = false, run: suspend () -> String): Out {
         val id = "a" + (System.currentTimeMillis() % 100000)
-        Bus.pending.value = Pending(id, question, detail, turn, no, run)
+        Bus.pending.value = Pending(id, question, detail, turn, no, said, last, run)
+        Bus.mini.value = false                                            // the question and its two buttons have to be seen
         JLog.i("guard", "waiting for his yes")
         return Out(
             true,
@@ -115,6 +125,30 @@ object Kit {
         Bus.pending.value = null
         JLog.i("guard", "he says ${if (approve) "yes" else "no"}${if (byHand) " with a finger" else ""}")
         if (!approve) return ok("Cancelled, nothing was done.", "Cancelled, sir.").also { p.no() }
-        return runCatching { ok(p.run()) }.getOrElse { fail("It did not work: ${it.message}") }
+        return try {
+            Out(true, p.run(), p.said, end = p.last)
+        } catch (e: CancellationException) {
+            JLog.i("guard", "called off half-way")
+            throw e
+        } catch (e: Throwable) {
+            JLog.i("guard", "it did not work: ${if (e is Snag) e.message else e.javaClass.simpleName + " " + e.message?.take(120)}")
+            Out(false, "It did not work: ${e.message}", (e as? Snag)?.line)
+        }
+    }
+
+    /** What he has set going is carried out to its end, whatever becomes of the screen on which he has pressed the button. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** A finger on the button is as good as a spoken yes. */
+    fun byHand(id: String, yes: Boolean) = scope.launch {
+        val him = JarvisService.live
+        him?.stopTalking()
+        val o = settle(id, yes, byHand = true)
+        val line = o.speak ?: if (o.ok) o.data else "That did not work, I'm afraid, sir."
+        when {
+            line.isBlank() -> Bus.say(false, o.data)
+            !yes || him == null -> Bus.say(false, line)                  // he has pressed "no" himself; there is nothing to tell him
+            else -> him.interject(line, line)
+        }
     }
 }

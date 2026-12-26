@@ -37,6 +37,7 @@ import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.brain.GoogleEar
 import bg.gerdjika.jarvis.brain.Live
 import bg.gerdjika.jarvis.brain.LocalBrain
+import bg.gerdjika.jarvis.brain.Past
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
@@ -561,14 +562,14 @@ class JarvisService : Service() {
         }
         return try {
             val r = if (Vault.geminiKeys.isEmpty()) local(text.orEmpty(), v) else try {
-                if (text != null && Gemini.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v) }
+                if (text != null && Gemini.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v, text) }
                 agent.handle(clip, text, v, followUp, early)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 if (text != null) {                              // we have words: simple commands still work without the network
                     val a = LocalBrain.handle(text)
-                    if (!a.lost) return finish(a, v)
+                    if (!a.lost) return finish(a, v, text)
                 }
                 val (spoken, shown) = Agent.excuse(e)
                 // What he has said was meant for Gemini's ears. Google's dictation will understand it, so that the simple commands really do still work.
@@ -589,10 +590,11 @@ class JarvisService : Service() {
         }
     }
 
-    private suspend fun local(text: String, v: Voice.Stream): Agent.Result = finish(LocalBrain.handle(text), v)
+    private suspend fun local(text: String, v: Voice.Stream): Agent.Result = finish(LocalBrain.handle(text), v, text)
 
-    private suspend fun finish(a: LocalBrain.Answer, v: Voice.Stream): Agent.Result {
+    private suspend fun finish(a: LocalBrain.Answer, v: Voice.Stream, heard: String): Agent.Result {
         bg.gerdjika.jarvis.tools.Kit.turn++
+        Past.keep(heard, a.say, emptyList())
         if (a.say.isNotBlank()) {
             Bus.say(false, a.say)
             v.feed(a.say)
@@ -876,6 +878,12 @@ class JarvisService : Service() {
                 asleep(ctx)
                 false
             }
+        }
+
+        /** The conversation on the screen, the one in his head and the notes in the margin. */
+        fun forgetTalk() {
+            Past.forget()
+            live?.agent?.forgetConversation()
         }
 
         /** After a reboot Android may insist that the owner touches something before the microphone opens. */

@@ -29,7 +29,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +58,6 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Kit
-import kotlinx.coroutines.launch
 
 /** The floating Jarvis above whatever app is open. */
 class Overlay(private val ctx: Context) {
@@ -156,7 +154,6 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
     val note by Bus.note.collectAsState()
     val pending by Bus.pending.collectAsState()
     val card by Bus.card.collectAsState()
-    val scope = rememberCoroutineScope()
     val tint by animateColorAsState(C.of(phase), tween(450), label = "tint")
     val orb = if (card != null) 176.dp else 248.dp                        // steps back when there is something to look at
     var since by remember { mutableStateOf(System.currentTimeMillis() - 1500) }
@@ -197,8 +194,8 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
                     Text(p.detail, color = C.ink, style = T.body.copy(fontSize = 15.sp), textAlign = TextAlign.Center)
                     Gap(12.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Pill("Не", tint = C.dim) { scope.launch { answer(p.id, false) } }
-                        Pill("Да, давай", strong = true, tint = C.amber) { scope.launch { answer(p.id, true) } }
+                        Pill("Не", tint = C.dim) { Kit.byHand(p.id, false) }
+                        Pill("Да, давай", strong = true, tint = C.amber) { Kit.byHand(p.id, true) }
                     }
                 }
             }
@@ -207,11 +204,4 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
             Gap(14.dp)
         }
     }
-}
-
-/** A finger on the button is as good as a spoken yes. */
-suspend fun answer(id: String, yes: Boolean) {
-    JarvisService.live?.stopTalking()
-    val o = Kit.settle(id, yes, byHand = true)
-    Bus.say(false, if (!yes) "Отказано." else if (o.ok) o.data else "Не стана: ${o.data}")
 }

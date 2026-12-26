@@ -404,6 +404,7 @@ val worldTools = listOf(
         "search_in_app", "Open the search results for something inside an app, for him to look through. Never for playing: play_music and tv play.",
         schema(str("app", "Where", true, listOf("google", "images", "youtube", "maps", "play_store", "tiktok", "instagram", "amazon", "olx", "emag")), str("query", "What", true), MORE)
     ) { a ->
+        if (a.s("app") == "youtube" && Music.wanted(Kit.heard)) return@Tool Music.instead(Music.YT)
         val q = Uri.encode(a.s("query"))
         val u = when (a.s("app")) {
             "images" -> "https://www.google.com/search?tbm=isch&q=$q"; "youtube" -> "https://www.youtube.com/results?search_query=$q"; "maps" -> "geo:0,0?q=$q"
