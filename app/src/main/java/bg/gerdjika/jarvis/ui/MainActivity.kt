@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
         show()
     }
 
-    private fun show() = setContent { JarvisTheme { androidx.compose.runtime.key(intent) { Root(resumes.intValue, intent?.getStringExtra("page"), intent?.getStringExtra("note")) } } }
+    private fun show() = setContent { JarvisTheme { androidx.compose.runtime.key(intent) { Root(resumes.intValue, intent?.getStringExtra("page"), intent?.getStringExtra("note"), intent?.getBooleanExtra("write", false) == true) } } }
 
     /** A notification may ask for one particular page while the app is already open. */
     override fun onNewIntent(i: Intent) {
@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
 enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV, NEWS }
 
 @Composable
-fun Root(resumes: Int, start: String?, opened: String? = null) {
+fun Root(resumes: Int, start: String?, opened: String? = null, write: Boolean = false) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(if (start != null) Page.valueOf(start) else if (!Prefs.setupSeen) Page.SETUP else Page.HOME) }
@@ -171,7 +171,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
         })
         AnimatedContent(page, transitionSpec = { (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 18 }) togetherWith fadeOut(tween(160)) }, label = "page") { p ->
             when (p) {
-                Page.HOME -> Home(resumes) { page = it }
+                Page.HOME -> Home(resumes, write) { page = it }
                 Page.SETUP -> Setup(resumes, first = !Prefs.setupSeen, go = { page = it }) {
                     if (!Prefs.setupSeen) scope.launch { Voice.say("Jarvis is online, sir. Simply say my name.") }
                     Prefs.setupSeen = true
@@ -191,7 +191,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
 }
 
 @Composable
-private fun Home(resumes: Int, go: (Page) -> Unit) {
+private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
     val ctx = LocalContext.current
     val phase by Bus.phase.collectAsState()
     val lines by Bus.lines.collectAsState()
@@ -201,10 +201,8 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
     val update by Updates.found.collectAsState()
     val card by Bus.card.collectAsState()
     val tape by Recorder.tape.collectAsState()
-    var typing by remember { mutableStateOf(false) }
+    var typing by remember { mutableStateOf(write) }
     var history by remember { mutableStateOf(false) }
-    val write by Bus.wantsToWrite.collectAsState()
-    LaunchedEffect(write) { if (write) { history = false; typing = true; Bus.wantsToWrite.value = false } }
     val missing = remember(resumes) { Steps.missing(ctx) }
     val now = lines.filter { it.at > System.currentTimeMillis() - 15 * 60_000 }                       // yesterday's words belong on their own page
     val scope = androidx.compose.runtime.rememberCoroutineScope()

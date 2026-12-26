@@ -362,6 +362,14 @@ errands() { # what is only done when it is done to the end
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
 }
 
+pulls() { # only on demand: does the phone ever take the orb for its own "back"
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 4
+  for i in $(seq 1 14); do Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; [ "${Y%% *}" -gt 540 ] && T=300 || T=800; $A shell input swipe $Y $T $((900 + 60 * i)) $((400 + 50 * (i % 5))); sleep 2; echo "$i from $Y towards $T: now $(ui | python3 ci/qa/where.py "Джарвис"); $(logs | grep "orb:" | cut -c40-140 | tr '\n' ';')"
+    [ $((i % 4)) = 0 ] && { $A shell monkey -p bg.gerdjika.stub.bank 1 >/dev/null 2>&1; sleep 3; $A shell input keyevent 3; sleep 3; }; done | tee $OUT/pulls.txt
+  $A shell dumpsys window displays | grep -iE "exclusion" | head -5 | tee -a $OUT/pulls.txt; $A shell dumpsys activity service com.android.systemui 2>/dev/null | grep -A40 "EdgeBackGestureHandler" | head -60 | tee -a $OUT/pulls.txt
+  true; check "pulled" $?
+}
+
 rings() { # the phone's own alarm and its calls: things that ring by themselves
   open_app; sleep 2; rights; ready calm; stubs; eyes_on; person "Рени Вайбър" 0888765001
   ring_volume() { $A shell cmd media_session volume --stream 2 --get 2>/dev/null | grep -oE "volume is [0-9]+" | grep -oE "[0-9]+"; }

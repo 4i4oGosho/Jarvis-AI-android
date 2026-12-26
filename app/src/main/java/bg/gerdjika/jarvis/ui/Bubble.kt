@@ -24,7 +24,6 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
-import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
@@ -175,8 +174,7 @@ class Bubble(private val ctx: Context) {
     private fun held(v: View) {
         JLog.i("orb", "held")
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        Bus.wantsToWrite.value = true
-        runCatching { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("page", Page.HOME.name)) }.onFailure { JLog.w("orb", "opening the page to write on", it) }
+        runCatching { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("page", Page.HOME.name).putExtra("write", true)) }.onFailure { JLog.w("orb", "opening the page to write on", it) }
     }
 
     private fun touched() {
@@ -234,7 +232,7 @@ class Bubble(private val ctx: Context) {
                     else if (!moving) { v.performClick(); v.animate().alpha(rest()).setDuration(500).start() }
                     else if (near(l)) dismissed() else dock(v, l)
                 }
-                MotionEvent.ACTION_CANCEL -> { letGo(v); v.animate().scaleX(1f).scaleY(1f).setDuration(90).start(); if (moving) dock(v, l) else v.alpha = rest() }
+                MotionEvent.ACTION_CANCEL -> { JLog.i("orb", "the finger was taken away from me${if (moving) " on the way" else ""}"); letGo(v); v.animate().scaleX(1f).scaleY(1f).setDuration(90).start(); if (moving) dock(v, l) else v.alpha = rest() }
             }
             return true
         }
@@ -249,6 +247,7 @@ class Bubble(private val ctx: Context) {
             val a = area()
             Prefs.orbX = if (l.x + size / 2 < a.width() / 2) 0f else 1f
             Prefs.orbY = (l.y.toFloat() / a.height()).coerceIn(.08f, .86f)
+            JLog.i("orb", "rests on the ${if (Prefs.orbX < .5f) "left" else "right"}")
             val fromX = l.x
             val fromY = l.y
             slide = ValueAnimator.ofFloat(0f, 1f).apply {
