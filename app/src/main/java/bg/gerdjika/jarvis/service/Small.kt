@@ -36,6 +36,10 @@ class ReminderReceiver : BroadcastReceiver() {
             JarvisService.start(ctx, JarvisService.ROUSE)
             return
         }
+        if (i.action == Rooster.VIGIL) {
+            JarvisService.start(ctx, JarvisService.VIGIL)
+            return
+        }
         val r = Reminders.fired(i.getIntExtra("id", 0)) ?: return
         JLog.i("remind", if (r.command) "command due" else "reminder due")
         if (!r.command) {

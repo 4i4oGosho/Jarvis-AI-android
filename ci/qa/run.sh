@@ -378,6 +378,16 @@ rings() { # the phone's own alarm and its calls: things that ring by themselves
   qa hear yes.wav; waitlog "rooster: the alarm is off" 25; check "stops it when he is up" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; sleep 4; ! $A shell dumpsys audio | grep -E "state:started" | grep -q "USAGE_ALARM"; check "nothing sounds any more" $?; quiet_now
   grep "ALARM" $OUT/server.log | tee -a $OUT/rings_rooster.txt | grep -q "offered: True"; check "the model is told what is ringing" $?
 
+  begin "a word in his sleep"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Направи ми аларма след малко"; waitlog "clock: alarm: it is set" 25; quiet_now
+  $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 2; clear
+  waitlog "rooster: the alarm is ringing" 140; waitlog "talk: listening" 45; sleep 0.5; qa hear open_settings.wav; waitlog "rooster: that was the song" 25; check "the song cannot stop its own alarm" $?; sleep 1; qa hear yes.wav; waitlog "rooster: the alarm is off" 150; check "he can" $?
+  waitlog "we shall see whether he is up" 15; check "a word is not yet a man on his feet" $?; quiet_now; clear; qa vigil; waitlog "rooster: is he up?" 12; check "so he asks" $?; waitlog "talk: listening" 20; quiet_now 40; sleep 1
+  clear; qa vigil; waitlog "rooster: no sign of life: the alarm rings again" 60; check "without an answer the alarm gets another turn" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; clear
+  waitlog "rooster: the alarm is ringing" 140; check "and it does ring" $?; waitlog "talk: listening" 45; sleep 0.5; qa hear yes.wav; waitlog "rooster: the alarm is off" 40; quiet_now; clear; qa vigil; waitlog "talk: listening" 30; sleep 0.5; qa hear yes.wav; waitlog "rooster: he is up" 25; check "one yes and he is left in peace" $?
+  logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; quiet_now
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 1; $A shell input keyevent 3; sleep 1; quiet_now
+
   begin "who is calling"
   $A shell input keyevent 3; sleep 1; V=$(ring_volume); clear; $A emu gsm call 0888765001 >/dev/null; waitlog "call: somebody is calling" 20; check "hears the call" $?; waitlog "call: the ringtone steps back" 10; check "the ringtone steps back" $?
   waitlog "ms of speech" 20; check "says who it is" $?; sleep 1; shot call; waitlog "talk: listening" 20; sleep 0.5; qa hear yes.wav; waitlog "call: answered" 20; check "answers when told to" $?; sleep 2; shot call_answered

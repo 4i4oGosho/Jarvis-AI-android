@@ -74,7 +74,7 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app")),
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app")),
             str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday)", true)
         )
     ) { a ->
@@ -98,6 +98,7 @@ val mindTools = listOf(
             "music_app" -> Prefs.musicApp = if ("spot" in v) "spotify" else if ("music" in v) "ytmusic" else if ("tube" in v) "youtube" else "auto"
             "morning_greeting" -> Prefs.morning = on
             "speak_over_alarm" -> { Prefs.rooster = on; bg.gerdjika.jarvis.service.Rooster.arm(); return@Tool ok("Done.", if (on) "I shall speak over your alarm, sir." else "The song may have you to itself, sir.") }
+            "wake_check" -> { Prefs.wakeCheck = on; return@Tool ok("Done.", if (on) "I shall look in on you, sir." else "I shall take your word for it, sir.") }
             "floating_orb" -> { Prefs.orb = on; JarvisService.live?.orb(); return@Tool ok("Done.", if (on) "I am at the edge of your screen, sir." else "Out of sight, sir.") }
             "sarcasm" -> {
                 Prefs.wit = (v.filter { it.isDigit() }.toIntOrNull() ?: if (Regex("more|up|higher|\\+|on").containsMatchIn(v)) Prefs.wit + 1 else if (Regex("less|down|lower|off|no").containsMatchIn(v)) Prefs.wit - 1 else Prefs.wit).coerceIn(1, 4)
@@ -124,6 +125,7 @@ private val rousing = listOf(
         val r = bg.gerdjika.jarvis.service.Rooster
         val w = bg.gerdjika.jarvis.brain.Wit
         if (a.s("action") == "snooze") { if (r.snooze(a.i("minutes", 5).coerceIn(1, 60))) Out(true, "The alarm is put off.", w.later, end = true) else fail("The alarm could not be put off from here. It wants a finger on its button.") }
+        else if (Kit.heard.isNotEmpty() && !r.means(Kit.heard)) ok("Those were most likely the words of the song. The alarm goes on; say nothing.", "").also { bg.gerdjika.jarvis.core.JLog.i("rooster", "that was the song") }
         else if (r.stop()) Out(true, "The alarm is off.", w.up, end = true) else fail("The alarm could not be stopped from here. It wants a finger on its button.")
     },
 )
@@ -133,7 +135,7 @@ object Toolbox {
     private val byName = all.associateBy { it.name }
 
     fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {
-        val ringing = bg.gerdjika.jarvis.voice.Voice.over && Bus.ringing.value.isEmpty()
+        val ringing = bg.gerdjika.jarvis.voice.Voice.over && Bus.ringing.value.isEmpty() && !bg.gerdjika.jarvis.service.Rooster.asking
         for (t in all) {
             if (only != null && t.name !in only) continue
             if (t.name == "wake_alarm" && !ringing) continue

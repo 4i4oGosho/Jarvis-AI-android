@@ -113,13 +113,13 @@ class JarvisService : Service() {
         override fun onReceive(c: Context?, i: Intent?) {
             when (i?.action) {
                 Intent.ACTION_POWER_CONNECTED -> Triggers.happened("charger_on")
-                Intent.ACTION_POWER_DISCONNECTED -> Triggers.happened("charger_off")
-                Intent.ACTION_USER_PRESENT -> Triggers.happened("unlocked")
+                Intent.ACTION_POWER_DISCONNECTED -> { Rooster.alive(); Triggers.happened("charger_off") }
+                Intent.ACTION_USER_PRESENT -> { Rooster.alive(); Triggers.happened("unlocked") }
             }
             when (i?.action) {
                 Intent.ACTION_USER_PRESENT -> unlocked()
                 AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> Rooster.arm()
-                Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet()) interject("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise.", "Батерията свършва")
+                Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet() && !late()) interject("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise.", "Батерията свършва")
                 else -> applyListening()
             }
         }
@@ -133,15 +133,22 @@ class JarvisService : Service() {
         Prefs.doomed = "$at"
         JLog.i("clock", "$left percent will not last until the alarm")
         val h = ((at - System.currentTimeMillis()) / 3_600_000f).roundToInt()
-        scope.launch {
+        val shown = "Батерията ($left%) няма да стигне до алармата"
+        if (late()) hint(shown, "Тя звъни след около $h ч. Включете зарядното, сър, иначе ще се успим и двамата.")
+        else scope.launch {
             delay(900)
-            interject(
-                "Sir, the battery is at $left percent and your alarm is $h hours away. " + Wit.line("Please plug the phone in.", "One of them will not make it.", "At this rate I shall be dead before you are awake.", "I would hate to miss your face at that hour, sir. Do plug me in."),
-                "Батерията ($left%) няма да стигне до алармата"
-            )
+            interject("Sir, the battery is at $left percent and your alarm is $h hours away. " + Wit.line("Please plug the phone in.", "One of them will not make it.", "At this rate I shall be dead before you are awake."), shown)
         }
         return true
     }
+
+    /** In the small hours somebody may be asleep beside him: what nobody has asked for is shown and not said. */
+    private fun late() = LocalTime.now().hour.let { it >= 23 || it < 7 }
+
+    private fun hint(title: String, text: String) = getSystemService(NotificationManager::class.java).notify(
+        7002, NotificationCompat.Builder(this, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle(title).setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
+    )
 
     /** The first unlocking of the day gets a good morning, once the phone has settled and nobody is on a call. */
     private fun unlocked() {
@@ -228,6 +235,7 @@ class JarvisService : Service() {
             HANDED -> handed()
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
             ROUSE -> rouse()
+            VIGIL -> vigil()
             REMIND -> remind(i.getStringExtra("text").orEmpty(), i.getBooleanExtra("command", false))
             else -> Unit
         }
@@ -394,7 +402,7 @@ class JarvisService : Service() {
             // Only what sounds from this very phone has to wait. With nothing to be heard here, asking for silence would do no more
             // than stop a film that the phone is sending to the television.
             val call = Bus.ringing.value.isNotEmpty()
-            Voice.over = call || Rooster.ringing()
+            Voice.over = call || Rooster.asking || Rooster.ringing()
             Voice.gain = if (call) Caller.gain() else 1f
             if (call) Caller.lower()
             if (Bus.musicWasOn && !Bus.far && !Voice.over) am.requestAudioFocus(hush)
@@ -426,6 +434,7 @@ class JarvisService : Service() {
         Bus.phase.value = if (mic.wakeOn && Prefs.listening) Phase.IDLE else Phase.OFF
         am.abandonAudioFocusRequest(hush)
         Rooster.hush(false)
+        Rooster.settle()
         Caller.restore()
         Voice.over = false
         Voice.gain = 1f
@@ -483,6 +492,7 @@ class JarvisService : Service() {
             val r = answer(clip, heardText, followUp)
             clip = null
             if (r != null && !r.ignored && !followUp) mic.itWasHim()
+            if (r != null && !r.ignored) Rooster.alive()
             if (r != null && Modes.interpreting != null && !r.end) {             // two people are talking: a silence or a cough does not end it
                 followUp = false
                 wait = 40_000
@@ -786,7 +796,11 @@ class JarvisService : Service() {
             val line = whoCalls(n)
             Voice.ready(line)
             delay(1600)
-            if (Bus.ringing.value.isNotEmpty() && !Bus.panel.value) announce(n, line)
+            if (Bus.ringing.value.isEmpty() || Bus.panel.value) return@launch
+            val now = Caller.note ?: n                                          // some dialers find the name only after the number
+            if (now.title == n.title) return@launch announce(n, line)
+            Bus.ringing.value = now.title.ifBlank { "unknown number" }
+            announce(now, whoCalls(now))
         }
     }
 
@@ -899,6 +913,23 @@ class JarvisService : Service() {
         }
     }
 
+    /** Some minutes after a word has stopped the alarm: if nothing has been touched since, he asks. */
+    private fun vigil() {
+        if (Prefs.vigil == 0L) return
+        scope.launch {
+            if (!Apps.locked()) return@launch Rooster.alive()
+            val line = if (Prefs.replyLanguage == "bg") (if (Prefs.vigilStep == 0) "Сър, наистина ли станахте?" else "Сър, ако не отговорите, ще върна песента.") else Wit.doubt(Prefs.vigilStep)
+            Voice.ready(line)
+            delay(1500)
+            withTimeoutOrNull(40_000) { Bus.panel.first { !it } }
+            if (Prefs.vigil == 0L || Rooster.ringing() || am.mode != AudioManager.MODE_NORMAL) return@launch
+            JLog.i("rooster", "is he up?")
+            Rooster.asking = true
+            try { wakeCall(line) } finally { Rooster.asking = false }
+            if (Prefs.vigil != 0L) Rooster.unanswered()
+        }
+    }
+
     private suspend fun wakeCall(line: String) {
         begin { me ->
             agent.note(line)
@@ -909,7 +940,7 @@ class JarvisService : Service() {
             mic.speaking = true
             Voice.say(line)
             mic.speaking = false
-            if (Rooster.ringing()) chat(me, null, 6500, sure = false)
+            if (Rooster.ringing()) chat(me, null, 6500, sure = false) else if (Rooster.asking) chat(me, null, 9000, sure = false)
         }
         talk?.join()
     }
@@ -1040,6 +1071,7 @@ class JarvisService : Service() {
         const val RESUME = "resume"
         const val REMIND = "remind"
         const val ROUSE = "rouse"
+        const val VIGIL = "vigil"
 
         /** Android wants a notification for as long as he listens. The one with nothing to say has a number and a channel of its own, so that it alone can be hidden. */
         const val SHOWN = 1

@@ -250,7 +250,7 @@ object Voice {
         val s = pieces(line).firstOrNull() ?: return 0
         val text = Speech.clean(s, true, names = true)
         val key = "${voiceKey()}|$text"
-        return if (cache.containsKey(key) || slot(key).exists()) 0 else (effort * MS_PER_LETTER * text.length).toInt()
+        return if (cache.containsKey(key) || slot(key).exists()) 0 else (effort * MS_PER_LETTER * text.length).toInt() + if (tts == null) 1000 else 0
     }
 
     /** With a voice that takes its time, the first sentence should be a short one. */
@@ -562,6 +562,7 @@ object Voice {
         fun filler(s: String) {
             if (buf.isNotBlank()) return
             push(s)
+            limit = after(s)
             led = s.contains("sir")
         }
 

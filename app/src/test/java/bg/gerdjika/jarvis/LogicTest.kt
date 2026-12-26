@@ -512,6 +512,12 @@ class LogicTest {
         assertFalse(r.due(at + 900_000, listOf(at), at + 300_000))
     }
 
+    @Test fun aSongCannotStopItsOwnAlarm() {
+        val r = bg.gerdjika.jarvis.service.Rooster
+        for (s in listOf("Станах", "станах де, спри я", "Добре, ставам", "Джарвис, стига", "айде айде", "буден съм", "Stop", "I'm up", "Jarvis, turn it off", "okay okay")) assertTrue(s, r.means(s))
+        for (s in listOf("", "♪", "I hit the sack, wake up now, get up and stop it", "la la la la", "Ooh yeah")) assertFalse(s, r.means(s))
+    }
+
     @Test fun whatRingsDecidesWhatHeMeans() {
         fun p(s: String, at: String) = bg.gerdjika.jarvis.brain.LocalBrain.plan(s, at = at).toString()
         for (s in listOf("вдигни", "Да", "приеми", "отговори")) assertEquals(s, "call_control action=answer", p(s, "call"))

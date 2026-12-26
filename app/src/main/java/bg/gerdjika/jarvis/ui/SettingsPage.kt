@@ -129,6 +129,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     Heading("Обажда се сам")
                     Panel {
                         RoosterSwitch(::changed)
+                        WakeSwitch(::changed)
                         Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
                         Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
                         Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
@@ -211,7 +212,7 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
                     Heading("Сутрин")
-                    Panel { RoosterSwitch(::changed) }
+                    Panel { RoosterSwitch(::changed); WakeSwitch(::changed) }
                     Heading("Когато звънят")
                     Panel { CallsSwitch(::changed) }
                     Heading("Характер")
@@ -240,6 +241,11 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
 @Composable
 private fun RoosterSwitch(changed: () -> Unit) =
     Row2("Говори над алармата Ви", "Песента и картината остават от часовника на телефона. Няколко секунди след нея Джарвис казва „Good morning, sir“, часа и времето и чака дума: „станах“ я спира, „още пет минути“ я отлага. Ако не станете, става все по-малко учтив.", Prefs.rooster) { Prefs.rooster = it; Rooster.arm(); changed() }
+
+@Composable
+private fun WakeSwitch(changed: () -> Unit) {
+    if (Prefs.rooster) Row2("Проверява дали сте станали", "Само когато спрете алармата с глас. Ако до пет минути телефонът още е заключен, пита. Без отговор връща песента.", Prefs.wakeCheck) { Prefs.wakeCheck = it; Rooster.alive(); changed() }
+}
 
 @Composable
 private fun CallsSwitch(changed: () -> Unit) =

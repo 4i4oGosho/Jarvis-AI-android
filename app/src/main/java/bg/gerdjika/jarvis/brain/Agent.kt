@@ -561,6 +561,8 @@ class Agent {
             Recorder.tape.value?.let { sb.append("\n\nRECORDING NOW: ${it.title}, for ${(System.currentTimeMillis() - it.since) / 60_000} minutes. recorder with action=stop ends it.") }
             if (Bus.ringing.value.isNotEmpty()) sb.append(
                 "\n\nTHE PHONE IS RINGING: ${Bus.ringing.value}. His next words are most likely about that. Вдигни, приеми, да: call_control answer. Откажи, не, не сега: call_control decline. If he also wants that person told something, such as that he will call back: decline first, then send_message to ${Bus.ringing.value}."
+            ) else if (bg.gerdjika.jarvis.service.Rooster.asking) sb.append(
+                "\n\nA FEW MINUTES AGO HE STOPPED HIS ALARM with a word, has touched nothing since, and you have just asked aloud whether he is really up. If he says that he is, one short line. If he wants more sleep: set_alarm for then."
             ) else if (Voice.over) sb.append(
                 "\n\nHIS ALARM IS RINGING at this very moment, with a song that you may hear in the recording: singing is not him. When he says anything that shows he is awake, or tells you to stop: wake_alarm with action=stop. If he begs for more sleep: action=snooze. Only if he asks for something else, do that."
             )

@@ -11,6 +11,8 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.AlarmClock
@@ -151,22 +153,94 @@ object Rooster {
         return !sounding() && notice() == null
     }
 
-    suspend fun stop(): Boolean = press(stopWords, AlarmClock.ACTION_DISMISS_ALARM).also {
+    suspend fun stop(): Boolean = (hushOwn() || press(stopWords, AlarmClock.ACTION_DISMISS_ALARM)).also {
         JLog.i("rooster", if (it) "the alarm is off" else "the alarm will not be stopped")
-        if (it) { count = 0; snoozedUntil = 0; upAt = System.currentTimeMillis() }
+        if (it) { count = 0; snoozedUntil = 0; upAt = System.currentTimeMillis(); byWord = true }
+    }
+
+    /** A song in the recording can say "wake up" and "stop" as well. It sings; he speaks Bulgarian, or says a word or two. */
+    internal fun means(heard: String): Boolean {
+        val words = Regex("\\p{L}+").findAll(heard).count()
+        if (words == 0) return false
+        val his = heard.count { it in 'а'..'я' || it in 'А'..'Я' } * 2 > heard.count { it.isLetter() }
+        if (his) return words <= 12 || Regex("стана|става|буд(ен|на)|спри|стига|изключ|утро", RegexOption.IGNORE_CASE).containsMatchIn(heard)
+        return words <= 6 && Regex("\\b(stop|up|awake|enough|okay|ok|off|quiet|morning|jarvis)\\b", RegexOption.IGNORE_CASE).containsMatchIn(heard)
+    }
+
+    // ------------------------------------------------------------------ is he really up
+
+    /** The alarm has been stopped by a word and by no finger: he may have said it in his sleep. */
+    @Volatile private var byWord = false
+    /** He is asking that question at this very moment. */
+    @Volatile var asking = false
+    private val looks = listOf(5 * 60_000L, 80_000L)
+    private val vigil get() = PendingIntent.getBroadcast(ctx, 78, Intent(ctx, ReminderReceiver::class.java).setAction(VIGIL), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    private fun later(ms: Long) {
+        val m = ctx.getSystemService(AlarmManager::class.java)
+        val at = System.currentTimeMillis() + ms
+        runCatching { m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, vigil) }.onFailure { m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, vigil) }
+    }
+
+    /** At the end of a conversation: if that is where the alarm was stopped, and the phone is still locked, he will look again in five minutes. */
+    fun settle() {
+        if (!byWord) return
+        byWord = false
+        if (!Prefs.wakeCheck || !Apps.locked()) return
+        Prefs.vigilStep = 0
+        Prefs.vigil = System.currentTimeMillis()
+        later(looks[0])
+        JLog.i("rooster", "in five minutes we shall see whether he is up")
+    }
+
+    /** He has unlocked the phone, pulled the charger or said something. */
+    fun alive() {
+        if (Prefs.vigil == 0L) return
+        Prefs.vigil = 0
+        ctx.getSystemService(AlarmManager::class.java).cancel(vigil)
+        JLog.i("rooster", "he is up")
+    }
+
+    /** No answer. After the second question the alarm gets another turn: the phone's own one, or a sound of his when that cannot be had. */
+    suspend fun unanswered() {
+        val k = Prefs.vigilStep + 1
+        Prefs.vigilStep = k
+        if (k < looks.size) return later(looks[k])
+        Prefs.vigil = 0
+        val t = LocalTime.now().plusMinutes(2)
+        val o = Clock.set(t.hour, t.minute, "", "")
+        val sure = o.ok && Clock.nextAt()?.let { it - System.currentTimeMillis() < 4 * 60_000 } == true
+        JLog.i("rooster", "no sign of life: ${if (sure) "the alarm rings again in two minutes" else "I shall ring myself"}")
+        if (!sure) ownSong()
+    }
+
+    private var own: Ringtone? = null
+    private fun hushOwn(): Boolean { val r = own ?: return false; own = null; runCatching { r.stop() }; return true }
+
+    /** Only when the clock of the phone does not take his request. */
+    private suspend fun ownSong() {
+        val r = RingtoneManager.getRingtone(ctx, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)) ?: return
+        r.audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        r.isLooping = true
+        own = r
+        r.play()
+        JarvisService.live?.rouse()
+        for (i in 0 until 180) { delay(1000); if (own !== r || !Apps.locked()) break }
+        hushOwn()
     }
 
     /** [minutes] is what he asks for; the clock has its own idea of it, so what is missing is added as an alarm of its own. */
     suspend fun snooze(minutes: Int): Boolean {
         val was = Clock.nextAt()
-        if (press(laterWords, AlarmClock.ACTION_SNOOZE_ALARM)) {
+        val mine = hushOwn()
+        if (!mine && press(laterWords, AlarmClock.ACTION_SNOOZE_ALARM)) {
             snoozedUntil = System.currentTimeMillis() + 5 * 60_000
             delay(600)
             Clock.nextAt()?.takeIf { it != was && it - System.currentTimeMillis() < HALF_HOUR }?.let { snoozedUntil = it }
             JLog.i("rooster", "the alarm is put off")
             return true
         }
-        if (!press(stopWords, AlarmClock.ACTION_DISMISS_ALARM)) return false
+        if (!mine && !press(stopWords, AlarmClock.ACTION_DISMISS_ALARM)) return false
         val t = LocalTime.now().plusMinutes(minutes.toLong())
         return Clock.set(t.hour, t.minute, "", "").ok
     }
@@ -200,4 +274,5 @@ object Rooster {
     }
 
     const val RING = "bg.gerdjika.jarvis.RING"
+    const val VIGIL = "bg.gerdjika.jarvis.VIGIL"
 }

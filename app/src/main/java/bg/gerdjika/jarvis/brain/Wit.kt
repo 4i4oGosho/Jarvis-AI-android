@@ -69,6 +69,10 @@ object Wit {
         return l[(n - 1).coerceIn(0, l.size - 1)].replace("@", clock)
     }
 
+    /** Nothing has been touched since he said that he was up. */
+    fun doubt(n: Int): String = if (n == 0) line("Forgive me, sir. Are you really up?", "Merely checking, sir. Vertical, or was that wishful thinking?", "You told me you were up, sir. The phone has seen no evidence of it.", "Sir? You sounded awake. I was fooled for a full five minutes.")
+        else line("Sir, without an answer I shall have to call the song back.", "Silence. I feared as much, sir. The song is coming back.", "Very well, sir. You leave me no choice but the music.")
+
     /** He has been up once already this morning, or so he said. */
     fun again(clock: String) = line("Another alarm, sir. It is $clock.", "Another alarm, sir. Evidently you did not trust yourself.", "It is $clock, sir. You set this one as well. I merely enforce it.", "Again, sir? One of us has gone back to bed, and it was not me.")
 

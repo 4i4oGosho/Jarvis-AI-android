@@ -40,6 +40,7 @@ class Qa : BroadcastReceiver() {
             "notice" -> { Prefs.hideNotice = i.getStringExtra("v") == "1"; s.applyListening() }
             "pause" -> if (i.getStringExtra("v") == "1") s.pause(60) else { Prefs.pausedUntil = 0; s.applyListening() }
             "fall" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ error("QA CRASH, on purpose") }, 300)
+            "vigil" -> JarvisService.start(ctx, JarvisService.VIGIL)
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "hear" -> {
                 val b = File(ctx.filesDir, i.getStringExtra("v") ?: return).takeIf { it.exists() }?.readBytes() ?: return JLog.w("qa", "no such clip")

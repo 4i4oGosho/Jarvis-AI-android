@@ -145,6 +145,10 @@ def script(req):
     if clip in ("yes", "no") and "THE PHONE IS RINGING" in system:
         log("RINGING", clip)
         return [say("# Вдигни\n" if clip == "yes" else "# Откажи\n"), call("call_control", action="answer" if clip == "yes" else "decline")]
+    if clip == "yes" and "A FEW MINUTES AGO HE STOPPED HIS ALARM" in system:
+        return [say("# Да, станах\nI am proud of you, sir.")]
+    if clip == "open_settings" and "HIS ALARM IS RINGING" in system:      # what the song sings
+        return [say("# I hit the sack, wake up now, get up and stop it\n"), call("wake_alarm", action="stop")]
     if clip in ("yes", "no") and "HIS ALARM IS RINGING" in system:
         log("ALARM", clip, "wake_alarm offered:", any(d["name"] == "wake_alarm" for t in req.get("tools", []) for d in t.get("functionDeclarations", [])))
         return [say("# Станах\n" if clip == "yes" else "# Още пет минути\n"), call("wake_alarm", action="stop" if clip == "yes" else "snooze")]

@@ -77,6 +77,9 @@ object Prefs {
     var morning by bool(true)                // "Good morning, sir" when the phone is first unlocked
     var morningDay by str("")
     var rooster by bool(true)                // speaks over the song of the phone's own alarm
+    var wakeCheck by bool(true)              // when a word has stopped that alarm: is he really up?
+    var vigil by long(0L)                    // since when that is in question, 0 when it is not
+    var vigilStep by int(0)
     var rings by str("")                     // when that alarm was to go off, the last few times
     var orb by bool(true)                    // the small orb above the other apps
     var orbX by flt(1f)                      // which edge, 0 left, 1 right

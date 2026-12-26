@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.brain
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Guard
+import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Out
 import bg.gerdjika.jarvis.tools.People
 import bg.gerdjika.jarvis.tools.PhoneTools
@@ -263,6 +264,7 @@ object LocalBrain {
     suspend fun handle(raw: String): Answer {
         val t = raw.trim().replace(rx("^(хей|ей|hey|ok|okay)?[ ,]*(джарвис|jarvis|жарвис|джарвиз)[ ,.!]*"), "").trim().trimEnd('.', '!', '?').replace(rx("^(моля( те)?|please|можеш ли да|би ли)\\s+"), "")
 
+        Kit.heard = t
         Bus.pending.value?.let { p ->
             when (Guard.consent(t)) {
                 true -> return tool("confirm", args(mapOf("id" to p.id, "approve" to true))).let { Answer(if (it.say.length < 60) it.say else "Done, sir.") }
@@ -271,7 +273,7 @@ object LocalBrain {
             }
         }
         if (t.isNotEmpty() && Bus.pending.value == null) People.reply(t)?.let { return said(it) }
-        val at = if (Bus.ringing.value.isNotEmpty()) "call" else if (bg.gerdjika.jarvis.voice.Voice.over) "alarm" else ""
+        val at = if (Bus.ringing.value.isNotEmpty()) "call" else if (bg.gerdjika.jarvis.service.Rooster.asking) "" else if (bg.gerdjika.jarvis.voice.Voice.over) "alarm" else ""
         return when (val p = plan(t, Tv.paired, at = at)) {
             is Plan.Use -> tool(p.tool, args(p.args)).let { if (p.quiet) Answer("") else it }
             is Plan.Say -> Answer(p.line, asks = p.asks, end = !p.asks)
