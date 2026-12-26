@@ -386,11 +386,13 @@ object Voice {
 
     /** The moment he is wanted: brings the model back from wherever Android has put it and wakes the fast cores, while the owner is still talking or typing. */
     fun stir() {
+        if (idling) scope.launch { rank(Process.THREAD_PRIORITY_URGENT_DISPLAY) }          // what he is learning at the moment has to be out of the way soon
         if (!Bus.voiceReady.value || isSpeaking || wanted() == "android" || System.currentTimeMillis() - lastWork < 20_000) return
         lastWork = System.currentTimeMillis()
         scope.launch { runCatching { neural(wanted(), "Very well then.", quiet = true) } }
     }
     @Volatile private var lastWork = 0L
+    @Volatile private var idling = false
 
 
     /** [shelve]: worth keeping beyond today. [keep]: worth having at hand right now, even if it is [long]. */
@@ -404,7 +406,7 @@ object Voice {
         cache[key]?.let { return it }
         if (own && kind != "android") fetch(key)?.let { if (keep) hold(key, it); return it }
         val pcm = if (kind == "android") droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!)) ?: (if (en) neural("local", text) else if (language == "bg" && english()) neural(wanted().takeIf { it != "android" } ?: "local", Speech.clean(raw, true, names = true)) else null)
-        else neural(kind, text)
+        else neural(kind, text, calm = !keep)
         if (pcm != null && keep && (long || text.length < 60)) hold(key, pcm)
         if (pcm != null && own && kind != "android" && (shelve || kind == "premium" && plain.matches(raw.trim()))) scope.launch(Dispatchers.IO) { put(key, pcm) }
         return pcm
@@ -415,15 +417,21 @@ object Voice {
         cache[key] = p
     }
 
-    private suspend fun neural(kind: String, text: String, quiet: Boolean = false): Pcm? = withContext(studio) {
+    /** [calm]: nobody is waiting for it, so whatever is moving on the screen goes first. */
+    private suspend fun neural(kind: String, text: String, quiet: Boolean = false, calm: Boolean = false): Pcm? = withContext(studio) {
         val t = engine(kind)
         val a = id(kind)
+        if (calm) { idling = true; rank(Process.THREAD_PRIORITY_BACKGROUND) }
         val t0 = System.currentTimeMillis()
-        val g = t.generate(text, a.id.coerceIn(0, maxOf(0, t.numSpeakers() - 1)), a.pace * Prefs.voiceSpeed)
+        val g = try {
+            t.generate(text, a.id.coerceIn(0, maxOf(0, t.numSpeakers() - 1)), a.pace * Prefs.voiceSpeed)
+        } finally {
+            if (calm) { idling = false; rank(Process.THREAD_PRIORITY_URGENT_DISPLAY) }
+        }
         if (g.samples.isEmpty()) return@withContext null
         val ms = g.samples.size * 1000L / g.sampleRate
         val took = System.currentTimeMillis() - t0
-        if (ms > 900) effort = effort * .7f + took.toFloat() / ms * .3f
+        if (ms > 900 && !calm) effort = effort * .7f + took.toFloat() / ms * .3f
         lastWork = System.currentTimeMillis()
         val p = Pcm(Hologram.apply(g.samples, g.sampleRate, Prefs.hologram), g.sampleRate)
         if (!quiet) JLog.i("voice", "${text.length} letters, $ms ms of speech in $took ms and ${System.currentTimeMillis() - t0 - took} ms of polish")

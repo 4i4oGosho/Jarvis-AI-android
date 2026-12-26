@@ -18,6 +18,7 @@ import android.os.Looper
 import android.provider.AlarmClock
 import android.service.notification.StatusBarNotification
 import androidx.core.content.ContextCompat
+import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
@@ -187,7 +188,7 @@ object Rooster {
     fun settle() {
         if (!byWord) return
         byWord = false
-        if (!Prefs.wakeCheck || !Apps.locked()) return
+        if (!Prefs.wakeCheck || !Apps.locked() || !early()) return
         Prefs.vigilStep = 0
         Prefs.vigil = System.currentTimeMillis()
         later(looks[0])
@@ -260,9 +261,24 @@ object Rooster {
     fun wait(k: Int): Long = times.getOrNull(k)?.times(1000L) ?: -1
     fun said() { count++; lastAt = System.currentTimeMillis(); Prefs.morningDay = java.time.LocalDate.now().toString() }
 
+    /** An alarm in the afternoon is about something else than getting up. */
+    internal fun early(hour: Int) = hour in 3..13
+    fun early() = BuildConfig.QA || early(LocalTime.now().hour)
+
+    /** What the owner has written on the alarm, if the clock shows it. */
+    private fun label(): String {
+        val e = notice()?.notification?.extras ?: return ""
+        return listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT).map { e.getCharSequence(it)?.toString().orEmpty().trim() }
+            .firstOrNull { it.length in 2..40 && !Regex("alarm|аларма|clock|часовник|\\d{1,2}[:.]\\d\\d|snooze|отлаг", RegexOption.IGNORE_CASE).containsMatchIn(it) }.orEmpty()
+    }
+
     suspend fun line(n: Int): String {
         val now = LocalTime.now()
         val clock = Herald.clock(now)
+        if (n == 0 && !early()) return label().let { l ->
+            if (Prefs.replyLanguage == "bg") "Сър, часът е ${now.toString().take(5)} и алармата Ви звъни.${if (l.isEmpty()) "" else " Пише: $l."}"
+            else Wit.line("Sir, it is $clock. Your alarm is ringing.", "Sir, it is $clock. You asked to be disturbed.", "It is $clock, sir. You wanted noise at this hour. Here it is.") + if (l.isEmpty()) "" else " It says: „$l“."
+        }
         if (Prefs.replyLanguage == "bg") return when (n) {
             0 -> "Добро утро, сър. Часът е ${now.toString().take(5)}. Време е за ставане."
             1 -> "Сър, песента каза каквото имаше. Ваш ред е."
@@ -270,7 +286,7 @@ object Rooster {
             else -> Wit.bg.getOrElse(n - 3) { "Часът е ${now.toString().take(5)}, сър. Моля Ви." }
         }
         if (n == 0 && System.currentTimeMillis() - upAt < 90 * 60_000) return Wit.again(clock)
-        if (n == 0) return Herald.morning(force = true, rousing = true) ?: "Good morning, sir. It is $clock. Time to rise."
+        if (n == 0) return (Herald.morning(force = true, rousing = true) ?: "Good morning, sir. It is $clock. Time to rise.") + label().let { if (it.isEmpty()) "" else " Your note on the alarm says: „$it“." }
         return Wit.waking(n, clock)
     }
 

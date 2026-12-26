@@ -512,6 +512,12 @@ class LogicTest {
         assertFalse(r.due(at + 900_000, listOf(at), at + 300_000))
     }
 
+    @Test fun anAlarmInTheAfternoonIsNoMorning() {
+        val r = bg.gerdjika.jarvis.service.Rooster
+        for (h in listOf(3, 6, 11, 13)) assertTrue("$h", r.early(h))
+        for (h in listOf(14, 18, 23, 0, 2)) assertFalse("$h", r.early(h))
+    }
+
     @Test fun aSongCannotStopItsOwnAlarm() {
         val r = bg.gerdjika.jarvis.service.Rooster
         for (s in listOf("Станах", "станах де, спри я", "Добре, ставам", "Джарвис, стига", "айде айде", "буден съм", "Stop", "I'm up", "Jarvis, turn it off", "okay okay")) assertTrue(s, r.means(s))

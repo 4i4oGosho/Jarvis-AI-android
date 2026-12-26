@@ -64,6 +64,7 @@ object Health {
             "Глас", if (!Bus.voiceReady.value) "Още се зарежда" else if (Voice.lastGap > 0) "Първи звук след ${secs(Voice.lastGap)}" else "$work мс работа за секунда реч",
             if (!Bus.voiceReady.value) "my voice is still loading" else if (Voice.effort > .75f) "this phone is slow at preparing my voice" else null
         )
+        if (Prefs.replyLanguage == "en") withTimeoutOrNull(4000) { Voice.speaks("bg") }?.let { row("Български глас", if (it) "Има, за съобщенията" else "Няма. Изтегля се от Настройки → Глас") }
         val ear = JarvisService.live
         row(
             "Слух", if (ear?.hearing != true) "Android не дава микрофона. Отворете Jarvis" else if (!Prefs.listening) "Само с бутона" else if (ear.mic.wakeOn) "Чака „Джарвис“" else "На пауза",
@@ -80,6 +81,11 @@ object Health {
         if (Tv.paired) row("Телевизор", Prefs.tvName)
         val (bat, chg, heat) = PhoneTools.battery()
         row("Батерия", "$bat%${if (chg) ", зарежда се" else ""}, ${"%.0f".format(heat)}°", if (bat < 15 && !chg) "the battery is at $bat percent" else if (heat > 42) "the phone is running hot" else null)
+        Clock.nextAt()?.let { at ->
+            val weak = Clock.tooLittle(at)
+            val hm = java.text.SimpleDateFormat("EEE HH:mm", Locale("bg")).format(java.util.Date(at))
+            row("Аларма", hm + if (weak != null) ", батерията няма да стигне дотогава" else if (Prefs.rooster) ", ще говоря над нея" else "", if (weak != null) "the battery will not last until your alarm" else null)
+        }
         val gb = StatFs(Environment.getDataDirectory().path).availableBytes / 1_000_000_000
         row("Място", "$gb GB свободни", if (gb < 3) "only $gb gigabytes are free" else null)
         news.await()

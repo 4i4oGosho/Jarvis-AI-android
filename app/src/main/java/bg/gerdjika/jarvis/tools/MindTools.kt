@@ -126,7 +126,7 @@ private val rousing = listOf(
         val w = bg.gerdjika.jarvis.brain.Wit
         if (a.s("action") == "snooze") { if (r.snooze(a.i("minutes", 5).coerceIn(1, 60))) Out(true, "The alarm is put off.", w.later, end = true) else fail("The alarm could not be put off from here. It wants a finger on its button.") }
         else if (Kit.heard.isNotEmpty() && !r.means(Kit.heard)) ok("Those were most likely the words of the song. The alarm goes on; say nothing.", "").also { bg.gerdjika.jarvis.core.JLog.i("rooster", "that was the song") }
-        else if (r.stop()) Out(true, "The alarm is off.", w.up, end = true) else fail("The alarm could not be stopped from here. It wants a finger on its button.")
+        else if (r.stop()) Out(true, "The alarm is off.", if (r.early()) w.up else "Done, sir.", end = true) else fail("The alarm could not be stopped from here. It wants a finger on its button.")
     },
 )
 
