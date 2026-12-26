@@ -750,7 +750,7 @@ class Agent {
             sb.append("- For simple actions write one short line and call the tool in the same reply.\n")
             sb.append("- Music and videos: play_music, also when he says to open YouTube or Spotify first. It opens the app, finds the thing and starts it. Nothing named: an empty query.\n")
             sb.append("- What is on already - the next song, another one, the previous, pause, from the beginning, louder - is media or volume, never play_music.\n")
-            sb.append("- Шофирам, карам, протокол шофиране, режим шофьор: he is behind the wheel. mode with which=driving, at once and without a question.\n")
+            sb.append("- Шофирам, карам, протокол шофиране, режим шофьор: he is behind the wheel. ${if (Store.ownDriving()) "He has a protocol of his own for that: protocol, action=run" else "mode with which=driving"}, at once and without a question.\n")
             sb.append("- An alarm, a timer, a reminder or an event only when he has just asked for one. If you have not understood him, say so in a few words; never do something else instead.\n")
             sb.append("- Messages: send_message, also when he says to open the chat first. It opens the app, writes, asks him and sends.\n")
             sb.append("- play_music, weather with plain=true and end_conversation speak for themselves: call them without writing any words of your own.\n")

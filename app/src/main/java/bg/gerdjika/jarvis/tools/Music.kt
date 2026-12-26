@@ -507,7 +507,11 @@ object Music {
                     delay(1500)
                     hit = row()
                 }
-                for (i in 0 until 2) if (hit == null && h.scan(190).any { it.kind == "field" }) { h.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); delay(700) }
+                if (hit == null) {                                         // back to the whole list. The way in is surer than the way back, which now and then leads out of the app
+                    if (doors.none { Apps.view(it, pkg) }) h.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                    delay(1300)
+                    hit = row()
+                }
             }
         }
         var still = 0
