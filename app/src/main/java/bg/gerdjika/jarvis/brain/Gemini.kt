@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.brain
 import android.content.Context
 import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.audio.Sound
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
@@ -17,6 +18,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 import okhttp3.Call
@@ -60,7 +62,7 @@ object Gemini {
 
     /** The newest light model is not the best one here: with sound it is slower than the one before it and mishears more. */
     private val FAST = listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
-    private val SMART = listOf("gemini-3.8-flash", "gemini-3.6-flash")
+    private val SMART = listOf("gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash")
 
     private val known: List<Pair<String, Set<String>>>
         get() = runCatching {
@@ -72,18 +74,18 @@ object Gemini {
             }
         }.getOrDefault(emptyList())
 
-    private fun version(n: String) = Regex("gemini-(\\d+(?:\\.\\d+)?)").find(n)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+    private fun version(n: String) = if (n == "gemini-helium") 4.1 else Regex("gemini-(\\d+(?:\\.\\d+)?)").find(n)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
     private val special = Regex("image|tts|live|audio|embed|vision|robotics|computer|transcribe|omni|translate|thinking|exp|customtools")
 
     private fun chain(smart: Boolean): List<String> {
         val all = known.filter { "generateContent" in it.second }.map { it.first }
         if (all.isEmpty()) return if (smart) SMART + FAST else FAST + SMART
-        val text = all.filter { it.startsWith("gemini-") && "flash" in it && !special.containsMatchIn(it) }
+        val text = all.filter { it in SMART || it.startsWith("gemini-") && "flash" in it && !special.containsMatchIn(it) }         // of the others none is free
         fun rank(l: List<String>) = l.sortedWith(compareBy({ "latest" in it }, { "preview" in it }, { -version(it) }))
         val lite = FAST.filter { it in all } + rank(text.filter { "lite" in it && it !in FAST })
         val full = SMART.filter { it in all } + rank(text.filter { "lite" !in it && it !in SMART })
         // the wise ones are often overrun; the one that jumps in for them has to be one that is not
-        val out = if (smart) full.take(1) + lite.take(1) + full.drop(1).take(1) + lite.drop(1) + full.drop(2) else lite + full
+        val out = if (smart) full.take(1) + lite.take(1) + full.drop(1).take(2) + lite.drop(1) + full.drop(3) else lite + full
         return out.ifEmpty { if (smart) SMART + FAST else FAST + SMART }.distinct()
     }
 
@@ -191,7 +193,17 @@ object Gemini {
     private fun on(m: Map<String, Mark>, k: String) = (m[k]?.until ?: 0) > System.currentTimeMillis()
 
     /** For the test phone: what the models have done so far is forgotten. */
-    fun evenHands() { quick.clear(); shaky.clear(); crowded.clear() }
+    fun evenHands() {
+        quick.clear(); shaky.clear(); crowded.clear(); pace = 900f
+        sp.edit().apply { sp.all.keys.filter { it.startsWith("until_") }.forEach { remove(it) } }.apply()
+    }
+
+    /**
+     * How long a light model takes to begin, lately and on this network. On the road everything is slower, and a second question sent after
+     * the first one only makes both of them later.
+     */
+    @Volatile private var pace = 900f
+    private fun patience(smart: Boolean) = if (smart) 4500L else (pace * 1.55f).toLong().coerceIn(1300, 3600)
 
     /** What came back from [model] made no sense: for a while the others are asked before it. */
     fun distrust(model: String) { shaky[model] = Mark(System.currentTimeMillis() + 30 * 60_000) }
@@ -249,7 +261,7 @@ object Gemini {
 
             start()
             var last: Exception = Failure(429, "ALL_BUSY", "every free model is used up for now")
-            var patience = began + if (smart) 4500 else 1300                         // by then a healthy light model has begun
+            var patience = began + patience(smart)                                   // by then a healthy light model has begun
             var helpers = 0
             while (true) {
                 val mayHelp = rush && !extra && first.get() == null && helpers < 2 && queue.firstOrNull()?.blocked == false
@@ -270,6 +282,7 @@ object Gemini {
                 }
                 val l = n.lane
                 if (n is News.Began) {
+                    if ("lite" in l.model && helpers == 0) pace += (System.currentTimeMillis() - began - pace) * .3f
                     val slow = running.keys.firstOrNull()?.takeIf { it !== l && it.model != l.model }
                     if (slow != null) { quick[l.model] = Mark(System.currentTimeMillis() + 10 * 60_000); quick.remove(slow.model) }
                     running.filter { it.key !== l }.forEach { (o, j) -> j.cancel(); running.remove(o) }
@@ -430,6 +443,75 @@ object Gemini {
         flush()
         if (out.length() == 0) out.put(JSONObject().put("text", " "))
         return out
+    }
+
+    // -------------------------------------------------------------- his words, and nothing else
+
+    /** Models that do nothing but write down speech, the newest first. Their allowance is their own and does not come out of anybody else's. */
+    private fun writers(): List<String> {
+        fun n(m: String) = Regex("transcribe-(\\d+(?:\\.\\d+)?)").find(m)?.groupValues?.get(1)?.toDoubleOrNull()?.plus(100) ?: version(m)
+        val l = known.filter { "transcribe" in it.first && "live" !in it.first && "generateContent" in it.second }.map { it.first }.sortedWith(compareBy({ "preview" in it }, { -n(it) }))
+        return (l + listOf("gemini-transcribe-1", "gemini-3.5-transcribe")).distinct().take(4)
+    }
+
+    /**
+     * Writes down what is said in [sound], word for word. The model that acts is given seventy tools and a page of instructions along with the
+     * recording, and for all that it sometimes mishears; this one has nothing else to do, and it is told the [names] he uses. Empty when
+     * there are no words in it, null when nobody could write it down.
+     */
+    suspend fun write(sound: JSONObject, names: List<String>): String? = withContext(Dispatchers.IO) {
+        val t0 = System.currentTimeMillis()
+        val one = JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(sound)))
+        for (m in writers()) for (k in Vault.geminiKeys) {
+            if (blocked(m, k)) continue
+            for (bare in listOf(false, true)) try {                                   // without the list of names, should it not like that
+                val cfg = JSONObject().put("languageCodes", JSONArray(listOf("bg-BG", "en-US"))).apply { if (!bare) put("customVocabulary", JSONArray(names.take(100))) }
+                val b = JSONObject().put("contents", one)
+                if (!bare || names.isNotEmpty()) b.put("generationConfig", JSONObject().put("audioTranscriptionConfig", cfg))
+                val s = withTimeoutOrNull(if (bare) 3000 else 4500) { unary(m, k, b) } ?: break
+                JLog.i("ears", "$m ${System.currentTimeMillis() - t0} ms, ${if (s.isEmpty()) "no words" else "${s.split(' ').size} words"}")
+                return@withContext s
+            } catch (e: Failure) {
+                JLog.w("ears", "$m said ${e.code} ${e.status}: ${e.message?.take(200)}")
+                when {
+                    e.code == 403 -> { block(m, k, System.currentTimeMillis() + 24 * 3600_000L); break }
+                    e.badKey -> return@withContext null
+                    e.quota -> { block(m, k, if (e.message!!.contains("PerDay", true)) nextReset() else System.currentTimeMillis() + 60_000); break }
+                    e.code == 404 -> { block(m, k, System.currentTimeMillis() + 7 * 24 * 3600_000L); break }
+                    e.code == 400 -> if (bare || Sound.isPacked(sound) && e.message!!.contains("mime", true)) break
+                    else -> { block(m, k, System.currentTimeMillis() + 20_000); break }
+                }
+            } catch (e: IOException) {
+                JLog.w("ears", "$m: ${e.message}")
+                return@withContext null
+            }
+        }
+        // Nobody who does only that is to be had. One of the light models can write as well, now that it has nothing else to do.
+        try {
+            val how = "You write down speech, word for word, and nothing else. A Bulgarian is talking to Jarvis (Джарвис), the voice assistant of his phone; usually it is one short command. Bulgarian words go in Cyrillic, the names of apps, " +
+                "bands and songs the way they are really spelled. Do not translate, do not answer, do not explain. When there are no clear words, write only a dash.\nNames he uses, for what is hard to make out; one of them only if that is what it sounds like: ${names.joinToString()}."
+            val b = JSONObject().put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", how))))
+                .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", "Write down what is said in this recording.")).put(sound))))
+                .put("generationConfig", JSONObject().put("maxOutputTokens", 400))
+            val r = withTimeoutOrNull(4500) { ask(b, avoid = setOf(chain(false).first())) } ?: return@withContext null
+            val s = r.text.trim().trim('#', '"', '„', '“', '”', '«', '»').replace(Regex("\\s+"), " ").trim()
+            JLog.i("ears", "${r.model} has written it down instead, ${System.currentTimeMillis() - t0} ms, ${if (Ears.echo(s) || s.none { it.isLetterOrDigit() }) "no words" else "${s.split(' ').size} words"}")
+            if (Ears.echo(s) || s.none { it.isLetterOrDigit() }) "" else s
+        } catch (e: IOException) {
+            JLog.w("ears", "nobody can write it down: ${e.message?.take(120)}")
+            null
+        }
+    }
+
+    private suspend fun unary(model: String, key: String, body: JSONObject): String {
+        val r = Request.Builder().url("$base/v1beta/models/$model:generateContent").header("x-goog-api-key", key).post(body.toString().toRequestBody(JSON)).build()
+        return cancellable(http.newCall(r)) { res ->
+            val t = res.body?.string().orEmpty()
+            if (!res.isSuccessful) throw failure(res.code, t)
+            val ps = JSONObject(t).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts") ?: JSONArray()
+            val s = (0 until ps.length()).joinToString("") { i -> ps.getJSONObject(i).let { p -> p.optString("text").ifEmpty { p.optJSONObject("audioTranscription")?.optString("text").orEmpty() } } }.replace(Regex("\\s+"), " ").trim()
+            if (Ears.echo(s) || s.none { it.isLetterOrDigit() }) "" else s
+        }
     }
 
     /** Watches a video on YouTube and answers a question about it. */

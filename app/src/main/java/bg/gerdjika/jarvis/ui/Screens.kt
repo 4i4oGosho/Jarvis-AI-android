@@ -101,22 +101,32 @@ class AssistActivity : ComponentActivity() {
         finishAndRemoveTask()
     }
 
-    fun unlockThen(run: () -> Unit) {
+    /** Has the phone ask for the finger. [answer]: true, false when he waves it away, null when the phone did not even ask. */
+    fun unlock(answer: (Boolean?) -> Unit) {
         runOnUiThread {
-            getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() = run()
-                override fun onDismissCancelled() = JLog.i("lock", "the owner did not unlock")
-            })
+            runCatching {
+                getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                    override fun onDismissSucceeded() = answer(true)
+                    override fun onDismissCancelled() = answer(false)
+                    override fun onDismissError() = answer(null)
+                })
+            }.onFailure { JLog.w("lock", "asking", it); answer(null) }
         }
     }
 
+    /** It is really in front and not behind the lock screen or another app. */
+    @Volatile var seen = false
+        private set
+
     override fun onStart() {
         super.onStart()
+        seen = true
         Bus.screenOpen.value = true
     }
 
     override fun onStop() {
         super.onStop()
+        seen = false
         Bus.screenOpen.value = false
     }
 

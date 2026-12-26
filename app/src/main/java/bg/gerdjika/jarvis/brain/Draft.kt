@@ -9,17 +9,26 @@ import org.json.JSONObject
 
 /**
  * An answer begun before it is certain that the owner has finished speaking. When he has, it is half a second ahead;
- * when he goes on, it is thrown away unread. Nothing is said or done while it is only a draft.
+ * when he goes on, it is thrown away unread. Nothing is said or done while it is only a draft. [written] are his words, from
+ * somebody who does nothing but write them down. The question is put together here and not by whoever holds the microphone.
  */
-class Draft(scope: CoroutineScope, body: JSONObject) {
+class Draft(scope: CoroutineScope, prepare: () -> Order) {
+    /** [names] is null when nobody has to write anything down. */
+    class Order(val body: JSONObject, val sound: JSONObject, val names: List<String>?)
+
     private val words = Channel<String>(Channel.UNLIMITED)
+    private val order: Deferred<Order> = scope.async(Dispatchers.IO) { prepare() }
     private val reply: Deferred<Gemini.Reply> = scope.async(Dispatchers.IO) {
         try {
-            Gemini.ask(body, rush = true) { words.trySend(it) }
+            Gemini.ask(order.await().body, rush = true) { words.trySend(it) }
         } finally {
             words.close()
         }
     }
+    val written: Deferred<String?> = scope.async(Dispatchers.IO) { runCatching { order.await() }.getOrNull()?.let { o -> o.names?.let { Gemini.write(o.sound, it) } } }
+
+    /** The recording it answers. */
+    suspend fun sound(): JSONObject = order.await().sound
 
     /** Hands over what has been written so far and then the rest as it comes. */
     suspend fun read(onText: (String) -> Unit): Gemini.Reply {
@@ -27,5 +36,12 @@ class Draft(scope: CoroutineScope, body: JSONObject) {
         return reply.await()
     }
 
-    fun drop() = reply.cancel()
+    /** His words have come first, and they were enough. */
+    fun dropAnswer() = reply.cancel()
+
+    fun drop() {
+        reply.cancel()
+        written.cancel()
+        order.cancel()
+    }
 }

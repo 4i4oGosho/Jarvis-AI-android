@@ -137,32 +137,25 @@ object Modes {
 
     // ------------------------------------------------------------------ one tool for all of them
 
-    suspend fun switch(which: String, on: Boolean, language: String, minutes: Int, what: String, allow: String): Out = when (which) {
+    suspend fun switch(which: String, on: Boolean, language: String, minutes: Int, what: String, allow: String, place: String = ""): Out = when (which) {
         "interpreter" -> if (on) interpret(language) else {
             interpreting = null
             Out(true, "Interpreting is over.", "Very well, sir. I speak only for myself again.")
         }
         "focus" -> if (on) focus(minutes, what, allow) else ok("Focus mode is off.", unfocus(early = true) ?: "It was not on, sir.")
-        "driving" -> {
-            Prefs.driving = on
-            JLog.i("modes", "driving ${if (on) "on" else "off"}")
-            when {
-                !on -> ok("Driving mode is off.", "Welcome back, sir.")
-                bg.gerdjika.jarvis.service.JarvisNotifications.self == null -> fail("Driving mode reads messages aloud, and for that Jarvis needs access to notifications. It is one switch in the Jarvis setup screen.")
-                else -> ok("Driving mode is on: messages are read aloud as they come and can be answered by voice, calls are announced.", "Driving mode, sir. I shall read your messages; you mind the road.")
-            }
-        }
+        "driving" -> if (on) Road.start(place) else Road.stop()
         else -> fail("Unknown mode.")
     }
 }
 
 val modeTools = listOf(
     Tool(
-        "mode", "Turn a lasting mode on or off. interpreter: stand between him and somebody who speaks another language and translate both ways aloud. focus: study or work in peace, distracting apps are sent away for a while. driving: messages are read aloud as they arrive.",
+        "mode", "Turn a lasting mode on or off. interpreter: stand between him and somebody who speaks another language and translate both ways aloud. focus: study or work in peace, distracting apps are sent away for a while. driving (шофирам, карам, протокол шофиране, режим шофьор): opens the navigation, messages are read aloud as they arrive.",
         schema(
             str("which", "Which mode", true, listOf("interpreter", "focus", "driving")), flag("on", "true to start, false to stop", true),
             str("language", "interpreter: the other person's language, in English"), int("minutes", "focus: how long, default 45"),
-            str("what", "focus: what he is working on, short, in Bulgarian"), str("allow", "focus: apps that stay allowed, comma separated")
+            str("what", "focus: what he is working on, short, in Bulgarian"), str("allow", "focus: apps that stay allowed, comma separated"),
+            str("place", "driving: where he is going, only if he has said so")
         )
-    ) { a -> Modes.switch(a.s("which"), a.b("on", true), a.s("language"), a.i("minutes", 45), a.s("what"), a.s("allow")) },
+    ) { a -> Modes.switch(a.s("which"), a.b("on", true), a.s("language"), a.i("minutes", 45), a.s("what"), a.s("allow"), a.s("place")) },
 )

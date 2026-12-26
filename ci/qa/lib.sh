@@ -70,7 +70,7 @@ phone() {
 }
 
 stubs() { # stand-ins for a music player with an account, for Spotify, for YouTube, for the apps in which he writes to people, and for a friend who writes to him
-  local f r=0; for f in ytmusic spotify film tube viber insta bank; do $A install -r -g out/stub-$f.apk >/dev/null || r=1; done; check "stand-in apps install" $r
+  local f r=0; for f in ytmusic spotify film tube viber insta bank waze; do $A install -r -g out/stub-$f.apk >/dev/null || r=1; done; check "stand-in apps install" $r
   sleep 2; qa stub 1
 }
 stublog() { $A logcat -d -s Stub:V 2>/dev/null; }
@@ -93,6 +93,10 @@ reply() { # clip text: answers his question, and says it once more if something 
     waitlog "talk: listening" 25; sleep 0.4; qa hear "$1"; waitlog "$2" 14 && return 0
     echo "said twice: $1" | tee -a $OUT/fails.txt; clear
   done; return 1; }
+
+lock() { $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep ${1:-2}; }
+finger() { $A shell input text 1234; $A shell input keyevent 66; }                          # what his finger does on the real phone
+unlock() { $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; finger; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 1; $A shell input keyevent 3; sleep 1; }
 
 hands_on() { # a force stop takes this right away, as on a real phone
   $A shell settings put secure enabled_accessibility_services "''"; sleep 0.6

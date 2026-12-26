@@ -7,6 +7,8 @@ import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.service.JarvisNotifications
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -66,13 +68,28 @@ object Clock {
         val i = Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, m).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         if (label.isNotEmpty()) i.putExtra(AlarmClock.EXTRA_MESSAGE, label)
         if (on.isNotEmpty()) i.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(on))
-        if (!Apps.start(i)) return fail("The clock app did not accept the alarm.")
+        // the clock has nothing to show for this and takes it behind the lock screen as well; until that has been seen once, nobody relies on it
+        if (Lock.up && !Prefs.clockBehind && (on.isNotEmpty() || next()?.isBefore(at) == true)) Lock.need()
+        if (!Apps.behind(i)) return fail("The clock app did not accept the alarm.")
         // the phone knows only about the very next one; when an earlier one is in front, his has to be taken on trust
         var n: LocalDateTime? = null
-        for (k in 0 until 14) {
-            delay(250)
-            n = next()
-            if (same(n) || n != null && n.isBefore(at)) break
+        suspend fun look() {
+            for (k in 0 until 14) {
+                delay(250)
+                n = next()
+                if (same(n) || n?.isBefore(at) == true) break
+            }
+        }
+        look()
+        if (Lock.up && on.isEmpty()) {
+            if (same(n)) Prefs.clockBehind = true
+            else if (n?.isBefore(at) != true) {
+                JLog.i("clock", "this clock does nothing behind the lock screen")
+                Prefs.clockBehind = false
+                Lock.need()
+                if (!Apps.start(i)) return fail("The clock app did not accept the alarm.")
+                look()
+            }
         }
         if (on.isNotEmpty()) return ok("A repeating alarm was set for $t.", "Set for $t, sir.")
         val sure = same(n)
@@ -85,6 +102,22 @@ object Clock {
         return ok("Alarm set for $t, ${until(at, now)}.${if (sure) "" else " An earlier one rings first, at ${n!!.toLocalTime().toString().take(5)}."}${if (weak == null) "" else " The battery is at $weak percent and will not last until then; he should charge the phone."}", "Alarm set for $t, sir, ${until(at, now)}.$but")
     }
 
+    /** A timer is nowhere to be asked about; but the clock puts up a notification when it has begun to count. */
+    suspend fun count(i: Intent): Boolean {
+        val t0 = System.currentTimeMillis()
+        val doubt = Lock.up && !Prefs.clockBehind
+        if (!Apps.behind(i)) return false
+        if (!doubt) return true
+        val clock = i.resolveActivity(Kit.ctx.packageManager)?.packageName
+        for (k in 0 until 12) {
+            delay(250)
+            if (JarvisNotifications.self?.hasFrom(clock.orEmpty(), t0) == true) { Prefs.clockBehind = true; return true }
+        }
+        JLog.i("clock", "nothing is counting behind the lock screen")
+        Lock.need()
+        return Apps.start(i)
+    }
+
     private fun left(at: LocalDateTime, now: LocalDateTime): String {
         val m = minutes(at, now)
         return "след " + (if (m >= 60) "${m / 60} ч " else "") + "${m % 60} мин"
@@ -93,6 +126,7 @@ object Clock {
     /** With [more] the page comes back to the model, so that it can count them, switch them and clear up. */
     suspend fun show(more: Boolean): Out {
         val n = next()
+        if (!more && Lock.up) return n.let { x -> (if (x == null) "None of them is switched on, sir." else "The next one rings at ${x.toLocalTime().toString().take(5)}, sir, ${until(x, LocalDateTime.now())}.").let { ok(it, it) } }
         val line = n?.let { "The next one rings at ${it.toLocalTime().toString().take(5)}, ${until(it, LocalDateTime.now())}." } ?: "The phone knows of no alarm that is switched on."
         if (!Apps.start(Intent(AlarmClock.ACTION_SHOW_ALARMS))) return if (n != null) ok(line, line) else fail("The clock did not open.")
         if (!more) return ok("Opened the alarms. $line", if (n != null) "Here they are, sir. $line" else "Here they are, sir. None of them is switched on.")
@@ -113,6 +147,6 @@ val clockTools = listOf(
         val s = a.i("seconds", 60).coerceIn(1, 86_400)
         val i = Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, s).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         a.s("label").takeIf { it.isNotEmpty() }?.let { i.putExtra(AlarmClock.EXTRA_MESSAGE, it) }
-        if (Apps.start(i)) ok("Timer started: $s seconds.", "Counting down, sir.") else fail("The clock app did not accept the timer.")
+        if (Clock.count(i)) ok("Timer started: $s seconds.", "Counting down, sir.") else fail("The clock app did not accept the timer.")
     },
 )

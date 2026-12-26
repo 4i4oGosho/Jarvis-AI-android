@@ -21,6 +21,7 @@ android {
         create("viber") { dimension = "who"; applicationId = "com.viber.voip"; resValue("string", "name", "Viber") }
         create("insta") { dimension = "who"; applicationId = "com.instagram.android"; resValue("string", "name", "Instagram") }
         create("bank") { dimension = "who"; applicationId = "bg.gerdjika.stub.bank"; resValue("string", "name", "Test Bank") }
+        create("waze") { dimension = "who"; applicationId = "com.waze"; resValue("string", "name", "Waze") }
         create("film") { dimension = "who"; applicationId = "bg.gerdjika.stub.film"; resValue("string", "name", "Web Video") }
     }
     compileOptions {

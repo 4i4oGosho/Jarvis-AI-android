@@ -100,11 +100,10 @@ object Kit {
 
     /** Lets a tool say something while it is still at work. Null when there is no conversation. */
     @Volatile var teller: ((String) -> Unit)? = null
-    /** False when it has not been said, because nobody is listening or he speaks another language with his owner. */
-    fun tell(s: String): Boolean {
+    /** False when it has not been said, because nobody is listening or he speaks another language with his owner and there are no words for it ([bg]). */
+    fun tell(s: String, bg: String? = null): Boolean {
         val t = teller ?: return false
-        if (Prefs.replyLanguage != "en") return false
-        t(s)
+        t(if (Prefs.replyLanguage == "en") s else bg ?: return false)
         return true
     }
 

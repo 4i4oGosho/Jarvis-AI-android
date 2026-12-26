@@ -205,7 +205,6 @@ object Takes {
 
     fun run(action: String, scene: String, take: Int, title: String, note: String): Out {
         load()
-        if (Apps.locked() && action in setOf("open", "clap")) return fail("The phone is locked. Ask the owner to unlock it.")
         when (action) {
             "open", "clap", "set", "next_scene" -> {
                 if (action == "next_scene") turnScene(1)
@@ -268,7 +267,6 @@ object Prompter {
             "open" -> {
                 if (words.isNotBlank()) put(words)
                 if (text.value.isEmpty()) return fail("There is no text for the prompter yet. Ask him for it, or write one and pass it in text.")
-                if (Apps.locked()) return fail("The phone is locked. Ask the owner to unlock it.")
                 if (!open && !Takes.open("PROMPTER")) return fail("The prompter did not open.")
                 val n = words(text.value)
                 return Out(true, "The prompter shows the text: $n words, about ${n * 60 / speed.value} seconds at this speed.", "The prompter is ready, sir. Tap the screen and it rolls.", end = true)

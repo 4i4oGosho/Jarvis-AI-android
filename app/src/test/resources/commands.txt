@@ -16,7 +16,7 @@ next song => media action=next
 пусни я отначало => media action=restart
 пусни песента от начало => media action=restart
 пусни песента от началото => media action=restart
-превърти песента => media action=forward seconds=15
+превърти песента => media action=next
 превърти песента напред с 30 секунди => media action=forward seconds=30
 превърти назад => media action=rewind seconds=15
 върни с 10 секунди => media action=rewind seconds=10
@@ -83,10 +83,10 @@ next song => media action=next
 заведи ме до Бургас => navigate_to place=Бургас
 прочети ми известията => read_notifications limit=3
 имам ли нови съобщения => read_notifications limit=3
-начален екран => navigate action=home
-назад => navigate action=back
-направи снимка на екрана => navigate action=screenshot
-заключи телефона => navigate action=lock_screen
+начален екран => phone_button action=home
+назад => phone_button action=back
+направи снимка на екрана => phone_button action=screenshot
+заключи телефона => phone_button action=lock_screen
 Пусни Back in Black => play_music query=Back in Black kind=song app=auto
 пусни Back in Black на AC/DC => play_music query=Back in Black на AC/DC kind=song app=auto
 Пусни моя плейлист Summer Vibes 2023 от Spotify => play_music query=Summer Vibes 2023 kind=my_playlist app=spotify
@@ -161,3 +161,53 @@ what time is it => clock
 къде си => find_phone
 скрий кълбото => adjust_jarvis setting=floating_orb value=off
 покажи кълбото => adjust_jarvis setting=floating_orb value=on
+// the next song, however he puts it
+превърти на следващата песен => media action=next
+Превърти на следващата => media action=next
+превърти някоя песен след тази => media action=next
+прескочи тази песен => media action=next
+прескочи я => media action=next
+пропусни песента => media action=next
+скипни => media action=next
+скипни песента => media action=next
+дай друга песен => media action=next
+пусни друга песен => media action=next
+друга песен => media action=next
+друга => media action=next
+искам друга песен => media action=next
+пусни ми следващата песен, моля => media action=next
+смени песента => media action=next
+смени на друга песен => media action=next
+песента след тази => media action=next
+пусни песента след тази => media action=next
+следващото парче => media action=next
+мини на следващата => media action=next
+хайде следващата => media action=next
+превърти една песен => media action=next
+превърти две песни => media action=next times=2
+прескочи 3 песни => media action=next times=3
+превърти с две песни напред => media action=next times=2
+може ли следващата песен => media action=next
+next one please => media action=next
+skip this song => media action=next
+skip => media action=next
+пусни предишната => media action=previous
+предната песен => media action=previous
+върни на предишната песен => media action=previous
+върни една песен => media action=previous
+върни две песни назад => media action=previous times=2
+песента преди тази => media action=previous
+превърти напред => media action=forward seconds=15
+превърти песента напред => media action=forward seconds=15
+превърти 30 секунди => media action=forward seconds=30
+превърти я отначало => media action=restart
+пусни друга песен на Криско => play_music query=друга песен на Криско kind=song app=auto
+пусни Next to Me => play_music query=Next to Me kind=song app=auto
+// on the road
+шофирам => mode which=driving on=true
+Протокол шофиране => mode which=driving on=true
+режим шофьор => mode which=driving on=true
+карам => mode which=driving on=true
+изключи режим шофиране => mode which=driving on=false
+запомни плейлистите ми => play_music query= kind=names_only app=auto
+прочети какви плейлисти имам => play_music query= kind=names_only app=auto

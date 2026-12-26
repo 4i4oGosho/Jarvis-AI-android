@@ -54,6 +54,7 @@ import bg.gerdjika.jarvis.tools.Clock
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Links
+import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Modes
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.PhoneTools
@@ -421,6 +422,7 @@ class JarvisService : Service() {
         // everything that can be made ready while he is still speaking
         Voice.stir()
         scope.launch(Dispatchers.IO) { Gemini.warm() }
+        scope.launch(Dispatchers.IO) { runCatching { bg.gerdjika.jarvis.brain.Familiar.words() } }
         scope.launch(Dispatchers.IO) { runCatching { World.refresh() } }
     }
 
@@ -493,7 +495,7 @@ class JarvisService : Service() {
                 if (Voice.over) Rooster.hush(false)
             }
             if (clip == null && heardText.isNullOrBlank()) return
-            val r = answer(clip, heardText, followUp)
+            val r = answer(clip, heardText, followUp, sure)
             clip = null
             if (r != null && !r.ignored && !followUp) mic.itWasHim()
             if (r != null && !r.ignored) Rooster.alive()
@@ -507,8 +509,10 @@ class JarvisService : Service() {
                 JLog.i("talk", "nothing in it, asking him once more")
                 Bus.phase.value = Phase.SPEAKING
                 mic.speaking = true
-                Bus.say(false, if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY)
-                Voice.say(if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY)
+                // right after the name there may have been nothing but the road: then he has only called, and "yes, sir?" is the answer
+                val line = if (first != null && Prefs.askYesSir) greeting() else if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY
+                Bus.say(false, line)
+                Voice.say(line)
                 mic.speaking = false
                 wait = 6000
                 continue
@@ -603,10 +607,12 @@ class JarvisService : Service() {
         chat(me, null, 9000)
     }
 
-    private suspend fun typed(me: Int, command: String, mute: Boolean = false) {
+    /** [ordered]: he has arranged for this himself, while the phone was open to him; the lock screen does not stand in its way. */
+    private suspend fun typed(me: Int, command: String, mute: Boolean = false, ordered: Boolean = false) {
         Bus.say(true, command)
         mic.hold("talk$me")
-        val r = answer(null, command, false) ?: return
+        Lock.ordered = ordered
+        val r = (try { answer(null, command, false) } finally { Lock.ordered = false }) ?: return
         if (mute) JLog.i("talk", "written, not said")
         if (r.end) leave = true
         if (!mute && (r.asks || Modes.interpreting != null) && round == me) {
@@ -615,7 +621,7 @@ class JarvisService : Service() {
         }
     }
 
-    private suspend fun answer(clip: ShortArray?, text: String?, followUp: Boolean): Agent.Result? {
+    private suspend fun answer(clip: ShortArray?, text: String?, followUp: Boolean, sure: Boolean = true): Agent.Result? {
         Bus.phase.value = Phase.THINKING
         val v = Voice.open()
         mic.speaking = true
@@ -638,13 +644,14 @@ class JarvisService : Service() {
         return try {
             val r = if (Vault.geminiKeys.isEmpty()) local(text.orEmpty(), v) else try {
                 if (text != null && Gemini.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v, text) }
-                agent.handle(clip, text, v, followUp, early)
+                agent.handle(clip, text, v, followUp, early, sure)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                if (text != null) {                              // we have words: simple commands still work without the network
-                    val a = LocalBrain.handle(text)
-                    if (!a.lost) return finish(a, v, text)
+                val words = text ?: bg.gerdjika.jarvis.tools.Kit.heard.takeIf { it.isNotBlank() }
+                if (words != null) {                             // we have words: simple commands still work without the model
+                    val a = LocalBrain.handle(words)
+                    if (!a.lost) return finish(a, v, words)
                 }
                 val (spoken, shown) = Agent.excuse(e)
                 // What he has said was meant for Gemini's ears. Google's dictation will understand it, so that the simple commands really do still work.
@@ -704,6 +711,7 @@ class JarvisService : Service() {
     private fun lightUp() {
         val pm = getSystemService(PowerManager::class.java)
         val dark = !pm.isInteractive
+        if (dark || Apps.locked()) JLog.i("lock", "called with the phone ${Lock.state()}, screen ${if (dark) "off" else "on"}")
         if (dark || Apps.locked() || !Settings.canDrawOverlays(this) && !Bus.screenOpen.value) {
             @Suppress("DEPRECATION")
             runCatching {
@@ -711,15 +719,20 @@ class JarvisService : Service() {
                 wakeLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE, "jarvis:wake")
                 wakeLock?.acquire(3 * 60_000L)
             }.onFailure { JLog.w("service", "screen", it) }
-            val i = Intent(this, AssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("from", "service")
-            if (Settings.canDrawOverlays(this)) runCatching { startActivity(i) }.onFailure { JLog.w("service", "assist screen", it) }
-            else {
-                val pi = PendingIntent.getActivity(this, 7, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                getSystemService(NotificationManager::class.java).notify(
-                    3, NotificationCompat.Builder(this, App.CH_WAKE).setSmallIcon(R.drawable.ic_orb).setContentTitle("Yes, sir?").setPriority(NotificationCompat.PRIORITY_HIGH)
-                        .setCategory(NotificationCompat.CATEGORY_CALL).setFullScreenIntent(pi, true).setTimeoutAfter(8000).setAutoCancel(true).build()
-                )
-            }
+            appear()
+        }
+    }
+
+    /** His screen comes to the front, over the lock screen too. */
+    fun appear() {
+        val i = Intent(this, AssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("from", "service")
+        if (Settings.canDrawOverlays(this)) runCatching { startActivity(i) }.onFailure { JLog.w("service", "assist screen", it) }
+        else {
+            val pi = PendingIntent.getActivity(this, 7, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            getSystemService(NotificationManager::class.java).notify(
+                3, NotificationCompat.Builder(this, App.CH_WAKE).setSmallIcon(R.drawable.ic_orb).setContentTitle("Yes, sir?").setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setCategory(NotificationCompat.CATEGORY_CALL).setFullScreenIntent(pi, true).setTimeoutAfter(8000).setAutoCancel(true).build()
+            )
         }
     }
 
@@ -961,7 +974,7 @@ class JarvisService : Service() {
         }
         scope.launch {
             withTimeoutOrNull(90_000) { Bus.panel.first { !it } }            // he may be in the middle of a sentence
-            if (command) text(text) else sayReminder(text)
+            if (command) begin { me -> typed(me, text, ordered = true) } else sayReminder(text)
         }
     }
 
@@ -975,7 +988,7 @@ class JarvisService : Service() {
                 sayReminder(command, times = 1)
             } else begin { me ->
                 Voice.hushed = quiet()
-                try { typed(me, command) } finally { Voice.hushed = false }
+                try { typed(me, command, ordered = true) } finally { Voice.hushed = false }
             }
         }
     }

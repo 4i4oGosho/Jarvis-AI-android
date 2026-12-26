@@ -373,18 +373,30 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     fun old(x: Float) = q >= x && q1 >= x * 0.7f
                     // In front of a talking television only the ear that was trained there counts, and nearness: a word on the
                     // screen is as loud as the screen has been all along, while he sits closer. Over twelve hours of speech
-                    // from a loudspeaker across the room this took the false calls from fifteen an hour to less than one.
+                    // from a loudspeaker across the room this took the false calls from twelve an hour to less than one.
                     val tv = (room?.noisy == true || talkAround() > .12f) && !am.isMusicActive
                     val own = Prefs.hisLevel != 0f && nameLevel() >= Prefs.hisLevel - 4f            // people next to him may be just as loud as he is
-                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) else new(need) || old(strict)) {
+                    // Both ears agree: in a car that is good enough (a wrong call in half an hour of uninterrupted talk), and so it is for a
+                    // voice as near as his.
+                    val both = minOf(p, q) >= .85f && maxOf(p, q) >= .93f && maxOf(p1, q1) >= .6f
+                    // Whoever is not heard says it once more. No film says a word like his name twice in ten seconds.
+                    val now = System.currentTimeMillis()
+                    if (now - missedAt > 900) missedBefore = missedAt
+                    val twice = now - missedBefore < 12_000 && (new(.85f) || old(.9f))
+                    val near = both && (bg.gerdjika.jarvis.tools.Road.on || own && minOf(p, q) >= .95f)
+                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)) {
+                        missedAt = 0L
                         cool = 18
                         callLevel = nameLevel()
                         callAt = System.currentTimeMillis()
-                        sure = !tv || own || out >= 10f
-                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}")
+                        sure = !tv || own || out >= 10f || twice || near
+                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}${if (tv && twice) ", for the second time" else if (tv && near) ", both ears agree" else ""}")
                         Bus.wakeHits.value++
                         onWake(maxOf(p, q))
-                    } else JLog.i("wake", "taken for ${if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
+                    } else {
+                        if (maxOf(p, q) >= .85f) missedAt = now
+                        JLog.i("wake", "taken for ${if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
+                    }
                 }
                 q1 = q
                 p1 = p
@@ -416,6 +428,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     /** The loudest moment of the last second and a half. */
     private fun nameLevel(): Float = (0 until minOf(NAME, ln)).maxOfOrNull { levels[at(it)] } ?: SILENCE
 
+    /** The last moment at which something sounded like his name and was not believed, and the same one utterance earlier. */
+    private var missedAt = 0L
+    private var missedBefore = 0L
     @Volatile private var callLevel = SILENCE
     @Volatile private var callAt = 0L
     /** The last call can hardly have come out of a television. */

@@ -30,6 +30,25 @@ SPOKEN = {
     "second": ("Втората, моля", [call("call", who="Рени")]),              # the way a light model does it: the name again, without saying which
     "television": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
 }
+# what a light model makes of a recording when it has misheard it; a file called "brain" says which one it is today
+BRAIN = {
+    "alarm": [call("set_alarm", hour=0, minute=0)],                                                  # out of nothing at all
+    "heard": [say("# Пусни фенерчето\n"), call("flashlight", on=True)],                              # it has heard him, whatever the other one says
+    "echo": [say("# (His spoken words.)\n"), call("set_alarm", hour=0, minute=1)],                   # it has taken a note of ours for his words
+    "echo_only": [say("# (His spoken words.)\nThe alarm is set for one minute past midnight, sir.")],
+    "song": [call("play_music", query="Song", kind="my_playlist", app="auto", more=False)],
+    "posne": [call("play_music", query="Posne playlist funk", kind="my_playlist", app="auto", more=False)],
+    "driver": [call("call", who="шофьора")],
+    "which": [say("# Обади се на шофьора\nWhich driver do you mean, sir?")],
+    "ignore": [say("# …\nIGNORE")],
+    "torch": [call("flashlight", on=True)],
+    "reni": [call("send_message", to="Рене", text="Закъснявам с десет минути", app="viber")],
+    "navigate": [call("navigate_to", place="Равда", app="waze")],
+    "cafe": [call("navigate_to", place="Кафе Синият пингвин", app="waze")],
+    "yes": "CONFIRM_YES",
+    "stop_clip": [call("media", action="pause", what="video")],
+    "go_on": [call("media", action="play", what="video")],
+}
 COMMAND_AT = {"television": (10.2, 11.25)}                        # the rest of that recording is a film
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIECES = {}
@@ -60,6 +79,20 @@ TYPED = [
     ("пиши на Димитър в Instagram", [call("send_message", to="Dimitar", text="Утре снимаме в десет", app="instagram")]),
     ("Прати SMS на Мария", [call("send_message", to="Мария", text="Обади ми се, като можеш", app="sms")]),
     ("аларма за седем и пет", [call("set_alarm", hour=7, minute=5)]),
+    ("Таймер за десет минути", [call("set_timer", seconds=600)]),
+    ("Кога ми е алармата", [call("show_alarms", more=False)]),
+    ("Прочети ми съобщенията", [call("read_notifications")]),
+    ("Запомни плейлистите ми", [call("play_music", query="", kind="names_only", app="auto", more=False)]),
+    ("Пусни видео за торнадо", [call("play_music", query="торнадо", kind="video", app="youtube", any=True, more=False)]),
+    ("Пиши на Рене", [call("send_message", to="Рене", text="Закъснявам с десет минути", app="viber")]),
+    ("Напомни ми за водата", [call("set_reminder", text="drink some water", at="2030-01-01T10:00", repeat="none")]),
+    ("Сложи аларма, Джарвис", [call("set_alarm", hour=0, minute=0)]),
+    ("Закарай ме в Равда", [call("navigate_to", place="Равда")]),
+    ("Отвори Spotify", [call("open_app", name="Spotify", more=False)]),
+    ("Отвори камерата", [call("open_app", name="Camera", more=False)]),
+    ("Включи Bluetooth", [call("switch_setting", what="bluetooth", on=True)]),
+    ("Изключи Bluetooth", [call("switch_setting", what="bluetooth", on=False)]),
+    ("Личните неща и на заключен", [call("adjust_jarvis", setting="private_when_locked", value="on")]),
     ("Ключовете са в синьото яке", [call("things", action="put", thing="ключовете", where="в синьото яке", where_english="in the blue jacket")]),
     ("Къде са ми ключовете", [call("things", action="find", thing="ключовете ми")]),
     ("Къде е паспортът", [call("things", action="find", thing="паспорта")]),
@@ -136,7 +169,7 @@ def script(req):
     parts = last["parts"]
     system = req.get("systemInstruction", {}).get("parts", [{}])[0].get("text", "")
     for p in parts:                                                # a piece of a recorded lecture
-        if p.get("inlineData", {}).get("mimeType") == "audio/aac":
+        if p.get("inlineData", {}).get("mimeType") == "audio/aac" and not system.startswith("You are JARVIS"):
             raw = base64.b64decode(p["inlineData"]["data"])
             open(f"tape_{int(time.time() * 1000)}.aac", "wb").write(raw)
             log("TAPE", len(raw), "bytes, header", raw[:7].hex())
@@ -197,6 +230,8 @@ def script(req):
             return [call("tap", target=m.group(1) if m else "Battery")]
         if n == "tap":
             return [say("There you are, sir.")]
+        if n == "read_notifications" and "result" in r["response"]:
+            return [say("One message, sir, from Димитър: he asks when you will be at the shoot.")]
         if n == "device_status":
             return [say("All systems are operational, sir.")]
         return [say(("Done, sir." if "result" in r["response"] else "I am afraid that did not work, sir."))]
@@ -204,6 +239,16 @@ def script(req):
     if audio:
         raw = base64.b64decode(audio[0]["inlineData"]["data"])
         name = which(raw)
+        if not parts[0].get("text", "").startswith("Listen to the recording") or "(His spoken words" in json.dumps(c, ensure_ascii=False):
+            problems.append("the note next to the recording: " + json.dumps(parts[0], ensure_ascii=False)[:80])
+        if os.path.exists("brain"):
+            today = open("brain").read().strip()
+            log("CLIP misheard as", today, "seconds", round((len(raw) - 44) / 32000, 2), "| in a car:", "He is in a car" in system)
+            time.sleep(0.5)
+            if BRAIN[today] == "CONFIRM_YES":
+                m = re.search(r"\(id (a\d+)\)", system)
+                return [call("confirm", id=m.group(1) if m else "?", approve=True)]
+            return BRAIN[today]
         log("CLIP", name or "unknown", "seconds", round((len(raw) - 44) / 32000, 2))
         if not name:                                                  # what was that? kept for whoever reads the results
             open(f"unknown_{int(time.time())}.wav", "wb").write(raw)
@@ -220,6 +265,8 @@ def script(req):
             return [say(f"# {heard}\n"), call("confirm", id=m.group(1) if m else "?", approve=ans == "CONFIRM_YES")]
         if name == "open_settings":                                   # one that cannot let go of the old way
             return [say("<heard>" + heard[:6]), say(heard[6:] + "</heard>")] + ans
+        if name != "television" and all("functionCall" in a for a in ans):
+            return ans
         return [say("# " + heard[:6]), say(heard[6:] + "\n")] + ans
     t = parts[0].get("text", "")
     for piece, answer in TYPED:
@@ -277,6 +324,7 @@ class H(BaseHTTPRequestHandler):
         self.reply(200, {"models": [
             {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.6-flash", "supportedGenerationMethods": g}, {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": g},
             {"name": "models/gemini-3.1-flash-lite", "supportedGenerationMethods": g}, {"name": "models/gemini-3.8-flash-tts", "supportedGenerationMethods": g},
+            {"name": "models/gemini-transcribe-1", "supportedGenerationMethods": g}, {"name": "models/gemini-3.5-transcribe", "supportedGenerationMethods": g}, {"name": "models/gemini-transcribe-live-1", "supportedGenerationMethods": ["bidiGenerateContent"]},
             {"name": "models/gemini-3.8-live", "supportedGenerationMethods": ["bidiGenerateContent"]}]})
 
     def do_HEAD(self):
@@ -287,8 +335,37 @@ class H(BaseHTTPRequestHandler):
     hits = {}
     dark = 0
 
+    def write(self, model, raw):
+        """gemini-transcribe-1: a recording goes in, words come out."""
+        req = json.loads(raw)
+        part = req["contents"][0]["parts"][0]["inlineData"]
+        b = base64.b64decode(part["data"])
+        cfg = req.get("generationConfig", {}).get("audioTranscriptionConfig", {})
+        req["contents"][0]["parts"][0]["inlineData"]["data"] = "AAAA"
+        REQ.write(json.dumps(req, ensure_ascii=False) + "\n")
+        name = which(b)
+        words = open("words", encoding="utf8").read().strip() if os.path.exists("words") else SPOKEN.get(name, ("", 0))[0]
+        log("PEN", model, part["mimeType"], len(b), "bytes, header", b[:3].hex(), "languages", cfg.get("languageCodes"), "names", ", ".join(cfg.get("customVocabulary", [])), "|", words)
+        if part["mimeType"] == "audio/aac":
+            open(f"spoken_{int(time.time() * 1000)}.aac", "wb").write(b)
+        if os.path.exists("spent"):
+            return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED"}})
+        if os.path.exists("pen"):                                        # "gone": this key may not use it; "mute": and nobody else will write either; "new": it does not know the list of names; "lazy": it takes its time
+            how = open("pen").read().strip()
+            if how in ("gone", "mute"):
+                return self.reply(404, {"error": {"code": 404, "message": f"models/{model} is not found for API version v1beta", "status": "NOT_FOUND"}})
+            if how == "new" and "customVocabulary" in cfg:
+                return self.reply(400, {"error": {"code": 400, "message": "Invalid JSON payload received. Unknown name \"customVocabulary\"", "status": "INVALID_ARGUMENT"}})
+            if how == "lazy":
+                time.sleep(2.5)
+        time.sleep(0.15)
+        return self.reply(200, {"candidates": [{"content": {"role": "model", "parts": [{"text": words}] if words else []}, "finishReason": "STOP", "index": 0}], "modelVersion": model})
+
     def do_POST(self):
         raw = self.rfile.read(int(self.headers["Content-Length"]))
+        m = re.match(r"/v1beta/models/([^:]*transcribe[^:]*):generateContent$", self.path)
+        if m:
+            return self.write(m.group(1), raw)
         m = re.match(r"/v1beta/models/([^:]+):streamGenerateContent\?alt=sse", self.path)
         if not m:
             return self.reply(404, {"error": {"code": 404, "message": "no such path", "status": "NOT_FOUND"}})
@@ -310,6 +387,16 @@ class H(BaseHTTPRequestHandler):
         if any("googleSearch" in t for t in req.get("tools", [])):          # not part of the free plan
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota for Google Search", "status": "RESOURCE_EXHAUSTED"}})
         model = m.group(1)
+        if req.get("systemInstruction", {}).get("parts", [{}])[0].get("text", "").startswith("You write down speech"):        # a light model stands in for the one who only writes
+            if os.path.exists("pen") and open("pen").read().strip() == "mute":
+                return self.reply(503, {"error": {"code": 503, "message": "The model is overloaded. Please try again later.", "status": "UNAVAILABLE"}})
+            name = which(base64.b64decode(req["contents"][0]["parts"][1]["inlineData"]["data"]))
+            words = open("words", encoding="utf8").read().strip() if os.path.exists("words") else SPOKEN.get(name, ("", 0))[0]
+            log("PEN", model, "stands in |", words)
+            return self.stream([say(words or "-")], model)
+        if os.path.exists("packed") and any("audio/aac" in p.get("inlineData", {}).get("mimeType", "") for c in req.get("contents", []) for p in c.get("parts", [])):
+            log("PACKED", model, "refused")
+            return self.reply(400, {"error": {"code": 400, "message": "Unsupported MIME type: audio/aac", "status": "INVALID_ARGUMENT"}})
         if os.path.exists("busy") and model in open("busy").read().split():      # the way it looks on the evening when the whole world asks the same model
             log("BUSY", model)
             return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})

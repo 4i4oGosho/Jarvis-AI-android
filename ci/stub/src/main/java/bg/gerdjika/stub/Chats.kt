@@ -111,9 +111,44 @@ class DirectShareHandler : Activity() {
     }
 }
 
-/** YouTube: a link starts a video at once, and the first page is full of things, not all of them videos. */
+/** YouTube: a link starts a video at once, and the first page is full of things, not all of them videos. On some phones it shows nobody that it is playing. */
 class Tube : Activity() {
     private lateinit var session: MediaSession
+    private val hidden by lazy { android.provider.Settings.Global.getInt(contentResolver, "tube_hidden", 0) == 1 }
+    private var track: android.media.AudioTrack? = null
+    private val at = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE).build()
+    private val focus by lazy {
+        android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(at).setOnAudioFocusChangeListener { f ->
+            log("tube focus $f")
+            when (f) {
+                android.media.AudioManager.AUDIOFOCUS_GAIN -> { track?.play(); log("tube goes on") }
+                android.media.AudioManager.AUDIOFOCUS_LOSS -> { track?.pause(); log("tube has stopped for good"); buttons(false) }
+                else -> { track?.pause(); log("tube waits") }
+            }
+        }.build()
+    }
+
+    /** What one hears of a clip that shows no player. */
+    private fun sound() {
+        getSystemService(android.media.AudioManager::class.java).requestAudioFocus(focus)
+        if (track == null) track = android.media.AudioTrack.Builder().setAudioAttributes(at)
+            .setAudioFormat(android.media.AudioFormat.Builder().setSampleRate(22050).setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(android.media.AudioTrack.MODE_STATIC).setBufferSizeInBytes(44100).build().apply { write(ShortArray(22050) { (kotlin.math.sin(it * .05) * 900).toInt().toShort() }, 0, 22050); setLoopPoints(0, 22050, -1) }
+        track?.play()
+        log("tube can be heard")
+    }
+
+    /** Its buttons only show themselves when the picture is touched. */
+    private fun buttons(on: Boolean) {
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(TextView(this).apply {
+            text = "the picture"; textSize = 20f; gravity = Gravity.CENTER; setBackgroundColor(0xFF000000.toInt()); setTextColor(-1); layoutParams = LinearLayout.LayoutParams(-1, 620)
+            setOnClickListener { if (!on) buttons(true) }
+        })
+        if (on) page.addView(TextView(this).apply { text = "▶"; contentDescription = "Play video"; textSize = 40f; setPadding(60, 40, 60, 40); setOnClickListener { log("play video pressed"); sound() } })
+        setContentView(page)
+    }
+
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -132,6 +167,12 @@ class Tube : Activity() {
     private fun state(s: Int) = session.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE).setState(s, 0, 1f).build())
 
     private fun watch(title: String) {
+        if (hidden) {
+            session.isActive = false
+            session.release()
+            buttons(false)
+            return sound()
+        }
         setContentView(TextView(this).apply { text = title; textSize = 22f; setPadding(40, 700, 40, 40) })
         Handler(Looper.getMainLooper()).postDelayed({
             session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title).build())
@@ -156,5 +197,5 @@ class Tube : Activity() {
         })
     }
 
-    override fun onDestroy() { session.release(); super.onDestroy() }
+    override fun onDestroy() { track?.release(); track = null; session.release(); super.onDestroy() }
 }

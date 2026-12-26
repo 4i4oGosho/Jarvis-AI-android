@@ -43,6 +43,10 @@ class Qa : BroadcastReceiver() {
             "fall" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ error("QA CRASH, on purpose") }, 300)
             "vigil" -> JarvisService.start(ctx, JarvisService.VIGIL)
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
+            "private" -> Prefs.openWhenLocked = i.getStringExtra("v") == "1"
+            "narrow" -> Prefs.qaNarrow = i.getStringExtra("v") == "1"
+            "drive" -> Prefs.driving = i.getStringExtra("v") == "1"
+            "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
             "hear" -> {
                 val b = File(ctx.filesDir, i.getStringExtra("v") ?: return).takeIf { it.exists() }?.readBytes() ?: return JLog.w("qa", "no such clip")
                 val sh = ShortArray((b.size - 44) / 2)

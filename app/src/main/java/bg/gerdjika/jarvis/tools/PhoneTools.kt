@@ -1,6 +1,7 @@
 package bg.gerdjika.jarvis.tools
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityService
 import android.app.NotificationManager
 import android.content.Intent
 import android.hardware.camera2.CameraCharacteristics
@@ -17,12 +18,17 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.Caller
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisNotifications
+import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.ui.AssistActivity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
@@ -39,6 +45,7 @@ object PhoneTools {
         Tool("open_app", "Open an installed app by name. Not for playing something in it (play_music does that) and not for writing to somebody (send_message).", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true), MORE)) { a ->
             val name = a.s("name")
             val more = a.b("more")
+            if (Lock.firm && !more && Apps.isCamera(name)) return@Tool Handy.camera("photo")
             val hit = Apps.find(name)
             val sure = hit.firstOrNull()
             val fallback = Apps.builtIn(name)
@@ -118,23 +125,23 @@ object PhoneTools {
         },
 
         Tool(
-            "play_music", "Find a song, artist, album, playlist or video and start it playing at once, in YouTube, YouTube Music or Spotify. The only right way to play something: never open the player or its search for it.",
+            "play_music", "Find a song, artist, album, playlist or video that he NAMES and start it playing at once, in YouTube, YouTube Music or Spotify. The only right way to play something: never open the player or its search for it. Never for the next or another song of what is on already: that is media.",
             schema(
                 str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. For a video the subject in his own language. Empty when he only wants some music, or just something to watch", true),
-                str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video")),
+                str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion; names_only to play nothing and only learn what his playlists are called (запомни, научи, прочети плейлистите ми)", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video", "names_only")),
                 str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")),
                 flag("any", "video: true when he names a subject and any good video about it will do, or wants another one; false when he means one particular video"), ALSO
             )
         ) { a -> Music.play(a.s("query"), a.s("kind").ifEmpty { "song" }, a.s("app").ifEmpty { "auto" }, a.b("any")) },
 
         Tool(
-            "media", "Control whatever is playing already, down to the second: from the beginning (restart), to a moment (seek_to), again and again, shuffled, liked, or off after a while. When he says that nothing should follow the song or that he is falling asleep: stop_after.",
+            "media", "Control whatever is playing already: the next song (следващата, друга песен, превърти/прескочи/смени песента), the previous one, pause, from the beginning (restart), to a moment (seek_to), again and again, shuffled, liked, or off after a while. When he says that nothing should follow the song or that he is falling asleep: stop_after.",
             schema(
                 str("action", "What to do", true, listOf("play", "pause", "next", "previous", "stop", "restart", "seek_to", "forward", "rewind", "repeat_song", "repeat_all", "repeat_off", "shuffle_on", "shuffle_off", "like", "stop_after", "whats_playing")),
-                int("seconds", "forward and rewind: by how much, default 15; seek_to: the moment counted from the beginning, 1:30 is 90"), int("minutes", "stop_after: how long it may still play; 0 cancels"),
+                int("seconds", "forward and rewind: by how much, default 15; seek_to: the moment counted from the beginning, 1:30 is 90"), int("minutes", "stop_after: how long it may still play; 0 cancels"), int("times", "next, previous: how many songs, default 1"),
                 str("what", "Only if he says which: the song, or the film, series or video", false, listOf("music", "video"))
             )
-        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(0, 6 * 3600), a.s("what"), a.i("minutes", 30).coerceIn(0, 600)) },
+        ) { a -> Music.control(a.s("action"), a.i("seconds", 15).coerceIn(0, 6 * 3600), a.s("what"), a.i("minutes", 30).coerceIn(0, 600), a.i("times", 1).coerceIn(1, 20)) },
 
         Tool("identify_song", "Find out what song is sounding in the room, on a radio or in a shop.", schema()) { Music.listenToRoom() },
 
@@ -221,6 +228,7 @@ object PhoneTools {
             // straight into the app it belongs to, without a question which one to use
             val able = runCatching { ctx.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList())
             (able.firstOrNull { app.take(6) in it } ?: able.firstOrNull())?.let { i.setPackage(it) }
+            Lock.need()
             if (!Apps.start(i)) throw Snag("$nice did not open, sir. Nobody has been called.")
             "$nice is calling ${who.name}."
         }
@@ -291,38 +299,73 @@ object PhoneTools {
         "battery_saver" to listOf("Power saving", "Battery Saver", "Енергоспестяване", "Пестене на енергия", "Пестене на батерията"), "nfc" to listOf("NFC")
     )
 
+    /** What has become of a switch: it stands as he wants it, it would not move, or it is not there at all. */
+    private enum class Flip { DONE, STUCK, MISSING }
+
+    /** Finds the switch in the quick settings, which open over the lock screen as well, presses it, and looks whether it has really moved. */
+    private suspend fun flip(h: JarvisAccessibility, what: String, on: Boolean): Flip {
+        h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
+        delay(1100)
+        fun tile() = h.scan(140).filter { it.kind != "text" }.map { i -> i to tiles[what]!!.maxOf { tileScore(it, i.label) } }.maxByOrNull { it.second }?.takeIf { it.second > .8 }?.first
+        fun lit(i: JarvisAccessibility.Item) = when (i.kind) {
+            "switch on" -> true
+            "switch off" -> false
+            else -> Regex("(^|[, ])(on|вкл\\.?|включен[оа]?|свързан[оа]?|connected)($|[, .])").containsMatchIn(i.label.lowercase())
+        }
+        var r = Flip.MISSING
+        for (page in 0..2) {
+            val t = tile()
+            if (BuildConfig.QA) JLog.i("phone", "page $page of ${h.app()}: ${t?.let { it.kind + " " + it.label }} among ${h.scan(140).joinToString(" | ") { it.kind.take(8) + " " + it.label.take(24) }.take(700)}")
+            if (t == null) {
+                if (h.app() == ctx.packageName && Lock.up) break                 // the panel has not come, and a swipe would only close his own screen
+                h.swipe("right")
+                delay(600)
+                continue
+            }
+            if (lit(t) == on) { r = Flip.DONE; break }
+            val was = t.kind + t.label
+            suspend fun touch() = h.touch(t.box.exactCenterX(), t.box.exactCenterY(), 60)
+            if (Lock.up) touch() else h.tap(t)                                    // over the lock screen only a finger is believed
+            r = Flip.STUCK
+            for (k in 0 until 12) {
+                delay(300)
+                if (k == 5 && !Lock.up) touch()
+                val n = tile() ?: continue
+                if (lit(n) == on || n.kind + n.label != was) { r = Flip.DONE; break }
+            }
+            if (r == Flip.STUCK) h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)          // whatever it has opened instead
+            break
+        }
+        delay(200)
+        if (Build.VERSION.SDK_INT >= 31) h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)      // "back" could take him out of the app underneath
+        else repeat(2) { h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(150) }
+        delay(250)
+        return r
+    }
+
     private suspend fun toggle(what: String, on: Boolean): Out {
         if (what == "auto_rotate" && Settings.System.canWrite(ctx)) {
             Settings.System.putInt(ctx.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
             return ok("Auto rotate is ${if (on) "on" else "off"}.", "Done, sir.")
         }
-        val hands = JarvisAccessibility.self
-        if (hands != null) {
-            hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
-            delay(1100)
-            for (page in 0..2) {
-                val l = hands.scan(140)
-                val hit = l.filter { it.kind != "text" }.maxByOrNull { x -> tiles[what]!!.maxOf { t -> tileScore(t, x.label) } }
-                if (hit != null && tiles[what]!!.maxOf { tileScore(it, hit.label) } > 0.8) {
-                    val lab = hit.label.lowercase()
-                    val state = when {
-                        hit.kind == "switch on" -> true
-                        hit.kind == "switch off" -> false
-                        Regex("(^|[, ])(on|вкл\\.?|включен[оа]?|свързан[оа]?|connected)($|[, .])").containsMatchIn(lab) -> true
-                        else -> false
-                    }
-                    if (state != on) hands.tap(hit)
-                    delay(450)
-                    hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-                    delay(150)
-                    hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-                    return ok("$what is now ${if (on) "on" else "off"}.", "Done, sir.")
-                }
-                hands.swipe("right")
-                delay(600)
+        JarvisAccessibility.self?.let { h ->
+            // the panel opens over the lock screen, but not over his own screen in front of it
+            val his = AssistActivity.current?.takeIf { Lock.up }
+            if (his != null) {
+                withContext(Dispatchers.Main) { his.moveTaskToBack(true) }
+                delay(700)
             }
-            hands.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            var r = flip(h, what, on)
+            if (his != null && Lock.up) JarvisService.live?.appear()
+            if (Lock.up) JLog.i("phone", "$what on the locked phone: ${r.name.lowercase()}")
+            if (r != Flip.DONE && Lock.up) {                                // some switches the phone keeps for those who can unlock it
+                Lock.need()
+                r = flip(h, what, on)
+            }
+            JLog.i("phone", "$what ${if (on) "on" else "off"}: ${r.name.lowercase()}")
+            if (r == Flip.DONE) return ok("$what is now ${if (on) "on" else "off"}.", "Done, sir.")
         }
+        Lock.need()
         val panel = when (what) {
             "wifi", "mobile_data" -> Settings.Panel.ACTION_INTERNET_CONNECTIVITY
             "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS

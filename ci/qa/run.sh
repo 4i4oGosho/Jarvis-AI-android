@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -301,7 +301,7 @@ music() { # "play this" has to end with the song playing
   $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1
   clear; qa text "Пусни моя плейлист Summer Vibes 2023 от Spotify"; waitstub "list playing: Summer Vibes 2023" 60; check "finds his playlist in his library and plays it" $?
   waitlog "music: playing" 20; check "it can be heard" $?; stublog | grep -E "library|list|WRONG" | cut -c60-200 | tee -a $OUT/music_library.txt; ! stublog | grep -q "WRONG"; check "without pressing anything else on the way" $?; sleep 1; shot my_playlist; quiet_now
-  clear; qa text "Пусни моя плейлист Summer Vibes 1999 от Spotify"; waitlog "tool: play_music FAILED" 90; check "says so when there is no such playlist" $?; logs | grep "play_music FAILED" | cut -c40-400 | tee -a $OUT/music_library.txt; ! stublog | grep -qE "playing|WRONG"; check "and puts nothing else on" $?; quiet_now
+  clear; qa text "Пусни моя плейлист Summer Vibes 1999 от Spotify"; waitlog "lists known in Spotify, that is all of them" 90; check "goes through his library to the end" $?; waitlog "tool: play_music ok" 10; waitlog "talk: listening" 15; check "asks which one when there is no such playlist" $?; qa stop; ! stublog | grep -qE "playing|WRONG"; check "and puts nothing else on" $?; quiet_now
   $A shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Summer Vibes 2023 https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=ab12'" -n $P/.ui.ShareActivity >/dev/null; waitlog "links: kept" 25; check "keeps a playlist that is shared with him" $?; sleep 2; shot shared; quiet_now
 
   begin "a film on the television is left alone"
@@ -360,6 +360,108 @@ errands() { # what is only done when it is done to the end
   quiet_now; restart; sleep 12; open_app; sleep 5; shot home_after; clear; qa text "Направи го пак"; waitlog "tool: flashlight" 20; tail -1 $OUT/requests.jsonl | grep -q "EARLIER CONVERSATIONS"; tail -3 $OUT/requests.jsonl | grep -q "Колко бърз е интернетът"; check "after a restart he still knows what they talked about" $?; quiet_now
   $A shell input tap 916 2170; sleep 3; shot talk
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
+}
+
+misheard() { # his words, and what the light model makes of the same recording
+  echo "$1" > $OUT/words; echo "$2" > $OUT/brain; clear; qa talk; waitlog "talk: listening" 20; sleep 0.4; qa hear yes.wav; }
+as_usual() { rm -f $OUT/words $OUT/brain $OUT/pen; quiet_now 25; qa fresh; sleep 0.5; }
+alarms() { logs | grep -c "clock: alarm: it is set"; }
+
+road() { # behind the wheel: what he has really said counts, the map stays in front, and nobody sets an alarm that nobody has asked for
+  open_app; sleep 2; rights; ready calm; stubs
+  person "Рени" 0888111222; $A shell input keyevent 3; sleep 1
+
+  begin "no alarms out of thin air"
+  misheard "Пусни фенерчето" alarm; waitlog "is not what he has said, asking again in writing" 15; check "notices that nobody has asked for an alarm" $?; waitlog "tool: flashlight ok" 15; check "and does what he has really said" $?; [ "$(alarms)" = 0 ]; check "without an alarm" $?; quiet_now
+  misheard "" alarm; waitlog "talk: no words in it" 15; check "nothing said, nothing done" $?; sleep 3; [ "$(alarms)" = 0 ]; check "no alarm from an empty recording" $?; qa stop; sleep 1
+  misheard "" heard; waitlog "has heard some, and they fit" 15; check "when one of the two has heard nothing, the other one counts if it makes sense" $?; waitlog "tool: flashlight ok" 10; check "and it is done" $?; quiet_now
+  misheard "Джарвис" alarm; waitlog "talk: he has only called" 15; check "his name alone is a call and not a command" $?; sleep 3; [ "$(alarms)" = 0 ]; check "no alarm from his name" $?; shot only_called; qa stop; sleep 1
+  misheard "Сложи аларма, Джарвис" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "an alarm without an hour is not set for midnight" $?; [ "$(alarms)" = 0 ]; check "it asks for the hour instead" $?; qa stop; sleep 1
+  echo gone > $OUT/pen; misheard "Пусни фенерчето" alarm; waitlog "has written it down instead" 15; check "somebody else writes when the one who does only that is not to be had" $?; waitlog "tool: flashlight ok" 15; check "and his words count just the same" $?; [ "$(alarms)" = 0 ]; check "still no alarm" $?; quiet_now
+  echo mute > $OUT/pen; misheard "" echo; waitlog "it has not heard him" 20; check "a note of ours is never taken for his words" $?; sleep 6; [ "$(alarms)" = 0 ]; check "and nothing is done on the strength of it" $?; qa stop; sleep 1
+  qa fresh; misheard "" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "midnight is doubted even when nobody could write down his words" $?; [ "$(alarms)" = 0 ]; check "no alarm" $?; qa stop; sleep 1
+  qa fresh; misheard "" torch; waitlog "tool: flashlight ok" 15; check "without the one who writes everything else goes on as before" $?; as_usual
+  echo new > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "ears: gemini-transcribe-1" 15; waitlog "words" 5; check "writes without the list of names when that is not wanted" $?; as_usual
+
+  begin "I am driving"
+  misheard "Шофирам" driver; waitlog "road: driving mode on" 15; check "one word is enough" $?; waitstub "waze: in front" 10; check "Waze is open" $?; ! logs | grep -q "tool: call"; check "and nobody looks for a driver among his contacts" $?; sleep 1.5; shot driving; quiet_now
+  misheard "Изключи режим шофиране" which; waitlog "road: driving mode off" 15; check "and off again" $?; quiet_now; $A shell input keyevent 3; sleep 1
+  misheard "Протокол шофиране" which; waitlog "road: driving mode on" 15; check "as a protocol, too" $?; quiet_now
+  $A shell input keyevent 3; sleep 1; clear; qa text "Шофирам"; waitlog "road: driving mode on" 6; check "typed, without asking any model" $?; quiet_now
+
+  begin "the way there"
+  misheard "Закарай ме в Равда" navigate; waitstub "waze: NAVIGATING to 42.6" 25; check "Waze sets off instead of only searching" $?; logs | grep "world: the way" | cut -c40-160; sleep 1.5; shot on_the_way; quiet_now
+  misheard "Закарай ме до кафе Синият пингвин" cafe; waitstub "waze: NAVIGATING to Кафе Синият пингвин" 30; check "what has to be searched for is found and pressed" $?; ! stublog | grep -q "waze: WRONG"; check "without pressing anything else" $?; quiet_now
+
+  begin "his list, and back to the map"
+  $A shell am force-stop com.spotify.music; $A shell am force-stop bg.gerdjika.stub.music; sleep 1
+  misheard "Пусни плейлиста ми Summer Vibes 2023" song; waitstub "list playing: Summer Vibes 2023" 60; check "plays the list that he has named and not the one that was misheard" $?; waitlog "road: back to Waze" 15; check "then the map is back" $?; sleep 2; front | grep -q com.waze; check "Waze is in front" $?
+  $A shell dumpsys media_session | grep -A 12 "com.spotify.music" | grep -q "state=PLAYING"; check "and the music plays on" $?; shot back_on_the_road; logs | grep "lists known" | cut -c40-160; quiet_now
+  clear; misheard "Превърти песента" song; waitstub "next pressed" 12; check "the next song is one press of a button" $?; logs | grep -E "no need to think|speed:" | cut -c40-160; sleep 2; ! stublog | grep -qE "library|list opened|waze: covered"; check "no library is opened and the map stays where it is" $?; quiet_now
+  clear; misheard "Пусни плейлиста Summer Vibes 2023" posne; waitstub "list playing: Summer Vibes 2023" 25; check "a list that is known starts at once" $?; waitlog "no need to think: play_music" 3; check "without a second thought" $?; waitlog "road: back to Waze" 15; check "and the map is back again" $?; quiet_now
+  clear; misheard "Пусни плейлиста ми Непознат" song; waitlog "tool: play_music ok" 25; sleep 1; ! stublog | grep -qE "library|list opened"; check "a name that is on none of his shelves is a question and not a search" $?; waitlog "talk: listening" 15; check "and he listens for the answer" $?; shot which_list; qa stop; sleep 1
+
+  begin "a message on the way"
+  misheard "Пиши на Рене по Viber, че закъснявам с десет минути" reni; waitlog "guard: waiting for his yes" 20; check "finds Рени when it sounds like Рене" $?; clear; waitlog "talk: listening" 20; echo "Да" > $OUT/words; echo yes > $OUT/brain; sleep 0.4; qa hear yes.wav; waitstub "sent to" 25; check "the message is sent" $?; waitlog "road: back to Waze" 15; check "and then the map is back" $?; quiet_now
+
+  begin "a clip that shows nobody its player"
+  qa drive 0; $A shell settings put global tube_hidden 1; $A shell am force-stop bg.gerdjika.stub.tube; $A shell am force-stop com.spotify.music; $A shell input keyevent 3; sleep 1; rm -f $OUT/words $OUT/brain
+  clear; qa text "Пусни видео за торнадо"; waitstub "tube can be heard" 30; check "a clip is on" $?; waitlog "music: playing" 15; quiet_now
+  misheard "Спри клипа" stop_clip; waitstub "tube has stopped for good" 15; check "stops when he says so" $?; quiet_now; sleep 2; $A logcat -d -s Stub:V | tail -3 | grep -q "tube goes on" && false; ! $A logcat -d -s Stub:V | sed -n '/stopped for good/,$p' | grep -q "tube goes on"; check "and does not begin again by itself" $?
+  misheard "Пусни клипа" go_on; waitstub "play video pressed" 15; check "goes on when he wants it to" $?; quiet_now
+  $A shell settings put global tube_hidden 0; as_usual
+
+  begin "a weak signal"
+  qa narrow 1; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 15; check "a packed recording is understood" $?; grep "PEN" $OUT/server.log | tail -1 | cut -c1-140 | tee -a $OUT/road_sizes.txt; grep "PEN" $OUT/server.log | tail -1 | grep -q "audio/aac"; check "it is sent packed" $?; as_usual
+  echo no > $OUT/packed; misheard "Пусни фенерчето" torch; waitlog "from now on it goes as it is" 15; check "notices that nobody wants a packed recording" $?; waitlog "tool: flashlight ok" 15; check "and sends it once more as it is" $?; rm -f $OUT/packed; qa narrow 0; as_usual
+  echo lazy > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 6; check "does not wait for his words when what is to be done is harmless" $?; as_usual
+
+  begin "learning his lists"
+  $A shell input keyevent 3; clear; qa text "Запомни плейлистите ми"; waitlog "lists known in Spotify, that is all of them" 60; check "leafs through his library once and knows them all" $?; ! stublog | grep -qE "list opened|playing|WRONG"; check "without playing anything" $?; quiet_now
+}
+
+locked() { # the phone lies there locked with a PIN: what he does all the same, and what waits for a finger
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; person "Рени Вайбър" 0888765001; person "Мария Иванова" 0888123456
+  asked() { logs | grep -q "lock: waiting for his finger"; }
+  top() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/locked_front.txt | grep -qi "$1"; }
+  keep() { logs | grep -E " (lock|music|clock|chat|guard|tool|talk):" | cut -c32-230 >> $OUT/locked_story.txt; echo "--" >> $OUT/locked_story.txt; }
+
+  begin "a switch on the open phone"
+  $A shell settings put secure sysui_qs_tiles "internet,bt,flashlight,dnd,rotation"; $A shell input keyevent 3; sleep 2; B=$($A shell settings get global bluetooth_on | tr -d '\r'); [ "$B" = 1 ] && W="Изключи" || W="Включи"; clear; qa text "$W Bluetooth"; waitlog "tool: switch_setting" 25; logs | grep "phone:" | cut -c30-900 | tee -a $OUT/locked_switch.txt; [ "$($A shell settings get global bluetooth_on | tr -d '\r')" != "$B" ]; check "moves ($B)" $?; quiet_now
+
+  begin "nothing to unlock"
+  $A shell input keyevent 3; sleep 1; lock
+  clear; qa text "Направи ми аларма за седем и пет"; waitlog "clock: alarm: it is set" 25; check "an alarm" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Кога ми е алармата?"; waitlog "tool: show_alarms ok" 15; check "tells when it will ring" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Таймер за десет минути"; waitlog "tool: set_timer ok" 25; check "a timer" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; clear; qa text "Пусни я в Spotify"; waitlog "has woken up behind the lock screen" 20; check "a sleeping player wakes up where nobody sees it" $?
+  waitstub "search from outside" 10; sleep 1.5; top AssistActivity; check "his own screen stays in front" $?; waitlog "music: playing" 20; check "and the song is on" $?; shot song; ! asked; check "without a finger" $?; keep; stublog | cut -c30-200 >> $OUT/locked_story.txt; sleep 3; $A shell dumpsys media_session | grep -A 12 "com.spotify.music" | grep -q "state=PLAYING"; check "it goes on after the conversation" $?; quiet_now
+  clear; qa text "Спри музиката след половин час"; waitlog "tool: media ok" 15; check "and does what it is told" $?; ! asked; check "without a finger" $?; quiet_now; $A shell am force-stop com.spotify.music
+  $A shell settings put secure sysui_qs_tiles "internet,bt,flashlight,dnd,rotation"; sleep 2; B=$($A shell settings get global bluetooth_on | tr -d '\r'); [ "$B" = 1 ] && W="Изключи" || W="Включи"; clear; qa text "$W Bluetooth"; sleep 2; shot switching; sleep 2; shot switching; waitlog "tool: switch_setting" 25; logs | grep "phone:" | cut -c30-900 | tee -a $OUT/locked_switch.txt; sleep 1; shot switch; [ "$($A shell settings get global bluetooth_on | tr -d '\r')" != "$B" ]; check "a switch in the quick settings ($B)" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Отвори камерата"; waitlog "tool: open_app ok" 20; check "the camera" $?; ! asked; check "without a finger" $?; sleep 4; top camera; check "it stands over the lock screen" $?; shot camera; keep; $A shell input keyevent 4; sleep 1; quiet_now
+
+  begin "something to look at takes one finger"
+  $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; check "asks for it" $?; waitlog "speed: first sound" 10; check "aloud" $?; sleep 2; shot finger; finger; waitlog "lock: open after" 10; check "sees that it has come" $?; waitlog "tool: open_app ok" 10; sleep 2; top com.spotify.music; check "and goes on by himself" $?; keep; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; sleep 2; $A shell input keyevent 4; waitlog "tool: open_app" 1; waitlog "lock: " 45; waitlog "lock: he has waved it away" 40 || waitlog "lock: nobody has unlocked it" 5; check "without one he lets it be" $?; ! top com.spotify.music; check "and nothing has been opened" $?; keep; quiet_now
+
+  begin "what is private"
+  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; sleep 2; $A shell input keyevent 223; sleep 2
+  clear; qa text "Прочети ми съобщенията"; waitlog "lock: waiting for his finger" 20; check "his messages wait for his finger" $?; sleep 1.5; shot private; ! logs | grep -q "tool: read_notifications"; check "and are not touched before" $?; finger; waitlog "tool: read_notifications ok" 15; check "then he reads them without being asked again" $?; keep; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Личните неща и на заключен екран"; waitlog "lock: waiting for his finger" 20; check "nobody else can switch that off" $?; sleep 2.5; finger; waitlog "guard: waiting for his yes" 15; check "he asks once more" $?; shot private_ask; reply yes.wav "guard: he says yes"; waitlog "tool: confirm ok" 10; check "and then does as he is told" $?; keep; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "from then on he reads them at once" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Прати SMS на Мария"; reply yes.wav "guard: he says yes"; waitlog "chat: sms of" 30; logs | grep -q "chat: sms of .*: gone"; check "and sends a text message" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Отговори на Димитър"; reply yes.wav "guard: he says yes"; waitstub "answer received" 15; check "answers through the notification, in whatever app it was" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "пиши на Рени по Viber, че закъснявам"; reply yes.wav "guard: he says yes"; waitlog "lock: waiting for his finger" 20; check "a chat that has to be opened asks for it after the yes" $?; sleep 2.5; finger; waitstub "sent to +359888765001: Закъснявам с десет минути" 30; check "and the message goes out" $?; keep; quiet_now
+  qa private 0
+
+  begin "what he has arranged himself"
+  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa order "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 30; check "is done on a locked phone too" $?; ! asked; check "without a finger" $?; keep; quiet_now 40
+  clear; qa text "Прочети ми съобщенията"; waitlog "lock: waiting for his finger" 20; check "but only that" $?; qa stop; sleep 1
+  unlock
+
+  begin "a phone without a PIN"
+  $A shell locksettings set-disabled false; $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "it is not really locked, moving it aside" 20; check "sees that nothing is really locked" $?; waitlog "lock: open after" 10; check "moves the lock screen aside himself" $?; sleep 2; top com.spotify.music; check "and opens the app" $?; keep; shot swipe; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "and keeps nothing from him" $?; ! asked; check "without a finger" $?; keep; quiet_now; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell locksettings set-disabled true
 }
 
 pulls() { # only on demand: does the phone ever take the orb for its own "back"

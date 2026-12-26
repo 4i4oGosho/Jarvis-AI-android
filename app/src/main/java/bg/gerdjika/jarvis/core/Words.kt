@@ -59,11 +59,15 @@ object Words {
         return p[b.length]
     }
 
+    /** Without stress e sounds like i and o like u: nobody can hear whether it was Рени or Рене. */
+    private fun soft(s: String) = s.replace('e', 'i').replace('o', 'u')
+
     private fun near(a: String, b: String): Double {
         if (a == b) return 1.0
         val m = maxOf(a.length, b.length)
         if (m == 0) return 0.0
         val shorter = minOf(a.length, b.length)
+        if (shorter >= 3 && a.length == b.length && soft(a) == soft(b)) return 0.93
         if (shorter >= 3 && (a.startsWith(b) || b.startsWith(a))) return 0.86 + 0.12 * shorter / m
         return 1.0 - lev(a, b).toDouble() / m
     }
