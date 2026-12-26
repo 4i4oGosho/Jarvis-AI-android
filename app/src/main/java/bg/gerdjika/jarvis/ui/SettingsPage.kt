@@ -112,7 +112,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         }
                         Row2("Казва „Yes, sir?“", "Ако е изключено, направо слуша.", Prefs.askYesSir) { Prefs.askYesSir = it; changed() }
                         Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
-                        Row2("Личните неща и при заключен екран", "Съобщения, календар и списъци. Включено, всеки наблизо може да ги поиска на глас.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
+                        LockedSwitch(::changed)
                         Row2("Леко вибрира, когато Ви чуе", "", Prefs.vibrateOnWake) { Prefs.vibrateOnWake = it; changed() }
                         Row2("Без постоянно известие", "„Джарвис е на линия“ не се вижда никъде. Появява се само при запис, на пауза или ако не може да слуша.", Prefs.hideNotice) { Prefs.hideNotice = it; JarvisService.live?.applyListening(); changed() }
                         var seen by remember { mutableStateOf(false) }
@@ -197,7 +197,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 2
+const val NEWS = 3
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -211,6 +211,12 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("На заключен екран")
+                    Panel {
+                        Note("Песни, аларми, обаждания, SMS, фенерче и въпроси вървят, без да отключвате нищо. Когато нещо трябва да се види или е лично, той иска пръст веднъж и после довършва сам. Не го повтаряте.")
+                        LockedSwitch(::changed)
+                        Note("Без пръст и за приложенията: в настройките на самия телефон потърсете „Extend Unlock“ и добавете дома си, слушалките или часовника. Докато сте до тях, телефонът не иска нищо, до четири часа след последното отключване.")
+                    }
                     Heading("Сутрин")
                     Panel { RoosterSwitch(::changed); WakeSwitch(::changed) }
                     Heading("Когато звънят")
@@ -237,6 +243,10 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
         }
     }
 }
+
+@Composable
+private fun LockedSwitch(changed: () -> Unit) =
+    Row2("Личните неща и при заключен екран", "Чете и праща съобщения, гледа календара, списъците и снимките без отключване. Всеки наблизо може да ги поиска на глас. Изключено: иска пръст и продължава сам.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
 
 @Composable
 private fun RoosterSwitch(changed: () -> Unit) =

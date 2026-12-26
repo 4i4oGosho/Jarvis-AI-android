@@ -380,6 +380,13 @@ object Music {
             c.transportControls.play()
             if (sounding(c.packageName, 3500, "", null)) return done(c.packageName, title(c), told)
         }
+        if (Lock.up) {
+            for (p in order.filter { it != YT }) wake(real(p))?.let { c ->
+                c.transportControls.play()
+                if (sounding(c.packageName, 4500, "", null)) return done(c.packageName, title(sessions().firstOrNull { it.packageName == c.packageName }).ifEmpty { "whatever was on last" }, told)
+            }
+            Lock.need()
+        }
         for (p in order) {
             val was = title(sessions().firstOrNull { it.packageName == real(p) })
             val opened = when (p) {
@@ -388,7 +395,6 @@ object Music {
                 else -> false
             }
             if (!opened) continue
-            unlocked()
             if (sounding(real(p), 8000, was, null) || pressPlay() && sounding(real(p), 5000, was, null)) return done(p, title(sessions().firstOrNull { it.packageName == real(p) }).ifEmpty { "a mix" }, told)
         }
         return play("top hits", "playlist", app)
@@ -419,6 +425,7 @@ object Music {
     /** Walks into the library of [p] the way he would himself, finds the list with that name and presses its play button. */
     private suspend fun fromLibrary(p: String, name: String): Shelf {
         val h = JarvisAccessibility.self ?: return Shelf(false, "Jarvis may not touch the screen, so he cannot look through the library of ${names[p]}.")
+        Lock.need()
         val pkg = real(p)
         val high = ctx.resources.displayMetrics.heightPixels
         val was = title(sessions().firstOrNull { it.packageName == pkg })
@@ -426,7 +433,6 @@ object Music {
         Bus.mini.value = true
         val doors = if (p == SPOTIFY) listOf("spotify:collection:playlists", "spotify:collection") else listOf("https://music.youtube.com/library/playlists")
         if (doors.none { Apps.view(it, pkg) } && !(Apps.byPackage(pkg)?.let { Apps.launch(it) } ?: false)) return Shelf(false, "${names[p]} did not open.")
-        unlocked()
         val t0 = System.currentTimeMillis()
         while (h.app() != pkg && System.currentTimeMillis() - t0 < 6000) delay(200)
         delay(900)
@@ -486,21 +492,23 @@ object Music {
         Bus.card.value = Card.Tune(shown, "Вашият плейлист", "", names[link?.app ?: order(app).firstOrNull()] ?: "")
         val told = Kit.tell("${shown.take(60)}, sir.")
         if (link != null && Apps.has(link.app)) {
+            if (Lock.up) wake(link.app)
             val was = title(sessions().firstOrNull { it.packageName == link.app })
             val direct = sessions().firstOrNull { it.packageName == link.app && (it.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_URI != 0L }
             if (direct != null) {
                 direct.transportControls.playFromUri(Uri.parse(link.url), Bundle())
                 if (sounding(link.app, 3500, was, null)) return done(link.app, "his playlist $shown", told)
             }
+            Lock.need()
             Bus.mini.value = true
             if (Apps.view(link.url, link.app)) {
-                unlocked()
                 if (sounding(link.app, if (JarvisAccessibility.self == null) 6000 else 2500, was, null)) return done(link.app, "his playlist $shown", told)
                 if (JarvisAccessibility.self?.let { startPage(it, link.app, was) } == true) return done(link.app, "his playlist $shown", told)
             }
         }
         if ("spot" in app && !Apps.has(SPOTIFY)) return fail("Spotify is not installed on this phone.")
         if (sure && JarvisAccessibility.self == null) {
+            Lock.need()
             // without hands Spotify can only be asked for a playlist by that name; it usually looks among his own first
             val p = order(app).firstOrNull { it != YT } ?: return fail("No music app is installed.")
             val was = title(sessions().firstOrNull { it.packageName == real(p) })
@@ -522,12 +530,12 @@ object Music {
     /** The songs he has given a heart to. */
     private suspend fun liked(app: String): Out {
         val told = Kit.tell("Your favourites, sir.")
+        Lock.need()
         for (p in order(app).filter { it != YT }) {
             val pkg = real(p)
             val was = title(sessions().firstOrNull { it.packageName == pkg })
             Bus.mini.value = true
             if (!Apps.view(if (p == SPOTIFY) "spotify:collection:tracks" else "https://music.youtube.com/watch?list=LM", pkg)) continue
-            unlocked()
             if (sounding(pkg, if (p == SPOTIFY && JarvisAccessibility.self != null) 1200 else 4000, was, null) || JarvisAccessibility.self?.let { startPage(it, pkg, was) } == true) return done(p, "his liked songs", told)
         }
         return fail("The liked songs did not start. ${if (JarvisAccessibility.self == null) "Jarvis may not press play, because screen control is off." else ""}")
@@ -561,14 +569,9 @@ object Music {
         if (t != null && kind == "song") Prefs.lastSong = t.id
         val what = if (t == null) q else listOf(t.title, t.artist).filter { it.isNotEmpty() }.joinToString(" by ")
 
-        if (Apps.locked()) {
-            // a player that is already awake can be told without unlocking anything
-            for (c in sessions().filter { c -> order.any { real(it) == c.packageName } }) {
-                val was = title(c)
-                c.transportControls.playFromSearch(if (t != null) "${t.title} ${t.artist}" else q, Bundle())
-                if (Ear(c.packageName, was, t, exact = kind == "song").wait(4000)) return done(c.packageName, what, told)
-            }
-            Kit.tell("You will have to unlock the phone for that, sir.")
+        if (Lock.up) {
+            backstage(order, t, q, kind, named = app != "auto")?.let { return done(it, what, told) }
+            Lock.need()
         }
         for ((n, p) in order.withIndex()) {
             val was = title(sessions().firstOrNull { it.packageName == real(p) })
@@ -616,7 +619,6 @@ object Music {
         val u = if (t == null) "https://music.youtube.com/search?q=" + Uri.encode(q)
         else "https://music.youtube.com/watch?v=${t.id}" + if (t.list.isEmpty()) "" else "&list=${t.list}"
         if (!Apps.view(u, p)) return false
-        unlocked()
         if (sounding(p, if (t == null) 3500 else 9000, was, t)) return true
         return pressPlay() && sounding(p, 5000, was, t)
     }
@@ -627,7 +629,6 @@ object Music {
         if (v == null) return false
         val p = real(YT)
         if (!Apps.view("https://www.youtube.com/watch?v=${v.id}" + if (v.list.isEmpty()) "" else "&list=${v.list}", p)) return false
-        unlocked()
         if (watching(p, 9000, was, v)) return true
         return pressPlay() && watching(p, 5000, was, v)
     }
@@ -653,7 +654,8 @@ object Music {
         val p = real(YT)
         val h = JarvisAccessibility.self
         val told = Kit.tell(listOf("Let us see what they have for you today, sir.", "Something to watch, sir.", "Leave it to me, sir.").random())
-        if (h != null && Apps.has(p) && !Apps.locked()) {
+        Lock.need()
+        if (h != null && Apps.has(p)) {
             val was = title(sessions().firstOrNull { it.packageName == p })
             Bus.mini.value = true
             if (Apps.view("https://www.youtube.com/", p) || Apps.byPackage(p)?.let { Apps.launch(it) } == true) {
@@ -684,10 +686,7 @@ object Music {
     private suspend fun spotifyList(q: String, was: String): Boolean {
         val i = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(SPOTIFY).putExtra(SearchManager.QUERY, q)
             .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/playlist").putExtra("android.intent.extra.playlist", q)
-        if (Apps.start(i)) {
-            unlocked()
-            if (sounding(SPOTIFY, 4000, was, null)) return true
-        }
+        if (Apps.start(i) && sounding(SPOTIFY, 4000, was, null)) return true
         val h = JarvisAccessibility.self ?: return false
         Bus.mini.value = true
         if (!Apps.view("spotify:search:" + Uri.encode(q), SPOTIFY)) return false
@@ -717,7 +716,6 @@ object Music {
             .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
         val search = "spotify:search:" + Uri.encode(words)
         if (!Apps.start(i) && !Apps.view(search, SPOTIFY)) return false
-        unlocked()
         val h = JarvisAccessibility.self ?: return ear.wait(9000)
         Bus.mini.value = true
         val t0 = System.currentTimeMillis()
@@ -792,12 +790,58 @@ object Music {
             Triple(i, s, if (song) 0 else if (other) 2 else 1)
         }.filter { it.second > .62 && it.third <= ease && (ease > 0 || it.second > .9) }.maxByOrNull { it.second }?.first
 
-    /** Gives him the time to put his finger on the sensor. */
-    private suspend fun unlocked() {
-        for (i in 0 until 60) {
-            if (!Apps.locked()) return
-            delay(300)
+    // ------------------------------------------------------------------ behind the lock screen
+
+    /** Players that have been asked behind the lock screen and have done nothing; twice is enough. */
+    private val deaf = HashMap<String, Int>()
+
+    /**
+     * Gets a sleeping player out of bed without showing it to anybody. Behind the lock screen it comes up as it does when he opens it
+     * himself, and from then on one can speak to it. If that is not enough, there is the button on the headphones, which Android passes
+     * on to whoever played last, asleep or not.
+     */
+    private suspend fun wake(pkg: String): MediaController? {
+        fun up() = sessions().firstOrNull { it.packageName == pkg }
+        up()?.let { return it }
+        if (JarvisNotifications.self == null) return null                  // without that right nobody could speak to it afterwards
+        val i = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: return null
+        val t0 = System.currentTimeMillis()
+        if (Apps.behind(i)) for (k in 0 until 24) { up()?.let { JLog.i("music", "${nice(pkg)} has woken up behind the lock screen, ${System.currentTimeMillis() - t0} ms"); return it }; delay(150) }
+        if (real(Prefs.lastMusicApp) == pkg) {
+            key(KeyEvent.KEYCODE_MEDIA_PLAY)
+            for (k in 0 until 16) { up()?.let { JLog.i("music", "${nice(pkg)} has woken up from the button, ${System.currentTimeMillis() - t0} ms"); return it }; delay(150) }
         }
+        JLog.i("music", "${nice(pkg)} does not wake up behind the lock screen")
+        return null
+    }
+
+    /**
+     * A song on a locked phone, without unlocking it: the player is told what to put on, the way a car tells it. It has to be that song;
+     * a player that puts on something else is stopped, and then it takes his finger after all. Videos stay out of it, for nobody would
+     * see them. Null when none of them has done it.
+     */
+    private suspend fun backstage(order: List<String>, t: Track?, q: String, kind: String, named: Boolean): String? {
+        if (kind == "video") return null
+        val words = if (t != null) "${t.title} ${t.artist}".trim() else q
+        val x = Bundle().apply {
+            putString(SearchManager.QUERY, words)
+            putString(MediaStore.EXTRA_MEDIA_FOCUS, when { t == null -> "vnd.android.cursor.item/*"; kind == "album" -> "vnd.android.cursor.item/album"; kind == "playlist" -> "vnd.android.cursor.item/playlist"; else -> "vnd.android.cursor.item/audio" })
+            if (t != null && kind == "song") { putString(MediaStore.EXTRA_MEDIA_TITLE, t.title); if (t.artist.isNotEmpty()) putString(MediaStore.EXTRA_MEDIA_ARTIST, t.artist) }
+            if (t != null && kind == "album") { putString(MediaStore.EXTRA_MEDIA_ALBUM, t.title); if (t.artist.isNotEmpty()) putString(MediaStore.EXTRA_MEDIA_ARTIST, t.artist) }
+            if (kind == "playlist") putString("android.intent.extra.playlist", q)
+        }
+        for (pkg in order.take(if (named) 1 else 2).map { real(it) }.filter { it != real(YT) && (deaf[it] ?: 0) < 2 }) {
+            val c = wake(pkg)
+            if (c == null) { deaf[pkg] = (deaf[pkg] ?: 0) + 1; continue }
+            val was = title(c)
+            val ear = Ear(pkg, was, t.takeIf { kind == "song" }, exact = kind == "song" && t != null)
+            c.transportControls.playFromSearch(words, x)
+            if (ear.wait(6500)) { deaf.remove(pkg); return pkg }
+            JLog.i("music", "${nice(pkg)} was told what to play and ${if (ear.other.isEmpty()) "did nothing" else "put on something else"}")
+            if (ear.other.isNotEmpty()) sessions().firstOrNull { it.packageName == pkg }?.transportControls?.pause()
+            deaf[pkg] = (deaf[pkg] ?: 0) + 1
+        }
+        return null
     }
 
     // ------------------------------------------------------------------ the buttons on the player

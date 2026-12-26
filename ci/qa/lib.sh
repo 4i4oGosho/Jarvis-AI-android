@@ -94,6 +94,10 @@ reply() { # clip text: answers his question, and says it once more if something 
     echo "said twice: $1" | tee -a $OUT/fails.txt; clear
   done; return 1; }
 
+lock() { $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep ${1:-2}; }
+finger() { $A shell input text 1234; $A shell input keyevent 66; }                          # what his finger does on the real phone
+unlock() { $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; finger; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 1; $A shell input keyevent 3; sleep 1; }
+
 hands_on() { # a force stop takes this right away, as on a real phone
   $A shell settings put secure enabled_accessibility_services "''"; sleep 0.6
   $A shell settings put secure enabled_accessibility_services $P/$P.service.JarvisAccessibility

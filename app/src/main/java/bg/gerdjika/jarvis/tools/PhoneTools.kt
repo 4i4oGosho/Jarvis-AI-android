@@ -39,6 +39,7 @@ object PhoneTools {
         Tool("open_app", "Open an installed app by name. Not for playing something in it (play_music does that) and not for writing to somebody (send_message).", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true), MORE)) { a ->
             val name = a.s("name")
             val more = a.b("more")
+            if (Lock.firm && !more && Apps.isCamera(name)) return@Tool Handy.camera("photo")
             val hit = Apps.find(name)
             val sure = hit.firstOrNull()
             val fallback = Apps.builtIn(name)
@@ -221,6 +222,7 @@ object PhoneTools {
             // straight into the app it belongs to, without a question which one to use
             val able = runCatching { ctx.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList())
             (able.firstOrNull { app.take(6) in it } ?: able.firstOrNull())?.let { i.setPackage(it) }
+            Lock.need()
             if (!Apps.start(i)) throw Snag("$nice did not open, sir. Nobody has been called.")
             "$nice is calling ${who.name}."
         }

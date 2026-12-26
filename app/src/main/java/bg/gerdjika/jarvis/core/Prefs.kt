@@ -70,6 +70,7 @@ object Prefs {
     var announceMessages by bool(false)
     var homeTown by str("")
     var openWhenLocked by bool(false)        // private things even while the phone is locked
+    var clockBehind by bool(false)           // the clock of this phone has been seen to take an alarm behind the lock screen
     var lastMusicApp by str("")              // the package that really played last
     var radio by str("")                     // the station he listened to last
     var lastSong by str("")                  // its number on YouTube, the seed for "play some music"

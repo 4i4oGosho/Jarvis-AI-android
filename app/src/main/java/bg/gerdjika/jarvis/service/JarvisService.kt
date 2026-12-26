@@ -54,6 +54,7 @@ import bg.gerdjika.jarvis.tools.Clock
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Links
+import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Modes
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.PhoneTools
@@ -603,10 +604,12 @@ class JarvisService : Service() {
         chat(me, null, 9000)
     }
 
-    private suspend fun typed(me: Int, command: String, mute: Boolean = false) {
+    /** [ordered]: he has arranged for this himself, while the phone was open to him; the lock screen does not stand in its way. */
+    private suspend fun typed(me: Int, command: String, mute: Boolean = false, ordered: Boolean = false) {
         Bus.say(true, command)
         mic.hold("talk$me")
-        val r = answer(null, command, false) ?: return
+        Lock.ordered = ordered
+        val r = (try { answer(null, command, false) } finally { Lock.ordered = false }) ?: return
         if (mute) JLog.i("talk", "written, not said")
         if (r.end) leave = true
         if (!mute && (r.asks || Modes.interpreting != null) && round == me) {
@@ -704,6 +707,7 @@ class JarvisService : Service() {
     private fun lightUp() {
         val pm = getSystemService(PowerManager::class.java)
         val dark = !pm.isInteractive
+        if (dark || Apps.locked()) JLog.i("lock", "called with the phone ${Lock.state()}, screen ${if (dark) "off" else "on"}")
         if (dark || Apps.locked() || !Settings.canDrawOverlays(this) && !Bus.screenOpen.value) {
             @Suppress("DEPRECATION")
             runCatching {
@@ -711,15 +715,20 @@ class JarvisService : Service() {
                 wakeLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE, "jarvis:wake")
                 wakeLock?.acquire(3 * 60_000L)
             }.onFailure { JLog.w("service", "screen", it) }
-            val i = Intent(this, AssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("from", "service")
-            if (Settings.canDrawOverlays(this)) runCatching { startActivity(i) }.onFailure { JLog.w("service", "assist screen", it) }
-            else {
-                val pi = PendingIntent.getActivity(this, 7, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                getSystemService(NotificationManager::class.java).notify(
-                    3, NotificationCompat.Builder(this, App.CH_WAKE).setSmallIcon(R.drawable.ic_orb).setContentTitle("Yes, sir?").setPriority(NotificationCompat.PRIORITY_HIGH)
-                        .setCategory(NotificationCompat.CATEGORY_CALL).setFullScreenIntent(pi, true).setTimeoutAfter(8000).setAutoCancel(true).build()
-                )
-            }
+            appear()
+        }
+    }
+
+    /** His screen comes to the front, over the lock screen too. */
+    fun appear() {
+        val i = Intent(this, AssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("from", "service")
+        if (Settings.canDrawOverlays(this)) runCatching { startActivity(i) }.onFailure { JLog.w("service", "assist screen", it) }
+        else {
+            val pi = PendingIntent.getActivity(this, 7, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            getSystemService(NotificationManager::class.java).notify(
+                3, NotificationCompat.Builder(this, App.CH_WAKE).setSmallIcon(R.drawable.ic_orb).setContentTitle("Yes, sir?").setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setCategory(NotificationCompat.CATEGORY_CALL).setFullScreenIntent(pi, true).setTimeoutAfter(8000).setAutoCancel(true).build()
+            )
         }
     }
 
@@ -961,7 +970,7 @@ class JarvisService : Service() {
         }
         scope.launch {
             withTimeoutOrNull(90_000) { Bus.panel.first { !it } }            // he may be in the middle of a sentence
-            if (command) text(text) else sayReminder(text)
+            if (command) begin { me -> typed(me, text, ordered = true) } else sayReminder(text)
         }
     }
 
@@ -975,7 +984,7 @@ class JarvisService : Service() {
                 sayReminder(command, times = 1)
             } else begin { me ->
                 Voice.hushed = quiet()
-                try { typed(me, command) } finally { Voice.hushed = false }
+                try { typed(me, command, ordered = true) } finally { Voice.hushed = false }
             }
         }
     }

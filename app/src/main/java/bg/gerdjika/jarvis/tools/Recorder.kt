@@ -255,7 +255,6 @@ object Recorder {
     }
 
     fun use(action: String, kind: String, title: String): Out {
-        if (action in setOf("list", "read") && Apps.locked() && !Prefs.openWhenLocked) return fail("The phone is locked, and notes are private. Ask the owner to unlock it.")
         return when (action) {
             "start" -> start(kind, title)
             "stop" -> stop()

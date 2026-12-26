@@ -99,6 +99,8 @@ class JarvisNotifications : NotificationListenerService() {
     private fun replyAction(n: Notification): Notification.Action? =
         n.actions?.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
 
+    fun hasFrom(pkg: String, since: Long) = pkg.isNotEmpty() && runCatching { activeNotifications.any { it.packageName == pkg && it.postTime >= since } }.getOrDefault(false)
+
     fun findReplyable(who: String): Note? {
         val l = list().filter { replyAction(it.sbn.notification) != null }
         if (who.isBlank()) return l.firstOrNull()

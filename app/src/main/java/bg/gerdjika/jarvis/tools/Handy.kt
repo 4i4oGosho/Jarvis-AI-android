@@ -94,6 +94,7 @@ object Handy {
                 val t = p.firstOrNull { it.primary } ?: p.first()
                 i.putExtra("jid", People.e164(t.number) + "@s.whatsapp.net")
                 Kit.askFirst("Send $what to ${t.name} on WhatsApp, sir?", "${if (l.size == 1) "Последната снимка" else "Последните ${l.size} снимки"} до ${t.name} в WhatsApp", no = { People.forget(to) }, said = "On its way, sir.") {
+                    Lock.need()
                     if (!Apps.start(i)) throw Snag("WhatsApp did not open, sir. Nothing has been sent.")
                     Chats.press("WhatsApp", listOf("com.whatsapp"), null)
                     "Sent to ${t.name}."
@@ -131,6 +132,7 @@ object Handy {
         return Kit.askFirst("The mail to $name, about ${if (subject.isEmpty()) "nothing in particular" else "„$subject“"}, is written. Shall I send it, sir?", "Имейл до $mail\n„$subject“\n${body.take(500)}", said = "The mail is on its way, sir.") {
             val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf(mail)).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body)
             if (Apps.has("com.google.android.gm")) i.setPackage("com.google.android.gm")
+            Lock.need()
             if (!Apps.start(i)) throw Snag("There is no mail app on this phone, sir.")
             Chats.press(if (i.`package` != null) "Gmail" else "the mail app", listOfNotNull(i.`package`), null)
             "Sent to $mail."
@@ -166,10 +168,13 @@ object Handy {
         return ok("The QR code is on the screen.", "Here is the code, sir.")
     }
 
-    fun camera(mode: String): Out {
-        val i = Intent(if (mode == "video") MediaStore.INTENT_ACTION_VIDEO_CAMERA else MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+    suspend fun camera(mode: String): Out {
+        // on a locked phone the camera has a door of its own: it takes pictures, but does not show the ones that are there already
+        val over = Lock.firm && mode != "video"
+        if (!over) Lock.need()
+        val i = Intent(if (over) MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE else if (mode == "video") MediaStore.INTENT_ACTION_VIDEO_CAMERA else MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
         if (mode == "selfie") i.putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
-        return if (Apps.start(i)) Out(true, "The camera app is open${if (mode == "video") " for video" else ""}.", "Ready when you are, sir.", end = true) else fail("The camera did not open.")
+        return if (if (over) Apps.over(i) else Apps.start(i)) Out(true, "The camera app is open${if (mode == "video") " for video" else ""}.", "Ready when you are, sir.", end = true) else fail("The camera did not open.")
     }
 }
 

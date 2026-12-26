@@ -74,8 +74,8 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app")),
-            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday)", true)
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app", "private_when_locked")),
+            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); private_when_locked on: messages, calendar, lists and photos also while the phone is locked", true)
         )
     ) { a ->
         val v = a.s("value").lowercase()
@@ -98,6 +98,13 @@ val mindTools = listOf(
             "music_app" -> Prefs.musicApp = if ("spot" in v) "spotify" else if ("music" in v) "ytmusic" else if ("tube" in v) "youtube" else "auto"
             "morning_greeting" -> Prefs.morning = on
             "speak_over_alarm" -> { Prefs.rooster = on; bg.gerdjika.jarvis.service.Rooster.arm(); return@Tool ok("Done.", if (on) "I shall speak over your alarm, sir." else "The song may have you to itself, sir.") }
+            "private_when_locked" -> {
+                if (!on) { Prefs.openWhenLocked = false; return@Tool ok("Done.", "Only with your finger from now on, sir.") }
+                if (Prefs.openWhenLocked) return@Tool ok("It is on already.", "I do that already, sir.")
+                return@Tool Kit.askFirst(
+                    "Then anybody who says my name can hear your messages while the phone is locked. Shall I, sir?", "Личните неща и при заключен екран: всеки наблизо ще може да ги поиска на глас", said = "Very well, sir. No finger needed from now on."
+                ) { Prefs.openWhenLocked = true; "Private things now work on the locked phone." }
+            }
             "wake_check" -> { Prefs.wakeCheck = on; return@Tool ok("Done.", if (on) "I shall look in on you, sir." else "I shall take your word for it, sir.") }
             "floating_orb" -> { Prefs.orb = on; JarvisService.live?.orb(); return@Tool ok("Done.", if (on) "I am at the edge of your screen, sir." else "Out of sight, sir.") }
             "sarcasm" -> {
@@ -113,7 +120,7 @@ val mindTools = listOf(
         val u = bg.gerdjika.jarvis.ui.Updates.found.value
         when {
             u == null -> ok(if (bg.gerdjika.jarvis.ui.Updates.status.value.startsWith("Имате")) "This is the latest version." else "The check did not succeed; there may be no network.", "I am already at my best, sir.".takeIf { bg.gerdjika.jarvis.ui.Updates.status.value.startsWith("Имате") })
-            Apps.view(u.url) -> Out(true, "Version ${u.name} is downloading in the browser. The owner has to open the file and tap install.", "A better version of me is on its way, sir. Open the file when it arrives and tap install.", end = true)
+            Lock.open() && Apps.view(u.url) -> Out(true, "Version ${u.name} is downloading in the browser. The owner has to open the file and tap install.", "A better version of me is on its way, sir. Open the file when it arrives and tap install.", end = true)
             else -> fail("The browser did not open.")
         }
     },
@@ -145,22 +152,48 @@ object Toolbox {
         }
     }
 
-    /** Anyone within earshot can say the name; on a locked phone these would hand them the owner's private life. */
     private val personal = setOf(
-        "read_notifications", "reply_to_message", "clear_notifications", "send_message", "calendar_events", "create_event", "lists", "reminders", "daily_briefing",
-        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "remember", "forget", "protocol", "schedule_command", "when_happens", "copy_text", "adjust_jarvis",
+        "read_notifications", "reply_to_message", "clear_notifications", "calendar_events", "create_event", "lists", "reminders", "daily_briefing",
+        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "remember", "forget", "schedule_command", "when_happens", "copy_text", "adjust_jarvis",
         "photos", "send_email", "contact"
     )
 
+    /** Anyone within earshot can say the name; on a locked phone this would hand them the owner's private life. */
+    internal fun secret(name: String, a: JSONObject): Boolean = when (name) {
+        "protocol" -> a.s("action") != "run"                               // its steps are looked at one by one
+        "recorder" -> a.s("action") in setOf("list", "read")
+        "send_message" -> !bg.gerdjika.jarvis.service.Caller.justNow(a.s("to"))
+        else -> name in personal
+    }
+
+    /** What makes no sense where nobody can see it: another app in front, or its buttons. Music and messages find out for themselves. */
+    internal fun visible(name: String, a: JSONObject): Boolean = when (name) {
+        "read_screen", "look_at_screen", "tap", "tap_picture", "type_text", "scroll", "open_url", "search_in_app", "open_settings", "navigate_to", "identify_song" -> true
+        "open_app" -> a.b("more") || !Apps.isCamera(a.s("name"))
+        "open_camera" -> a.s("mode") == "video"
+        "navigate" -> a.s("action") !in setOf("lock_screen", "screenshot", "power_menu")
+        "show_alarms" -> a.b("more")
+        "photos" -> a.s("action") != "look"
+        "contact" -> a.s("action") == "add"
+        "places" -> a.s("action") == "find_car"
+        "tv" -> a.s("action") == "connect"
+        "slate" -> a.s("action") in setOf("open", "clap")
+        "prompter" -> a.s("action") == "open"
+        else -> false
+    }
+
     suspend fun run(name: String, args: JSONObject): Out {
         val t = byName[name] ?: return fail("There is no tool called $name.")
-        if (name in personal && !Prefs.openWhenLocked && Apps.locked() && !(name == "send_message" && bg.gerdjika.jarvis.service.Caller.justNow(args.s("to"))))
-            return fail("The phone is locked, and this touches private things. Ask the owner to unlock it and say it again. He can allow this on the lock screen in the Jarvis settings.")
+        // one finger is enough for everything he has asked for: the lock goes first, and then all is as on an open phone
+        val secret = Lock.shut && secret(name, args)
+        if ((secret || Lock.up && visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), it.line) }
         val t0 = System.currentTimeMillis()
         val r = try {
             t.run(args)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
+        } catch (e: Snag) {
+            Out(false, e.message ?: e.line, e.line)
         } catch (e: Throwable) {
             bg.gerdjika.jarvis.core.JLog.w("tool", name, e)
             fail("$name failed: ${e.message ?: e.javaClass.simpleName}")

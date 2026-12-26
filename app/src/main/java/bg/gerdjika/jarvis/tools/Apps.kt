@@ -1,14 +1,17 @@
 package bg.gerdjika.jarvis.tools
 
-import android.app.KeyguardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.Settings
+import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.ui.AssistActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Finds and opens installed apps by the way people call them. */
 object Apps {
@@ -83,22 +86,42 @@ object Apps {
         return start(i)
     }
 
-    fun locked() = Kit.ctx.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+    fun locked() = Lock.up
 
-    /** Opens a screen from wherever we are. On a locked phone the owner is asked to unlock first. */
+    /** Opens a screen from wherever we are. Tools have seen to the lock before they come here; for a finger on one of his cards it is done now. */
     fun start(i: Intent): Boolean {
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return try {
-            val a = AssistActivity.current
-            if (locked() && a != null) {
-                a.unlockThen { runCatching { Kit.ctx.startActivity(i) }.onFailure { JLog.w("open", "after unlock", it) } }
-            } else Kit.ctx.startActivity(i)
-            true
-        } catch (e: Exception) {
-            JLog.w("open", "${i.action} ${i.`package` ?: ""}", e)
-            false
-        }
+        if (!locked() || AssistActivity.current == null) return go(i)
+        Kit.scope.launch { if (Lock.open()) go(i) }
+        return true
     }
+
+    private fun go(i: Intent): Boolean = try {
+        Kit.ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: Exception) {
+        JLog.w("open", "${i.action} ${i.`package` ?: ""}", e)
+        false
+    }
+
+    /**
+     * For what has nothing to show: an alarm that is handed to the clock, a player that only has to wake up. On a locked phone it runs
+     * behind the lock screen, where one can neither see nor touch it, and nobody has to unlock anything.
+     */
+    suspend fun behind(i: Intent): Boolean {
+        val his = locked() && Bus.panel.value && AssistActivity.current != null
+        if (!go(i)) return false
+        if (his) {
+            delay(900)
+            if (locked() && Bus.panel.value && AssistActivity.current?.seen != true) JarvisService.live?.appear()       // his own screen has gone behind it as well
+        }
+        return true
+    }
+
+    /** For the few screens that the phone shows to anybody, locked or not. */
+    fun over(i: Intent) = go(i)
+
+    /** The camera is the one app that every phone lets anybody use without unlocking it. */
+    fun isCamera(name: String) = Words.norm(name) in listOf("camera", "камера", "камерата").map { Words.norm(it) }
 
     fun view(url: String, pkg: String? = null): Boolean =
         start(Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { if (pkg != null) setPackage(pkg) })

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|ear|life|lite|music|skills|stage|taps|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|locked|rings|ear|life|lite|music|skills|stage|taps|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -362,28 +362,44 @@ errands() { # what is only done when it is done to the end
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
 }
 
-probe() { # what a phone locked with a PIN lets through; only for finding out
-  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 2
-  T=$OUT/probe.txt; h() { echo "## $1" | tee -a $T; }
-  acts() { $A shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity|\* Hist|state=[A-Z]+|KeyguardShowing|mOccluded|mKeyguardShowing" | sed 's/^ *//' | cut -c1-170 | head -${1:-24} | tee -a $T; }
-  alarm() { $A shell dumpsys alarm | grep -A3 "Next alarm clock information" | tail -3 | tee -a $T; }
-  guard() { $A shell dumpsys window policy | grep -E "showing=|occluded=|secure=|trusted|mIsShowing|deviceLocked" | sed 's/^ *//' | sort -u | head -8 | tee -a $T; $A shell dumpsys trust | grep -iE "deviceLocked|trusted=" | head -4 | tee -a $T; }
-  h "unlocked"; guard; alarm
-  $A shell locksettings set-pin 1234; $A shell input keyevent 223; sleep 3; $A shell input keyevent 224; sleep 2
-  h "locked, screen on"; guard; shot probe_locked
-  h "alarm behind the lock"; $A shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 5 --ei android.intent.extra.alarm.MINUTES 10 --ez android.intent.extra.alarm.SKIP_UI true 2>&1 | tee -a $T; sleep 4; alarm; acts 10
-  h "timer behind the lock"; $A shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 600 --ez android.intent.extra.alarm.SKIP_UI true 2>&1 | tee -a $T; sleep 4; $A shell cmd notification list | grep -i clock | tee -a $T; $A shell dumpsys alarm | grep -iE "deskclock" | head -8 | tee -a $T
-  h "spotify behind the lock"; $A logcat -c; $A shell monkey -p com.spotify.music 1 >/dev/null 2>&1; sleep 4; stublog | tee -a $T; acts 14; $A shell dumpsys media_session | grep -E "package=|state=|active=" | head -12 | tee -a $T; shot probe_spotify; guard
-  h "a search behind the lock"; $A logcat -c; $A shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH -p com.spotify.music --es query "'Back in Black'" 2>&1 | tee -a $T; sleep 13; stublog | tee -a $T; acts 14
-  h "a link behind the lock"; $A logcat -c; $A shell am start -a android.intent.action.VIEW -d "'https://music.youtube.com/watch?v=abc'" -p bg.gerdjika.stub.music 2>&1 | tee -a $T; sleep 4; stublog | tee -a $T; acts 14
-  h "his own screen over the lock, then another app from it"; $A shell am start -n $P/.ui.AssistActivity 2>&1 | tee -a $T; sleep 4; acts 14; shot probe_assist; guard; $A logcat -c; $A shell monkey -p com.spotify.music 1 >/dev/null 2>&1; sleep 3; acts 14; shot probe_assist_covered; qa ping; sleep 1; logs | tail -4 | tee -a $T
-  $A shell am start -n $P/.ui.AssistActivity --es from service >/dev/null 2>&1; sleep 2; acts 8; shot probe_assist_back; qa stop; sleep 3
-  h "secure camera"; $A shell am start -a android.media.action.STILL_IMAGE_CAMERA_SECURE 2>&1 | tee -a $T; sleep 6; acts 8; shot probe_camera; guard; $A shell input keyevent 4; sleep 2
-  h "quick settings"; $A shell cmd statusbar expand-settings; sleep 2.5; shot probe_qs; ui > $OUT/probe_qs.xml; $A shell cmd statusbar collapse; sleep 1
-  h "media button"; $A shell settings get secure media_button_receiver | tee -a $T; $A shell settings get system media_button_receiver | tee -a $T; $A shell dumpsys media_session | grep -iE "button|last|receiver" | head -10 | tee -a $T
-  h "screen off"; $A shell input keyevent 223; sleep 3; $A shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 4 --ei android.intent.extra.alarm.MINUTES 20 --ez android.intent.extra.alarm.SKIP_UI true 2>&1 | tee -a $T; sleep 5; alarm; acts 8; $A shell dumpsys power | grep -m1 mWakefulness= | tee -a $T
-  h "swipe only"; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 2; $A shell locksettings clear --old 1234; $A shell input keyevent 223; sleep 3; $A shell input keyevent 224; sleep 2; guard; shot probe_swipe
-  cat $T; true; check "probed" $?
+locked() { # the phone lies there locked with a PIN: what he does all the same, and what waits for a finger
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; person "Рени Вайбър" 0888765001; person "Мария Иванова" 0888123456
+  asked() { logs | grep -q "lock: waiting for his finger"; }
+  top() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/locked_front.txt | grep -qi "$1"; }
+  keep() { logs | grep -E " (lock|music|clock|chat|guard|tool|talk):" | cut -c32-230 >> $OUT/locked_story.txt; echo "--" >> $OUT/locked_story.txt; }
+
+  begin "nothing to unlock"
+  $A shell input keyevent 3; sleep 1; lock
+  clear; qa text "Направи ми аларма за седем и пет"; waitlog "clock: alarm: it is set" 25; check "an alarm" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Кога ми е алармата?"; waitlog "tool: show_alarms ok" 15; check "tells when it will ring" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Таймер за десет минути"; waitlog "tool: set_timer ok" 25; check "a timer" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; clear; qa text "Пусни я в Spotify"; waitlog "has woken up behind the lock screen" 20; check "a sleeping player wakes up where nobody sees it" $?
+  waitstub "search from outside" 10; sleep 0.6; shot song; top AssistActivity; check "his own screen stays in front" $?; waitlog "music: playing" 20; check "and the song is on" $?; ! asked; check "without a finger" $?; keep; stublog | cut -c30-200 >> $OUT/locked_story.txt; sleep 3; $A shell dumpsys media_session | grep -A 12 "com.spotify.music" | grep -q "state=PLAYING"; check "it goes on after the conversation" $?; quiet_now
+  clear; qa text "Спри музиката след половин час"; waitlog "tool: media ok" 15; check "and does what it is told" $?; ! asked; check "without a finger" $?; quiet_now; $A shell am force-stop com.spotify.music
+  clear; qa text "Отвори камерата"; waitlog "tool: open_app ok" 20; check "the camera" $?; ! asked; check "without a finger" $?; sleep 4; top camera; check "it stands over the lock screen" $?; shot camera; keep; $A shell input keyevent 4; sleep 1; quiet_now
+
+  begin "something to look at takes one finger"
+  $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; check "asks for it" $?; waitlog "ms of speech" 10; check "aloud" $?; sleep 2; shot finger; finger; waitlog "lock: open after" 10; check "sees that it has come" $?; waitlog "tool: open_app ok" 10; sleep 2; top com.spotify.music; check "and goes on by himself" $?; keep; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; sleep 2; $A shell input keyevent 4; waitlog "tool: open_app" 1; waitlog "lock: " 45; waitlog "lock: he has waved it away" 40 || waitlog "lock: nobody has unlocked it" 5; check "without one he lets it be" $?; ! top com.spotify.music; check "and nothing has been opened" $?; keep; quiet_now
+
+  begin "what is private"
+  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.film/bg.gerdjika.stub.Friend >/dev/null; sleep 2; $A shell input keyevent 223; sleep 2
+  clear; qa text "Прочети ми съобщенията"; waitlog "lock: waiting for his finger" 20; check "his messages wait for his finger" $?; sleep 1.5; shot private; ! logs | grep -q "tool: read_notifications"; check "and are not touched before" $?; finger; waitlog "tool: read_notifications ok" 15; check "then he reads them without being asked again" $?; keep; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Личните неща и на заключен екран"; waitlog "lock: waiting for his finger" 20; check "nobody else can switch that off" $?; finger; waitlog "guard: waiting for his yes" 15; check "he asks once more" $?; shot private_ask; reply yes.wav "guard: he says yes"; waitlog "tool: confirm ok" 10; check "and then does as he is told" $?; keep; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "from then on he reads them at once" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Прати SMS на Мария"; reply yes.wav "guard: he says yes"; waitlog "chat: sms of" 30; logs | grep -q "chat: sms of .*: gone"; check "and sends a text message" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "Отговори на Димитър"; reply yes.wav "guard: he says yes"; waitstub "answer received" 15; check "answers through the notification, in whatever app it was" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  clear; qa text "пиши на Рени по Viber, че закъснявам"; reply yes.wav "guard: he says yes"; waitlog "lock: waiting for his finger" 20; check "a chat that has to be opened asks for it after the yes" $?; sleep 1.5; finger; waitstub "sent to +359888765001: Закъснявам с десет минути" 30; check "and the message goes out" $?; keep; quiet_now
+  qa private 0
+
+  begin "what he has arranged himself"
+  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.film/bg.gerdjika.stub.Friend >/dev/null; $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa order "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 30; check "is done on a locked phone too" $?; ! asked; check "without a finger" $?; keep; quiet_now 40
+  clear; qa text "Прочети ми съобщенията"; waitlog "lock: waiting for his finger" 20; check "but only that" $?; qa stop; sleep 1
+  unlock
+
+  begin "a phone without a PIN"
+  $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "it is not really locked, moving it aside" 20; check "sees that nothing is really locked" $?; waitlog "lock: open after" 10; check "moves the lock screen aside himself" $?; sleep 2; top com.spotify.music; check "and opens the app" $?; keep; shot swipe; quiet_now
+  $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "and keeps nothing from him" $?; ! asked; check "without a finger" $?; keep; quiet_now; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
 }
 
 pulls() { # only on demand: does the phone ever take the orb for its own "back"

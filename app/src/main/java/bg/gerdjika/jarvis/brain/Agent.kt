@@ -12,6 +12,7 @@ import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Kit
+import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Modes
 import bg.gerdjika.jarvis.tools.Out
 import bg.gerdjika.jarvis.tools.PhoneTools
@@ -504,7 +505,7 @@ class Agent {
             val now = LocalDateTime.now()
             val name = Prefs.ownerName.trim()
             val bg = Prefs.replyLanguage == "bg"
-            val shut = Apps.locked() && !Prefs.openWhenLocked
+            val shut = Lock.shut
             val facts = if (shut) emptyList<String>() else Store.facts()
             val (bat, chg, _) = PhoneTools.battery()
             val sb = StringBuilder()
@@ -547,7 +548,8 @@ class Agent {
             sb.append("- Banking apps, passwords and one-time codes are off limits.\n")
             sb.append("\nNOW\n")
             sb.append("- ${now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy, HH:mm", Locale.ENGLISH))} (${ZoneId.systemDefault().id}). ISO ${now.toString().take(16)}\n")
-            sb.append("- Battery $bat percent${if (chg) ", charging" else ""}. Phone ${if (Apps.locked()) "locked" else "unlocked"}.")
+            sb.append("- Battery $bat percent${if (chg) ", charging" else ""}. Phone ${if (Lock.firm) "locked. That is no obstacle and nothing to talk about: call your tools as always. Most of them need no unlocking; one that does asks for his finger by itself, waits, and goes on" else "unlocked"}.")
+            if (shut) sb.append(" What you know about him and what you two have talked about is hidden from you until he unlocks it; asked about that, say so.")
             val front = JarvisAccessibility.self?.app().orEmpty()
             if (front.isNotEmpty()) sb.append(" In front: ${Apps.byPackage(front)?.label ?: front}.")
             if (Tv.paired) sb.append("\n- His television ${Prefs.tvName.ifEmpty { "" }} obeys the tool tv. Without \"on the television\" he means the phone.")

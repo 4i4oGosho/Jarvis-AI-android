@@ -60,6 +60,14 @@ TYPED = [
     ("пиши на Димитър в Instagram", [call("send_message", to="Dimitar", text="Утре снимаме в десет", app="instagram")]),
     ("Прати SMS на Мария", [call("send_message", to="Мария", text="Обади ми се, като можеш", app="sms")]),
     ("аларма за седем и пет", [call("set_alarm", hour=7, minute=5)]),
+    ("Таймер за десет минути", [call("set_timer", seconds=600)]),
+    ("Кога ми е алармата", [call("show_alarms", more=False)]),
+    ("Прочети ми съобщенията", [call("read_notifications")]),
+    ("Отвори Spotify", [call("open_app", name="Spotify", more=False)]),
+    ("Отвори камерата", [call("open_app", name="Camera", more=False)]),
+    ("Включи Bluetooth", [call("switch_setting", what="bluetooth", on=True)]),
+    ("Изключи Bluetooth", [call("switch_setting", what="bluetooth", on=False)]),
+    ("Личните неща и на заключен", [call("adjust_jarvis", setting="private_when_locked", value="on")]),
     ("Ключовете са в синьото яке", [call("things", action="put", thing="ключовете", where="в синьото яке", where_english="in the blue jacket")]),
     ("Къде са ми ключовете", [call("things", action="find", thing="ключовете ми")]),
     ("Къде е паспортът", [call("things", action="find", thing="паспорта")]),
@@ -197,6 +205,8 @@ def script(req):
             return [call("tap", target=m.group(1) if m else "Battery")]
         if n == "tap":
             return [say("There you are, sir.")]
+        if n == "read_notifications" and "result" in r["response"]:
+            return [say("One message, sir, from Димитър: he asks when you will be at the shoot.")]
         if n == "device_status":
             return [say("All systems are operational, sir.")]
         return [say(("Done, sir." if "result" in r["response"] else "I am afraid that did not work, sir."))]

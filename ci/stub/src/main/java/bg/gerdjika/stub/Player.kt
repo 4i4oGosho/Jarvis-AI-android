@@ -56,7 +56,11 @@ class Player : Activity() {
                 override fun onPause() { log("pause pressed"); state(PlaybackState.STATE_PAUSED); track?.pause() }
                 override fun onSkipToNext() { log("next pressed"); play("Thunderstruck", "AC/DC", 300) }
                 override fun onSeekTo(pos: Long) = log("seek to $pos")
-                override fun onPlayFromSearch(q: String?, e: Bundle?) = log("search from outside: $q")
+                override fun onPlayFromSearch(q: String?, e: Bundle?) {
+                    log("search from outside: $q")
+                    // while nobody can see the screen the real ones simply play, as they do for a car or a watch
+                    if (getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) play("Back In Black", "AC/DC", 900)
+                }
             })
             isActive = true
         }

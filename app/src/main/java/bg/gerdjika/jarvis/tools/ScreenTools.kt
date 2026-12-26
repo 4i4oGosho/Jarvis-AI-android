@@ -25,7 +25,7 @@ private suspend fun after(h: JarvisAccessibility, done: String, wait: Long = 900
 /** Something has just been opened and there is more to do in it: wait until it is really there and read it out, which saves a step. */
 suspend fun arrive(done: String, pkg: String? = null): Out {
     val h = JarvisAccessibility.self ?: return ok(done)
-    if (Apps.locked()) return ok("$done The phone is locked; the owner has to unlock it before anything more can be done.")
+    Lock.need()
     var last = -1
     for (i in 0 until 14) {
         delay(300)

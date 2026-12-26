@@ -72,6 +72,7 @@ object Chats {
 
     private suspend fun sms(number: String, text: String) {
         if (!BuildConfig.FULL || !Kit.may(Manifest.permission.SEND_SMS)) {
+            Lock.need()
             if (!Apps.start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number))).putExtra("sms_body", text))) throw Snag("There is no app for text messages on this phone, sir.")
             return press("the messages app", emptyList(), text)
         }
@@ -111,6 +112,7 @@ object Chats {
     // ------------------------------------------------------------------ chats that open by number
 
     private suspend fun chat(p: Place, number: String, text: String) {
+        Lock.need()
         val links = p.link(number, Uri.encode(text))
         if (p.pkgs.filter { Apps.has(it) }.none { pkg -> links.any { Apps.view(it, pkg) } } && links.none { Apps.view(it) }) throw Snag("${p.nice} did not open, sir. Nothing has been sent.")
         press(p.nice, p.pkgs, text)
@@ -183,6 +185,7 @@ object Chats {
         val door = doors.firstOrNull { Regex("direct|chat|thread|messag", RegexOption.IGNORE_CASE).containsMatchIn(it.name.substringAfterLast('.')) } ?: doors.firstOrNull { !otherDoors.containsMatchIn(it.name.substringAfterLast('.')) } ?: doors.firstOrNull()
         val byHand = "Do it on the screen instead: open_app ${p.nice} with more=true, find \"$who\" with its search, open the conversation, type_text the message, tap send."
         door ?: return fail("${p.nice} takes no text from other apps. $byHand")
+        Lock.need()
         Kit.tell("One moment, sir. ${p.nice} knows people only by name.")
         Bus.mini.value = true
         if (!Apps.start(i.setClassName(door.packageName, door.name))) return fail("${p.nice} did not open. $byHand")
