@@ -7,10 +7,12 @@ import android.media.AudioManager
 import android.telecom.TelecomManager
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Out
 import bg.gerdjika.jarvis.tools.fail
 import bg.gerdjika.jarvis.tools.ok
+import bg.gerdjika.jarvis.tools.press
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -56,13 +58,24 @@ object Caller {
     // ------------------------------------------------------------------ answering
 
     private val yes = Regex("answer|accept|pick ?up|вдигн|прием|отговор", RegexOption.IGNORE_CASE)
-    private val no = Regex("decline|reject|ignore|hang ?up|dismiss|end|откаж|отказ|отхвър|игнор|затвор|прекъс", RegexOption.IGNORE_CASE)
+    private val no = Regex("decline|reject|ignore|hang ?up|dismiss|\\bend\\b|откаж|отказ|отхвър|игнор|затвор|прекъс", RegexOption.IGNORE_CASE)
+
+    /** "Reply with a message" stands on the same screen and is neither. */
+    private val letter = Regex("message|text|sms|съобщ|напомн|remind", RegexOption.IGNORE_CASE)
 
     private fun press(words: Regex): Boolean {
         val n = note?.sbn?.notification ?: return false
         val a = n.actions?.firstOrNull { words.containsMatchIn(it.title?.toString().orEmpty()) }
         JLog.i("call", "its buttons: ${n.actions?.joinToString { it.title?.toString().orEmpty() } ?: "none"}")
-        return a != null && runCatching { a.actionIntent.send() }.isSuccess
+        return a != null && a.actionIntent.press()
+    }
+
+    /** When neither the phone nor the notification will do it, the green button on the screen is still there. */
+    private suspend fun byHand(words: Regex): Boolean {
+        val h = JarvisAccessibility.self?.takeIf { !Guard.isPrivate(it.app()) } ?: return false
+        val b = h.scan(120).firstOrNull { it.kind != "text" && it.label.length < 40 && words.containsMatchIn(it.label) && !letter.containsMatchIn(it.label) }
+        JLog.i("call", if (b == null) "no such button on the screen: ${h.app()}, ${h.names()}" else "pressing the button on the screen")
+        return b != null && h.tap(b)
     }
 
     /** A call that the phone itself knows of, and not one inside a chat app. */
@@ -83,7 +96,7 @@ object Caller {
         restore()
         val phone = ordinary()
         if (phone) runCatching { ctx.getSystemService(TelecomManager::class.java).acceptRingingCall() } else press(yes)
-        if (!until(3500) { talking() } && (!press(yes) || !until(3500) { talking() })) return fail("The call could not be answered. There may be none ringing any more.")
+        if (!until(3500) { talking() } && !(press(yes) && until(3000) { talking() }) && !(byHand(yes) && until(3500) { talking() })) return fail("The call could not be answered. There may be none ringing any more.")
         JLog.i("call", "answered")
         if (aloud && !headset()) Kit.scope.launch { loud(true) }            // the conversation that has asked for it ends with the ringing
         return Out(true, "Answered${if (aloud) " on the loudspeaker" else ""}.", "", end = true)
@@ -96,7 +109,7 @@ object Caller {
         val who = note?.title.orEmpty()
         val was = talking()
         val gone = ordinary() && runCatching { ctx.getSystemService(TelecomManager::class.java).endCall() }.getOrDefault(false) || press(no)
-        if (!gone) return fail("There is no call to end.")
+        if (!gone && !byHand(no)) return fail("There is no call to end.")
         until(1500) { !talking() && am.mode != AudioManager.MODE_RINGTONE }
         JLog.i("call", if (was) "hung up" else "declined")
         if (!was) sent = who to System.currentTimeMillis()

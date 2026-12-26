@@ -397,6 +397,13 @@ rings() { # the phone's own alarm and its calls: things that ring by themselves
   $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; tap_text "Откажи" 1; waitlog "call: declined" 15; check "a finger will do too" $?; $A emu gsm cancel 0888765001 >/dev/null; sleep 2; quiet_now
   $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; $A emu gsm cancel 0888765001 >/dev/null; sleep 3; qa ping; sleep 0.5; logs | grep "qa: ping" | tail -1 | grep -qE "phase=(IDLE|OFF)"; check "falls silent when the caller gives up" $?
 
+  begin "a call inside another app"
+  app_calls() { $A shell am broadcast -f 0x20 -n com.viber.voip/bg.gerdjika.stub.Ringer --es who "'Рени Вайбър'" >/dev/null; }
+  $A shell input keyevent 3; sleep 2; clear; app_calls; waitlog "call: somebody is calling, in Viber" 15; check "hears a call in Viber" $?; waitlog "talk: listening" 40; shot app_call; sleep 0.5; qa hear yes.wav
+  waitlog "call: answered" 25; check "answers it through the button of the app itself" $?; stublog | grep -q "app call: answered"; check "and the app was allowed to open its screen" $?; sleep 1; shot app_call_open; logs | grep "call:" | cut -c40-220 | tee -a $OUT/rings_calls.txt
+  $A shell input keyevent 4; sleep 1; $A shell am force-stop com.viber.voip; sleep 2; $A shell input keyevent 3; sleep 1; quiet_now
+  clear; app_calls; waitlog "talk: listening" 40; sleep 0.5; qa hear no.wav; waitlog "call: declined" 20; stublog | grep -q "app call: declined"; check "and declines one" $?; sleep 2; quiet_now
+
   begin "the small orb"
   $A shell input keyevent 3; sleep 3; shot orb; on_screen "Джарвис"; check "it is there above other apps" $?; $A shell cmd notification list 2>/dev/null | tr -d '\r' > $OUT/rings_notes.txt; logs | grep "notes: put" | cut -c40-160 | tee -a $OUT/rings_notes.txt; ! grep "AlertWindow" $OUT/rings_notes.txt; check "and Android makes no remark about it" $?; clear; tap_text "Джарвис" 1; waitlog "orb: touched" 5; check "one touch" $?; waitlog "talk: listening" 15; check "and he listens" $?; qa stop; sleep 3
   $A shell monkey -p bg.gerdjika.stub.bank 1 >/dev/null 2>&1; sleep 4; ! on_screen "Джарвис"; check "not in a bank" $?; shot orb_bank; $A shell input keyevent 3; sleep 3; on_screen "Джарвис"; check "and back outside of it" $?

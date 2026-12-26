@@ -24,6 +24,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Clock
 import bg.gerdjika.jarvis.tools.Kit
+import bg.gerdjika.jarvis.tools.press
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 
@@ -135,7 +136,7 @@ object Rooster {
         val acts = n?.notification?.actions.orEmpty()
         val a = acts.firstOrNull { words.containsMatchIn(it.title?.toString().orEmpty()) }
         JLog.i("rooster", "the alarm offers: ${acts.joinToString { it.title?.toString().orEmpty() }.ifEmpty { if (n == null) "no notification" else "no buttons" }}")
-        if (a != null && runCatching { a.actionIntent.send() }.isSuccess && quietWithin(2500)) return true
+        if (a != null && a.actionIntent.press() && quietWithin(2500)) return true
         JarvisAccessibility.self?.let { h ->
             val l = h.scan(120).filter { it.kind != "field" && it.label.length < 40 }
             val id = if (words === stopWords) h.named("dismiss", "alarm_dismiss", "tab_dismiss", "btn_dismiss", "stop", "stop_button", "dismiss_button", "alert_dismiss") else h.named("snooze", "alarm_snooze", "tab_snooze", "btn_snooze", "snooze_button", "alert_snooze")

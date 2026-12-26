@@ -13,6 +13,7 @@ import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.Triggers
+import bg.gerdjika.jarvis.tools.press
 
 /** Lets Jarvis read messages aloud, answer them, and announce who is calling. */
 class JarvisNotifications : NotificationListenerService() {
@@ -111,7 +112,7 @@ class JarvisNotifications : NotificationListenerService() {
         val b = Bundle()
         for (r in inputs) b.putCharSequence(r.resultKey, text)
         RemoteInput.addResultsToIntent(inputs, i, b)
-        return runCatching { a.actionIntent.send(this, 0, i) }.onFailure { JLog.w("notes", "reply", it) }.isSuccess
+        return a.actionIntent.press(i)
     }
 
     fun clear(app: String): Int {

@@ -305,6 +305,44 @@ class Caller : Activity() {
     }
 }
 
+/** Somebody calls inside a chat app: a notification with two buttons, and "Answer" opens a screen, as it does in Viber. */
+class Ringer : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        if (i.action == "decline") {
+            nm.cancel(9)
+            Log.i("Stub", "app call: declined")
+            return
+        }
+        nm.createNotificationChannel(NotificationChannel("calls", "Calls", NotificationManager.IMPORTANCE_HIGH))
+        val who = i.getStringExtra("who") ?: "Рени"
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val screen = PendingIntent.getActivity(c, 1, Intent(c, InCall::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+        val decline = PendingIntent.getBroadcast(c, 2, Intent(c, Ringer::class.java).setAction("decline"), flags)
+        nm.notify(
+            9, Notification.Builder(c, "calls").setSmallIcon(android.R.drawable.sym_call_incoming).setContentTitle(who).setContentText("Incoming call").setCategory(Notification.CATEGORY_CALL).setOngoing(true)
+                .setFullScreenIntent(screen, true).addAction(Notification.Action.Builder(null, "Decline", decline).build()).addAction(Notification.Action.Builder(null, "Answer", screen).build()).build()
+        )
+        Log.i("Stub", "app call: ringing")
+    }
+}
+
+/** The line is open. */
+class InCall : Activity() {
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        getSystemService(NotificationManager::class.java).cancel(9)
+        getSystemService(AudioManager::class.java).mode = AudioManager.MODE_IN_COMMUNICATION
+        Log.i("Stub", "app call: answered")
+        setContentView(TextView(this).apply { text = "In a call"; textSize = 26f; setPadding(60, 200, 60, 60) })
+    }
+
+    override fun onDestroy() {
+        getSystemService(AudioManager::class.java).mode = AudioManager.MODE_NORMAL
+        super.onDestroy()
+    }
+}
+
 /** Takes whatever is shared with it and says how much of it could really be read. */
 class Inbox : android.app.Activity() {
     override fun onCreate(b: android.os.Bundle?) {
