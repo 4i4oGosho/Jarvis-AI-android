@@ -39,7 +39,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {part: [rings]}}
+    strategy: {fail-fast: false, matrix: {part: [skills, life]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -61,8 +61,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'qa-${{ matrix.part }}', path: qa-out, retention-days: 2}
+  arm:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: out}
+      - run: bash ci/qa/droid.sh
+      - run: bash ci/qa/run.sh arm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: qa-arm, path: qa-out, retention-days: 2}
   report:
-    needs: [phone]
+    needs: [phone, arm]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
