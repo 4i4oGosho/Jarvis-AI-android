@@ -311,6 +311,7 @@ object PhoneTools {
         var r = Flip.MISSING
         for (page in 0..2) {
             val t = tile()
+            if (BuildConfig.QA) JLog.i("phone", "page $page of ${h.app()}: ${t?.let { it.kind + " " + it.label }} among ${h.scan(140).joinToString(" | ") { it.kind.take(8) + " " + it.label.take(24) }.take(700)}")
             if (t == null) {
                 h.swipe("right")
                 delay(600)
@@ -342,6 +343,7 @@ object PhoneTools {
         }
         JarvisAccessibility.self?.let { h ->
             var r = flip(h, what, on)
+            if (Lock.up) JLog.i("phone", "$what on the locked phone: ${r.name.lowercase()}")
             if (r != Flip.DONE && Lock.up) {                                // some switches the phone keeps for those who can unlock it
                 Lock.need()
                 r = flip(h, what, on)

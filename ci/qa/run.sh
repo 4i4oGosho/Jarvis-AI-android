@@ -368,6 +368,9 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
   top() { $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/locked_front.txt | grep -qi "$1"; }
   keep() { logs | grep -E " (lock|music|clock|chat|guard|tool|talk):" | cut -c32-230 >> $OUT/locked_story.txt; echo "--" >> $OUT/locked_story.txt; }
 
+  begin "a switch on the open phone"
+  $A shell settings put secure sysui_qs_tiles "internet,bt,flashlight,dnd,rotation"; $A shell input keyevent 3; sleep 2; B=$($A shell settings get global bluetooth_on | tr -d '\r'); [ "$B" = 1 ] && W="Изключи" || W="Включи"; clear; qa text "$W Bluetooth"; waitlog "tool: switch_setting" 25; logs | grep "phone:" | cut -c30-900 | tee -a $OUT/locked_switch.txt; [ "$($A shell settings get global bluetooth_on | tr -d '\r')" != "$B" ]; check "moves ($B)" $?; quiet_now
+
   begin "nothing to unlock"
   $A shell input keyevent 3; sleep 1; lock
   clear; qa text "Направи ми аларма за седем и пет"; waitlog "clock: alarm: it is set" 25; check "an alarm" $?; ! asked; check "without a finger" $?; keep; quiet_now
@@ -376,11 +379,11 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
   $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; clear; qa text "Пусни я в Spotify"; waitlog "has woken up behind the lock screen" 20; check "a sleeping player wakes up where nobody sees it" $?
   waitstub "search from outside" 10; sleep 1.5; top AssistActivity; check "his own screen stays in front" $?; waitlog "music: playing" 20; check "and the song is on" $?; shot song; ! asked; check "without a finger" $?; keep; stublog | cut -c30-200 >> $OUT/locked_story.txt; sleep 3; $A shell dumpsys media_session | grep -A 12 "com.spotify.music" | grep -q "state=PLAYING"; check "it goes on after the conversation" $?; quiet_now
   clear; qa text "Спри музиката след половин час"; waitlog "tool: media ok" 15; check "and does what it is told" $?; ! asked; check "without a finger" $?; quiet_now; $A shell am force-stop com.spotify.music
-  $A shell settings put secure sysui_qs_tiles "internet,bt,flashlight,dnd,rotation"; sleep 2; B=$($A shell settings get global bluetooth_on | tr -d '\r'); [ "$B" = 1 ] && W="Изключи" || W="Включи"; clear; qa text "$W Bluetooth"; waitlog "tool: switch_setting" 25; sleep 1; shot switch; [ "$($A shell settings get global bluetooth_on | tr -d '\r')" != "$B" ]; check "a switch in the quick settings ($B)" $?; ! asked; check "without a finger" $?; keep; quiet_now
+  $A shell settings put secure sysui_qs_tiles "internet,bt,flashlight,dnd,rotation"; sleep 2; B=$($A shell settings get global bluetooth_on | tr -d '\r'); [ "$B" = 1 ] && W="Изключи" || W="Включи"; clear; qa text "$W Bluetooth"; sleep 2; shot switching; sleep 2; shot switching; waitlog "tool: switch_setting" 25; logs | grep "phone:" | cut -c30-900 | tee -a $OUT/locked_switch.txt; sleep 1; shot switch; [ "$($A shell settings get global bluetooth_on | tr -d '\r')" != "$B" ]; check "a switch in the quick settings ($B)" $?; ! asked; check "without a finger" $?; keep; quiet_now
   clear; qa text "Отвори камерата"; waitlog "tool: open_app ok" 20; check "the camera" $?; ! asked; check "without a finger" $?; sleep 4; top camera; check "it stands over the lock screen" $?; shot camera; keep; $A shell input keyevent 4; sleep 1; quiet_now
 
   begin "something to look at takes one finger"
-  $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; check "asks for it" $?; waitlog "ms of speech" 10; check "aloud" $?; sleep 2; shot finger; finger; waitlog "lock: open after" 10; check "sees that it has come" $?; waitlog "tool: open_app ok" 10; sleep 2; top com.spotify.music; check "and goes on by himself" $?; keep; quiet_now
+  $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; check "asks for it" $?; waitlog "speed: first sound" 10; check "aloud" $?; sleep 2; shot finger; finger; waitlog "lock: open after" 10; check "sees that it has come" $?; waitlog "tool: open_app ok" 10; sleep 2; top com.spotify.music; check "and goes on by himself" $?; keep; quiet_now
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; sleep 2; $A shell input keyevent 4; waitlog "tool: open_app" 1; waitlog "lock: " 45; waitlog "lock: he has waved it away" 40 || waitlog "lock: nobody has unlocked it" 5; check "without one he lets it be" $?; ! top com.spotify.music; check "and nothing has been opened" $?; keep; quiet_now
 
   begin "what is private"
