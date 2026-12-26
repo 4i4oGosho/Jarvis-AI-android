@@ -348,7 +348,7 @@ class JarvisService : Service() {
                 }
             } else {
                 rec.cancel()
-                if (round == me && v.firstWordsAt == 0L) v.filler(Wit.still())
+                if (round == me && v.firstWordsAt == 0L) { JLog.i("talk", "only his name: the work goes on"); v.filler(Wit.still()) }
             }
         }
         return true
@@ -701,10 +701,10 @@ class JarvisService : Service() {
                 if (v.firstWordsAt > 0 || Voice.isSpeaking || Modes.interpreting != null || asking?.isActive == true) continue
                 if (said == 0 && waited > 2600) {
                     said = 1
-                    if (!v.saidAnything) v.filler(Lines.his("One moment, sir."))
+                    if (!v.saidAnything) { JLog.i("talk", "one moment"); v.filler(Lines.his("One moment, sir.")) }
                 } else if (said == 1 && waited > 9000) {
                     said = 2
-                    if (!v.comforted) v.filler(Wit.still())
+                    if (!v.comforted) { JLog.i("talk", "it takes long, and he is told so"); v.filler(Wit.still()) }
                 }
             }
         }

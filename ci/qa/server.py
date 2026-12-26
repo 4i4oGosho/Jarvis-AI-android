@@ -70,6 +70,8 @@ def which(raw):
 
 # typed commands: a piece of the words -> what the "model" does
 TYPED = [
+    ("Светни ми", [call("flashlight", on=True)]),                      # what nobody can do from the words alone
+    ("Стига толкова светлина", [call("flashlight", on=False)]),
     ("клип за черни дупки", [say("Certainly, sir. "), call("open_app", name="YouTube", more=True)]),            # the light models set out on foot
     ("ютуб и пусни нещо", [call("play_music", query="", kind="video", app="youtube", more=False)]),
     ("пиши на Рени по Viber", [call("send_message", to="Рени Вайбър", text="Закъснявам с десет минути", app="viber")]),
@@ -401,8 +403,8 @@ class H(BaseHTTPRequestHandler):
             log("BUSY", model)
             return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})
         if os.path.exists("slow"):                                      # "<model> <seconds>": today everybody wants that one
-            who, sec = open("slow").read().split()
-            if who == model:
+            who, sec = open("slow").read().split()                      # one model, several with a comma between them, or "all"
+            if who == "all" or model in who.split(","):
                 log("SLOW", model)
                 time.sleep(float(sec))
         odd = open("odd").read().split() if os.path.exists("odd") else []

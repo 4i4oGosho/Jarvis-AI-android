@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|tongue|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -114,9 +114,9 @@ hands() {
   waitlog "guard: he says yes with a finger" 5; check "and needs no second yes" $?; $A shell input keyevent 6; sleep 4; quiet_now
 
   begin "a slow model, and one that talks nonsense"
-  echo "gemini-3.1-flash-lite 7" > $OUT/slow; clear; T0=$(date +%s%N); qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "does not wait for a slow model" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with a slow model" | tee -a $OUT/hands_race.txt; logs | grep "keeps him waiting" | tee -a $OUT/hands_race.txt; quiet_now
-  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow; sleep 7     # until the slow one is done with its nap
-  for k in malformed empty leak; do echo $k > $OUT/odd; qa fresh; sleep 0.5; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
+  echo "gemini-3.1-flash-lite 7" > $OUT/slow; clear; T0=$(date +%s%N); qa text "Светни ми малко"; waitlog "tool: flashlight" 6; check "does not wait for a slow model" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with a slow model" | tee -a $OUT/hands_race.txt; logs | grep "keeps him waiting" | tee -a $OUT/hands_race.txt; quiet_now
+  clear; T0=$(date +%s%N); qa text "Стига толкова светлина"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow; sleep 7     # until the slow one is done with its nap
+  for k in malformed empty leak; do echo $k > $OUT/odd; qa fresh; sleep 0.5; clear; qa text "Светни ми малко"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
 
   begin "reminder"
   open_app; sleep 1
@@ -253,6 +253,7 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
     $A install -r -g out/Jarvis.apk >/dev/null; check "the new one goes over it" $?; $A shell grep -q mark /data/data/$P/files/mark; check "and keeps what was there" $?
     $A shell rm -r /data/data/$P/files/jarvis.log /data/data/$P/files/said; open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
     B=$($A shell pidof $P); sleep 20; [ -n "$B" ] && [ "$B" = "$($A shell pidof $P)" ]; check "and he stays on his feet" $?; shot release
+    $A shell am start-foreground-service -n $P/.service.JarvisService -a text --es text "'Говори на български'" >/dev/null; in_log "voice: Bulgarian loaded in" 60; check "he can speak Bulgarian" $?; in_log "letters in Bulgarian" 40; check "and does" $?; sleep 25
     log_of > $OUT/arm_release.log; grep -E "letters|loaded" $OUT/arm_release.log | tail -6; ! grep -qiE "crash|wake: model did not load" $OUT/arm_release.log; check "nothing went wrong" $?
     $A uninstall $P >/dev/null; $A install -r -g out/qa.apk >/dev/null
   fi
@@ -275,6 +276,8 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   quiet_now; clear; qa say "Рени Петрова is calling, sir."; waitlog "ms of speech" 40; M=$(logs | grep "ms of speech" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "a Bulgarian name takes $M ms in the natural voice" | tee -a $OUT/arm_speed.txt; [ "${M:-9999}" -gt 1100 ] && [ "$M" -lt 3600 ]; check "a Bulgarian name is said and not spelled out" $?
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
   grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?
+  qa tongue bg; in_log "Bulgarian loaded in" 60; check "the Bulgarian voice loads" $?; sleep 25; for l in "Часът е седем и половина, сър." "Режимът за шофиране е включен." "Батерията е на четиридесет и три процента, а до алармата има още седем часа."; do clear; qa say "$l"; waitlog "letters in Bulgarian" 20; logs | grep "letters in Bulgarian" | cut -c30-160 | tee -a $OUT/arm_speed.txt; quiet_now; sleep 4; done
+  log_of | grep -E "Bulgarian loaded|lines at hand" | tail -3 | cut -c20- | tee -a $OUT/arm_speed.txt; tail -4 $OUT/arm_speed.txt | grep -oE "[0-9]+ ms of speech in [0-9]+" | awk '{n++; s+=$6/$1} END {printf "%.3f s of work for a second of Bulgarian\n", s/n; exit !(n>2 && s/n<0.35)}' | tee -a $OUT/arm_speed.txt; [ "${PIPESTATUS[2]}" = 0 ]; check "a second of Bulgarian takes less than a third" $?
   $A shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
 }
 
@@ -372,12 +375,12 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
   person "Рени" 0888111222; $A shell input keyevent 3; sleep 1
 
   begin "no alarms out of thin air"
-  misheard "Пусни фенерчето" alarm; waitlog "is not what he has said, asking again in writing" 15; check "notices that nobody has asked for an alarm" $?; waitlog "tool: flashlight ok" 15; check "and does what he has really said" $?; [ "$(alarms)" = 0 ]; check "without an alarm" $?; quiet_now
+  echo "gemini-3.5-flash-lite 3" > $OUT/slow; misheard "Светни ми малко" alarm; waitlog "is not what he has said, asking again in writing" 15; rm -f $OUT/slow; check "notices that nobody has asked for an alarm" $?; waitlog "tool: flashlight ok" 15; check "and does what he has really said" $?; [ "$(alarms)" = 0 ]; check "without an alarm" $?; quiet_now
   misheard "" alarm; waitlog "talk: no words in it" 15; check "nothing said, nothing done" $?; sleep 3; [ "$(alarms)" = 0 ]; check "no alarm from an empty recording" $?; qa stop; sleep 1
   misheard "" heard; waitlog "has heard some, and they fit" 15; check "when one of the two has heard nothing, the other one counts if it makes sense" $?; waitlog "tool: flashlight ok" 10; check "and it is done" $?; quiet_now
   misheard "Джарвис" alarm; waitlog "talk: he has only called" 15; check "his name alone is a call and not a command" $?; sleep 3; [ "$(alarms)" = 0 ]; check "no alarm from his name" $?; shot only_called; qa stop; sleep 1
   misheard "Сложи аларма, Джарвис" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "an alarm without an hour is not set for midnight" $?; [ "$(alarms)" = 0 ]; check "it asks for the hour instead" $?; qa stop; sleep 1
-  echo gone > $OUT/pen; misheard "Пусни фенерчето" alarm; waitlog "has written it down instead" 15; check "somebody else writes when the one who does only that is not to be had" $?; waitlog "tool: flashlight ok" 15; check "and his words count just the same" $?; [ "$(alarms)" = 0 ]; check "still no alarm" $?; quiet_now
+  echo gone > $OUT/pen; misheard "Светни ми малко" alarm; waitlog "has written it down instead" 15; check "somebody else writes when the one who does only that is not to be had" $?; waitlog "tool: flashlight ok" 15; check "and his words count just the same" $?; [ "$(alarms)" = 0 ]; check "still no alarm" $?; quiet_now
   echo mute > $OUT/pen; misheard "" echo; waitlog "it has not heard him" 20; check "a note of ours is never taken for his words" $?; sleep 6; [ "$(alarms)" = 0 ]; check "and nothing is done on the strength of it" $?; qa stop; sleep 1
   qa fresh; misheard "" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "midnight is doubted even when nobody could write down his words" $?; [ "$(alarms)" = 0 ]; check "no alarm" $?; qa stop; sleep 1
   qa fresh; misheard "" torch; waitlog "tool: flashlight ok" 15; check "without the one who writes everything else goes on as before" $?; as_usual
@@ -417,8 +420,8 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
 
   begin "a weak signal"
   qa narrow 1; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 15; check "a packed recording is understood" $?; grep "PEN" $OUT/server.log | tail -1 | cut -c1-140 | tee -a $OUT/road_sizes.txt; grep "PEN" $OUT/server.log | tail -1 | grep -q "audio/aac"; check "it is sent packed" $?; as_usual
-  echo no > $OUT/packed; misheard "Пусни фенерчето" torch; waitlog "from now on it goes as it is" 15; check "notices that nobody wants a packed recording" $?; waitlog "tool: flashlight ok" 15; check "and sends it once more as it is" $?; rm -f $OUT/packed; qa narrow 0; as_usual
-  echo lazy > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 6; check "does not wait for his words when what is to be done is harmless" $?; as_usual
+  echo no > $OUT/packed; misheard "Светни ми малко" torch; waitlog "from now on it goes as it is" 15; check "notices that nobody wants a packed recording" $?; waitlog "tool: flashlight ok" 15; check "and sends it once more as it is" $?; rm -f $OUT/packed; qa narrow 0; as_usual
+  echo lazy > $OUT/pen; misheard "Светни ми малко" torch; waitlog "tool: flashlight ok" 6; check "does not wait for his words when what is to be done is harmless" $?; as_usual
 
   begin "learning his lists"
   $A shell input keyevent 3; clear; qa text "Запомни плейлистите ми"; waitlog "lists known in Spotify, that is all of them" 60; check "leafs through his library once and knows them all" $?; ! stublog | grep -qE "list opened|playing|WRONG"; check "without playing anything" $?; quiet_now
@@ -606,6 +609,44 @@ skills() {
   open_app; sleep 1; clear; qa morning; waitlog "herald: good morning" 15; check "the morning greeting" $?; waitlog "ms of speech" 20; sleep 2; shot morning; logs | grep "voice:" | tail -3; sleep 8
   $A shell am start -n $P/.ui.MainActivity --es page GUIDE >/dev/null; sleep 3; shot guide
   python3 ci/qa/adts.py $OUT/tape_*.aac | tee $OUT/skills_tape.txt; [ "${PIPESTATUS[0]}" = 0 ]; check "the recording is a sound file others can read" $?; rm -f $OUT/tape_*.aac
+}
+
+tongue() { # what he can do from the words alone, what happens when nobody at Google answers, and his other language
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; person "Рени" 0888111222; $A shell input keyevent 3; sleep 1
+  posts() { grep -c POST $OUT/server.log; }
+
+  begin "simple things, without asking anybody"
+  P0=$(posts); clear; T0=$(date +%s%N); qa text "Отвори Spotify"; waitlog "tool: open_app ok" 8; check "opens an app whose name leaves no doubt" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms, from the words to the app" | tee -a $OUT/tongue_speed.txt; sleep 2; front | grep -q com.spotify; check "and it is the right one" $?; quiet_now
+  clear; qa text "Начален екран"; waitlog "tool: phone_button ok" 8; check "the button for the home screen" $?; quiet_now
+  clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight ok" 8; check "the torch" $?; quiet_now
+  clear; qa text "Намали яркостта"; waitlog "tool: brightness" 8; check "the brightness" $?; quiet_now
+  clear; qa text "Таймер за 2 минути"; waitlog "tool: set_timer ok" 12; check "a timer" $?; quiet_now
+  clear; qa text "Колко е часът?"; waitlog "no need to think" 5; waitlog "ms of speech" 10; check "the time" $?; quiet_now
+  clear; qa text "Обади се на Рени"; waitlog "guard: waiting for his yes" 10; check "a call still waits for his yes" $?; waitlog "talk: listening for the answer" 20; reply no.wav "tool: confirm ok"; quiet_now
+  clear; qa text "Благодаря"; waitlog "a courtesy" 5; check "a thank you" $?; sleep 5; ! logs | grep -q "talk: listening"; check "ends the conversation" $?
+  echo "$(( $(posts) - P0 )) questions to the models meanwhile, for the one word no" | tee -a $OUT/tongue_speed.txt; [ $(( $(posts) - P0 )) -le 3 ]; check "nobody had to be asked for any of it" $?
+  misheard "Джарвис, отвори настройките" alarm; waitlog "no need to think: open_app" 8; check "the same when it is spoken" $?; waitlog "tool: open_app ok" 8; logs | grep "speed:\|ears:\|no need" | cut -c30-200 | tee -a $OUT/tongue_speed.txt; as_usual; $A shell input keyevent 3; sleep 1
+
+  begin "a slow day at Google"
+  echo "gemini-3.1-flash-lite 6" > $OUT/slow; misheard "Светни ми малко" torch; waitlog "his words are there, gemini-3.5-flash-lite gets them" 8; check "whoever is quicker at reading gets his words" $?; waitlog "tool: flashlight ok" 4; check "and it is done before the other one has finished listening" $?; quiet_now; qa fresh; sleep 0.5
+  echo "gemini-3.1-flash-lite,gemini-3.5-flash-lite 9" > $OUT/slow; misheard "Светни ми малко" torch; waitlog "talk: one moment" 8; check "asks him for a moment" $?; waitlog "keeps him waiting, asking gemini-3" 6; check "asks a third one" $?; waitlog "tool: flashlight ok" 6; check "and the command is carried out" $?; logs | grep "gemini:\|talk:" | cut -c30-190 | tee -a $OUT/tongue_slow.txt; quiet_now; qa fresh; sleep 0.5
+  echo "all 9" > $OUT/slow; misheard "Светни ми малко" torch; waitlog "talk: one moment" 10; sleep 1.2; clear; qa hear jarvis1.wav; waitlog "the last command is still being worked on" 8; check "he calls again, and the command is not lost" $?; waitlog "only his name: the work goes on" 6; check "he is told that it goes on" $?; waitlog "tool: flashlight ok" 14; check "and it is done in the end" $?; logs | grep "talk:\|wake:\|tool:" | cut -c30-190 | tee -a $OUT/tongue_slow.txt; quiet_now; qa fresh; sleep 0.5
+  echo "all 12" > $OUT/slow; misheard "Светни ми малко" torch; waitlog "talk: one moment" 10; rm -f $OUT/words $OUT/brain $OUT/slow; sleep 1; clear; qa hear one_breath.wav; waitlog "he wants something else" 8; check "another command after his name takes the place of the first" $?; waitlog "tool: weather ok" 25; check "and is carried out" $?; ! logs | grep -q "tool: flashlight"; check "instead of it" $?; quiet_now; qa fresh; sleep 0.5
+  echo "all 40" > $OUT/slow; misheard "Светни ми малко" torch; waitlog "nobody answered in time" 30; check "after a while he admits it" $?; rm -f $OUT/slow; clear; waitlog "talk: listening" 20; echo "Пробвай пак" > $OUT/words; echo ignore > $OUT/brain; sleep 0.6; qa hear yes.wav; waitlog "what nobody has answered before" 12; check "try again is enough" $?; waitlog "tool: flashlight ok" 10; check "and this time it is done" $?; as_usual
+
+  begin "Bulgarian"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Говори на български"; waitlog "tool: adjust_jarvis ok" 8; check "one sentence and he changes his language" $?; waitlog "voice: Bulgarian loaded in" 30; check "his Bulgarian voice loads" $?; waitlog "letters in Bulgarian" 10; check "and speaks" $?; logs | grep "voice:" | cut -c30-200 | tee -a $OUT/tongue_voice.txt; quiet_now
+  waitlog "lines at hand" 90; check "the ready lines are prepared" $?; sleep 2; clear; qa say "Часът е седем и половина, сър."; waitlog "letters in Bulgarian" 15; M=$(logs | grep "letters in Bulgarian" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "$M ms, and 2320 where it comes from" | tee -a $OUT/tongue_voice.txt; [ "${M:-0}" -gt 2240 ] && [ "$M" -lt 2400 ]; check "to the hundredth of a second as its author has made it" $?; quiet_now
+  open_app; sleep 2; clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight ok" 8; sleep 2; on_screen "Да бъде светлина, сър"; check "the ready lines are Bulgarian too" $?; shot bulgarian; quiet_now
+  clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 25; waitlog "letters in Bulgarian" 15; check "and so is the weather" $?; sleep 1.5; shot bulgarian_weather; quiet_now
+  clear; qa text "Обади се на Рени"; waitlog "guard: waiting for his yes" 10; sleep 1.5; on_screen "Да звънна ли на Рени, сър"; check "and what he asks before he calls" $?; shot bulgarian_call; waitlog "talk: listening for the answer" 20; reply no.wav "tool: confirm ok"; quiet_now
+  clear; qa text "Какво можеш?"; waitlog "ms of speech" 20; quiet_now; tail -1 $OUT/requests.jsonl | grep -q "Always reply in Bulgarian"; check "the model is told to answer in Bulgarian" $?
+  $A shell input keyevent 3; sleep 1; clear; qa hear quiet.wav; sleep 3; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "he hears his name as before" $?; waitlog "talk: listening" 12; check "and answers to it" $?; sleep 1; shot bulgarian_yes; qa stop; sleep 1
+  $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/tongue_voice.txt; $A exec-out tar c -C /data/data/$P/files said > $OUT/tongue_said.tar 2>/dev/null; ls -la $OUT/tongue_said.tar
+  restart; clear; open_app; waitlog "all of them from the shelf" 40; check "after a restart the ready lines come from the shelf" $?; logs | grep "voice:" | cut -c30-160 | tail -3
+  clear; qa text "Говори на английски"; waitlog "tool: adjust_jarvis ok" 8; check "and back to English" $?; sleep 6; quiet_now; clear; qa text "Пусни фенерчето"; waitlog "ms of speech" 20; ! logs | grep -q "letters in Bulgarian"; check "with the British voice" $?; quiet_now
+  $A shell input keyevent 3; sleep 1; qa drive 1; clear; $A shell am broadcast -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; waitlog "letters in Bulgarian" 40; check "a Bulgarian message is read in Bulgarian all the same" $?; qa stop; qa drive 0; sleep 1
+  open_app --es page NEWS; sleep 4; shot news; open_app --es page SETTINGS; sleep 3; tap_text "Говори на" 8; sleep 1; shot settings_voice
 }
 
 stage() { # the television, and the things for filming

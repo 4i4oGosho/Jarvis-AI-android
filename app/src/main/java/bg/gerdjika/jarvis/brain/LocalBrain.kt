@@ -430,7 +430,8 @@ object LocalBrain {
         }
         if (t.isNotEmpty() && Bus.pending.value == null) People.reply(t)?.let { return said(it) }
         val at = if (Bus.ringing.value.isNotEmpty()) "call" else if (bg.gerdjika.jarvis.service.Rooster.asking) "" else if (bg.gerdjika.jarvis.voice.Voice.over) "alarm" else ""
-        return when (val p = plan(t, Tv.paired, at = at)) {
+        val asked = at.isEmpty() && t.isNotEmpty() && !bg.gerdjika.jarvis.service.Rooster.asking
+        return when (val p = (if (asked) reflex(t, music = bg.gerdjika.jarvis.tools.Music.any()) else null) ?: plan(t, Tv.paired, at = at)) {
             is Plan.Use -> tool(p.tool, args(p.args)).let { if (p.quiet) Answer("") else it }
             is Plan.Say -> Answer(tell(p), asks = p.asks, end = !p.asks)
             Plan.Clock, Plan.Day, Plan.Battery -> Answer(tell(p))

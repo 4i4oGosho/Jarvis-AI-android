@@ -174,7 +174,7 @@ object Voice {
             Bus.voiceError.value = ""
             val ready = (stock.map { Lines.his(it) } + Wit.greetings() + Wit.acks() + Wit.waits()).distinct()
             for (s in ready) synth(s, shelve = true)
-            JLog.i("voice", "${ready.size + 1} lines at hand${if (tts == null) ", all of them from the shelf" else ""}")
+            JLog.i("voice", "${ready.size + 1} lines at hand${if (if (wanted() == "bulgarian") home == null else tts == null) ", all of them from the shelf" else ""}")
             if (Bus.screenOpen.value) stir()                              // somebody is looking at him already
             scope.launch { runCatching { if (!atHome()) speaks("bg") } }                 // so that the first Bulgarian sentence does not have to wait for it
             tune()
