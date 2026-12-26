@@ -53,6 +53,7 @@ object Prefs {
     var voiceEngine by str("local")          // local | premium | android
     var voiceId by int(7)                    // speaker inside the bundled British voice
     var premiumId by int(9)
+    var bgVoice by str("man")                // man | man2 | android: who speaks Bulgarian
     var voiceSpeed by flt(1.0f)
     var hologram by bool(true)
     var replyLanguage by str("en")           // en | bg

@@ -91,6 +91,12 @@ val mindTools = listOf(
                 if (bg) return@Tool ok("Done. From now on every word of yours to him is Bulgarian.", "I shall speak Bulgarian from now on, sir.")
             }
             "voice" -> {
+                if (Lines.bulgarian) {
+                    val b = if (Regex("2|две|two|друг|other").containsMatchIn(v)) "man2" else if (Regex("симеон|simeon|1|едно|one|първ").containsMatchIn(v)) "man" else return@Tool fail("His Bulgarian voices: Симеон, Симеон 2.")
+                    Prefs.bgVoice = b
+                    Voice.refresh()
+                    return@Tool ok("Done.", "Is this more to your liking, sir?")
+                }
                 val hit = Words.best(v, Voice.actors, 0.6) { listOf(it.name) }.firstOrNull()?.first ?: return@Tool fail("Voices: ${Voice.actors.joinToString { Words.latin(it.name) }}")
                 Prefs.voiceEngine = "local"; Prefs.voiceId = hit.id; Voice.refresh()
             }

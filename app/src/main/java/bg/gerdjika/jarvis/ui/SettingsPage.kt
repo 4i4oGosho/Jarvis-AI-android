@@ -192,7 +192,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Tap("Спри Джарвис напълно", "До следващото отваряне на приложението", C.red) { ctx.stopService(Intent(ctx, JarvisService::class.java)); Prefs.listening = false; changed() }
                     }
                     Gap(16.dp)
-                    Note("Разпознаване на името: openWakeWord ембединги. Глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Време: Open-Meteo. Списъкът с лицензи е в GitHub.")
+                    Note("Разпознаване на името: openWakeWord ембединги. Английски глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Български глас: bgmtts2 от Mony Dochev (MIT). Време: Open-Meteo. Списъкът с лицензи е в GitHub.")
                     Gap(30.dp)
                 }
             }
@@ -202,7 +202,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 4
+const val NEWS = 5
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -216,6 +216,16 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Български")
+                    Panel {
+                        Tongue(::changed)
+                        Note("Вече говори и на български, с мъжки глас, правен само за този език. Всичко останало работи по същия начин.")
+                        Bulgarians(resumes, ::changed)
+                    }
+                    Heading("Веднага")
+                    Panel { Note("Простите команди тръгват направо от думите Ви: „отвори Instagram“, „пусни фенерчето“, „таймер за 10 минути“, „назад“, „намали звука“, „колко е часът“. За тях вече не чака Google.") }
+                    Heading("Нищо не се губи")
+                    Panel { Note("Когато Google се бави, Джарвис казва, че работи, и пита и друг модел. Повикате ли го междувременно, командата продължава. А ако никой не отговори, стига „Джарвис, пробвай пак“, без да повтаряте всичко.") }
                     Heading("Слухът")
                     Panel { Note("Всяко изречение вече го записва и отделен модел, който знае имената на Вашите плейлисти, хора и места. Ако нещо не съвпада с думите Ви, Джарвис пита пак, вместо да гадае. Аларма слага само когато сте я поискали. Ако не Ви чуе в шума, повторете „Джарвис“.") }
                     Heading("Зад волана")
@@ -244,12 +254,7 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
                     Heading("Къде го оставих")
                     Panel { Note("„Джарвис, ключовете са в синьото яке“. После: „Къде са ми ключовете?“") }
                     Heading("Имената")
-                    Panel {
-                        Note("Българските имена вече ги казва с български звуци, със същия глас. А съобщение, което е на български, го чете българският глас на телефона.")
-                        if (Prefs.replyLanguage == "en") BulgarianVoice(resumes)
-                    }
-                    Heading("По-бързо")
-                    Panel { Note("Първите думи идват веднага. Честите изречения са готови предварително, а докато ги чувате, той подготвя останалото.") }
+                    Panel { Note("Когато говори на английски, българските имена ги казва с български звуци. Съобщение на български го чете българският глас.") }
                     Gap(14.dp)
                     Pill("Разбрах", Modifier.fillMaxWidth(), strong = true) { go(Page.HOME) }
                     Gap(30.dp)
@@ -415,7 +420,14 @@ private fun VoicePicker(resumes: Int, changed: () -> Unit) {
     }
 
     Column(Modifier.animateContentSize()) {
-        Note("Британски мъжки гласове. Работят без интернет и без лимит. Докоснете, за да чуете.")
+        Tongue(changed)
+        Note("Разбира Ви и на двата езика. Сменя се и с глас: „Джарвис, говори на български“, „Джарвис, говори на английски“.")
+        Gap(14.dp)
+        Text("Българският глас", style = T.small, color = C.dim)
+        Bulgarians(resumes, changed)
+        Note("Правен само за български, с отделен модел за ударенията. Работи без интернет. С него се четат и българските съобщения, докато иначе отговаря на английски.")
+        Gap(14.dp)
+        Text("Британският глас", style = T.small, color = C.dim)
         for (a in Voice.actors) VoiceRow(a.name, a.about, engine == "local" && Prefs.voiceId == a.id) { pick("local", a.id) }
         if (Voice.hasPremium()) for (a in Voice.premium) VoiceRow(a.name, a.about, engine == "premium" && Prefs.premiumId == a.id) { pick("premium", a.id) }
         else {
@@ -436,23 +448,44 @@ private fun VoicePicker(resumes: Int, changed: () -> Unit) {
         Text("Скорост ${"%.2f".format(Locale.US, speed)}×", style = T.small, color = C.dim)
         Bar(speed, .75f..1.35f, done = { Prefs.voiceSpeed = speed; Voice.refresh(); scope.launch { Voice.say("This is how fast I shall speak, sir.") } }) { speed = it }
         Row2("Ефект „холограма“", "По-плътен глас с лек отзвук на зала.", Prefs.hologram) { Prefs.hologram = it; Voice.refresh(); changed(); scope.launch { Voice.say("Is this more to your liking, sir?") } }
-        Choice("Отговаря на", listOf("en" to "Английски, британски", "bg" to "Български"), Prefs.replyLanguage) { Prefs.replyLanguage = it; Voice.refresh(); changed() }
-        if (Prefs.replyLanguage == "en") BulgarianVoice(resumes)
         if (Voice.lastGap > 0) Note("Последният отговор прозвуча ${if (Voice.lastGap < 100) "веднага след" else "${"%.1f".format(Locale("bg"), Voice.lastGap / 1000f)} сек. след"} написания.")
-        if (Prefs.replyLanguage == "bg") Note("На български говори системният глас на телефона. По-роботски е от английския.")
     }
 }
 
-/** Who reads what somebody has written in Bulgarian: to be heard here, and to be fetched when the phone has nobody for it. */
+/** Which language he answers in. */
+@Composable
+private fun Tongue(changed: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    Choice("Говори на", listOf("en" to "Английски, британски", "bg" to "Български"), Prefs.replyLanguage) {
+        if (it != Prefs.replyLanguage) { Prefs.replyLanguage = it; Voice.refresh() }
+        changed()
+        scope.launch { Voice.say("At your service, sir. All systems are operational.") }
+    }
+}
+
+/** Who speaks Bulgarian. */
+@Composable
+private fun Bulgarians(resumes: Int, changed: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    fun pick(id: String) {
+        Prefs.bgVoice = id
+        Voice.refresh()
+        changed()
+        scope.launch { Voice.open().run { language = "bg"; feed("На Вашите услуги, сър. Всички системи работят."); end(); await() } }
+    }
+    for ((id, name, about) in Voice.bulgarians) VoiceRow(name, about, Prefs.bgVoice == id) { pick(id) }
+    VoiceRow("Системният глас", "Гласът на телефона за български", Prefs.bgVoice == "android") { pick("android") }
+    if (Prefs.bgVoice == "android") BulgarianVoice(resumes)
+}
+
+/** The phone's own Bulgarian voice: to be fetched when it has none. */
 @Composable
 private fun BulgarianVoice(resumes: Int) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var has by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(resumes) { Voice.lookAgain("bg"); has = withContext(Dispatchers.IO) { Voice.speaks("bg") } }
-    VoiceRow("Български глас", if (has == false) "Телефонът няма такъв. Засега съобщенията ги чете британският." else "Чете съобщенията, които са на български", false) {
-        scope.launch { Voice.open().run { language = "bg"; feed("Така звучат съобщенията на български, сър."); end(); await() } }
-    }
+    if (has == false) Note("Телефонът още няма глас за български.")
     if (has == false) Pill("Изтегли български глас (безплатен, на Google)", Modifier.fillMaxWidth()) {
         listOf(
             Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage("com.google.android.tts"), Intent("com.android.settings.TTS_SETTINGS"),

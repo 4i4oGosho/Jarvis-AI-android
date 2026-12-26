@@ -66,7 +66,7 @@ object Health {
             "Глас", if (!Bus.voiceReady.value) "Още се зарежда" else if (Voice.lastGap > 0) "Първи звук след ${secs(Voice.lastGap)}" else "$work мс работа за секунда реч",
             if (!Bus.voiceReady.value) "my voice is still loading" else if (Voice.effort > .75f) "this phone is slow at preparing my voice" else null
         )
-        if (Prefs.replyLanguage == "en") withTimeoutOrNull(4000) { Voice.speaks("bg") }?.let { row("Български глас", if (it) "Има, за съобщенията" else "Няма. Изтегля се от Настройки → Глас") }
+        withTimeoutOrNull(4000) { Voice.speaks("bg") }?.let { row("Български глас", if (!it) "Няма. Изтегля се от Настройки → Глас" else if (Prefs.bgVoice == "android") "Този на телефона" else Voice.bulgarians.firstOrNull { b -> b.first == Prefs.bgVoice }?.second ?: "Симеон") }
         val ear = JarvisService.live
         row(
             "Слух", if (ear?.hearing != true) "Android не дава микрофона. Отворете Jarvis" else if (!Prefs.listening) "Само с бутона" else if (ear.mic.wakeOn) "Чака „Джарвис“" else "На пауза",

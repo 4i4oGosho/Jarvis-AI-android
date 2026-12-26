@@ -172,7 +172,7 @@ class LogicTest {
     }
 
     @Test fun timeIsToldLikeAPersonWould() {
-        fun c(h: Int, m: Int) = bg.gerdjika.jarvis.service.Herald.clock(java.time.LocalTime.of(h, m))
+        fun c(h: Int, m: Int) = bg.gerdjika.jarvis.service.Herald.hour(java.time.LocalTime.of(h, m))
         assertEquals("seven o'clock", c(7, 0))
         assertEquals("half past eight", c(8, 30))
         assertEquals("a quarter to one", c(12, 45))

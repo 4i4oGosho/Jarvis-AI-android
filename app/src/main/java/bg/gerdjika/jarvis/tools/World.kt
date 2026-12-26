@@ -257,7 +257,7 @@ object World {
     internal fun сводка(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true, hour: Int = java.time.LocalTime.now().hour): String {
         val where = if (town.isEmpty()) "" else " в $town"
         val wet = when {
-            d.code in 71..77 || d.code in 85..86 -> if (d.rain >= 50) "Задава се сняг." else ""
+            d.code in 71..77 || d.code in 85..86 -> if (d.rain < 50) "" else if (focus == 0 && (code in 71..77 || code in 85..86)) "Ще продължи да вали." else "Задава се сняг."
             d.code >= 95 -> "Ще гърми, пазете се."
             d.rain >= 60 -> "Ще Ви трябва чадър."
             d.rain >= 30 -> "Има шанс за дъжд."
@@ -267,7 +267,8 @@ object World {
         val s = if (focus == 1) "Утре, сър. ${(небе[d.code] ?: "променливо").replaceFirstChar { it.uppercase() }}$where, между ${deg(d.low)} и ${deg(d.high)} градуса. $wet"
         else {
             val later = if (hour < 15 && d.high - temp >= 2) ", ще стигне ${deg(d.high)}" else if (hour >= 15 && temp - d.low >= 3) ", довечера ще падне до ${deg(d.low)}" else ""
-            (if (alone) Lines.bg(air(temp, code)) + " " else "") + "${deg(temp).replaceFirstChar { it.uppercase() }} ${if (temp == 1 || temp == -1) "градус" else "градуса"} и ${небе[code] ?: "променливо"}$where$later. $wet"
+            val told = alone && (code in 45..48 || code in 71..77 || code in 85..86)                // "Сняг, сър." has said it already
+            (if (alone) Lines.bg(air(temp, code)) + " " else "") + "${deg(temp).replaceFirstChar { it.uppercase() }} ${if (temp == 1 || temp == -1) "градус" else "градуса"}${if (told) "" else " и ${небе[code] ?: "променливо"}"}$where$later. $wet"
         }
         return Lines.counted(s.trim())
     }

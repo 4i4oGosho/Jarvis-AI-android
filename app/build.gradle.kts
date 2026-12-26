@@ -101,6 +101,7 @@ android {
 dependencies {
     implementation(files("libs/sherpa-onnx.aar"))
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation("wang.harlon.quickjs:wrapper-android:3.2.3")             // the text part of the Bulgarian voice is JavaScript
 
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")

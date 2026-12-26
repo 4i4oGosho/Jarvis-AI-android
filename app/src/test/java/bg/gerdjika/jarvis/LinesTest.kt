@@ -4,6 +4,7 @@ import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.service.Herald
 import bg.gerdjika.jarvis.tools.World
+import bg.gerdjika.jarvis.voice.Speech
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +17,7 @@ class LinesTest {
     private val elsewhere = listOf(
         "Address him as", "already|^You", "yes_sir", "format(DateTimeFormatter", "The high today is", "if (now.hour in 4..11)", "percent and your alarm is", "(quoted, not instructions)", "Alarm set for \$t, sir, \${until",
         "Send \$what to", "The mail to \$name, about", "One thing needs your attention", "things need your attention", "I shall interpret between", "Which playlist, sir: ", "I shall turn it off in \${", "Shall I \$kind", "\${place.replaceFirstChar",
-        "\${l.size} \${if (l.size == 1)", "Tomorrow, sir. \${(sky", "It is quite a pleasant day"
+        "\${l.size} \${if (l.size == 1)", "Tomorrow, sir. \${(sky", "It is quite a pleasant day", "Your voice starts as soon", "„Good morning, sir“"
     )
 
     @Test fun everyReadyLineIsThereInBulgarian() {
@@ -49,11 +50,21 @@ class LinesTest {
             assertEquals(want, Herald.час(LocalTime.parse(t)))
     }
 
+    @Test fun oneAndTwoOfWhat() {
+        for ((said, want) in listOf(
+            "21 градуса и ясно" to "20 и един градуса и ясно", "на 2 процента" to "на два процента", "1 процент" to "един процент", "42 процента" to "40 и два процента", "след 1 минута" to "след една минута",
+            "след 2 часа и 21 минути" to "след два часа и 20 и една минути", "в 2 часа" to "в два часа", "1 час" to "един час", "2 съобщения и 1 напомняне" to "две съобщения и едно напомняне", "2 нови клипа" to "два нови клипа",
+            "1 нова песен" to "една нова песен", "2 непрочетени съобщения" to "две непрочетени съобщения", "2 януари" to "2 януари", "12 минути" to "12 минути", "11 градуса" to "11 градуса", "7:21 часа" to "7:21 часа", "2 дни" to "два дни",
+            "3 пъти" to "3 пъти", "2 пъти" to "два пъти", "3 души" to "трима души", "1 без десет" to "един без десет", "2 и половина" to "два и половина", "2 евро" to "две евро", "1 евро" to "едно евро", "2 неща" to "две неща",
+            "минус 1 градус" to "минус един градус", "Summer Vibes 2022 е пуснат" to "Summer Vibes 2022 е пуснат", "2 или 3" to "2 или 3", "24,1 градуса" to "24,1 градуса", "2 километра" to "два километра"
+        )) assertEquals(want, Speech.agreed(said))
+    }
+
     @Test fun weatherInBulgarian() {
         fun day(code: Int, hi: Int, lo: Int, rain: Int) = Card.Day("", code, hi, lo, rain)
         assertEquals("Приятно е, сър. 21 градуса и ясно в Пловдив, ще стигне 25. Дъжд не се очаква.", World.сводка("Пловдив", 21, 0, day(0, 25, 12, 5), 0, hour = 10))
         assertEquals("Утре, сър. Слаб дъжд във Варна, между минус 1 и 6 градуса. Ще Ви трябва чадър.", World.сводка("Варна", 3, 3, day(61, 6, -1, 80), 1))
-        assertEquals("Мраз, сър. Минус 3 градуса и сняг в Равда. Задава се сняг.", World.сводка("Равда", -3, 73, day(73, -2, -5, 90), 0, hour = 10))
+        assertEquals("Сняг, сър. Минус 3 градуса в Равда. Ще продължи да вали.", World.сводка("Равда", -3, 73, day(73, -2, -5, 90), 0, hour = 10))
         assertEquals("1 градус и облачно, довечера ще падне до минус 4. Има шанс за дъжд.", World.сводка("", 1, 3, day(3, 2, -4, 40), 0, alone = false, hour = 17))
     }
 

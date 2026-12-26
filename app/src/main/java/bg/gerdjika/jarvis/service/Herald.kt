@@ -66,9 +66,10 @@ object Herald {
         }
     }
 
+    fun clock(t: LocalTime): String = if (Lines.bulgarian) час(t) else hour(t)
+
     /** 7:05 is "five past seven"; other times are read as numbers. */
-    fun clock(t: LocalTime): String {
-        if (Lines.bulgarian) return час(t)
+    internal fun hour(t: LocalTime): String {
         val h = arrayOf("twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven")
         val a = h[t.hour % 12]
         val b = h[(t.hour + 1) % 12]
