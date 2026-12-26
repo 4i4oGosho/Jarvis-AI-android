@@ -419,6 +419,7 @@ private fun Composer(hint: String, onClose: () -> Unit, send: (String) -> Unit) 
     val f = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         f.requestFocus()
+        JLog.i("page", "the writing field is open")
         Voice.stir()
         kotlinx.coroutines.withContext(Dispatchers.IO) { bg.gerdjika.jarvis.brain.Gemini.warm() }
     }
