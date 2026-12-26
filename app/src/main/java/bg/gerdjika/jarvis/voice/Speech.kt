@@ -26,7 +26,16 @@ object Speech {
 
     class Part(val text: String, val bulgarian: Boolean)
 
-    private val run = Regex("[А-Яа-яѝ][А-Яа-яѝ'’-]*(?:[\\s,;:.!?…()–—-]+(?:[А-Яа-яѝ][А-Яа-яѝ'’-]*|\\d+(?=[\\s,.:]+[А-Яа-я])))*[.!?…]*")
+    private val run = Regex("[А-Яа-яѝ][А-Яа-яѝ'’-]*(?:[\\s,;:.!?…()–—-]+(?:[А-Яа-яѝ][А-Яа-яѝ'’-]*|\\d+(?:[:.,]\\d+)*(?=[\\s,.:;!?]+[А-Яа-я])))*[.!?…]*")
+    private val word = Regex("[А-Яа-яѝ]{2,}")
+    private val latin = Regex("[A-Za-z]{2,}")
+    private fun bulgarian(s: String) = word.findAll(s).map { it.value }.toList()
+
+    /** What stands in quotation marks is what somebody has written, unless it is only a name. [whole]: they open and close within this piece. */
+    private fun written(s: String, whole: Boolean): Boolean {
+        val w = bulgarian(s)
+        return w.size > latin.findAll(s).count() && (!whole || w.size > 1 && w.any { it[0].isLowerCase() })
+    }
 
     /**
      * Parts the English of a sentence from the Bulgarian in it. A name stays where it is, the same voice says it; a whole phrase, such
@@ -34,21 +43,31 @@ object Speech {
      */
     fun tongues(s: String, open: Boolean = false): Pair<List<Part>, Boolean> {
         if (!Words.hasCyrillic(s)) return listOf(Part(s, false)) to s.fold(open, ::quoted)
+        val theirs = ArrayList<IntRange>()
+        var inside = open
+        var begun = !open
+        var from = 0
+        for (i in 0..s.length) {
+            val next = if (i < s.length) quoted(inside, s[i]) else inside
+            if (i < s.length && next == inside) continue
+            val part = s.substring(from, i)
+            if (inside) { if (written(part, whole = begun && i < s.length)) theirs += from until i }
+            else for (m in run.findAll(part)) if (bulgarian(m.value).let { w -> w.size > 5 && w.any { it[0].isLowerCase() } }) theirs += from + m.range.first..from + m.range.last
+            begun = true
+            inside = next
+            from = i + 1
+        }
+        if (theirs.isEmpty()) return listOf(Part(s, false)) to inside
         val out = ArrayList<Part>()
         var at = 0
-        var inside = open
-        var seen = 0
-        for (m in run.findAll(s)) {
-            while (seen < m.range.first) inside = quoted(inside, s[seen++])
-            val words = Regex("[А-Яа-яѝ]{2,}").findAll(m.value).map { it.value }.toList()
-            if (words.size < if (inside) 3 else if (words.all { it[0].isUpperCase() }) 99 else 6) continue
-            if (m.range.first > at) out += Part(s.substring(at, m.range.first), false)
-            out += Part(m.value, true)
-            at = m.range.last + 1
+        for (r in theirs) {
+            out += Part(s.substring(at, r.first), false)
+            out += Part(s.substring(r.first, r.last + 1), true)
+            at = r.last + 1
         }
-        while (seen < s.length) inside = quoted(inside, s[seen++])
-        if (at < s.length) out += Part(s.substring(at), false)
-        return out.map { Part(it.text.trim(' ', '„', '“', '”', '"', '«', '»'), it.bulgarian) }.filter { p -> p.text.any { it.isLetterOrDigit() } } to inside
+        out += Part(s.substring(at), false)
+        val marks = "„“”\"«» "
+        return out.map { Part(it.text.trimStart { c -> c in marks || c in ".,;:!?…" }.trimEnd { c -> c in marks }, it.bulgarian) }.filter { p -> p.text.any { it.isLetterOrDigit() } } to inside
     }
 
     private fun quoted(open: Boolean, c: Char) = when (c) { '„', '«' -> true; '“', '”', '»' -> !open && c == '“'; '"' -> !open; else -> open }

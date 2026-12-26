@@ -481,6 +481,12 @@ class LogicTest {
         assertEquals(listOf("EN The word is „Довиждане“, sir."), p("The word is „Довиждане“, sir."))
         assertEquals(listOf("EN It is four degrees, sir."), p("It is four degrees, sir."))
         assertEquals(listOf("EN SMS to Мама:", "BG Идвам в 18:30, чакайте ме.", "EN Shall I send it, sir?"), p("SMS to Мама: „Идвам в 18:30, чакайте ме.“ Shall I send it, sir?"))
+        assertEquals(listOf("EN Viber to Рени:", "BG Обичам те", "EN Shall I send it, sir?"), p("Viber to Рени: „Обичам те“. Shall I send it, sir?"))
+        assertEquals(listOf("EN SMS to Мама:", "BG Ще дойда в 18:30", "EN Shall I send it, sir?"), p("SMS to Мама: „Ще дойда в 18:30“. Shall I send it, sir?"))
+        assertEquals(listOf("BG Ще ти пиша във Viber като се прибера", "EN says Рени, sir."), p("„Ще ти пиша във Viber като се прибера“, says Рени, sir."))
+        assertEquals(listOf("EN „Стара Загора“ it is, sir."), p("„Стара Загора“ it is, sir."))
+        assertEquals(listOf("EN You wrote „on my way“ to Рени, sir."), p("You wrote „on my way“ to Рени, sir."))
+        assertEquals(listOf("EN He says", "BG добре"), p("He says „добре"))
         // a sentence may end inside the quotation; the next piece goes on in it
         val (l, open) = Speech.tongues("He writes: „Здравей, как си днес?")
         assertEquals("BG", if (l.last().bulgarian) "BG" else "EN")
