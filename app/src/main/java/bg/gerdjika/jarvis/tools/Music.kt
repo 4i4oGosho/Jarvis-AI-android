@@ -520,6 +520,9 @@ object Music {
             if (now == last) { if (++still >= 2) break } else still = 0
             last = now
         }
+        // the one that has been found is on the shelf from now on, however its row may be built
+        val called = hit?.let { h1 -> listIn(h1.label) ?: h1.label.split(Regex("\\s*[,•·|\\n]\\s*")).firstOrNull { x -> name != null && x.length in 2..60 && sameName(name, x) > SAME } ?: name }
+        called?.let { lists += it }
         note(p, lists, all = hit == null)
         // how the rows are built, without a word of what is in them: enough to see in the diary why nothing was recognised
         if (lists.isEmpty()) JLog.i("music", "no lists recognised in ${names[p]}; its rows: " + h.scan(120).filter { it.kind == "button" && it.label.length > 8 }.take(5).joinToString(" | ") { it.label.take(60).map { c -> if (c.isLetter()) 'x' else if (c.isDigit()) '9' else c }.joinToString("") })
@@ -528,9 +531,8 @@ object Music {
         hit ?: return Shelf(false, "There is no playlist called \"$name\" in his ${names[p]} library.${if (near.isEmpty()) "" else " The nearest names there: $near."}${if (seen.size < 3) " The library itself could not be read; the screen shows:\n${h.describe().take(1500)}\nIf something is in the way, close it and look for the playlist with tap, scroll and type_text." else ""}")
 
         JLog.i("music", "found his list, opening it")
-        val called = listIn(hit.label) ?: name
         h.tap(hit)
-        if (startPage(h, pkg, was)) return Shelf(true, "", called)
+        if (startPage(h, pkg, was)) return Shelf(true, "", called ?: name)
         return Shelf(false, "The playlist is open in ${names[p]}, but its play button did not answer. ${h.describe().take(1800)}\nIf the button is there under another name, tap it.")
     }
 

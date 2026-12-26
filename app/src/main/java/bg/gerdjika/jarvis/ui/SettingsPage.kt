@@ -265,6 +265,7 @@ private fun Playlists() {
     Tap("Запомни плейлистите ми", if (shelf.isEmpty()) "Минава веднъж през YouTube Music и Spotify и запомня имената. Трае половин минута, без да пипате екрана." else "Знам ${shelf.size}: ${shelf.take(4).joinToString()}${if (shelf.size > 4) "…" else ""}") {
         Kit.scope.launch {
             val o = Music.browse()
+            runCatching { Kit.ctx.startActivity(Intent(Kit.ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
             JarvisService.live?.interject(if (o.ok) o.speak.orEmpty() else "I could not read your playlists, sir.", if (o.ok) "Плейлисти: ${Music.lists().size} по име" else o.data, always = true)
         }
     }
