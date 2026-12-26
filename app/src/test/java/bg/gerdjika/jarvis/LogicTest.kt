@@ -1,6 +1,7 @@
 package bg.gerdjika.jarvis
 
 import bg.gerdjika.jarvis.audio.Mic
+import bg.gerdjika.jarvis.brain.Ears
 import bg.gerdjika.jarvis.brain.Agent
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Agenda
@@ -595,5 +596,120 @@ class LogicTest {
         assertTrue(l.visible("show_alarms", o("more" to true)))
         assertFalse(l.visible("photos", o("action" to "look")))
         assertTrue(l.visible("photos", o("action" to "share")))
+    }
+
+    /** What he has really said, held against what a model makes of it; every sentence is one that he has said or might have. */
+    @Test fun hisWordsComeFirst() {
+        val wrong = ArrayList<String>()
+        fun <T> eq(what: String, got: T, want: T) { if (got != want) wrong += "$what: $got instead of $want" }
+
+        for (s in listOf("(His spoken words.)", "His spoken words.", "(His spoken words)", "[inaudible]", "(unclear speech)", "Unclear.", "He may be continuing the conversation, or talking to someone else.", "(музика)", "[Неясна реч]", "Неясна реч", "Неразбираемо.", "Няма думи",
+            "Listen to the recording and follow your instructions", "No speech", "Background noise", "*silence*", "(...)", "The user is speaking Bulgarian", "Audio recording", "(His spoken words.) (A television or other people can be heard behind him. Only the nearest, clearest voice is his; leave the rest out of the # line.)", "<noise>")) eq("echo $s", Ears.echo(s), true)
+        for (s in listOf("Пусни музика", "Джарвис", "Тишина!", "Спри", "Play Back in Black", "Stop", "Мълчи", "Кой е (Чарли)", "Пусни Words от Bee Gees", "Sound of Silence", "Пусни The Sound of Silence", "Музика", "Record", "Какво каза", "Да", "Не", "Ок", "Recording studio в Пловдив", "Запиши лекцията", "Off", "Звук", "Няма", "Нищо", "Yes")) eq("echo $s", Ears.echo(s), false)
+        for (s in listOf("Джарвис", "Джарвис.", "Хей, Джарвис!", "Ей Джарвис", "Jarvis", "Джарвис, ъъ", "Джарвис, моля", "Джарвис Джарвис")) eq("only $s", Ears.onlyName(s), true)
+        for (s in listOf("Джарвис, спри", "Да", "Джарвис, пусни музика", "", "Не", "Джарвис, да")) eq("only $s", Ears.onlyName(s), false)
+
+        // the alarm nobody has asked for
+        fun a(h: String, b: String = "", hour: Int = 7, min: Int = 0, tool: String = "set_alarm") = Ears.asks(tool, h, b, hour, min)
+        eq("a1", a("(His spoken words.)", hour = 0), false)
+        eq("a2", a("Пусни плейлиста ми фънк", hour = 0), false)
+        eq("a3", a("Пусни плейлиста ми фънк", hour = 8), false)
+        eq("a4", a("Шофирам", hour = 0, min = 1), false)
+        eq("a5", a("Събуди ме в осем", hour = 8), true)
+        eq("a6", a("Аларма за полунощ", hour = 0), true)
+        eq("a7", a("Сложи аларма за 00:01", hour = 0, min = 1), true)
+        eq("a8", a("Сложи аларма", hour = 0), false)
+        eq("a9", a("И още една за девет", hour = 9), true)
+        eq("a10", a("Седем и половина", "At what time, sir?", hour = 7, min = 30), true)
+        eq("a11", a("Да", "Shall I set the alarm for eight, sir?", hour = 8), true)
+        eq("a12", a("Да", "Your driving mode is on, sir.", hour = 8), false)
+        eq("a13", a("Искам да стана в шест", hour = 6), true)
+        eq("a14", a("Наспи ме до десет", hour = 10), true)
+        eq("a15", a("Засечи пет минути", tool = "set_timer"), true)
+        eq("a16", a("Пет минути", tool = "set_timer"), true)
+        eq("a17", a("Пусни фънк", tool = "set_timer"), false)
+        eq("a18", a("Напомни ми да се обадя на Рени", tool = "set_reminder"), true)
+        eq("a19", a("Обади се на Рени", tool = "set_reminder"), false)
+        eq("a20", a("Всяка сутрин ми казвай времето", tool = "schedule_command"), true)
+        eq("a21", a("Кажи ми времето", tool = "schedule_command"), false)
+        eq("a22", a("Запиши среща с Димитър утре", tool = "create_event"), true)
+        eq("a23", a("Каквото и да е", tool = "play_music"), true)
+        eq("a24", a("Буди ме след 20 минути", hour = 0, min = 3), true)
+        eq("a25", a("Събуди ме след половин час", hour = 0, min = 4), true)
+        eq("h1", Ears.hourMissing("Сложи аларма"), true)
+        eq("h2", Ears.hourMissing("Сложи аларма както вчера"), false)
+        eq("h3", Ears.hourMissing("Сложи аларма за 8"), false)
+        eq("h4", Ears.hourMissing("Събуди ме утре"), true)
+
+        // on the road
+        for (s in listOf("Шофирам", "шофирам.", "Джарвис, шофирам", "Протокол шофиране", "Протокол шофирам", "протокол шофьор", "Режим шофиране", "Пусни режим шофиране", "Включи режим шофьор", "Шофьора", "Аз шофирам", "Шофирам сега", "В момента шофирам", "Driving mode", "Start driving mode", "I am driving", "Карам", "Карам кола", "Карам в момента", "Шофиране", "протокола шофиране", "Режим на шофиране", "Искам режим шофиране", "Drive protocol", "Шофирам в момента, моля", "Протокол шофирам, Джарвис", "Шофирън")) eq("drive $s", Ears.driving(s), true)
+        for (s in listOf("Изключи режим шофиране", "Спри режима шофиране", "Край на шофирането", "Вече не шофирам", "Driving mode off", "Спирам да шофирам")) eq("stop $s", Ears.driving(s), false)
+        for (s in listOf("Обади се на шофьора", "Пиши на шофьора", "Шофирам за Равда", "Протокол лека нощ", "Пусни музика", "Карам се с Рени", "Кажи на Рени, че шофирам", "", "Джарвис", "Край", "Спри", "Стига", "Тръгвам за Пловдив", "Пусни плейлиста Drive", "Режим сън", "Отвори Drive и намери файла", "Прати съобщение, че шофирам", "Кога ще пристигна?", "Да", "Какво е шофьорска книжка?", "Кой е шофьорът на Макс?")) eq("other $s", Ears.driving(s), null)
+        eq("sl1", Ears.soundsLikeDriving("шофьора"), true)
+        eq("sl2", Ears.soundsLikeDriving("Шофьор"), true)
+        eq("sl3", Ears.soundsLikeDriving("Рени"), false)
+
+        // the name of a list
+        for ((q, w) in listOf(
+            "Posne playlist funk" to "funk", "my_playlist" to "", "my playlist" to "", "моя плейлист" to "", "плейлиста ми" to "", "Phonk" to "Phonk", "Summer Vibes 2023" to "Summer Vibes 2023", "моя плейлист Phonk" to "Phonk", "плейлиста фънк" to "фънк",
+            "Пусни плейлиста ми фънк" to "фънк", "Джарвис, пусни ми плейлиста фънк." to "фънк", "Пусни ми моя плейлист Summer Vibes 2023 от Spotify" to "Summer Vibes 2023", "Искам плейлиста ми фънк" to "фънк", "Пусни фънк плейлиста" to "фънк", "Пусни моя фънк плейлист" to "фънк",
+            "Playlist Song" to "Song", "Deep Focus" to "Deep Focus", "Пусни плейлиста, който се казва Лятно настроение" to "Лятно настроение", "On the road" to "road", "The Weeknd mix" to "Weeknd mix", "Пусни плейлиста" to "", "" to "", "Play my playlist Phonk on YouTube Music" to "Phonk", "„Phonk“" to "Phonk"
+        )) eq("list $q", Ears.listName(q), w)
+        eq("in1", Ears.listIn("Пусни фънк"), "")
+        eq("in2", Ears.listIn("Пусни плейлиста ми фънк"), "фънк")
+        val people = listOf("Рени", "Димитър Петров", "Краси Панчев", "Мама", "Антон")
+        eq("am1", Ears.among("Прати съобщение на Рене", people) { it }?.first, "Рени")
+        eq("am2", Ears.among("Обади се на Димитър", people) { it }?.first, "Димитър Петров")
+        eq("am3", Ears.among("Пусни музика", people) { it }?.first, null)
+        val lists = listOf("Phonk", "Summer Vibes 2023", "Chill")
+        eq("am4", Ears.among("Пусни плейлиста ми фонк", lists, .71) { it }?.first, "Phonk")
+
+                fun f(tool: String, w: String, want: Boolean, before: String = "", hour: Int = 7, min: Int = 0, name: String = "") { val g = Ears.fits(tool, w, before, hour, min, name); if (g != want) wrong += "fits $tool [$w] | [$before]: $g" }
+        f("set_alarm", "Пусни плейлиста ми фънк", false, hour = 0)
+        f("set_alarm", "Не, за осем", true, "Сложи аларма за седем", hour = 8)
+        f("set_alarm", "По-рано", true, "Сложи аларма за седем", hour = 6)
+        f("play_music", "Шофирам", false)
+        f("play_music", "Протокол шофиране", false)
+        f("play_music", "Пусни ми нещо спокойно", true)
+        f("play_music", "Първата", true, "Which one, sir?")
+        f("play_music", "Back in Black", false)
+        f("call", "Обади се на Рени", true)
+        f("call", "Шофирам", false)
+        f("call", "Втората", true, "Which one, sir: Рени or Рени Вайбър?")
+        f("send_message", "Пиши на Рени, че закъснявам", true)
+        f("send_message", "Кажи на Митко, че идвам", true)
+        f("navigate_to", "Закарай ме в Равда", true)
+        f("navigate_to", "Върни се назад", false)
+        f("driving", "Пусни фънк", false)
+        f("driving", "Шофирам за Равда", true)
+        f("end_conversation", "Следващата песен", false)
+        f("end_conversation", "Благодаря ти", true)
+        f("end_conversation", "Да", true)
+        f("open_app", "Отвори Waze", true, name = "Waze")
+        f("open_app", "Уейз", true, name = "Waze")
+        f("open_app", "Шофирам", false, name = "Contacts")
+        f("weather", "Каквото и да е", true)
+        fun l(w: String, want: Boolean) { if (Ears.leans(w) != want) wrong += "leans $w" }
+        l("По-рано", true); l("Не, утре", true); l("Пусни фънк", false); l("Шофирам", false); l("Колко е часът", false)
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** Things that are done at once, whatever the model makes of them: reflex.txt. */
+    @Test fun whatNeedsNoThinking() {
+        val wrong = ArrayList<String>()
+        for (l in javaClass.getResourceAsStream("/reflex.txt")!!.bufferedReader().readLines()) {
+            if (l.isBlank() || l.startsWith("//")) continue
+            val (said, meant) = l.split(" => ")
+            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.removePrefix("QUIET:"), !said.startsWith("QUIET:")) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
+            if (got != meant) wrong += "$said: $got instead of $meant"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    @Test fun listsInALibrary() {
+        for ((label, name) in listOf(
+            "Phonk, Плейлист • Георги • 57 песни" to "Phonk", "Summer Vibes 2023, Playlist • boko" to "Summer Vibes 2023", "Чалга микс, Плейлист, 120 песни" to "Чалга микс", "Лятно настроение, Георги Петров • 41 изпълнения, 57 песни" to "Лятно настроение",
+            "Любими песни, Плейлист • 120 песни" to null, "Liked Music, Auto playlist" to null, "Нов плейлист" to null, "Back in Black, Песен • AC/DC" to null, "Начало" to null, "Библиотека, Раздел 3 от 3" to null, "Епизоди за по-късно, Автоматичен плейлист" to null
+        )) assertEquals(label, name, Music.listIn(label))
     }
 }

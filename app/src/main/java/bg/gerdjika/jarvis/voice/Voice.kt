@@ -16,6 +16,7 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Lock
+import bg.gerdjika.jarvis.tools.Road
 import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.World
 import com.k2fsa.sherpa.onnx.OfflineTts
@@ -119,12 +120,12 @@ object Voice {
     /** The lines of his tools that never change. The natural voice learns them by heart when nobody needs it, one at a time. */
     private val byHeart by lazy { listOf(
         "Noted, sir.", "Here you are, sir.", "Here it is, sir.", "Here they are, sir.", "Here are the results, sir.", "Here is the code, sir.", "Nothing new, sir.", "All clear, sir.", "Copied, sir.",
-        "Peace and quiet, sir.", "The world may reach you again, sir.", "Let there be light, sir.", "Lights out, sir.", "One tap is all yours, sir.", "It is in your calendar, sir.", "Plotting a course, sir.",
+        "Peace and quiet, sir.", "The world may reach you again, sir.", "Let there be light, sir.", "Lights out, sir.", "One tap is all yours, sir.", "It is in your calendar, sir.", "Plotting a course, sir.", "Let me look for it, sir.", "That list would not start, sir.",
         "I shall remember that, sir.", "Forgotten, sir.", "Added, sir.", "Crossed off, sir.", "Cleared, sir.", "Gone, sir.", "Captured, sir. It is in your gallery.", "Muted, sir.", "Counting down, sir.",
         "Very good, sir. I shall see to it.", "None of them is switched on.", "The television is on, sir.", "The television is off, sir.", "Got it, sir. I am writing up the notes.", "Choose where, sir.", "Typed, sir.",
         "Some music, sir.", "Music it is, sir.", "Let us see what there is, sir.", "Your favourites, sir.", "Let us see what they have for you today, sir.", "Something to watch, sir.", "Leave it to me, sir.",
         "Running a diagnostic, sir.", "Measuring the connection, sir. Ten seconds.", "Declined, sir.", "Message sent, sir.", "Shall I send it, sir?", "Shall I send it?", "The mail is on its way, sir.", "On its way, sir.", "Good morning, sir.", "Tomorrow, sir.", "There you are, sir.",
-    ) + Lock.pleas + World.airs + (1..10).map { "${it * 10} percent, sir." } }
+    ) + Lock.pleas + Road.lines + World.airs + (1..10).map { "${it * 10} percent, sir." } }
 
     /** Cheap: only remembers where the files are. The model itself loads in [prepare]. */
     fun init(c: Context) {

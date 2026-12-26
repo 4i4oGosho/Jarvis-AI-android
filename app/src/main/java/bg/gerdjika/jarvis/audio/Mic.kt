@@ -373,11 +373,11 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     fun old(x: Float) = q >= x && q1 >= x * 0.7f
                     // In front of a talking television only the ear that was trained there counts, and nearness: a word on the
                     // screen is as loud as the screen has been all along, while he sits closer. Over twelve hours of speech
-                    // from a loudspeaker across the room this took the false calls from fifteen an hour to less than one.
+                    // from a loudspeaker across the room this took the false calls from twelve an hour to less than one.
                     val tv = (room?.noisy == true || talkAround() > .12f) && !am.isMusicActive
                     val own = Prefs.hisLevel != 0f && nameLevel() >= Prefs.hisLevel - 4f            // people next to him may be just as loud as he is
-                    // Both ears agree: actors manage that some three times in an hour of uninterrupted talk, however loud they are. In a car
-                    // that is good enough, and so it is for a voice as near as his.
+                    // Both ears agree: in a car that is good enough (a wrong call in half an hour of uninterrupted talk), and so it is for a
+                    // voice as near as his.
                     val both = minOf(p, q) >= .85f && maxOf(p, q) >= .93f && maxOf(p1, q1) >= .6f
                     // Whoever is not heard says it once more. No film says a word like his name twice in ten seconds.
                     val now = System.currentTimeMillis()

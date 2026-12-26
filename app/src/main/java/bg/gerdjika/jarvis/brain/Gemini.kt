@@ -193,7 +193,10 @@ object Gemini {
     private fun on(m: Map<String, Mark>, k: String) = (m[k]?.until ?: 0) > System.currentTimeMillis()
 
     /** For the test phone: what the models have done so far is forgotten. */
-    fun evenHands() { quick.clear(); shaky.clear(); crowded.clear(); pace = 900f }
+    fun evenHands() {
+        quick.clear(); shaky.clear(); crowded.clear(); pace = 900f
+        sp.edit().apply { sp.all.keys.filter { it.startsWith("until_") && "transcribe" in it }.forEach { remove(it) } }.apply()
+    }
 
     /**
      * How long a light model takes to begin, lately and on this network. On the road everything is slower, and a second question sent after
@@ -483,7 +486,21 @@ object Gemini {
                 return@withContext null
             }
         }
-        null
+        // Nobody who does only that is to be had. One of the light models can write as well, now that it has nothing else to do.
+        try {
+            val how = "You write down speech, word for word, and nothing else. A Bulgarian is talking to Jarvis (Джарвис), the voice assistant of his phone; usually it is one short command. Bulgarian words go in Cyrillic, the names of apps, " +
+                "bands and songs the way they are really spelled. Do not translate, do not answer, do not explain. When there are no clear words, write only a dash.\nNames he uses, for what is hard to make out; one of them only if that is what it sounds like: ${names.joinToString()}."
+            val b = JSONObject().put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", how))))
+                .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", "Write down what is said in this recording.")).put(sound))))
+                .put("generationConfig", JSONObject().put("maxOutputTokens", 400))
+            val r = withTimeoutOrNull(4500) { ask(b, avoid = setOf(chain(false).first())) } ?: return@withContext null
+            val s = r.text.trim().trim('#', '"', '„', '“', '”', '«', '»').replace(Regex("\\s+"), " ").trim()
+            JLog.i("ears", "${r.model} has written it down instead, ${System.currentTimeMillis() - t0} ms, ${if (Ears.echo(s) || s.none { it.isLetterOrDigit() }) "no words" else "${s.split(' ').size} words"}")
+            if (Ears.echo(s) || s.none { it.isLetterOrDigit() }) "" else s
+        } catch (e: IOException) {
+            JLog.w("ears", "nobody can write it down: ${e.message?.take(120)}")
+            null
+        }
     }
 
     private suspend fun unary(model: String, key: String, body: JSONObject): String {

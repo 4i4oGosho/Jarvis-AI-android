@@ -31,6 +31,9 @@ object Road {
     private fun app(): String? = listOf(if (Prefs.navApp == "waze") WAZE else MAPS, WAZE, MAPS).firstOrNull { Apps.has(it) }
     private fun nice(pkg: String) = when (pkg) { WAZE -> "Waze"; MAPS -> "Google Maps"; else -> Apps.byPackage(pkg)?.label ?: "the navigation" }
 
+    /** Said so often that they had better lie ready. */
+    val lines = listOf("Driving mode, sir. Waze is up, and I shall read you your messages.", "Driving mode, sir. Waze is up.", "Welcome back, sir.", "Waze is showing what it has found, sir. One tap on the right one is left to you.")
+
     /** "Шофирам": messages are read to him, the sound is loud enough for an engine, and the navigation is open. */
     suspend fun start(place: String): Out {
         Prefs.driving = true

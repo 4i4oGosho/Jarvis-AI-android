@@ -240,10 +240,7 @@ class Agent {
                 loud = false
                 reply = ""
                 val g = if (Prefs.replyLanguage == "bg") "Да, сър?" else Wit.greeting()
-                speak(g, voice, nod = false) { reply = it }
-                user = turn(txt("Джарвис"))
-                history += user
-                history += model(g)
+                speak(g, voice, nod = false) { reply = it }                  // and it is not part of the conversation: what he says next is no answer to it
                 asks = true
             }
 
@@ -265,7 +262,7 @@ class Agent {
                         spoken = audio != null,
                         onHeard = { h ->
                             if (loud && words == null && (opening || heard.isEmpty())) {              // what has been typed or written down is known already
-                                if (Ears.echo(h)) strange = true
+                                if (Modes.interpreting == null && Ears.echo(h)) strange = true
                                 else {
                                     if (heard.isEmpty()) Bus.say(true, h) else Bus.correct(h)
                                     heard = h
@@ -458,6 +455,7 @@ class Agent {
             }
             if (loud) waitForWords(60)                                       // they may be there by now, and for tomorrow they are the better ones
         } catch (e: Throwable) {
+            if (e is java.io.IOException) runCatching { waitForWords(2000) }          // whoever cannot be reached for thinking may still have written them down, and simple things need no more than that
             trimTo(mark)
             throw e
         } finally {

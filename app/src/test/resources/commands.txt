@@ -209,3 +209,5 @@ skip => media action=next
 режим шофьор => mode which=driving on=true
 карам => mode which=driving on=true
 изключи режим шофиране => mode which=driving on=false
+запомни плейлистите ми => play_music query= kind=names_only app=auto
+прочети какви плейлисти имам => play_music query= kind=names_only app=auto

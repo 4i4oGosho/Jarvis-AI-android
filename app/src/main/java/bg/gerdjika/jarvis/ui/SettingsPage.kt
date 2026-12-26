@@ -56,6 +56,8 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Music
+import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
 import bg.gerdjika.jarvis.tools.Things
@@ -132,7 +134,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         WakeSwitch(::changed)
                         Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
                         Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
-                        Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
+                        DrivingSwitch(::changed)
                         CallsSwitch(::changed)
                         Row2("Казва от кого е съобщението", "Само името и приложението, не и текста.", Prefs.announceMessages) { Prefs.announceMessages = it; changed() }
                     }
@@ -145,6 +147,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Gap(14.dp)
                         Choice("Навигация", listOf("waze" to "Waze", "maps" to "Google Maps"), Prefs.navApp) { Prefs.navApp = it; changed() }
                         Choice("Музика", listOf("auto" to "Каквото има", "spotify" to "Spotify", "ytmusic" to "YT Music", "youtube" to "YouTube"), Prefs.musicApp) { Prefs.musicApp = it; changed() }
+                        Playlists()
                     }
 
                     Heading("Телевизор")
@@ -197,7 +200,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 3
+const val NEWS = 4
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -211,6 +214,17 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Слухът")
+                    Panel { Note("Всяко изречение вече го записва и отделен модел, който знае имената на Вашите плейлисти, хора и места. Ако нещо не съвпада с думите Ви, Джарвис пита пак, вместо да гадае. Аларма слага само когато сте я поискали. Ако не Ви чуе в шума, повторете „Джарвис“.") }
+                    Heading("Зад волана")
+                    Panel {
+                        Note("„Шофирам“ отваря Waze и чете съобщенията на глас. След музика или съобщение картата се връща сама. „Закарай ме в Равда“ тръгва направо по маршрута.")
+                        DrivingSwitch(::changed)
+                    }
+                    Heading("Музиката")
+                    Panel { Note("„Следваща“, „превърти песента“, „дай друга“, „предишната“ и „пауза“ отиват направо при плейъра. Плейлистите ги помни по име, след като веднъж е минал през библиотеката.")
+                        Playlists()
+                    }
                     Heading("На заключен екран")
                     Panel {
                         Note("Песни, аларми, обаждания, SMS, фенерче и въпроси вървят, без да отключвате нищо. Когато нещо трябва да се види или е лично, той иска пръст веднъж и после довършва сам. Не го повтаряте.")
@@ -243,6 +257,22 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
         }
     }
 }
+
+/** One walk through his libraries at home saves many on the road. */
+@Composable
+private fun Playlists() {
+    val shelf = Music.lists()
+    Tap("Запомни плейлистите ми", if (shelf.isEmpty()) "Минава веднъж през YouTube Music и Spotify и запомня имената. Трае половин минута, без да пипате екрана." else "Знам ${shelf.size}: ${shelf.take(4).joinToString()}${if (shelf.size > 4) "…" else ""}") {
+        Kit.scope.launch {
+            val o = Music.browse()
+            JarvisService.live?.interject(if (o.ok) o.speak.orEmpty() else "I could not read your playlists, sir.", if (o.ok) "Плейлисти: ${Music.lists().size} по име" else o.data, always = true)
+        }
+    }
+}
+
+@Composable
+private fun DrivingSwitch(changed: () -> Unit) =
+    Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори, а навигацията остава отпред. Включва се и с „шофирам“.", Prefs.driving) { Prefs.driving = it; changed() }
 
 @Composable
 private fun LockedSwitch(changed: () -> Unit) =

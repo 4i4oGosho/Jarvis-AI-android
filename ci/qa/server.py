@@ -81,6 +81,7 @@ TYPED = [
     ("Таймер за десет минути", [call("set_timer", seconds=600)]),
     ("Кога ми е алармата", [call("show_alarms", more=False)]),
     ("Прочети ми съобщенията", [call("read_notifications")]),
+    ("Запомни плейлистите ми", [call("play_music", query="", kind="names_only", app="auto", more=False)]),
     ("Пусни видео за торнадо", [call("play_music", query="торнадо", kind="video", app="youtube", any=True, more=False)]),
     ("Пиши на Рене", [call("send_message", to="Рене", text="Закъснявам с десет минути", app="viber")]),
     ("Напомни ми за водата", [call("set_reminder", text="drink some water", at="2030-01-01T10:00", repeat="none")]),
@@ -348,9 +349,9 @@ class H(BaseHTTPRequestHandler):
             open(f"spoken_{int(time.time() * 1000)}.aac", "wb").write(b)
         if os.path.exists("spent"):
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota", "status": "RESOURCE_EXHAUSTED"}})
-        if os.path.exists("pen"):                                        # "gone": this key may not use it; "new": it does not know the list of names; "lazy": it takes its time
+        if os.path.exists("pen"):                                        # "gone": this key may not use it; "mute": and nobody else will write either; "new": it does not know the list of names; "lazy": it takes its time
             how = open("pen").read().strip()
-            if how == "gone":
+            if how in ("gone", "mute"):
                 return self.reply(404, {"error": {"code": 404, "message": f"models/{model} is not found for API version v1beta", "status": "NOT_FOUND"}})
             if how == "new" and "customVocabulary" in cfg:
                 return self.reply(400, {"error": {"code": 400, "message": "Invalid JSON payload received. Unknown name \"customVocabulary\"", "status": "INVALID_ARGUMENT"}})
@@ -385,6 +386,13 @@ class H(BaseHTTPRequestHandler):
         if any("googleSearch" in t for t in req.get("tools", [])):          # not part of the free plan
             return self.reply(429, {"error": {"code": 429, "message": "You exceeded your current quota for Google Search", "status": "RESOURCE_EXHAUSTED"}})
         model = m.group(1)
+        if req.get("systemInstruction", {}).get("parts", [{}])[0].get("text", "").startswith("You write down speech"):        # a light model stands in for the one who only writes
+            if os.path.exists("pen") and open("pen").read().strip() == "mute":
+                return self.reply(503, {"error": {"code": 503, "message": "The model is overloaded. Please try again later.", "status": "UNAVAILABLE"}})
+            name = which(base64.b64decode(req["contents"][0]["parts"][1]["inlineData"]["data"]))
+            words = open("words", encoding="utf8").read().strip() if os.path.exists("words") else SPOKEN.get(name, ("", 0))[0]
+            log("PEN", model, "stands in |", words)
+            return self.stream([say(words or "-")], model)
         if os.path.exists("busy") and model in open("busy").read().split():      # the way it looks on the evening when the whole world asks the same model
             log("BUSY", model)
             return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})

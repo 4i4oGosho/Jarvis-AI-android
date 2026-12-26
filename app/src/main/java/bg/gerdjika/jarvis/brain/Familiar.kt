@@ -21,12 +21,11 @@ object Familiar {
         return Past.all().asReversed().flatMap { t -> r.findAll(t.did).map { it.groupValues[1] }.toList() }.distinctBy { Words.norm(it) }
     }
 
-    /** His playlists: those that have been seen, and those that he has asked for and got. */
-    fun lists(): List<String> {
-        val got = Past.all().asReversed().flatMap { t -> Regex("play_music(\\{[^}]*\\})").findAll(t.did).mapNotNull { m -> runCatching { org.json.JSONObject(m.groupValues[1]) }.getOrNull() }.toList() }
-            .filter { it.optString("kind") == "my_playlist" }.map { Ears.listName(it.optString("query")) }.filter { it.length > 1 }
-        return (Music.lists() + got).distinctBy { Words.norm(it) }.take(40)
-    }
+    /** His playlists: those that have been seen on his shelves; and as long as nobody has looked, those that he has asked for and got. */
+    fun lists(): List<String> = Music.lists().ifEmpty {
+        Past.all().asReversed().flatMap { t -> Regex("play_music(\\{[^}]*\\})").findAll(t.did).mapNotNull { m -> runCatching { org.json.JSONObject(m.groupValues[1]) }.getOrNull() }.toList() }
+            .filter { it.optString("kind") == "my_playlist" }.map { Ears.listName(it.optString("query")) }.filter { it.length > 1 }.distinctBy { Words.norm(it) }
+    }.take(40)
 
     private var people = emptyList<String>()
     private var at = 0L

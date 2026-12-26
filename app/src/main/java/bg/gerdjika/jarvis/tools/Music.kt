@@ -417,7 +417,7 @@ object Music {
     private fun wholeShelf(p: String) = shelf().optJSONObject(p)?.let { it.optBoolean("all") && System.currentTimeMillis() - it.optLong("at") < 3 * 24 * 3600_000L } == true
 
     /** How a list introduces itself in a library: its name, then that it is a playlist, whose, or how many songs it has. */
-    private val listRow = Regex("^(.{2,60}?)\\s*[,•·|]\\s*(?:(?:плейлист|playlist)(?![\\p{L}])|.*(?:песни|песен|songs?|tracks?|видеоклип|videos?)(?![\\p{L}]))", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val listRow = Regex("^(.{2,60}?)\\s*[,•·|]\\s*(?:(?:плейлист|playlist)(?![\\p{L}])|.*\\d\\s*(?:песни|песен|songs?|tracks?|видеоклип|videos?)(?![\\p{L}]))", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
     private val notList = Regex("^(liked|любим|харесан|нов плейлист|new playlist|create|създа|episodes|епизоди|recent|скорошн|downloads|изтегл|add |добав)", RegexOption.IGNORE_CASE)
     internal fun listIn(label: String): String? = listRow.find(label.trim())?.groupValues?.get(1)?.trim()?.takeIf { n -> n.any { it.isLetterOrDigit() } && !notList.containsMatchIn(n) }
 
@@ -454,10 +454,11 @@ object Music {
 
     private val shelfWords = listOf("your library", "library", "вашата библиотека", "твоята библиотека", "моята библиотека", "библиотека")
 
-    private class Shelf(val ok: Boolean, val why: String)
+    /** [name]: what the list that was found is really called there. */
+    private class Shelf(val ok: Boolean, val why: String, val name: String = "")
 
     /** Walks into the library of [p] the way he would himself, finds the list with that name and presses its play button. */
-    private suspend fun fromLibrary(p: String, name: String): Shelf {
+    private suspend fun fromLibrary(p: String, name: String?): Shelf {
         val h = JarvisAccessibility.self ?: return Shelf(false, "Jarvis may not touch the screen, so he cannot look through the library of ${names[p]}.")
         Lock.need()
         val pkg = real(p)
@@ -475,6 +476,7 @@ object Music {
         fun row(): JarvisAccessibility.Item? {
             val l = h.scan(190).filter { it.kind != "field" && it.box.top > high * .08f && it.box.centerY() < high * .84f && it.label.length in 2..160 }
             l.filter { it.kind == "button" }.forEach { i -> seen += i.label.substringBefore(",").take(50); listIn(i.label)?.let { lists += it } }
+            if (name == null) return null
             return l.map { it to sameName(name, it.label) }.filter { it.second > SAME }.sortedByDescending { it.second + if (it.first.kind == "button") .05 else 0.0 }.firstOrNull()?.first
         }
         fun tab() = h.scan(190).filter { i -> i.kind != "text" && i.box.centerY() > high * .8f && shelfWords.any { w -> i.label.lowercase().startsWith(w) } }.firstOrNull()
@@ -484,7 +486,7 @@ object Music {
             tab()?.let { h.tap(it); delay(1300) }
             hit = row()
         }
-        if (hit == null) {                                                 // most libraries have a search of their own
+        if (hit == null && name != null) {                                 // most libraries have a search of their own
             val glass = h.scan(190).firstOrNull { i ->
                 val l = i.label.lowercase()
                 i.kind != "text" && listOf("search", "find", "търс", "намер").any { it in l } && ("library" in l || "библиотек" in l || p == SPOTIFY && i.box.centerY() < high * .2f)
@@ -511,13 +513,30 @@ object Music {
             last = now
         }
         note(p, lists, all = hit == null)
+        // how the rows are built, without a word of what is in them: enough to see in the diary why nothing was recognised
+        if (lists.isEmpty()) JLog.i("music", "no lists recognised in ${names[p]}; its rows: " + h.scan(120).filter { it.kind == "button" && it.label.length > 8 }.take(5).joinToString(" | ") { it.label.take(60).map { c -> if (c.isLetter()) 'x' else if (c.isDigit()) '9' else c }.joinToString("") })
+        if (name == null) return Shelf(lists.isNotEmpty(), "")
         val near = seen.filter { it.length > 2 }.map { it to Words.score(name, it) }.filter { it.second > .55 }.sortedByDescending { it.second }.take(3).joinToString { it.first }
         hit ?: return Shelf(false, "There is no playlist called \"$name\" in his ${names[p]} library.${if (near.isEmpty()) "" else " The nearest names there: $near."}${if (seen.size < 3) " The library itself could not be read; the screen shows:\n${h.describe().take(1500)}\nIf something is in the way, close it and look for the playlist with tap, scroll and type_text." else ""}")
 
         JLog.i("music", "found his list, opening it")
+        val called = listIn(hit.label) ?: name
         h.tap(hit)
-        if (startPage(h, pkg, was)) return Shelf(true, "")
+        if (startPage(h, pkg, was)) return Shelf(true, "", called)
         return Shelf(false, "The playlist is open in ${names[p]}, but its play button did not answer. ${h.describe().take(1800)}\nIf the button is there under another name, tap it.")
+    }
+
+    /** Leafs through his libraries once, so that afterwards every list is known by its name and nothing has to be looked for on the road. */
+    suspend fun browse(app: String = "auto"): Out {
+        if (JarvisAccessibility.self == null) return fail("Jarvis may not touch the screen, so he cannot look through the libraries.")
+        val order = order(app).filter { it != YT }
+        if (order.isEmpty()) return fail("Neither YouTube Music nor Spotify is installed.")
+        Kit.tell("Let me have a look at your shelves, sir.")
+        for (p in order) fromLibrary(p, null)
+        val l = lists()
+        if (l.isEmpty()) return fail("No playlists could be recognised in ${order.joinToString { names[it].orEmpty() }}.")
+        Bus.card.value = Card.Rows("Вашите плейлисти", l.take(6).map { Card.Row("", it, kept(it)?.let { k -> names[k.pkg] }.orEmpty()) })
+        return Out(true, "Now known by name: ${l.joinToString()}.", "I know ${if (l.size == 1) "one of your playlists" else "${l.size} of your playlists"} by name now, sir.", end = true)
     }
 
     /** The last name that was on none of his shelves; asked for once more, it is looked for once more, for he may have made it a minute ago. */
@@ -554,7 +573,7 @@ object Music {
         val link = Links.find(name)?.takeIf { only == null || it.app == only }
         Bus.card.value = Card.Tune(name, "Вашият плейлист", "", names[link?.app ?: places.firstOrNull()] ?: "")
         val told = (list != null || link != null) && Kit.tell("${name.take(60)}, sir.")
-        fun played(p: String): Out { Prefs.lastList = name; missing = "" to 0L; return done(p, "his playlist $name", told) }
+        fun played(p: String, called: String = name): Out { Prefs.lastList = called; missing = "" to 0L; return done(p, "his playlist $called", told) }
         if (link != null && Apps.has(link.app)) {
             if (Lock.up) wake(link.app)
             val was = title(sessions().firstOrNull { it.packageName == link.app })
@@ -584,7 +603,7 @@ object Music {
         var why = ""
         for (p in places) {
             val r = fromLibrary(p, name)
-            if (r.ok) return played(p)
+            if (r.ok) return played(p, r.name)
             JLog.i("music", "not in the library of ${names[p]}")
             why += r.why + " "
             // on the way through he has read what there is, and one of them may well be what it sounded like
@@ -622,6 +641,7 @@ object Music {
 
     suspend fun play(q: String, kind: String, app: String, any: Boolean = false): Out {
         if (kind == "liked") return liked(app)
+        if (kind == "names_only") return browse(app)
         if (kind == "video" && (q.isBlank() || app == "youtube" && Regex("^(нещо|клип|клипче|видео|video|something|anything|random)$", RegexOption.IGNORE_CASE).matches(q.trim()))) return something()
         // "my playlist" is his own, whatever the brain has made of it
         val own = kind == "my_playlist" || kind != "video" && Regex("(^|\\s)(моя|моят|мой|моята|моите|мое|моето|my)\\s", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard) && Regex("плейлист|playlist|плей лист|списък", RegexOption.IGNORE_CASE).containsMatchIn(Kit.heard)

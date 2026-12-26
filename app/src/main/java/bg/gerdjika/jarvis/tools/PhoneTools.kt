@@ -128,7 +128,7 @@ object PhoneTools {
             "play_music", "Find a song, artist, album, playlist or video that he NAMES and start it playing at once, in YouTube, YouTube Music or Spotify. The only right way to play something: never open the player or its search for it. Never for the next or another song of what is on already: that is media.",
             schema(
                 str("query", "What to play, spelled as its makers write it, artist included when known: Back in Black AC/DC. For a video the subject in his own language. Empty when he only wants some music, or just something to watch", true),
-                str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video")),
+                str("kind", "song also for an artist; my_playlist for a playlist of his own and whenever he names a playlist by its title (моя плейлист, плейлиста Summer Vibes 2023), query is then exactly that title; liked for his favourite songs; playlist only for a mood, genre or occasion; names_only to play nothing and only learn what his playlists are called (запомни, научи, прочети плейлистите ми)", true, listOf("song", "album", "my_playlist", "liked", "playlist", "video", "names_only")),
                 str("app", "Only if he names one", false, listOf("auto", "youtube_music", "spotify", "youtube")),
                 flag("any", "video: true when he names a subject and any good video about it will do, or wants another one; false when he means one particular video"), ALSO
             )

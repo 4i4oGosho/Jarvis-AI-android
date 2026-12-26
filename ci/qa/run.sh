@@ -364,7 +364,7 @@ errands() { # what is only done when it is done to the end
 
 misheard() { # his words, and what the light model makes of the same recording
   echo "$1" > $OUT/words; echo "$2" > $OUT/brain; clear; qa talk; waitlog "talk: listening" 20; sleep 0.4; qa hear yes.wav; }
-as_usual() { rm -f $OUT/words $OUT/brain $OUT/pen; quiet_now 25; }
+as_usual() { rm -f $OUT/words $OUT/brain $OUT/pen; quiet_now 25; qa fresh; sleep 0.5; }
 alarms() { logs | grep -c "clock: alarm: it is set"; }
 
 road() { # behind the wheel: what he has really said counts, the map stays in front, and nobody sets an alarm that nobody has asked for
@@ -376,11 +376,11 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
   misheard "" alarm; waitlog "talk: no words in it" 15; check "nothing said, nothing done" $?; sleep 3; [ "$(alarms)" = 0 ]; check "no alarm from an empty recording" $?; qa stop; sleep 1
   misheard "Джарвис" alarm; waitlog "talk: he has only called" 15; check "his name alone is a call and not a command" $?; sleep 3; [ "$(alarms)" = 0 ]; check "no alarm from his name" $?; shot only_called; qa stop; sleep 1
   misheard "Сложи аларма, Джарвис" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "an alarm without an hour is not set for midnight" $?; [ "$(alarms)" = 0 ]; check "it asks for the hour instead" $?; qa stop; sleep 1
-  echo gone > $OUT/pen; misheard "" echo; waitlog "it has not heard him" 20; check "a note of ours is never taken for his words" $?; sleep 6; [ "$(alarms)" = 0 ]; check "and nothing is done on the strength of it" $?; qa stop; sleep 1
+  echo gone > $OUT/pen; misheard "Пусни фенерчето" alarm; waitlog "has written it down instead" 15; check "somebody else writes when the one who does only that is not to be had" $?; waitlog "tool: flashlight ok" 15; check "and his words count just the same" $?; [ "$(alarms)" = 0 ]; check "still no alarm" $?; quiet_now
+  echo mute > $OUT/pen; misheard "" echo; waitlog "it has not heard him" 20; check "a note of ours is never taken for his words" $?; sleep 6; [ "$(alarms)" = 0 ]; check "and nothing is done on the strength of it" $?; qa stop; sleep 1
   misheard "" alarm; waitlog "set_alarm: nobody has asked for that" 15; check "midnight is doubted even when nobody could write down his words" $?; [ "$(alarms)" = 0 ]; check "no alarm" $?; qa stop; sleep 1
   misheard "" torch; waitlog "tool: flashlight ok" 15; check "without the one who writes everything else goes on as before" $?; as_usual
   echo new > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "ears: gemini-transcribe-1" 15; waitlog "words" 5; check "writes without the list of names when that is not wanted" $?; as_usual
-  misheard "Напомни ми за водата утре" torch; waitlog "tool: flashlight" 10; as_usual
 
   begin "I am driving"
   misheard "Шофирам" driver; waitlog "road: driving mode on" 15; check "one word is enough" $?; waitstub "waze: in front" 10; check "Waze is open" $?; ! logs | grep -q "tool: call"; check "and nobody looks for a driver among his contacts" $?; sleep 1.5; shot driving; quiet_now
@@ -401,7 +401,7 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
   clear; misheard "Пусни плейлиста ми Непознат" song; waitlog "tool: play_music ok" 25; sleep 1; ! stublog | grep -qE "library|list opened"; check "a name that is on none of his shelves is a question and not a search" $?; waitlog "talk: listening" 15; check "and he listens for the answer" $?; shot which_list; qa stop; sleep 1
 
   begin "a message on the way"
-  misheard "Пиши на Рене по Viber, че закъснявам с десет минути" reni; waitlog "guard: waiting for his yes" 20; check "finds Рени when it sounds like Рене" $?; quiet_now 12; waitlog "talk: listening" 15; echo "Да" > $OUT/words; echo yes > $OUT/brain; sleep 0.4; qa hear yes.wav; waitstub "sent to" 25; check "the message is sent" $?; waitlog "road: back to Waze" 15; check "and then the map is back" $?; quiet_now
+  misheard "Пиши на Рене по Viber, че закъснявам с десет минути" reni; waitlog "guard: waiting for his yes" 20; check "finds Рени when it sounds like Рене" $?; clear; waitlog "talk: listening" 20; echo "Да" > $OUT/words; echo yes > $OUT/brain; sleep 0.4; qa hear yes.wav; waitstub "sent to" 25; check "the message is sent" $?; waitlog "road: back to Waze" 15; check "and then the map is back" $?; quiet_now
 
   begin "a clip that shows nobody its player"
   qa drive 0; $A shell settings put global tube_hidden 1; $A shell am force-stop bg.gerdjika.stub.tube; $A shell input keyevent 3; sleep 1; rm -f $OUT/words $OUT/brain
@@ -412,7 +412,10 @@ road() { # behind the wheel: what he has really said counts, the map stays in fr
 
   begin "a weak signal"
   qa narrow 1; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 15; check "a packed recording is understood" $?; grep "PEN" $OUT/server.log | tail -1 | cut -c1-140 | tee -a $OUT/road_sizes.txt; grep "PEN" $OUT/server.log | tail -1 | grep -q "audio/aac"; check "it is sent packed" $?; qa narrow 0; as_usual
-  echo lazy > $OUT/pen; misheard "Следващата песен" torch; sleep 6; logs | grep -E "talk:|tool:|ears:" | cut -c40-170; as_usual
+  echo lazy > $OUT/pen; misheard "Пусни фенерчето" torch; waitlog "tool: flashlight ok" 6; check "does not wait for his words when what is to be done is harmless" $?; as_usual
+
+  begin "learning his lists"
+  $A shell input keyevent 3; clear; qa text "Запомни плейлистите ми"; waitlog "lists known in Spotify, that is all of them" 60; check "leafs through his library once and knows them all" $?; ! stublog | grep -qE "list opened|playing|WRONG"; check "without playing anything" $?; quiet_now
 }
 
 locked() { # the phone lies there locked with a PIN: what he does all the same, and what waits for a finger
