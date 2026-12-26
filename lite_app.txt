@@ -1,0 +1,97 @@
+12-26 16:52:51.198  1032  1032 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 16:53:05.117  3787  3787 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:53:05.121  3787  3787 I AndroidRuntime: Using default boot image
+12-26 16:53:05.123  3787  3787 I AndroidRuntime: Leaving lock profiling enabled
+12-26 16:53:05.327  3787  3787 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 16:53:05.347  3787  3787 D AndroidRuntime: Shutting down VM
+12-26 16:54:21.135  6211  6211 I Jarvis  : app: start 1.0.50-lite sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:22.624  6211  6240 I Jarvis  : voice: local loaded in 994 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:22.986  6211  6240 I Jarvis  : voice: 9 letters, 870 ms of speech in 353 ms and 8 ms of polish
+12-26 16:54:23.264  6211  6248 I Jarvis  : mic: open
+12-26 16:54:23.575  6211  6240 I Jarvis  : voice: 21 letters, 1137 ms of speech in 564 ms and 16 ms of polish
+12-26 16:54:24.034  6211  6240 I Jarvis  : voice: 4 letters, 545 ms of speech in 386 ms and 47 ms of polish
+12-26 16:54:24.416  6211  6240 I Jarvis  : voice: 16 letters, 1177 ms of speech in 363 ms and 7 ms of polish
+12-26 16:54:24.573  6211  6240 I Jarvis  : voice: 10 letters, 819 ms of speech in 149 ms and 1 ms of polish
+12-26 16:54:24.755  6211  6240 I Jarvis  : voice: 15 letters, 979 ms of speech in 178 ms and 2 ms of polish
+12-26 16:54:25.362  6211  6240 I Jarvis  : voice: 36 letters, 1947 ms of speech in 603 ms and 2 ms of polish
+12-26 16:54:25.483  6211  6240 I Jarvis  : voice: 18 letters, 1058 ms of speech in 115 ms and 2 ms of polish
+12-26 16:54:25.554  6211  6240 I Jarvis  : voice: 18 letters, 985 ms of speech in 68 ms and 1 ms of polish
+12-26 16:54:25.638  6211  6240 I Jarvis  : voice: 11 letters, 927 ms of speech in 81 ms and 1 ms of polish
+12-26 16:54:25.767  6211  6240 I Jarvis  : voice: 21 letters, 1067 ms of speech in 120 ms and 7 ms of polish
+12-26 16:54:26.037  6211  6240 I Jarvis  : voice: 16 letters, 1056 ms of speech in 261 ms and 1 ms of polish
+12-26 16:54:26.140  6211  6240 I Jarvis  : voice: 17 letters, 1130 ms of speech in 99 ms and 1 ms of polish
+12-26 16:54:26.208  6211  6240 I Jarvis  : voice: 15 letters, 963 ms of speech in 64 ms and 1 ms of polish
+12-26 16:54:26.250  6211  6240 I Jarvis  : voice: 15 letters, 998 ms of speech in 41 ms and 1 ms of polish
+12-26 16:54:26.295  6211  6240 I Jarvis  : voice: 15 letters, 986 ms of speech in 41 ms and 1 ms of polish
+12-26 16:54:26.345  6211  6240 I Jarvis  : voice: 15 letters, 839 ms of speech in 48 ms and 0 ms of polish
+12-26 16:54:26.345  6211  6236 I Jarvis  : voice: 21 lines at hand
+12-26 16:54:26.404  6211  6265 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:54:28.071  6211  6211 I Jarvis  : assist: ready as the default assistant
+12-26 16:54:28.600  6211  6211 I Jarvis  : qa: seed phase=IDLE hits=0
+12-26 16:54:28.751  6211  6211 I Jarvis  : qa: place phase=IDLE hits=0
+12-26 16:54:28.973  6211  6211 I Jarvis  : qa: key phase=IDLE hits=0
+12-26 16:54:29.063  6211  6211 I Jarvis  : qa: calm phase=IDLE hits=0
+12-26 16:54:31.390  6355  6355 I Jarvis  : app: start 1.0.50-lite sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:31.429  6355  6355 I Jarvis  : assist: ready as the default assistant
+12-26 16:54:31.432  6355  6391 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:54:31.496  6355  6396 I Jarvis  : mic: open
+12-26 16:54:31.669  6355  6391 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-26 16:54:31.728  6355  6391 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:55:11.208  6355  6579 I Jarvis  : voice: local loaded in 1019 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:55:17.139  6355  6355 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:55:17.309  6355  6395 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:55:17.347  6355  6355 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:55:17.549  6355  6394 W Jarvis  : gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:55:17.846  6355  6394 I Jarvis  : gemini: gemini-3.5-flash-lite 296 ms (began 216, first word 216), 0 calls, STOP
+12-26 16:55:18.131  6355  6579 I Jarvis  : voice: 21 letters, 1464 ms of speech in 340 ms and 18 ms of polish
+12-26 16:55:18.683  6355  6579 I Jarvis  : voice: 31 letters, 1776 ms of speech in 492 ms and 57 ms of polish
+12-26 16:55:19.210  6355  6579 I Jarvis  : voice: 31 letters, 1599 ms of speech in 476 ms and 48 ms of polish
+12-26 16:55:19.480  6355  6640 I Jarvis  : speed: first sound 379 ms after the first words
+12-26 16:55:19.922  6355  6579 I Jarvis  : voice: 30 letters, 1536 ms of speech in 696 ms and 7 ms of polish
+12-26 16:55:24.906  6355  6640 I Jarvis  : speed: he fell silent, words after 529 ms, voice after 908 ms
+12-26 16:55:24.906  6355  6640 I Jarvis  : talk: listening for the answer
+12-26 16:55:24.907  6355  6640 I Jarvis  : talk: listening
+12-26 16:55:26.391  6355  6355 I Jarvis  : qa: text phase=LISTENING hits=0
+12-26 16:55:26.935  6355  6640 I Jarvis  : gemini: gemini-3.5-flash-lite 517 ms (began 517, first word 0), 1 calls, STOP
+12-26 16:55:26.937  6355  6640 I Jarvis  : tool: read_screen FAILED: This is the Lite version of Jarvis, which cannot touch other apps. in 0 ms
+12-26 16:55:27.456  6355  6640 I Jarvis  : gemini: gemini-3.5-flash-lite 512 ms (began 512, first word 0), 1 calls, STOP
+12-26 16:55:27.458  6355  6640 I Jarvis  : tool: tap FAILED: This is the Lite version of Jarvis, which cannot touch other apps. in 0 ms
+12-26 16:55:27.992  6355  6640 I Jarvis  : gemini: gemini-3.8-flash 529 ms (began 528, first word 528), 0 calls, STOP
+12-26 16:55:28.268  6355  6579 I Jarvis  : voice: 19 letters, 830 ms of speech in 267 ms and 4 ms of polish
+12-26 16:55:28.949  6355  6640 I Jarvis  : speed: first sound 286 ms after the first words
+12-26 16:55:29.177  6355  6640 I Jarvis  : speed: he fell silent, words after 1595 ms, voice after 1881 ms
+12-26 16:55:35.116  6355  6355 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:55:35.736  6355  6638 I Jarvis  : gemini: gemini-3.5-flash-lite 523 ms (began 522, first word 0), 1 calls, STOP
+12-26 16:55:35.749  6355  6640 I Jarvis  : tool: set_reminder ok, 51 chars in 11 ms
+12-26 16:55:36.087  6355  6579 I Jarvis  : voice: 11 letters, 940 ms of speech in 304 ms and 5 ms of polish
+12-26 16:55:36.496  6355  6579 I Jarvis  : voice: 6 letters, 1803 ms of speech in 406 ms and 3 ms of polish
+12-26 16:55:36.885  6355  6639 I Jarvis  : speed: first sound 350 ms after the first words
+12-26 16:55:39.007  6355  6639 I Jarvis  : speed: he fell silent, words after 591 ms, voice after 941 ms
+12-26 16:55:44.364  6355  6355 I Jarvis  : qa: hear phase=IDLE hits=0
+12-26 16:55:47.417  6355  6355 I Jarvis  : qa: hear phase=IDLE hits=0
+12-26 16:55:48.162  6355  6396 I Jarvis  : wake: heard, score 0.98 and 0.99, 40 dB above the room, at -18 dB
+12-26 16:55:49.549  6355  6640 I Jarvis  : speed: first sound 12 ms after the first words
+12-26 16:55:49.813  6355  6640 I Jarvis  : talk: listening
+12-26 16:55:50.015  6355  6355 I Jarvis  : qa: hear phase=LISTENING hits=1
+12-26 16:55:52.130  6355  6640 I Jarvis  : ears: gemini-transcribe-1 170 ms, 3 words
+12-26 16:55:52.355  6355  6390 I Jarvis  : gemini: gemini-3.5-flash-lite 390 ms (began 165, first word 165), 1 calls, STOP
+12-26 16:55:52.490  6355  6638 I Jarvis  : tool: open_app ok, 16 chars in 31 ms
+12-26 16:55:53.006  6355  6579 I Jarvis  : voice: 22 letters, 1486 ms of speech in 496 ms and 1 ms of polish
+12-26 16:55:54.346  6355  6638 I Jarvis  : speed: first sound 531 ms after the first words
+12-26 16:55:54.594  6355  6390 I Jarvis  : speed: he fell silent, words after 44 ms, voice after 575 ms, with a head start
+12-26 16:55:54.596  6355  6390 I Jarvis  : talk: listening
+12-26 16:56:00.003  6355  6355 I Jarvis  : remind: reminder due
+12-26 16:56:00.148  6355  6579 I Jarvis  : voice: 31 letters, 1698 ms of speech in 135 ms and 2 ms of polish
+12-26 16:56:00.362  6355  6579 I Jarvis  : voice: 18 letters, 1023 ms of speech in 211 ms and 2 ms of polish
+12-26 16:56:01.915  6355  6390 I Jarvis  : speed: first sound 143 ms after the first words
+12-26 16:56:06.163  6355  6640 I Jarvis  : speed: first sound 75 ms after the first words
+12-26 16:56:40.875  6355  6355 I Jarvis  : qa: hear phase=IDLE hits=1
+12-26 16:56:43.899  6355  6355 I Jarvis  : qa: hear phase=IDLE hits=1
+12-26 16:56:44.625  6355  6396 I Jarvis  : wake: heard, score 0.95 and 0.99, 40 dB above the room, at -18 dB, as usual
+12-26 16:56:46.113  6355  6639 I Jarvis  : speed: first sound 22 ms after the first words
+12-26 16:56:46.480  6355  6639 I Jarvis  : talk: listening
+12-26 16:56:47.797  6355  6355 I Jarvis  : qa: stop phase=IDLE hits=2
+12-26 16:56:48.843  6355  6355 I Jarvis  : qa: premium phase=IDLE hits=2
+12-26 16:57:02.387  6355  6639 I Jarvis  : premium: installed
+12-26 16:57:03.105  6355  6579 I Jarvis  : voice: premium loaded in 687 ms, 11 speakers, 24000 Hz, 2 threads
+12-26 16:57:04.025  6355  6579 I Jarvis  : voice: 21 letters, 1561 ms of speech in 919 ms and 1 ms of polish

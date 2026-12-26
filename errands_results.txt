@@ -1,0 +1,32 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  asks before it is sent
+PASS  and sends nothing before the yes
+PASS  a finger on yes, and the message is gone
+PASS  and he has seen it leave
+PASS  a button that only believes a real finger
+PASS  an app that has left the box empty
+PASS  says so when there is no conversation
+PASS  and nothing has been sent
+PASS  nothing else was pressed on the way
+PASS  finds him among the people on Instagram
+PASS  and still waits for the yes
+PASS  the message goes to him alone
+PASS  and not into the stories
+PASS  an ordinary text message, confirmed by the network
+PASS  the diary holds none of the words
+PASS  a clip on a subject plays at once
+PASS  and he knows it
+PASS  without walking through the app
+PASS  with no subject it is one from his own first page
+PASS  and neither an advertisement nor a short
+PASS  the phone knows of the alarm
+PASS  and gets no second one for the same time
+PASS  reads the list
+PASS  measures the connection
+PASS  and tells him what it has found
+PASS  after a restart he still knows what they talked about
+PASS  and forgets it when he is told to
+PASS  no crash in the whole part (0)
+PASS  never froze

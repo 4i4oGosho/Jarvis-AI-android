@@ -1,0 +1,4 @@
+3331 ms with an overrun model
+2204 ms with a slow model
+12-26 16:58:48.100  6382  6689 I Jarvis  : gemini: gemini-3.1-flash-lite keeps him waiting, asking gemini-3.5-flash-lite too
+1167 ms after that

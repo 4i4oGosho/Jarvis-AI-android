@@ -1,0 +1,316 @@
+12-26 16:54:48.934 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:52.271 I voice: local loaded in 2881 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:52.620 I voice: 9 letters, 917 ms of speech in 333 ms and 15 ms of polish
+12-26 16:54:52.760 I voice: 21 letters, 1242 ms of speech in 128 ms and 7 ms of polish
+12-26 16:54:52.890 I voice: 4 letters, 603 ms of speech in 126 ms and 1 ms of polish
+12-26 16:54:53.147 I voice: 16 letters, 969 ms of speech in 244 ms and 1 ms of polish
+12-26 16:54:53.328 I voice: 10 letters, 860 ms of speech in 177 ms and 1 ms of polish
+12-26 16:54:53.568 I voice: 15 letters, 993 ms of speech in 235 ms and 1 ms of polish
+12-26 16:54:53.684 I voice: 36 letters, 1927 ms of speech in 110 ms and 4 ms of polish
+12-26 16:54:53.738 I voice: 18 letters, 1089 ms of speech in 53 ms and 1 ms of polish
+12-26 16:54:53.791 I voice: 18 letters, 978 ms of speech in 50 ms and 1 ms of polish
+12-26 16:54:53.837 I voice: 11 letters, 855 ms of speech in 43 ms and 1 ms of polish
+12-26 16:54:53.893 I voice: 21 letters, 1119 ms of speech in 54 ms and 1 ms of polish
+12-26 16:54:53.960 I voice: 16 letters, 1060 ms of speech in 64 ms and 1 ms of polish
+12-26 16:54:54.023 I voice: 17 letters, 961 ms of speech in 60 ms and 1 ms of polish
+12-26 16:54:54.090 I voice: 15 letters, 846 ms of speech in 62 ms and 0 ms of polish
+12-26 16:54:54.133 I voice: 15 letters, 986 ms of speech in 41 ms and 1 ms of polish
+12-26 16:54:54.179 I voice: 15 letters, 1044 ms of speech in 44 ms and 1 ms of polish
+12-26 16:54:54.255 I voice: 15 letters, 922 ms of speech in 73 ms and 1 ms of polish
+12-26 16:54:54.255 I voice: 21 lines at hand
+12-26 16:54:54.308 I voice: for bg the phone has com.google.android.tts
+12-26 16:55:04.045 I setup: permissions 0/14
+12-26 16:55:12.781 I setup: permissions 0/2
+12-26 16:55:41.483 I voice: 22 letters, 1547 ms of speech in 135 ms and 11 ms of polish
+12-26 16:55:41.607 I voice: 19 letters, 1270 ms of speech in 118 ms and 4 ms of polish
+12-26 16:55:42.876 I speed: first sound 154 ms after the first words
+12-26 16:57:48.837 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:57:48.980 I boot: android.intent.action.MY_PACKAGE_REPLACED
+12-26 16:57:49.215 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:57:50.389 I voice: local loaded in 1173 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:57:52.545 I mic: open
+12-26 16:57:53.039 I notes: connected
+12-26 16:57:53.047 I voice: for bg the phone has com.google.android.tts
+12-26 16:57:53.047 I notes: put my own notification away
+12-26 16:57:53.058 I notes: put my own notification away
+12-26 16:57:53.059 I notes: put my own notification away
+12-26 16:57:53.059 I notes: put my own notification away
+12-26 16:57:53.060 I notes: put my own notification away
+12-26 16:57:53.061 I notes: put my own notification away
+12-26 16:57:53.664 I hands: connected
+12-26 16:57:53.712 I assist: ready as the default assistant
+12-26 16:57:56.910 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:57:57.406 I qa: seed phase=IDLE hits=0
+12-26 16:57:57.555 I qa: place phase=IDLE hits=0
+12-26 16:57:57.772 I qa: key phase=IDLE hits=0
+12-26 16:57:57.891 I qa: calm phase=IDLE hits=0
+12-26 16:58:00.969 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:58:00.986 I assist: ready as the default assistant
+12-26 16:58:00.992 I notes: connected
+12-26 16:58:01.000 I hands: connected
+12-26 16:58:01.018 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:58:01.048 I mic: open
+12-26 16:58:01.229 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:58:01.238 I voice: for bg the phone has com.google.android.tts
+12-26 16:58:01.902 I notes: put the remark about the orb away
+12-26 16:58:41.123 I voice: local loaded in 1242 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:58:43.457 I world: here: fused 42.1353983, 24.7453, 5.0 m, 46 s old
+12-26 16:58:54.157 I qa: stub phase=IDLE hits=0
+12-26 16:58:57.414 I world: here: fused 42.1353983, 24.7453, 5.0 m, 60 s old
+12-26 16:59:03.170 I qa: stop phase=IDLE hits=0
+12-26 16:59:09.692 I qa: stop phase=IDLE hits=0
+12-26 16:59:13.760 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:59:13.909 I gemini: gemini-3.5-flash-lite 138 ms (began 51, first word 0), 1 calls, STOP
+12-26 16:59:15.125 I page: the writing field is open
+12-26 16:59:15.299 I music: found it in 1267 ms, players: YouTube Music, YouTube, Spotify
+12-26 16:59:16.192 I voice: 14 letters, 899 ms of speech in 646 ms and 237 ms of polish
+12-26 16:59:16.903 I voice: 23 letters, 1355 ms of speech in 630 ms and 48 ms of polish
+12-26 16:59:16.988 I speed: first sound 0 ms after the first words
+12-26 16:59:19.886 I qa: stop phase=IDLE hits=0
+12-26 16:59:26.246 I qa: stop phase=IDLE hits=0
+12-26 16:59:33.052 I qa: stop phase=IDLE hits=0
+12-26 16:59:38.801 I qa: stop phase=IDLE hits=0
+12-26 16:59:43.458 I speed: first sound 29 ms after the first words
+12-26 16:59:43.718 I talk: listening
+12-26 16:59:45.387 I ears: gemini-transcribe-1 466 ms, no words
+12-26 16:59:45.570 I gemini: gemini-3.5-flash-lite 495 ms (began 311, first word 311), 0 calls, STOP
+12-26 16:59:45.570 W talk: gemini-3.5-flash-lite has said nothing one could use (STOP, it has not heard him), asking another
+12-26 16:59:46.159 I gemini: gemini-3.8-flash 477 ms (began 116, first word 116), 0 calls, STOP
+12-26 16:59:46.159 W talk: gemini-3.8-flash has said nothing one could use (STOP, it has not heard him), asking another
+12-26 16:59:46.755 I gemini: gemini-3.6-flash 520 ms (began 519, first word 519), 0 calls, STOP
+12-26 16:59:46.755 I talk: no words in it
+12-26 16:59:46.760 I talk: nothing in it, asking him once more
+12-26 16:59:48.584 I speed: first sound 52 ms after the first words
+12-26 16:59:48.821 I talk: listening
+12-26 16:59:50.534 I qa: stop phase=IDLE hits=0
+12-26 16:59:55.452 I qa: stop phase=IDLE hits=0
+12-26 17:00:07.094 I qa: stop phase=IDLE hits=0
+12-26 17:00:12.341 I qa: stop phase=IDLE hits=0
+12-26 17:00:29.232 I qa: stop phase=IDLE hits=0
+12-26 17:00:45.790 I voice: 21 lines at hand
+12-26 17:00:45.939 I voice: 28 letters, 1618 ms of speech in 399 ms and 10 ms of polish
+12-26 17:00:46.712 I speed: first sound 102 ms after the first words
+12-26 17:01:10.434 I voice: 21 letters, 1184 ms of speech in 276 ms and 28 ms of polish
+12-26 17:01:10.567 I voice: 9 letters, 870 ms of speech in 124 ms and 8 ms of polish
+12-26 17:01:10.822 I voice: 28 letters, 1904 ms of speech in 245 ms and 8 ms of polish
+12-26 17:01:10.952 I voice: 4 letters, 568 ms of speech in 129 ms and 1 ms of polish
+12-26 17:01:11.148 I voice: 16 letters, 980 ms of speech in 191 ms and 4 ms of polish
+12-26 17:01:11.324 I voice: 10 letters, 801 ms of speech in 163 ms and 12 ms of polish
+12-26 17:01:11.599 I speed: first sound 374 ms after the first words
+12-26 17:01:11.626 I voice: 15 letters, 1114 ms of speech in 267 ms and 25 ms of polish
+12-26 17:01:12.055 I voice: 36 letters, 2031 ms of speech in 420 ms and 4 ms of polish
+12-26 17:01:12.308 I voice: 18 letters, 1034 ms of speech in 247 ms and 3 ms of polish
+12-26 17:01:12.608 I voice: 18 letters, 980 ms of speech in 282 ms and 14 ms of polish
+12-26 17:01:12.914 I voice: 11 letters, 860 ms of speech in 275 ms and 27 ms of polish
+12-26 17:01:13.265 I voice: 21 letters, 1138 ms of speech in 344 ms and 5 ms of polish
+12-26 17:01:13.410 I voice: 16 letters, 1230 ms of speech in 137 ms and 4 ms of polish
+12-26 17:01:13.547 I voice: 17 letters, 1114 ms of speech in 131 ms and 2 ms of polish
+12-26 17:01:13.891 I voice: 15 letters, 1068 ms of speech in 266 ms and 76 ms of polish
+12-26 17:01:14.207 I voice: 21 letters, 1104 ms of speech in 303 ms and 12 ms of polish
+12-26 17:01:14.416 I voice: 9 letters, 754 ms of speech in 204 ms and 3 ms of polish
+12-26 17:01:14.783 I voice: 28 letters, 1635 ms of speech in 347 ms and 18 ms of polish
+12-26 17:01:14.954 I voice: 4 letters, 568 ms of speech in 147 ms and 23 ms of polish
+12-26 17:01:15.160 I voice: 16 letters, 995 ms of speech in 190 ms and 11 ms of polish
+12-26 17:01:15.201 I speed: first sound 451 ms after the first words
+12-26 17:01:15.369 I voice: 10 letters, 647 ms of speech in 144 ms and 58 ms of polish
+12-26 17:01:15.596 I voice: 15 letters, 804 ms of speech in 213 ms and 2 ms of polish
+12-26 17:01:16.154 I voice: 36 letters, 1843 ms of speech in 539 ms and 6 ms of polish
+12-26 17:01:16.465 I voice: 18 letters, 1092 ms of speech in 291 ms and 5 ms of polish
+12-26 17:01:16.609 I voice: 18 letters, 924 ms of speech in 127 ms and 15 ms of polish
+12-26 17:01:16.770 I voice: 11 letters, 763 ms of speech in 155 ms and 5 ms of polish
+12-26 17:01:16.928 I voice: 21 letters, 1088 ms of speech in 142 ms and 15 ms of polish
+12-26 17:01:17.470 I voice: 16 letters, 1082 ms of speech in 535 ms and 5 ms of polish
+12-26 17:01:17.864 I voice: 17 letters, 877 ms of speech in 388 ms and 4 ms of polish
+12-26 17:01:18.093 I voice: 15 letters, 913 ms of speech in 216 ms and 11 ms of polish
+12-26 17:01:18.339 I voice: 15 letters, 896 ms of speech in 238 ms and 5 ms of polish
+12-26 17:01:18.566 I voice: 15 letters, 964 ms of speech in 215 ms and 8 ms of polish
+12-26 17:01:18.801 I voice: 15 letters, 825 ms of speech in 218 ms and 6 ms of polish
+12-26 17:01:18.811 I voice: 21 lines at hand
+12-26 17:01:19.915 I voice: 21 letters, 1071 ms of speech in 314 ms and 37 ms of polish
+12-26 17:01:20.009 I voice: 9 letters, 768 ms of speech in 90 ms and 4 ms of polish
+12-26 17:01:20.423 I voice: 28 letters, 1420 ms of speech in 406 ms and 6 ms of polish
+12-26 17:01:20.510 I voice: 4 letters, 534 ms of speech in 77 ms and 7 ms of polish
+12-26 17:01:20.697 I voice: 16 letters, 866 ms of speech in 183 ms and 2 ms of polish
+12-26 17:01:20.900 I speed: first sound 363 ms after the first words
+12-26 17:01:20.982 I voice: 10 letters, 707 ms of speech in 265 ms and 18 ms of polish
+12-26 17:01:21.329 I voice: 15 letters, 948 ms of speech in 334 ms and 5 ms of polish
+12-26 17:01:21.782 I voice: 36 letters, 1627 ms of speech in 443 ms and 4 ms of polish
+12-26 17:01:21.966 I voice: 18 letters, 1050 ms of speech in 175 ms and 7 ms of polish
+12-26 17:01:22.164 I voice: 18 letters, 926 ms of speech in 165 ms and 27 ms of polish
+12-26 17:01:22.365 I voice: 11 letters, 917 ms of speech in 190 ms and 1 ms of polish
+12-26 17:01:22.535 I voice: 21 letters, 955 ms of speech in 165 ms and 2 ms of polish
+12-26 17:01:22.868 I voice: 16 letters, 1005 ms of speech in 304 ms and 22 ms of polish
+12-26 17:01:23.087 I voice: 17 letters, 968 ms of speech in 202 ms and 15 ms of polish
+12-26 17:01:23.439 I voice: 15 letters, 961 ms of speech in 320 ms and 31 ms of polish
+12-26 17:01:23.669 I voice: 15 letters, 902 ms of speech in 197 ms and 32 ms of polish
+12-26 17:01:23.913 I voice: 15 letters, 877 ms of speech in 200 ms and 2 ms of polish
+12-26 17:01:24.128 I voice: 15 letters, 854 ms of speech in 199 ms and 14 ms of polish
+12-26 17:01:24.129 I voice: 21 lines at hand
+12-26 17:01:25.834 I voice: 21 letters, 1014 ms of speech in 198 ms and 12 ms of polish
+12-26 17:01:26.283 I voice: 28 letters, 1704 ms of speech in 425 ms and 21 ms of polish
+12-26 17:01:26.457 I voice: 9 letters, 718 ms of speech in 157 ms and 17 ms of polish
+12-26 17:01:26.620 I voice: 4 letters, 557 ms of speech in 141 ms and 20 ms of polish
+12-26 17:01:26.668 I speed: first sound 227 ms after the first words
+12-26 17:01:26.832 I voice: 16 letters, 1126 ms of speech in 205 ms and 5 ms of polish
+12-26 17:01:27.046 I voice: 10 letters, 671 ms of speech in 209 ms and 4 ms of polish
+12-26 17:01:27.286 I voice: 15 letters, 779 ms of speech in 234 ms and 4 ms of polish
+12-26 17:01:27.643 I voice: 36 letters, 1811 ms of speech in 351 ms and 2 ms of polish
+12-26 17:01:27.932 I voice: 18 letters, 1137 ms of speech in 265 ms and 17 ms of polish
+12-26 17:01:28.198 I voice: 18 letters, 1091 ms of speech in 228 ms and 35 ms of polish
+12-26 17:01:28.410 I voice: 11 letters, 774 ms of speech in 205 ms and 4 ms of polish
+12-26 17:01:28.657 I voice: 21 letters, 1207 ms of speech in 226 ms and 18 ms of polish
+12-26 17:01:28.939 I voice: 16 letters, 1154 ms of speech in 275 ms and 5 ms of polish
+12-26 17:01:29.103 I voice: 17 letters, 893 ms of speech in 139 ms and 24 ms of polish
+12-26 17:01:29.351 I voice: 15 letters, 1102 ms of speech in 229 ms and 11 ms of polish
+12-26 17:01:29.530 I voice: 15 letters, 838 ms of speech in 152 ms and 1 ms of polish
+12-26 17:01:29.733 I voice: 15 letters, 792 ms of speech in 191 ms and 7 ms of polish
+12-26 17:01:29.930 I voice: 15 letters, 801 ms of speech in 178 ms and 15 ms of polish
+12-26 17:01:29.932 I voice: 21 lines at hand
+12-26 17:01:30.709 I voice: 21 letters, 1069 ms of speech in 255 ms and 22 ms of polish
+12-26 17:01:30.820 I voice: 9 letters, 835 ms of speech in 97 ms and 2 ms of polish
+12-26 17:01:31.216 I voice: 28 letters, 1672 ms of speech in 353 ms and 41 ms of polish
+12-26 17:01:31.336 I voice: 4 letters, 580 ms of speech in 101 ms and 9 ms of polish
+12-26 17:01:31.542 I voice: 16 letters, 961 ms of speech in 173 ms and 30 ms of polish
+12-26 17:01:31.674 I voice: 10 letters, 620 ms of speech in 122 ms and 9 ms of polish
+12-26 17:01:31.687 I speed: first sound 288 ms after the first words
+12-26 17:01:31.823 I voice: 15 letters, 824 ms of speech in 144 ms and 2 ms of polish
+12-26 17:01:32.248 I voice: 36 letters, 1659 ms of speech in 411 ms and 13 ms of polish
+12-26 17:01:32.613 I voice: 18 letters, 1006 ms of speech in 361 ms and 2 ms of polish
+12-26 17:01:32.806 I voice: 18 letters, 938 ms of speech in 184 ms and 4 ms of polish
+12-26 17:01:32.981 I voice: 11 letters, 783 ms of speech in 170 ms and 4 ms of polish
+12-26 17:01:33.259 I voice: 21 letters, 1058 ms of speech in 273 ms and 3 ms of polish
+12-26 17:01:33.546 I voice: 16 letters, 868 ms of speech in 267 ms and 18 ms of polish
+12-26 17:01:33.756 I voice: 17 letters, 793 ms of speech in 198 ms and 10 ms of polish
+12-26 17:01:33.989 I voice: 15 letters, 832 ms of speech in 232 ms and 1 ms of polish
+12-26 17:01:34.155 I voice: 15 letters, 889 ms of speech in 151 ms and 11 ms of polish
+12-26 17:01:34.379 I voice: 15 letters, 818 ms of speech in 221 ms and 2 ms of polish
+12-26 17:01:34.674 I voice: 15 letters, 818 ms of speech in 264 ms and 29 ms of polish
+12-26 17:01:34.675 I voice: 21 lines at hand
+12-26 17:01:40.326 I voice: for en the phone has com.google.android.tts
+12-26 17:01:41.973 I voice: 9 letters, 728 ms of speech in 246 ms and 3 ms of polish
+12-26 17:01:48.693 I speed: first sound 240 ms after the first words
+12-26 17:01:49.727 I voice: 21 lines at hand
+12-26 17:01:52.787 I speed: first sound 338 ms after the first words
+12-26 17:01:52.956 I voice: 21 lines at hand
+12-26 17:01:57.368 I voice: 21 lines at hand
+12-26 17:02:03.038 I voice: 21 lines at hand
+12-26 17:02:11.610 I voice: 21 lines at hand
+12-26 17:02:12.711 I speed: first sound 356 ms after the first words
+12-26 17:02:17.663 I mic: closed
+12-26 17:02:29.336 I mic: open
+12-26 17:02:39.398 I qa: stop phase=IDLE hits=0
+12-26 17:02:51.864 I mic: closed
+12-26 17:02:56.340 I mic: open
+12-26 17:05:25.428 I qa: stop phase=IDLE hits=0
+12-26 17:05:30.697 I music: no lists recognised in YouTube Music; its rows: xxxxxxxxxx x xxxxx xxxxxxxxx | xxxxxx, xxxxx, xxxxx, xxxxxxx
+12-26 17:05:41.006 I music: 14 lists known in Spotify, that is all of them
+12-26 17:05:45.100 I speed: first sound 437 ms after the first words
+12-26 17:05:52.215 I voice: 21 lines at hand
+12-26 17:05:53.635 I speed: first sound 206 ms after the first words
+12-26 17:06:01.243 I voice: 21 lines at hand
+12-26 17:06:02.445 I speed: first sound 109 ms after the first words
+12-26 17:07:06.603 I qa: stop phase=IDLE hits=0
+12-26 17:07:07.465 I music: no lists recognised in YouTube Music; its rows: xxxxxxxxxx x xxxxx xxxxxxxxx, xxxxxx xxxxx x xxxxxx | xxxxx xxxxxxxxx xxxx | xxxxxx xxxxxxxx | xxx xxxxxxxx, xxxxxxxx xx xxx xxxxx x xxxxx xx xxxxxx. xxx x
+12-26 17:07:18.519 I music: 11 lists known in Spotify, that is all of them
+12-26 17:07:22.257 I speed: first sound 231 ms after the first words
+12-26 17:07:54.496 I qa: stop phase=IDLE hits=0
+12-26 17:07:55.654 I music: no lists recognised in YouTube Music; its rows: xxxxxxxxxx x xxxxx xxxxxxxxx, xxxxxx xxxxx x xxxxxx | xxxxx xxxxxxxxx xxxx | xxxxxx xxxxxxxx | xxx xxxxxxxx, xxxxxxxx xx xxx xxxxx x xxxxx xx xxxxxx. xxx x
+12-26 17:08:06.705 I music: 15 lists known in Spotify, that is all of them
+12-26 17:08:10.721 I speed: first sound 512 ms after the first words
+12-26 17:08:39.518 I qa: stop phase=IDLE hits=0
+12-26 17:09:12.202 I gemini: gemini-3.1-flash-lite 517 ms (began 512, first word 512), 0 calls, STOP
+12-26 17:09:14.123 I qa: stop phase=IDLE hits=0
+12-26 17:09:14.161 I speed: first sound 303 ms after the first words
+12-26 17:09:46.357 I talk: no need to think: mode driving
+12-26 17:09:46.407 I road: driving mode on
+12-26 17:09:46.641 I tool: mode ok, 128 chars in 267 ms
+12-26 17:09:47.191 I gemini: gemini-3.1-flash-lite 330 ms (began 83, first word 83), 0 calls, STOP
+12-26 17:09:48.713 I speed: first sound 75 ms after the first words
+12-26 17:09:52.509 I qa: stop phase=IDLE hits=0
+12-26 17:10:31.051 I qa: stop phase=IDLE hits=0
+12-26 17:10:34.912 I qa: stop phase=IDLE hits=0
+12-26 17:10:39.371 W slate: page closed by Activity.finishAfterTransition < Activity$RequestFinishCallback$$ExternalSyntheticLambda0.run < Handler.handleCallback < Handler.dispatchMessage < Looper.loopOnce < Looper.loop < ActivityThread.main < Method.invoke < RuntimeInit$MethodAndArgsCaller.run < ZygoteInit.main
+12-26 17:10:40.279 I qa: stop phase=IDLE hits=0
+12-26 17:10:44.513 W slate: page closed by Activity.finishAfterTransition < Activity$RequestFinishCallback$$ExternalSyntheticLambda0.run < Handler.handleCallback < Handler.dispatchMessage < Looper.loopOnce < Looper.loop < ActivityThread.main < Method.invoke < RuntimeInit$MethodAndArgsCaller.run < ZygoteInit.main
+12-26 17:10:45.533 I qa: stop phase=IDLE hits=0
+12-26 17:10:49.309 I qa: stop phase=IDLE hits=0
+12-26 17:10:52.209 I gemini: gemini-3.1-flash-lite 514 ms (began 513, first word 0), 1 calls, STOP
+12-26 17:10:52.231 I tool: media ok, 9 chars in 21 ms
+12-26 17:10:52.340 I music: he listens on Spotify
+12-26 17:10:54.553 I qa: stop phase=IDLE hits=0
+12-26 17:10:57.417 I gemini: gemini-3.1-flash-lite 227 ms (began 124, first word 0), 1 calls, STOP
+12-26 17:10:58.478 I music: found it in 973 ms, players: YouTube, YouTube Music, Spotify
+12-26 17:11:00.868 I music: playing
+12-26 17:11:00.868 I tool: play_music ok, 46 chars in 3441 ms
+12-26 17:11:01.675 I qa: stop phase=IDLE hits=0
+12-26 17:11:01.813 I music: he listens on Spotify
+12-26 17:11:04.950 I gemini: gemini-3.1-flash-lite 520 ms (began 519, first word 519), 0 calls, STOP
+12-26 17:11:06.702 I qa: stop phase=IDLE hits=0
+12-26 17:11:06.728 I speed: first sound 37 ms after the first words
+12-26 17:11:08.380 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 17:11:09.800 I gemini: gemini-3.1-flash-lite 531 ms (began 531, first word 0), 1 calls, STOP
+12-26 17:11:12.240 I qa: stop phase=IDLE hits=0
+12-26 17:11:12.645 I music: no lists recognised in YouTube Music; its rows: xxxxxxxxx | „xxxxxxxxxx xxxxx“ | „xxxxx xxxx xx xxxxx xx xx/xx“ | „xxxxx xxx xxxxxxxx xxxxxx xxxxx xx xxxxxxx“ | „xxxxxxx xxxxxxxxxxx xx“
+12-26 17:11:34.675 W slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$1$lambda$0 < SetActivity$show$2$1.$r8$lambda$HHyqeF5skDbPgxrISaD34zlxT98 < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog < AndroidComposeView.sendMotionEvent-8iAsVTc < AndroidComposeView.handleMotionEvent-8iAsVTc < AndroidComposeView.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent < ViewGroup.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent
+12-26 17:11:47.118 I qa: stop phase=IDLE hits=0
+12-26 17:11:51.685 I speed: first sound 179 ms after the first words
+12-26 17:11:53.165 I slate: beep in -25 ms
+12-26 17:11:53.179 I slate: flash drawn -40 ms before the beep
+12-26 17:11:53.666 I slate: scene 2 take 2
+12-26 17:11:54.866 I qa: stop phase=IDLE hits=0
+12-26 17:12:35.622 W slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$1$lambda$0 < SetActivity$show$2$1.$r8$lambda$HHyqeF5skDbPgxrISaD34zlxT98 < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog < AndroidComposeView.sendMotionEvent-8iAsVTc < AndroidComposeView.handleMotionEvent-8iAsVTc < AndroidComposeView.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent < ViewGroup.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent
+12-26 17:12:47.295 I qa: stop phase=IDLE hits=0
+12-26 17:12:56.424 I qa: stop phase=IDLE hits=0
+12-26 17:13:14.784 I qa: stop phase=IDLE hits=0
+12-26 17:13:21.284 I speed: first sound 176 ms after the first words
+12-26 17:13:22.766 I slate: flash drawn 4 ms before the beep
+12-26 17:13:22.797 I slate: beep in -25 ms
+12-26 17:13:23.221 I slate: scene 1 take 1
+12-26 17:13:29.694 W slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$3$lambda$2 < SetActivity$show$2$1.$r8$lambda$U2FNJrm8gK50cdgmcSsznYbtVQA < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < SetActivityKt.Rolling$lambda$89$lambda$88 < SetActivityKt.$r8$lambda$hoYBhOQy-40IyxyiDaLf9BbPAKU < SetActivityKt$$ExternalSyntheticLambda1.invoke < SetActivityKt.Writing$lambda$110$lambda$102$lambda$101 < SetActivityKt.$r8$lambda$SRDNWFKn-ywxWjZqz36Yg8SPWQM < MainActivityKt$$ExternalSyntheticLambda6.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog
+12-26 17:13:41.340 I qa: stop phase=IDLE hits=0
+12-26 17:13:55.529 I qa: stop phase=IDLE hits=0
+12-26 17:14:04.096 I qa: stop phase=IDLE hits=0
+12-26 17:14:07.887 I qa: stop phase=IDLE hits=0
+12-26 17:14:11.970 I tv: found 0
+12-26 17:14:20.102 I qa: stop phase=IDLE hits=0
+12-26 17:14:28.744 I qa: stop phase=IDLE hits=0
+12-26 17:14:38.390 I qa: stop phase=IDLE hits=0
+12-26 17:14:55.114 I qa: stop phase=IDLE hits=0
+12-26 17:15:23.707 I qa: stop phase=IDLE hits=0
+12-26 17:15:39.663 I qa: stop phase=IDLE hits=0
+12-26 17:15:51.788 I qa: stop phase=IDLE hits=0
+12-26 17:15:59.262 I music: no lists recognised in YouTube Music; its rows: 
+12-26 17:16:00.987 I qa: stop phase=IDLE hits=0
+12-26 17:16:01.461 I music: no lists recognised in Spotify; its rows: xxxxx xxxxxxxx, xxxx xxxxxx xxxxxxxxx xx xxxx x xxxx xxxx xx | xxxxxxx xxxxxxxxxxx xx, xxxx 99: xxxxxx xxxx, xxxxxxxx xxxxx
+12-26 17:16:04.993 I speed: first sound 25 ms after the first words
+12-26 17:16:39.092 I qa: stop phase=IDLE hits=0
+12-26 17:16:53.143 I qa: text phase=IDLE hits=0
+12-26 17:16:54.037 I gemini: gemini-3.1-flash-lite 629 ms (began 628, first word 628), 0 calls, STOP
+12-26 17:16:55.822 I speed: first sound 86 ms after the first words
+12-26 17:16:58.473 I qa: stop phase=IDLE hits=0
+12-26 17:16:58.507 I qa: text phase=IDLE hits=0
+12-26 17:16:58.824 I gemini: gemini-3.1-flash-lite 267 ms (began 19, first word 19), 0 calls, STOP
+12-26 17:17:00.334 I speed: first sound 11 ms after the first words
+12-26 17:17:04.500 I speed: first sound 234 ms after the first words
+12-26 17:17:04.807 I talk: listening through Google
+12-26 17:17:04.969 I mic: closed
+12-26 17:17:08.871 I ear: error 7
+12-26 17:17:08.872 I mic: open
+12-26 17:17:20.797 I qa: stop phase=IDLE hits=0
+12-26 17:17:21.819 I speed: first sound 169 ms after the first words
+12-26 17:17:22.064 I talk: listening through Google
+12-26 17:17:22.112 I mic: closed
+12-26 17:17:24.016 I ear: error 7
+12-26 17:17:24.022 I mic: open
+12-26 17:17:36.043 I qa: stop phase=IDLE hits=0
+12-26 17:17:37.004 I speed: first sound 91 ms after the first words
+12-26 17:17:37.239 I talk: listening through Google
+12-26 17:17:37.285 I mic: closed
+12-26 17:17:40.512 I ear: error 7
+12-26 17:17:40.513 I mic: open
+12-26 17:17:53.000 I qa: stop phase=IDLE hits=0
+12-26 17:17:54.005 I speed: first sound 109 ms after the first words
+12-26 17:17:54.241 I talk: listening through Google
+12-26 17:17:54.318 I mic: closed
+12-26 17:17:57.173 I ear: error 7
+12-26 17:17:57.174 I mic: open

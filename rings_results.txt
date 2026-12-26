@@ -1,0 +1,55 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  an alarm of the phone's own clock
+PASS  he knows when it will ring
+PASS  is there when it rings
+PASS  and speaks over it
+PASS  the alarm keeps its own screen
+PASS  waits for a word from the bed
+PASS  puts it off when asked to
+PASS  the same with the phone in his hand
+PASS  stops it when he is up
+PASS  nothing sounds any more
+PASS  the model is told what is ringing
+PASS  the song cannot stop its own alarm
+PASS  he can
+PASS  a word is not yet a man on his feet
+PASS  so he asks
+PASS  without an answer the alarm gets another turn
+PASS  and it does ring
+PASS  one yes and he is left in peace
+PASS  hears the call
+PASS  the ringtone steps back
+PASS  says who it is
+PASS  answers when told to
+PASS  the line is open
+PASS  the ringtone is as loud as it was (5)
+PASS  declines when told to
+PASS  and the ringtone comes back
+PASS  a finger will do too
+PASS  falls silent when the caller gives up
+PASS  hears a call in Viber
+PASS  answers it through the button of the app itself
+PASS  and the app was allowed to open its screen
+PASS  and declines one
+PASS  it is there above other apps
+PASS  and Android makes no remark about it
+PASS  one touch
+PASS  and he listens
+PASS  not in a bank
+PASS  and back outside of it
+PASS  held a little longer it lets one write
+PASS  and he answers in writing
+PASS  without a sound
+PASS  goes where a finger pulls it, and the phone does not take it for a step back
+PASS  and away on the cross
+PASS  it is gone
+PASS  and comes back when called
+PASS  notes where the keys are
+PASS  and tells him
+PASS  admits what he was never told
+PASS  a Bulgarian name is said and not spelled out
+PASS  sharpens his tongue when asked
+PASS  no crash in the whole part (0)
+PASS  never froze

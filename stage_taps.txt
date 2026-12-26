@@ -1,0 +1,18 @@
+
+== TV (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Включи или изключи
+  ok    Нагоре
+  ok    Начало
+  ok    Наляво
+  ok    OK
+  ok    Надясно
+  ok    Надолу
+  ok    Пусни или спри
+  ok    По-тихо
+  ok    Без звук
+  ok    По-силно
+  ok    Забрави този телевизор
+  ok    Намери го
+
+pressed 14 things, 0 made him fall

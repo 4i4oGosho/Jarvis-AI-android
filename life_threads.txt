@@ -1,0 +1,20 @@
+ 6477 u0_a192      24   4  14G 350M 126M S  0.0   8.9   0:00.06 HeapTaskDaemon  bg.gerdjika.jarvis
+ 6476 u0_a192      29   9  14G 350M 126M S  0.0   8.9   0:00.16 Jit thread pool bg.gerdjika.jarvis
+ 6475 u0_a192       0 -20  14G 350M 126M S  0.0   8.9   0:00.00 perfetto_hprof_ bg.gerdjika.jarvis
+ 6469 u0_a192      20   0  14G 350M 126M S  0.0   8.9   0:00.41 gerdjika.jarvis bg.gerdjika.jarvis
+
+
+
+Threads: 33 total,   0 running,  33 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3676676K used,   339416K free,    52300K buffers
+ Swap:  3012064K total,   309760K used,  2702304K free,  2005192K cached
+400%cpu  10%user   0%nice   3%sys 386%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 6495 u0_a192       4 -16  14G 350M 126M S  5.8   8.9   0:02.79 jarvis-mic      bg.gerdjika.jarvis
+ 6469 u0_a192      20   0  14G 350M 126M S  0.4   8.9   0:00.41 gerdjika.jarvis bg.gerdjika.jarvis
+ 6663 u0_a192      20   0  14G 350M 126M S  0.0   8.9   0:00.00 DefaultExecutor bg.gerdjika.jarvis
+ 6629 u0_a192      18  -2  14G 350M 126M S  0.0   8.9   0:03.22 jarvis-orb      bg.gerdjika.jarvis
+ 6626 u0_a192      12  -8  14G 350M 126M S  0.0   8.9   0:00.21 jarvis-voice    bg.gerdjika.jarvis
+ 6625 u0_a192      12  -8  14G 350M 126M S  0.0   8.9   0:01.41 jarvis-voice    bg.gerdjika.jarvis
+ 6617 u0_a192      20   0  14G 350M 126M S  0.0   8.9   0:00.00 binder:6469_4   bg.gerdjika.jarvis
+ 6525 u0_a192      20   0  14G 350M 126M S  0.0   8.9   0:00.00 binder:6469_2   bg.gerdjika.jarvis

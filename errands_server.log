@@ -1,0 +1,37 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 38777 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 38777 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 39605 turns 5 tools 73
+PEN gemini-transcribe-1 audio/wav 64684 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.5-flash-lite bytes 145990 turns 9 tools 73
+CLIP yes seconds 2.02
+POST gemini-3.5-flash-lite bytes 40766 turns 13 tools 73
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.5-flash-lite bytes 163533 turns 17 tools 73
+CLIP yes seconds 2.26
+POST gemini-3.1-flash-lite bytes 41871 turns 21 tools 73
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 159482 turns 25 tools 73
+CLIP yes seconds 2.26
+POST gemini-3.1-flash-lite bytes 43059 turns 27 tools 73
+POST gemini-3.1-flash-lite bytes 43203 turns 29 tools 73
+PEN gemini-transcribe-1 audio/wav 68524 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 158868 turns 33 tools 73
+CLIP yes seconds 2.14
+POST gemini-3.1-flash-lite bytes 44427 turns 37 tools 73
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 161257 turns 41 tools 73
+CLIP yes seconds 2.26
+POST gemini-3.1-flash-lite bytes 44883 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 45481 turns 43 tools 73
+POST gemini-3.1-flash-lite bytes 44883 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 44681 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 44706 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 44472 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 45450 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 46515 turns 43 tools 73
+LOOK BACK Колко аларми имам? | the screen came along: True
+POST gemini-3.1-flash-lite bytes 44968 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 41712 turns 1 tools 73
+POST gemini-3.1-flash-lite bytes 42099 turns 5 tools 73

@@ -1,0 +1,5 @@
+=== the television
+=== the clapperboard
+=== the teleprompter
+    topResumedActivity=ActivityRecord{2775c14 u0 bg.gerdjika.jarvis/.ui.SetActivity t10}
+=== a look at himself

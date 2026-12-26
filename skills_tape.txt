@@ -1,0 +1,3 @@
+tape_1798304228486.aac 218 frames, 16000 Hz, 1 channel, 14.0 s, ends cleanly
+tape_1798304243607.aac 218 frames, 16000 Hz, 1 channel, 14.0 s, ends cleanly
+tape_1798304244632.aac 17 frames, 16000 Hz, 1 channel, 1.1 s, ends cleanly

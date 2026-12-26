@@ -1,0 +1,7 @@
+=== the name
+    topResumedActivity=ActivityRecord{7ee6898 u0 com.android.settings/.Settings t10}
+=== not fooled by ordinary speech
+=== a television talks in the room
+=== one breath: name and command together, screen off and locked
+=== live conversation
+=== every free model is used up

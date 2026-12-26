@@ -1,0 +1,8 @@
+=== over the song of the alarm
+    topResumedActivity=ActivityRecord{ff2b5a3 u0 com.google.android.deskclock/com.android.deskclock.alarms.AlarmActivity t11}
+=== a word in his sleep
+=== who is calling
+=== a call inside another app
+=== the small orb
+=== where he has left it
+=== names, and his character

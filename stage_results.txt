@@ -1,0 +1,21 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  the test television is up
+PASS  finds the television and asks to be let in
+PASS  a wrong code is noticed
+PASS  the code from the screen is accepted
+PASS  plays a video on the television
+PASS  opens an app on the television
+PASS  sets its volume to an exact number
+PASS  turns it off
+PASS  and the television confirms it
+PASS  every button of its remote control can be pressed
+PASS  the television understood every message
+PASS  claps after calling the scene
+PASS  writes the take down
+PASS  marks the good take
+PASS  lists the takes
+PASS  puts the text on the prompter
+PASS  self-check
+PASS  no crash in the whole part (0)
+PASS  never froze

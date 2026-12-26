@@ -1,0 +1,42 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  finds and taps an item in Settings
+PASS  looks for what he was told to press
+PASS  goes on inside an app he has opened
+PASS  and looks whether it is finished
+PASS  goes on when the model stops half-way
+PASS  because he has looked again
+PASS  asks the wiser model when he is stuck
+PASS  the wiser one is overrun
+PASS  and he does not wait for it
+PASS  and the two models understand each other's history
+PASS  asks before calling
+PASS  takes no for an answer
+PASS  no call was made
+PASS  takes yes for an answer
+PASS  the call is made
+PASS  asks which of three
+PASS  understands the second one
+PASS  and still wants a yes
+PASS  takes it
+PASS  and calls
+PASS  does not ask the same thing twice
+PASS  but does after a no
+PASS  a finger on the name is an answer too
+PASS  and needs no second yes
+PASS  does not wait for a slow model
+PASS  and asks the quick one first the next time
+PASS  without trying the slow one again
+PASS  notices an answer that is malformed
+PASS  and another model does it
+PASS  notices an answer that is empty
+PASS  and another model does it
+PASS  notices an answer that is leak
+PASS  and another model does it
+PASS  sets a reminder
+PASS  the reminder goes off on time
+PASS  flashlight command arrives
+PASS  remembers a fact
+PASS  daily briefing
+PASS  no crash in the whole part (0)
+PASS  never froze

@@ -1,0 +1,323 @@
+12-26 16:53:16.945  1046  1046 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 16:53:23.124  2318  2318 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 16:53:23.128  2318  2318 I AndroidRuntime: Using default boot image
+12-26 16:53:23.128  2318  2318 I AndroidRuntime: Leaving lock profiling enabled
+12-26 16:53:23.276  2318  2318 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 16:53:23.344  2318  2318 D AndroidRuntime: Shutting down VM
+12-26 16:54:48.934  5918  5918 I Jarvis  : app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:52.271  5918  5949 I Jarvis  : voice: local loaded in 2881 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:52.620  5918  5949 I Jarvis  : voice: 9 letters, 917 ms of speech in 333 ms and 15 ms of polish
+12-26 16:54:52.760  5918  5949 I Jarvis  : voice: 21 letters, 1242 ms of speech in 128 ms and 7 ms of polish
+12-26 16:54:52.890  5918  5949 I Jarvis  : voice: 4 letters, 603 ms of speech in 126 ms and 1 ms of polish
+12-26 16:54:53.142  5918  5949 I Jarvis  : voice: 16 letters, 969 ms of speech in 244 ms and 1 ms of polish
+12-26 16:54:53.328  5918  5949 I Jarvis  : voice: 10 letters, 860 ms of speech in 177 ms and 1 ms of polish
+12-26 16:54:53.568  5918  5949 I Jarvis  : voice: 15 letters, 993 ms of speech in 235 ms and 1 ms of polish
+12-26 16:54:53.683  5918  5949 I Jarvis  : voice: 36 letters, 1927 ms of speech in 110 ms and 4 ms of polish
+12-26 16:54:53.738  5918  5949 I Jarvis  : voice: 18 letters, 1089 ms of speech in 53 ms and 1 ms of polish
+12-26 16:54:53.791  5918  5949 I Jarvis  : voice: 18 letters, 978 ms of speech in 50 ms and 1 ms of polish
+12-26 16:54:53.837  5918  5949 I Jarvis  : voice: 11 letters, 855 ms of speech in 43 ms and 1 ms of polish
+12-26 16:54:53.893  5918  5949 I Jarvis  : voice: 21 letters, 1119 ms of speech in 54 ms and 1 ms of polish
+12-26 16:54:53.959  5918  5949 I Jarvis  : voice: 16 letters, 1060 ms of speech in 64 ms and 1 ms of polish
+12-26 16:54:54.023  5918  5949 I Jarvis  : voice: 17 letters, 961 ms of speech in 60 ms and 1 ms of polish
+12-26 16:54:54.090  5918  5949 I Jarvis  : voice: 15 letters, 846 ms of speech in 62 ms and 0 ms of polish
+12-26 16:54:54.133  5918  5949 I Jarvis  : voice: 15 letters, 986 ms of speech in 41 ms and 1 ms of polish
+12-26 16:54:54.179  5918  5949 I Jarvis  : voice: 15 letters, 1044 ms of speech in 44 ms and 1 ms of polish
+12-26 16:54:54.255  5918  5949 I Jarvis  : voice: 15 letters, 922 ms of speech in 73 ms and 1 ms of polish
+12-26 16:54:54.255  5918  5968 I Jarvis  : voice: 21 lines at hand
+12-26 16:54:54.308  5918  5946 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:55:04.045  5918  5918 I Jarvis  : setup: permissions 0/14
+12-26 16:55:12.781  5918  5918 I Jarvis  : setup: permissions 0/2
+12-26 16:55:41.483  5918  5949 I Jarvis  : voice: 22 letters, 1547 ms of speech in 135 ms and 11 ms of polish
+12-26 16:55:41.606  5918  5949 I Jarvis  : voice: 19 letters, 1270 ms of speech in 118 ms and 4 ms of polish
+12-26 16:55:42.876  5918  5946 I Jarvis  : speed: first sound 154 ms after the first words
+12-26 16:57:48.837  8335  8335 I Jarvis  : app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:57:48.980  8335  8335 I Jarvis  : boot: android.intent.action.MY_PACKAGE_REPLACED
+12-26 16:57:49.214  8335  8371 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-26 16:57:50.389  8335  8390 I Jarvis  : voice: local loaded in 1173 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:57:52.545  8335  8439 I Jarvis  : mic: open
+12-26 16:57:53.039  8335  8335 I Jarvis  : notes: connected
+12-26 16:57:53.047  8335  8389 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:57:53.047  8335  8335 I Jarvis  : notes: put my own notification away
+12-26 16:57:53.058  8335  8335 I Jarvis  : notes: put my own notification away
+12-26 16:57:53.059  8335  8335 I Jarvis  : notes: put my own notification away
+12-26 16:57:53.059  8335  8335 I Jarvis  : notes: put my own notification away
+12-26 16:57:53.060  8335  8335 I Jarvis  : notes: put my own notification away
+12-26 16:57:53.061  8335  8335 I Jarvis  : notes: put my own notification away
+12-26 16:57:53.664  8335  8335 I Jarvis  : hands: connected
+12-26 16:57:53.712  8335  8335 I Jarvis  : assist: ready as the default assistant
+12-26 16:57:56.910  8335  8335 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:57:57.406  8335  8335 I Jarvis  : qa: seed phase=IDLE hits=0
+12-26 16:57:57.555  8335  8335 I Jarvis  : qa: place phase=IDLE hits=0
+12-26 16:57:57.772  8335  8335 I Jarvis  : qa: key phase=IDLE hits=0
+12-26 16:57:57.891  8335  8335 I Jarvis  : qa: calm phase=IDLE hits=0
+12-26 16:58:00.969  8571  8571 I Jarvis  : app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:58:00.986  8571  8571 I Jarvis  : assist: ready as the default assistant
+12-26 16:58:00.992  8571  8571 I Jarvis  : notes: connected
+12-26 16:58:01.000  8571  8571 I Jarvis  : hands: connected
+12-26 16:58:01.018  8571  8593 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:58:01.048  8571  8598 I Jarvis  : mic: open
+12-26 16:58:01.229  8571  8593 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-26 16:58:01.238  8571  8593 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-26 16:58:01.902  8571  8571 I Jarvis  : notes: put the remark about the orb away
+12-26 16:58:41.121  8571  8706 I Jarvis  : voice: local loaded in 1242 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:58:43.457  8571  8571 I Jarvis  : world: here: fused 42.1353983, 24.7453, 5.0 m, 46 s old
+12-26 16:58:54.157  8571  8571 I Jarvis  : qa: stub phase=IDLE hits=0
+12-26 16:58:57.414  8571  8571 I Jarvis  : world: here: fused 42.1353983, 24.7453, 5.0 m, 60 s old
+12-26 16:59:03.170  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:09.692  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:13.760  8571  8593 W Jarvis  : gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:59:13.909  8571  8593 I Jarvis  : gemini: gemini-3.5-flash-lite 138 ms (began 51, first word 0), 1 calls, STOP
+12-26 16:59:15.125  8571  8571 I Jarvis  : page: the writing field is open
+12-26 16:59:15.299  8571  9231 I Jarvis  : music: found it in 1267 ms, players: YouTube Music, YouTube, Spotify
+12-26 16:59:16.183  8571  8706 I Jarvis  : voice: 14 letters, 899 ms of speech in 646 ms and 237 ms of polish
+12-26 16:59:16.900  8571  8706 I Jarvis  : voice: 23 letters, 1355 ms of speech in 630 ms and 48 ms of polish
+12-26 16:59:16.988  8571  8593 I Jarvis  : speed: first sound 0 ms after the first words
+12-26 16:59:19.886  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:26.246  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:33.052  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:38.801  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:43.458  8571  9229 I Jarvis  : speed: first sound 29 ms after the first words
+12-26 16:59:43.718  8571  9229 I Jarvis  : talk: listening
+12-26 16:59:45.385  8571  8597 I Jarvis  : ears: gemini-transcribe-1 466 ms, no words
+12-26 16:59:45.570  8571  9229 I Jarvis  : gemini: gemini-3.5-flash-lite 495 ms (began 311, first word 311), 0 calls, STOP
+12-26 16:59:45.570  8571  9229 W Jarvis  : talk: gemini-3.5-flash-lite has said nothing one could use (STOP, it has not heard him), asking another
+12-26 16:59:46.158  8571  9229 I Jarvis  : gemini: gemini-3.8-flash 477 ms (began 116, first word 116), 0 calls, STOP
+12-26 16:59:46.159  8571  9229 W Jarvis  : talk: gemini-3.8-flash has said nothing one could use (STOP, it has not heard him), asking another
+12-26 16:59:46.755  8571  9229 I Jarvis  : gemini: gemini-3.6-flash 520 ms (began 519, first word 519), 0 calls, STOP
+12-26 16:59:46.755  8571  9229 I Jarvis  : talk: no words in it
+12-26 16:59:46.760  8571  9229 I Jarvis  : talk: nothing in it, asking him once more
+12-26 16:59:48.584  8571  9229 I Jarvis  : speed: first sound 52 ms after the first words
+12-26 16:59:48.821  8571  9229 I Jarvis  : talk: listening
+12-26 16:59:50.534  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 16:59:55.450  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:00:07.094  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:00:12.341  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:00:29.232  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:00:45.790  8571  8596 I Jarvis  : voice: 21 lines at hand
+12-26 17:00:45.939  8571  8706 I Jarvis  : voice: 28 letters, 1618 ms of speech in 399 ms and 10 ms of polish
+12-26 17:00:46.712  8571  9229 I Jarvis  : speed: first sound 102 ms after the first words
+12-26 17:01:10.434  8571  8706 I Jarvis  : voice: 21 letters, 1184 ms of speech in 276 ms and 28 ms of polish
+12-26 17:01:10.567  8571  8706 I Jarvis  : voice: 9 letters, 870 ms of speech in 124 ms and 8 ms of polish
+12-26 17:01:10.821  8571  8706 I Jarvis  : voice: 28 letters, 1904 ms of speech in 245 ms and 8 ms of polish
+12-26 17:01:10.952  8571  8706 I Jarvis  : voice: 4 letters, 568 ms of speech in 129 ms and 1 ms of polish
+12-26 17:01:11.148  8571  8706 I Jarvis  : voice: 16 letters, 980 ms of speech in 191 ms and 4 ms of polish
+12-26 17:01:11.324  8571  8706 I Jarvis  : voice: 10 letters, 801 ms of speech in 163 ms and 12 ms of polish
+12-26 17:01:11.599  8571  8596 I Jarvis  : speed: first sound 374 ms after the first words
+12-26 17:01:11.626  8571  8706 I Jarvis  : voice: 15 letters, 1114 ms of speech in 267 ms and 25 ms of polish
+12-26 17:01:12.053  8571  8706 I Jarvis  : voice: 36 letters, 2031 ms of speech in 420 ms and 4 ms of polish
+12-26 17:01:12.307  8571  8706 I Jarvis  : voice: 18 letters, 1034 ms of speech in 247 ms and 3 ms of polish
+12-26 17:01:12.605  8571  8706 I Jarvis  : voice: 18 letters, 980 ms of speech in 282 ms and 14 ms of polish
+12-26 17:01:12.912  8571  8706 I Jarvis  : voice: 11 letters, 860 ms of speech in 275 ms and 27 ms of polish
+12-26 17:01:13.264  8571  8706 I Jarvis  : voice: 21 letters, 1138 ms of speech in 344 ms and 5 ms of polish
+12-26 17:01:13.410  8571  8706 I Jarvis  : voice: 16 letters, 1230 ms of speech in 137 ms and 4 ms of polish
+12-26 17:01:13.546  8571  8706 I Jarvis  : voice: 17 letters, 1114 ms of speech in 131 ms and 2 ms of polish
+12-26 17:01:13.890  8571  8706 I Jarvis  : voice: 15 letters, 1068 ms of speech in 266 ms and 76 ms of polish
+12-26 17:01:14.206  8571  8706 I Jarvis  : voice: 21 letters, 1104 ms of speech in 303 ms and 12 ms of polish
+12-26 17:01:14.415  8571  8706 I Jarvis  : voice: 9 letters, 754 ms of speech in 204 ms and 3 ms of polish
+12-26 17:01:14.782  8571  8706 I Jarvis  : voice: 28 letters, 1635 ms of speech in 347 ms and 18 ms of polish
+12-26 17:01:14.954  8571  8706 I Jarvis  : voice: 4 letters, 568 ms of speech in 147 ms and 23 ms of polish
+12-26 17:01:15.157  8571  8706 I Jarvis  : voice: 16 letters, 995 ms of speech in 190 ms and 11 ms of polish
+12-26 17:01:15.200  8571  8597 I Jarvis  : speed: first sound 451 ms after the first words
+12-26 17:01:15.368  8571  8706 I Jarvis  : voice: 10 letters, 647 ms of speech in 144 ms and 58 ms of polish
+12-26 17:01:15.596  8571  8706 I Jarvis  : voice: 15 letters, 804 ms of speech in 213 ms and 2 ms of polish
+12-26 17:01:16.154  8571  8706 I Jarvis  : voice: 36 letters, 1843 ms of speech in 539 ms and 6 ms of polish
+12-26 17:01:16.463  8571  8706 I Jarvis  : voice: 18 letters, 1092 ms of speech in 291 ms and 5 ms of polish
+12-26 17:01:16.609  8571  8706 I Jarvis  : voice: 18 letters, 924 ms of speech in 127 ms and 15 ms of polish
+12-26 17:01:16.770  8571  8706 I Jarvis  : voice: 11 letters, 763 ms of speech in 155 ms and 5 ms of polish
+12-26 17:01:16.928  8571  8706 I Jarvis  : voice: 21 letters, 1088 ms of speech in 142 ms and 15 ms of polish
+12-26 17:01:17.469  8571  8706 I Jarvis  : voice: 16 letters, 1082 ms of speech in 535 ms and 5 ms of polish
+12-26 17:01:17.864  8571  8706 I Jarvis  : voice: 17 letters, 877 ms of speech in 388 ms and 4 ms of polish
+12-26 17:01:18.093  8571  8706 I Jarvis  : voice: 15 letters, 913 ms of speech in 216 ms and 11 ms of polish
+12-26 17:01:18.338  8571  8706 I Jarvis  : voice: 15 letters, 896 ms of speech in 238 ms and 5 ms of polish
+12-26 17:01:18.566  8571  8706 I Jarvis  : voice: 15 letters, 964 ms of speech in 215 ms and 8 ms of polish
+12-26 17:01:18.801  8571  8706 I Jarvis  : voice: 15 letters, 825 ms of speech in 218 ms and 6 ms of polish
+12-26 17:01:18.811  8571  9229 I Jarvis  : voice: 21 lines at hand
+12-26 17:01:19.915  8571  8706 I Jarvis  : voice: 21 letters, 1071 ms of speech in 314 ms and 37 ms of polish
+12-26 17:01:20.009  8571  8706 I Jarvis  : voice: 9 letters, 768 ms of speech in 90 ms and 4 ms of polish
+12-26 17:01:20.423  8571  8706 I Jarvis  : voice: 28 letters, 1420 ms of speech in 406 ms and 6 ms of polish
+12-26 17:01:20.507  8571  8706 I Jarvis  : voice: 4 letters, 534 ms of speech in 77 ms and 7 ms of polish
+12-26 17:01:20.696  8571  8706 I Jarvis  : voice: 16 letters, 866 ms of speech in 183 ms and 2 ms of polish
+12-26 17:01:20.890  8571  8597 I Jarvis  : speed: first sound 363 ms after the first words
+12-26 17:01:20.982  8571  8706 I Jarvis  : voice: 10 letters, 707 ms of speech in 265 ms and 18 ms of polish
+12-26 17:01:21.325  8571  8706 I Jarvis  : voice: 15 letters, 948 ms of speech in 334 ms and 5 ms of polish
+12-26 17:01:21.782  8571  8706 I Jarvis  : voice: 36 letters, 1627 ms of speech in 443 ms and 4 ms of polish
+12-26 17:01:21.966  8571  8706 I Jarvis  : voice: 18 letters, 1050 ms of speech in 175 ms and 7 ms of polish
+12-26 17:01:22.163  8571  8706 I Jarvis  : voice: 18 letters, 926 ms of speech in 165 ms and 27 ms of polish
+12-26 17:01:22.365  8571  8706 I Jarvis  : voice: 11 letters, 917 ms of speech in 190 ms and 1 ms of polish
+12-26 17:01:22.535  8571  8706 I Jarvis  : voice: 21 letters, 955 ms of speech in 165 ms and 2 ms of polish
+12-26 17:01:22.868  8571  8706 I Jarvis  : voice: 16 letters, 1005 ms of speech in 304 ms and 22 ms of polish
+12-26 17:01:23.086  8571  8706 I Jarvis  : voice: 17 letters, 968 ms of speech in 202 ms and 15 ms of polish
+12-26 17:01:23.439  8571  8706 I Jarvis  : voice: 15 letters, 961 ms of speech in 320 ms and 31 ms of polish
+12-26 17:01:23.669  8571  8706 I Jarvis  : voice: 15 letters, 902 ms of speech in 197 ms and 32 ms of polish
+12-26 17:01:23.913  8571  8706 I Jarvis  : voice: 15 letters, 877 ms of speech in 200 ms and 2 ms of polish
+12-26 17:01:24.127  8571  8706 I Jarvis  : voice: 15 letters, 854 ms of speech in 199 ms and 14 ms of polish
+12-26 17:01:24.129  8571  9230 I Jarvis  : voice: 21 lines at hand
+12-26 17:01:25.833  8571  8706 I Jarvis  : voice: 21 letters, 1014 ms of speech in 198 ms and 12 ms of polish
+12-26 17:01:26.282  8571  8706 I Jarvis  : voice: 28 letters, 1704 ms of speech in 425 ms and 21 ms of polish
+12-26 17:01:26.457  8571  8706 I Jarvis  : voice: 9 letters, 718 ms of speech in 157 ms and 17 ms of polish
+12-26 17:01:26.620  8571  8706 I Jarvis  : voice: 4 letters, 557 ms of speech in 141 ms and 20 ms of polish
+12-26 17:01:26.668  8571  8596 I Jarvis  : speed: first sound 227 ms after the first words
+12-26 17:01:26.831  8571  8706 I Jarvis  : voice: 16 letters, 1126 ms of speech in 205 ms and 5 ms of polish
+12-26 17:01:27.046  8571  8706 I Jarvis  : voice: 10 letters, 671 ms of speech in 209 ms and 4 ms of polish
+12-26 17:01:27.286  8571  8706 I Jarvis  : voice: 15 letters, 779 ms of speech in 234 ms and 4 ms of polish
+12-26 17:01:27.642  8571  8706 I Jarvis  : voice: 36 letters, 1811 ms of speech in 351 ms and 2 ms of polish
+12-26 17:01:27.932  8571  8706 I Jarvis  : voice: 18 letters, 1137 ms of speech in 265 ms and 17 ms of polish
+12-26 17:01:28.197  8571  8706 I Jarvis  : voice: 18 letters, 1091 ms of speech in 228 ms and 35 ms of polish
+12-26 17:01:28.410  8571  8706 I Jarvis  : voice: 11 letters, 774 ms of speech in 205 ms and 4 ms of polish
+12-26 17:01:28.657  8571  8706 I Jarvis  : voice: 21 letters, 1207 ms of speech in 226 ms and 18 ms of polish
+12-26 17:01:28.939  8571  8706 I Jarvis  : voice: 16 letters, 1154 ms of speech in 275 ms and 5 ms of polish
+12-26 17:01:29.103  8571  8706 I Jarvis  : voice: 17 letters, 893 ms of speech in 139 ms and 24 ms of polish
+12-26 17:01:29.351  8571  8706 I Jarvis  : voice: 15 letters, 1102 ms of speech in 229 ms and 11 ms of polish
+12-26 17:01:29.530  8571  8706 I Jarvis  : voice: 15 letters, 838 ms of speech in 152 ms and 1 ms of polish
+12-26 17:01:29.732  8571  8706 I Jarvis  : voice: 15 letters, 792 ms of speech in 191 ms and 7 ms of polish
+12-26 17:01:29.928  8571  8706 I Jarvis  : voice: 15 letters, 801 ms of speech in 178 ms and 15 ms of polish
+12-26 17:01:29.931  8571  8597 I Jarvis  : voice: 21 lines at hand
+12-26 17:01:30.709  8571  8706 I Jarvis  : voice: 21 letters, 1069 ms of speech in 255 ms and 22 ms of polish
+12-26 17:01:30.808  8571  8706 I Jarvis  : voice: 9 letters, 835 ms of speech in 97 ms and 2 ms of polish
+12-26 17:01:31.215  8571  8706 I Jarvis  : voice: 28 letters, 1672 ms of speech in 353 ms and 41 ms of polish
+12-26 17:01:31.329  8571  8706 I Jarvis  : voice: 4 letters, 580 ms of speech in 101 ms and 9 ms of polish
+12-26 17:01:31.541  8571  8706 I Jarvis  : voice: 16 letters, 961 ms of speech in 173 ms and 30 ms of polish
+12-26 17:01:31.673  8571  8706 I Jarvis  : voice: 10 letters, 620 ms of speech in 122 ms and 9 ms of polish
+12-26 17:01:31.687  8571  8596 I Jarvis  : speed: first sound 288 ms after the first words
+12-26 17:01:31.822  8571  8706 I Jarvis  : voice: 15 letters, 824 ms of speech in 144 ms and 2 ms of polish
+12-26 17:01:32.248  8571  8706 I Jarvis  : voice: 36 letters, 1659 ms of speech in 411 ms and 13 ms of polish
+12-26 17:01:32.612  8571  8706 I Jarvis  : voice: 18 letters, 1006 ms of speech in 361 ms and 2 ms of polish
+12-26 17:01:32.805  8571  8706 I Jarvis  : voice: 18 letters, 938 ms of speech in 184 ms and 4 ms of polish
+12-26 17:01:32.981  8571  8706 I Jarvis  : voice: 11 letters, 783 ms of speech in 170 ms and 4 ms of polish
+12-26 17:01:33.259  8571  8706 I Jarvis  : voice: 21 letters, 1058 ms of speech in 273 ms and 3 ms of polish
+12-26 17:01:33.546  8571  8706 I Jarvis  : voice: 16 letters, 868 ms of speech in 267 ms and 18 ms of polish
+12-26 17:01:33.755  8571  8706 I Jarvis  : voice: 17 letters, 793 ms of speech in 198 ms and 10 ms of polish
+12-26 17:01:33.989  8571  8706 I Jarvis  : voice: 15 letters, 832 ms of speech in 232 ms and 1 ms of polish
+12-26 17:01:34.155  8571  8706 I Jarvis  : voice: 15 letters, 889 ms of speech in 151 ms and 11 ms of polish
+12-26 17:01:34.379  8571  8706 I Jarvis  : voice: 15 letters, 818 ms of speech in 221 ms and 2 ms of polish
+12-26 17:01:34.674  8571  8706 I Jarvis  : voice: 15 letters, 818 ms of speech in 264 ms and 29 ms of polish
+12-26 17:01:34.675  8571  9230 I Jarvis  : voice: 21 lines at hand
+12-26 17:01:40.326  8571  9230 I Jarvis  : voice: for en the phone has com.google.android.tts
+12-26 17:01:41.949  8571  8706 I Jarvis  : voice: 9 letters, 728 ms of speech in 246 ms and 3 ms of polish
+12-26 17:01:48.693  8571  8597 I Jarvis  : speed: first sound 240 ms after the first words
+12-26 17:01:49.727  8571  8597 I Jarvis  : voice: 21 lines at hand
+12-26 17:01:52.762  8571  8597 I Jarvis  : speed: first sound 338 ms after the first words
+12-26 17:01:52.956  8571  9230 I Jarvis  : voice: 21 lines at hand
+12-26 17:01:57.368  8571  9230 I Jarvis  : voice: 21 lines at hand
+12-26 17:02:03.037  8571  8597 I Jarvis  : voice: 21 lines at hand
+12-26 17:02:11.610  8571  9230 I Jarvis  : voice: 21 lines at hand
+12-26 17:02:12.711  8571  8596 I Jarvis  : speed: first sound 356 ms after the first words
+12-26 17:02:17.663  8571  8598 I Jarvis  : mic: closed
+12-26 17:02:29.335  8571 11051 I Jarvis  : mic: open
+12-26 17:02:39.398  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:02:51.864  8571 11051 I Jarvis  : mic: closed
+12-26 17:02:56.340  8571 11281 I Jarvis  : mic: open
+12-26 17:05:25.428  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:05:30.697  8571  8597 I Jarvis  : music: no lists recognised in YouTube Music; its rows: xxxxxxxxxx x xxxxx xxxxxxxxx | xxxxxx, xxxxx, xxxxx, xxxxxxx
+12-26 17:05:41.006  8571  8597 I Jarvis  : music: 14 lists known in Spotify, that is all of them
+12-26 17:05:45.097  8571  9230 I Jarvis  : speed: first sound 437 ms after the first words
+12-26 17:05:52.215  8571  8597 I Jarvis  : voice: 21 lines at hand
+12-26 17:05:53.635  8571  9230 I Jarvis  : speed: first sound 206 ms after the first words
+12-26 17:06:01.243  8571  8596 I Jarvis  : voice: 21 lines at hand
+12-26 17:06:02.445  8571  9230 I Jarvis  : speed: first sound 109 ms after the first words
+12-26 17:07:06.603  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:07:07.465  8571  9230 I Jarvis  : music: no lists recognised in YouTube Music; its rows: xxxxxxxxxx x xxxxx xxxxxxxxx, xxxxxx xxxxx x xxxxxx | xxxxx xxxxxxxxx xxxx | xxxxxx xxxxxxxx | xxx xxxxxxxx, xxxxxxxx xx xxx xxxxx x xxxxx xx xxxxxx. xxx x
+12-26 17:07:18.519  8571  9230 I Jarvis  : music: 11 lists known in Spotify, that is all of them
+12-26 17:07:22.257  8571  8597 I Jarvis  : speed: first sound 231 ms after the first words
+12-26 17:07:54.496  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:07:55.654  8571  8596 I Jarvis  : music: no lists recognised in YouTube Music; its rows: xxxxxxxxxx x xxxxx xxxxxxxxx, xxxxxx xxxxx x xxxxxx | xxxxx xxxxxxxxx xxxx | xxxxxx xxxxxxxx | xxx xxxxxxxx, xxxxxxxx xx xxx xxxxx x xxxxx xx xxxxxx. xxx x
+12-26 17:08:06.705  8571  8596 I Jarvis  : music: 15 lists known in Spotify, that is all of them
+12-26 17:08:10.721  8571  8596 I Jarvis  : speed: first sound 512 ms after the first words
+12-26 17:08:39.518  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:09:12.200  8571  8596 I Jarvis  : gemini: gemini-3.1-flash-lite 517 ms (began 512, first word 512), 0 calls, STOP
+12-26 17:09:14.123  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:09:14.161  8571  8596 I Jarvis  : speed: first sound 303 ms after the first words
+12-26 17:09:46.357  8571  8596 I Jarvis  : talk: no need to think: mode driving
+12-26 17:09:46.407  8571  8596 I Jarvis  : road: driving mode on
+12-26 17:09:46.641  8571  8596 I Jarvis  : tool: mode ok, 128 chars in 267 ms
+12-26 17:09:47.191  8571 13601 I Jarvis  : gemini: gemini-3.1-flash-lite 330 ms (began 83, first word 83), 0 calls, STOP
+12-26 17:09:48.711  8571  8596 I Jarvis  : speed: first sound 75 ms after the first words
+12-26 17:09:52.509  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:00.689 14006 14006 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 17:10:31.051  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:34.912  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:39.371  8571  8571 W Jarvis  : slate: page closed by Activity.finishAfterTransition < Activity$RequestFinishCallback$$ExternalSyntheticLambda0.run < Handler.handleCallback < Handler.dispatchMessage < Looper.loopOnce < Looper.loop < ActivityThread.main < Method.invoke < RuntimeInit$MethodAndArgsCaller.run < ZygoteInit.main
+12-26 17:10:40.279  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:44.512  8571  8571 W Jarvis  : slate: page closed by Activity.finishAfterTransition < Activity$RequestFinishCallback$$ExternalSyntheticLambda0.run < Handler.handleCallback < Handler.dispatchMessage < Looper.loopOnce < Looper.loop < ActivityThread.main < Method.invoke < RuntimeInit$MethodAndArgsCaller.run < ZygoteInit.main
+12-26 17:10:45.533  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:49.309  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:52.209  8571 13599 I Jarvis  : gemini: gemini-3.1-flash-lite 514 ms (began 513, first word 0), 1 calls, STOP
+12-26 17:10:52.231  8571 13599 I Jarvis  : tool: media ok, 9 chars in 21 ms
+12-26 17:10:52.340  8571  8571 I Jarvis  : music: he listens on Spotify
+12-26 17:10:54.553  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:10:57.417  8571  8597 I Jarvis  : gemini: gemini-3.1-flash-lite 227 ms (began 124, first word 0), 1 calls, STOP
+12-26 17:10:58.478  8571  8597 I Jarvis  : music: found it in 973 ms, players: YouTube, YouTube Music, Spotify
+12-26 17:11:00.868  8571 13599 I Jarvis  : music: playing
+12-26 17:11:00.868  8571 13599 I Jarvis  : tool: play_music ok, 46 chars in 3441 ms
+12-26 17:11:01.675  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:11:01.813  8571  8571 I Jarvis  : music: he listens on Spotify
+12-26 17:11:04.950  8571 14676 I Jarvis  : gemini: gemini-3.1-flash-lite 520 ms (began 519, first word 519), 0 calls, STOP
+12-26 17:11:06.702  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:11:06.728  8571 14675 I Jarvis  : speed: first sound 37 ms after the first words
+12-26 17:11:08.380  8571  8596 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 17:11:09.799  8571  8596 I Jarvis  : gemini: gemini-3.1-flash-lite 531 ms (began 531, first word 0), 1 calls, STOP
+12-26 17:11:12.240  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:11:12.645  8571 14674 I Jarvis  : music: no lists recognised in YouTube Music; its rows: xxxxxxxxx | „xxxxxxxxxx xxxxx“ | „xxxxx xxxx xx xxxxx xx xx/xx“ | „xxxxx xxx xxxxxxxx xxxxxx xxxxx xx xxxxxxx“ | „xxxxxxx xxxxxxxxxxx xx“
+12-26 17:11:34.675  8571  8571 W Jarvis  : slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$1$lambda$0 < SetActivity$show$2$1.$r8$lambda$HHyqeF5skDbPgxrISaD34zlxT98 < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog < AndroidComposeView.sendMotionEvent-8iAsVTc < AndroidComposeView.handleMotionEvent-8iAsVTc < AndroidComposeView.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent < ViewGroup.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent
+12-26 17:11:47.118  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:11:51.685  8571 14674 I Jarvis  : speed: first sound 179 ms after the first words
+12-26 17:11:53.165  8571  8596 I Jarvis  : slate: beep in -25 ms
+12-26 17:11:53.179  8571  8571 I Jarvis  : slate: flash drawn -40 ms before the beep
+12-26 17:11:53.666  8571  9230 I Jarvis  : slate: scene 2 take 2
+12-26 17:11:54.866  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:12:35.622  8571  8571 W Jarvis  : slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$1$lambda$0 < SetActivity$show$2$1.$r8$lambda$HHyqeF5skDbPgxrISaD34zlxT98 < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog < AndroidComposeView.sendMotionEvent-8iAsVTc < AndroidComposeView.handleMotionEvent-8iAsVTc < AndroidComposeView.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent < ViewGroup.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent
+12-26 17:12:47.295  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:12:56.424  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:13:14.784  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:13:21.282  8571  9230 I Jarvis  : speed: first sound 176 ms after the first words
+12-26 17:13:22.766  8571  8571 I Jarvis  : slate: flash drawn 4 ms before the beep
+12-26 17:13:22.797  8571  8596 I Jarvis  : slate: beep in -25 ms
+12-26 17:13:23.221  8571  8596 I Jarvis  : slate: scene 1 take 1
+12-26 17:13:29.694  8571  8571 W Jarvis  : slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$3$lambda$2 < SetActivity$show$2$1.$r8$lambda$U2FNJrm8gK50cdgmcSsznYbtVQA < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < SetActivityKt.Rolling$lambda$89$lambda$88 < SetActivityKt.$r8$lambda$hoYBhOQy-40IyxyiDaLf9BbPAKU < SetActivityKt$$ExternalSyntheticLambda1.invoke < SetActivityKt.Writing$lambda$110$lambda$102$lambda$101 < SetActivityKt.$r8$lambda$SRDNWFKn-ywxWjZqz36Yg8SPWQM < MainActivityKt$$ExternalSyntheticLambda6.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog
+12-26 17:13:41.340  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:13:55.529  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:14:04.096  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:14:07.887  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:14:11.966  8571 16992 I Jarvis  : tv: found 0
+12-26 17:14:20.102  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:14:28.744  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:14:38.390  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:14:55.114  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:15:23.707  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:15:39.663  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:15:51.788  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:15:59.262  8571 16987 I Jarvis  : music: no lists recognised in YouTube Music; its rows: 
+12-26 17:16:00.987  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:16:01.461  8571 16987 I Jarvis  : music: no lists recognised in Spotify; its rows: xxxxx xxxxxxxx, xxxx xxxxxx xxxxxxxxx xx xxxx x xxxx xxxx xx | xxxxxxx xxxxxxxxxxx xx, xxxx 99: xxxxxx xxxx, xxxxxxxx xxxxx
+12-26 17:16:04.993  8571 16987 I Jarvis  : speed: first sound 25 ms after the first words
+12-26 17:16:39.091  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:16:53.143  8571  8571 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 17:16:54.036  8571 16987 I Jarvis  : gemini: gemini-3.1-flash-lite 629 ms (began 628, first word 628), 0 calls, STOP
+12-26 17:16:55.822  8571 19133 I Jarvis  : speed: first sound 86 ms after the first words
+12-26 17:16:58.473  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:16:58.507  8571  8571 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 17:16:58.824  8571 19133 I Jarvis  : gemini: gemini-3.1-flash-lite 267 ms (began 19, first word 19), 0 calls, STOP
+12-26 17:17:00.333  8571 16992 I Jarvis  : speed: first sound 11 ms after the first words
+12-26 17:17:04.500  8571 19131 I Jarvis  : speed: first sound 234 ms after the first words
+12-26 17:17:04.804  8571 19131 I Jarvis  : talk: listening through Google
+12-26 17:17:04.969  8571 11281 I Jarvis  : mic: closed
+12-26 17:17:08.871  8571  8571 I Jarvis  : ear: error 7
+12-26 17:17:08.872  8571 19304 I Jarvis  : mic: open
+12-26 17:17:20.797  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:17:21.819  8571 19131 I Jarvis  : speed: first sound 169 ms after the first words
+12-26 17:17:22.064  8571 16982 I Jarvis  : talk: listening through Google
+12-26 17:17:22.111  8571 19304 I Jarvis  : mic: closed
+12-26 17:17:24.016  8571  8571 I Jarvis  : ear: error 7
+12-26 17:17:24.022  8571 19514 I Jarvis  : mic: open
+12-26 17:17:36.043  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:17:37.004  8571 16982 I Jarvis  : speed: first sound 91 ms after the first words
+12-26 17:17:37.239  8571 16982 I Jarvis  : talk: listening through Google
+12-26 17:17:37.284  8571 19514 I Jarvis  : mic: closed
+12-26 17:17:40.512  8571  8571 I Jarvis  : ear: error 7
+12-26 17:17:40.513  8571 19720 I Jarvis  : mic: open
+12-26 17:17:53.000  8571  8571 I Jarvis  : qa: stop phase=IDLE hits=0
+12-26 17:17:54.005  8571 19131 I Jarvis  : speed: first sound 109 ms after the first words
+12-26 17:17:54.241  8571 19131 I Jarvis  : talk: listening through Google
+12-26 17:17:54.318  8571 19720 I Jarvis  : mic: closed
+12-26 17:17:57.173  8571  8571 I Jarvis  : ear: error 7
+12-26 17:17:57.174  8571 19933 I Jarvis  : mic: open

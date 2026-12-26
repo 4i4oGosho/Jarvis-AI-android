@@ -1,0 +1,290 @@
+
+== SETUP (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Разреши основните наведнъж  -> com.android.permissioncontroller.permission.ui.Gra
+  ok    Микрофон | ВАЖНО | За да чува „Джарвис“ и командите Ви. Името се разпо
+  ok    Разреши  -> com.android.permissioncontroller.permission.ui.Gra
+  ok    Gemini ключ | ВАЖНО | Мозъкът. Безплатен е и не иска карта. Без него р
+  ok    [View 98x2 at 9,7]
+  ok    [EditText 81x12 at 9,21]
+  ok    Постави
+  ok    Вземи безплатен ключ  -> org.chromium.chrome.browser.firstrun.FirstRunActiv
+  ok    [EditText 81x12 at 9,25]
+  ok    Показване върху други приложения | ВАЖНО | За да се появява върху какв
+  ok    Отвори  -> .spa.SpaActivity
+  ok    Продължи, останалото после
+  ok    Назад
+  ok    [EditText 81x12 at 9,22]
+  ok    Постави | Вземи безплатен ключ | Пази се криптиран в телефона и се пра  -> org.chromium.chrome.browser.firstrun.FirstRunActiv
+  ok    [EditText 81x12 at 9,7]
+  ok    Работа на заден план | ВАЖНО | Иначе телефонът ще го приспи след някол
+  ok    Асистент по подразбиране | ВАЖНО | Отваря се със страничния бутон и се
+  ok    Управление на екрана | ВАЖНО | За да натиска, превърта и пише в други 
+  ok    Изберете „Приложение за дигитален асистент“ → Jarvis. При Samsung стра
+  ok    Отключи  -> .spa.SpaActivity
+  ok    Достъп до известия | ВАЖНО | За да Ви чете съобщенията, да отговаря на
+  ok    [View 98x2 at 9,36]
+  ok    [View 98x14 at 9,6]  -> .spa.SpaActivity
+  ok    Достъпност → Инсталирани приложения → Jarvis → включете. Ако е сиво ил  -> .spa.SpaActivity
+  ok    Отвори | Отключи  -> .spa.SpaActivity
+  ok    [View 98x12 at 9,6]
+  ok    [View 24x8 at 3,5]
+  ok    [View 26x8 at 8,5]
+  ok    Контакти и обаждания | ВАЖНО | За „звънни на…“ и „прати съобщение на…“
+  ok    Календар | ПО ЖЕЛАНИЕ | За графика и новите събития. | Разреши
+  ok    Местоположение | ПО ЖЕЛАНИЕ | За времето навън и „къде съм“.
+  ok    [View 98x3 at 9,5]
+  ok    Местоположение | ПО ЖЕЛАНИЕ | За времето навън и „къде съм“. | Разреши
+  ok    Снимки | ПО ЖЕЛАНИЕ | За „какво мислиш за последната ми снимка“ и за д
+  ok    Камера | ПО ЖЕЛАНИЕ | За „какво виждаш?“ и снимки по команда.
+  ok    [View 27x4 at 3,35]
+  ok    Камера | ПО ЖЕЛАНИЕ | За „какво виждаш?“ и снимки по команда. | Разреш
+  ok    Яркост и завъртане | ПО ЖЕЛАНИЕ | Позволява да променя тези две настро
+  ok    „Не безпокойте“ | ПО ЖЕЛАНИЕ | За „не ме безпокой“ и безшумен режим. |
+  ok    Започни
+
+pressed 41 things, 0 made him fall
+
+== HOME (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Какво умее
+  ok    Настройки
+  ok    Пусни Back in Black на AC/DC
+  ok    Напишете
+  ok    Пусни Back in Black на AC/DC | Back in Black. Mr Stark would approve.
+  ok    Back In Black | AC/DC | YOUTUBE MUSIC  -> .activities.MusicActivity
+  ok    Ново: чувам Ви по-добре, работя и на заключен екран, а „шофирам“ отвар
+  ok    Говори
+  ok    Спри
+  ok    Пусни Back in Black на AC/DC | I'm afraid I didn't catch that, sir.
+  ok    Разговорът
+
+== SETTINGS (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Разрешения и първа настройка | Всичко важно е готово
+  ok    [EditText 80x12 at 9,13]
+  ok    Постави
+  ok    Вземи безплатен ключ  -> org.chromium.chrome.browser.firstrun.FirstRunActiv
+  ok    Gemini
+  ok    Google диктовка
+  ok    Жив разговор | Говорите си без паузи с гласа на Gemini. Ако лимитът св
+  ok    [View 13x12 at 15,27]
+  ok    Едуард | нисък, равен, спокоен
+  ok    [View 13x12 at 15,12]
+  ok    Charon
+  ok    Orus
+  ok    Algieba
+  ok    Iapetus
+  ok    Чарлз | най-дълбок
+  ok    Уилям | дълбок, по-жив
+  ok    Хенри | нисък, по-бърз
+  ok    Оливър | среден, ясен
+  ok    Томас | най-отчетлив
+  -     Изтегли по-естествен глас (около 105 MB)
+  ok    Системният глас | Гласът на телефона
+  ok    Ефект „холограма“ | По-плътен глас с лек отзвук на зала.
+  ok    [View 13x12 at 15,33]
+  ok    Английски, британски
+  ok    Български
+  ok    [View 13x12 at 15,18]
+  ok    Отзовава се на „Джарвис“ | И при изключен екран. Микрофонът остава отв
+  ok    Казва „Yes, sir?“ | Ако е изключено, направо слуша.
+  ok    [View 13x12 at 15,30]
+  ok    Слуша още малко след отговора | За да продължите, без да го викате пак
+  ok    [View 13x12 at 15,32]
+  ok    Личните неща и при заключен екран | Чете и праща съобщения, гледа кале
+  ok    [View 13x12 at 15,36]
+  ok    [View 13x12 at 15,11]
+  ok    Само докато се зарежда | Пести батерия. Бутонът работи винаги.
+  ok    [View 13x12 at 15,14]
+  ok    Научете го на гласа си | Препоръчително, отнема десет секунди
+  ok    [View 13x12 at 15,25]
+  ok    [View 13x12 at 15,34]
+  ok    [View 13x12 at 15,8]
+  ok    [View 13x12 at 15,21]
+  ok    [View 13x12 at 15,24]
+  ok    [View 13x12 at 15,28]
+  ok    Леко вибрира, когато Ви чуе
+  ok    Без постоянно известие | „Джарвис е на линия“ не се вижда никъде. Появ
+  ok    [View 13x12 at 15,35]
+  ok    [View 13x12 at 15,7]
+  ok    [View 13x12 at 15,10]
+  ok    Малко кълбо над другите приложения | Докосвате го и той слуша. Задържа
+  ok    [View 89x3 at 9,4]
+  ok    [View 13x2 at 15,4]
+  ok    [View 13x12 at 15,6]
+  ok    [View 13x12 at 15,15]
+  ok    Говори над алармата Ви | Песента и картината остават от часовника на т
+  ok    „Good morning, sir“ | При първото отключване сутрин: часът, времето и 
+  ok    [View 13x12 at 15,31]
+  ok    Казва, когато батерията свършва
+  ok    Режим шофиране | Чете новите съобщения на глас и пита дали да отговори
+  ok    [View 13x12 at 15,17]
+  ok    [View 13x12 at 15,20]
+  ok    Казва кой звъни | Мелодията утихва, чувате името, после казвате „вдигн
+  ok    Казва от кого е съобщението | Само името и приложението, не и текста.
+  ok    При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, 
+  ok    [EditText 81x12 at 9,25]
+  ok    [EditText 81x12 at 9,24]
+  ok    Plovdiv
+  ok    [View 89x2 at 9,4]
+  ok    [EditText 81x12 at 9,21]
+  ok    Waze
+  ok    Google Maps
+  ok    Каквото има
+  ok    Spotify
+  ok    YT Music
+  ok    YouTube
+  ok    Запомни плейлистите ми | Минава веднъж през YouTube Music и Spotify и   -> bg.gerdjika.stub.Player
+  ok    [View 89x4 at 9,4]
+  ok    [View 13x12 at 15,23]
+  ok    [View 89x8 at 9,4]
+  ok    [View 13x12 at 15,9]
+  ok    [View 13x12 at 15,37]
+  ok    [View 13x12 at 15,4]
+  ok    [View 13x12 at 15,13]
+  ok    [View 13x12 at 15,22]
+  ok    [View 13x12 at 15,16]
+  ok    Проверява дали сте станали | Само когато спрете алармата с глас. Ако д
+  ok    [View 13x12 at 15,26]
+  ok    [View 13x12 at 15,29]
+  ok    [EditText 81x12 at 9,33]
+  ok    [EditText 81x12 at 9,10]
+  ok    Запомни плейлистите ми | Знам 14: Summer Hits, Discover Weekly, Чалга   -> bg.gerdjika.stub.Player
+  ok    Мелодията утихва, чувате името, после казвате „вдигни“ или „откажи“. М
+  ok    [View 13x8 at 15,4]
+  ok    [EditText 81x12 at 9,14]
+  ok    Запомни плейлистите ми | Знам 11: Summer Hits, Discover Weekly, House   -> bg.gerdjika.stub.Player
+  ok    [View 89x7 at 9,4]
+  ok    [EditText 81x12 at 9,13]
+  ok    Свържи телевизора | Android TV или Google TV в същата Wi-Fi мрежа. Джа
+  ok    Маха известията, спира музиката, минава на вибрация и отваря началния 
+  ok    Шофиране | Чете съобщенията на глас и отговаря вместо Вас, усилва звук  -> com.google.android.maps.MapsActivity
+
+== GUIDE (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Записки
+  ok    Клапа  -> .ui.SetActivity
+  ok    Суфльор  -> .ui.SetActivity
+  ok    Телевизор
+  ok    „Следващата песен“
+  ok    „Пусни Back in Black на AC/DC“
+  ok    „Пусни моя плейлист Summer Vibes от Spotify“
+  ok    „Запомни плейлистите ми“  -> bg.gerdjika.stub.Player
+
+== SLATE (bg.gerdjika.jarvis/.ui.SetActivity)
+  ok    Име на проекта
+  ok    [EditText 75x12 at 7,8]
+  ok    Сцена назад
+  ok    Сцена напред
+  ok    Дубъл назад
+  ok    Дубъл напред
+  ok    Затвори  -> bg.gerdjika.stub.Player
+  ok    Клапа
+  ok    Тишина
+  ok    Дублите
+  ok    Добър
+  ok    Не става
+  ok    Назад
+
+== SHELF (bg.gerdjika.jarvis/.ui.SetActivity)
+  ok    Добър
+  ok    Не става
+  ok    Назад
+  ok    Име на проекта
+  ok    [EditText 75x12 at 7,8]
+  ok    Сцена назад
+  ok    Сцена напред
+  ok    Дубъл назад
+  ok    Дубъл напред
+  ok    Затвори  -> .NexusLauncherActivity
+  ok    Сподели  -> .ChooserActivity
+  ok    Джарвис обявява: да
+  ok    Джарвис обявява: не
+  ok    Изчисти
+  ok    Клапа
+  ok    Тишина
+  ok    Дублите
+
+== PROMPTER (bg.gerdjika.jarvis/.ui.SetActivity)
+  ok    Назад  -> .NexusLauncherActivity
+  ok    [ScrollView 90x172 at 9,20]
+  ok    Постави
+  ok    Готово
+
+== NOTES (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+
+== TV (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Намери го
+
+== TEACH (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Откажи
+
+== SETUP (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Микрофон
+  ok    Микрофон | За да чува „Джарвис“ и командите Ви. Името се разпознава в 
+  ok    Gemini ключ
+  ok    Gemini ключ | Мозъкът. Безплатен е и не иска карта. Без него работят с
+  ok    [EditText 81x12 at 9,14]
+  ok    Постави
+  ok    Вземи безплатен ключ  -> org.chromium.chrome.browser.firstrun.FirstRunActiv
+  ok    Показване върху други приложения
+  ok    Показване върху други приложения | За да се появява върху каквото глед
+  ok    Работа на заден план
+  ok    Работа на заден план | Иначе телефонът ще го приспи след няколко часа.
+  ok    Асистент по подразбиране
+  ok    Асистент по подразбиране | Отваря се със страничния бутон и се връща с
+  ok    Управление на екрана
+  ok    Управление на екрана | За да натиска, превърта и пише в други приложен
+  ok    Достъп до известия
+  ok    Достъп до известия | За да Ви чете съобщенията, да отговаря на тях и д
+  ok    Контакти и обаждания
+  ok    Контакти и обаждания | За „звънни на…“ и „прати съобщение на…“. Винаги
+  ok    Календар
+  ok    Календар | За графика и новите събития.
+  ok    Местоположение
+  ok    Местоположение | За времето навън и „къде съм“.
+  ok    Снимки
+  ok    Готово, започваме
+  ok    Камера
+  ok    Камера | За „какво виждаш?“ и снимки по команда.
+  ok    Яркост и завъртане
+  ok    Яркост и завъртане | Позволява да променя тези две настройки.
+  ok    „Не безпокойте“
+  ok    „Не безпокойте“ | За „не ме безпокой“ и безшумен режим.
+  ok    Започни
+
+== NEWS (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Режим шофиране | Чете новите съобщения на глас и пита дали да отговори
+  ok    [View 13x12 at 15,22]
+  ok    Запомни плейлистите ми | Знам 15: Summer Hits, Discover Weekly, Gym, S  -> bg.gerdjika.stub.Player
+  ok    [View 13x12 at 15,7]
+  ok    Личните неща и при заключен екран | Чете и праща съобщения, гледа кале
+  ok    [View 13x12 at 15,31]
+  ok    [View 89x3 at 9,4]
+  ok    [View 13x12 at 15,14]
+  ok    Говори над алармата Ви | Песента и картината остават от часовника на т
+  ok    [View 13x12 at 15,29]
+  ok    Проверява дали сте станали | Само когато спрете алармата с глас. Ако д
+  ok    [View 13x12 at 15,34]
+  ok    [View 13x12 at 15,15]
+  ok    Казва кой звъни | Мелодията утихва, чувате името, после казвате „вдигн
+  ok    [View 13x12 at 15,24]
+  ok    [View 13x12 at 15,9]
+  ok    Малко кълбо над другите приложения | Докосвате го и той слуша. Задържа
+  ok    [View 13x12 at 15,28]
+  ok    [View 13x12 at 15,11]
+  ok    Разбрах
+
+== PANEL (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+  ok    Затвори
+
+== ASSIST (bg.gerdjika.jarvis/.ui.AssistActivity)
+  ok    СЛУШАМ ВИ | Затвори
+  ok    Затвори  -> .NexusLauncherActivity
+  ok    НА ЛИНИЯ | Затвори  -> .NexusLauncherActivity
+
+pressed 216 things, 0 made him fall

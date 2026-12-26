@@ -1,0 +1,4 @@
+    topResumedActivity=ActivityRecord{a14d3b6 u0 com.android.intentresolver/.ChooserActivity t14}
+12-26 17:00:07.252  7513  7513 I Stub    : inbox: got 9679 letters, first line jarvis: 1.0.50 full, written 12-26 16:59:54
+total 16
+-rwxrwx--- 1 u0_a181 media_rw 9787 2026-12-26 17:01 Jarvis-log.txt

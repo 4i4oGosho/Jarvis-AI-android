@@ -1,0 +1,6 @@
+7 I Jarvis  : phone: page 0 of com.android.systemui: switch on Bluetooth, On among button Applications are using y | button 4:56 | button T-Mobile | text Sat, Dec 26 | text Wifi signal full. | text Phone three bars. | text Battery charging, 100 pe | text 100% | text Display brightness | switch o Internet, AndroidWifi | switch o Bluetooth, On | switch o Flashlight, Off | switch o Do Not Disturb, Off | switch o Auto-rotate, On / folded | button Edit order of settings. | button 1 app is active | button Signed in as Owner | button Open settings. | button Power menu
+7 I Jarvis  : phone: bluetooth off: done
+7 I Jarvis  : phone: the panel has not come down
+7 I Jarvis  : phone: page 0 of com.android.systemui: switch off Bluetooth, Off among button Applications are using y | button 4:57 | button T-Mobile | text Sat, Dec 26 | text Alarm set for Sat 5:27 P | text Wifi signal full. | text Phone signal full. | text Battery charging, 100 pe | text 100% | text Display brightness | switch o Internet, AndroidWifi | switch o Bluetooth, Off | switch o Flashlight, Off | switch o Do Not Disturb, Off | switch o Auto-rotate, On / folded | button Edit order of settings. | button 1 app is active | button Signed in as Owner | button Open settings. | button Power menu
+7 I Jarvis  : phone: bluetooth on the locked phone: done
+7 I Jarvis  : phone: bluetooth on: done

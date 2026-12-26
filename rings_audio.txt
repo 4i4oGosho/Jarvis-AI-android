@@ -1,0 +1,12 @@
+  source:android.os.BinderProxy@ada9d12 -- pack: com.google.android.deskclock -- client: android.media.AudioManager@b0b342f -- gain: GAIN_TRANSIENT_EXCLUSIVE -- flags:  -- loss: LOSS_TRANSIENT_CAN_DUCK -- notified: false -- limbofalse -- uid: 10151 -- attr: AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null -- sdk:33
+  source:android.os.BinderProxy@8dc8ce3 -- pack: bg.gerdjika.jarvis -- client: android.media.AudioManager@67c42e9bg.gerdjika.jarvis.voice.Voice$$ExternalSyntheticLambda0@836300 -- gain: GAIN_TRANSIENT_MAY_DUCK -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10192 -- attr: AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null -- sdk:34
+ Notify on duck:  true
+12-26 16:57:00:551 requestAudioFocus() from uid/pid 10151/6947 AA=USAGE_ALARM/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@b0b342f callingPack=com.google.android.deskclock req=4 flags=0x0 sdk=33
+12-26 16:57:07:598 requestAudioFocus() from uid/pid 10192/6396 AA=USAGE_ALARM/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@67c42e9bg.gerdjika.jarvis.voice.Voice$$ExternalSyntheticLambda0@685b20f callingPack=bg.gerdjika.jarvis req=3 flags=0x0 sdk=34
+  AudioPlaybackConfiguration piid:135 deviceId:2 type:android.media.MediaPlayer u/pid:10151/6947 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:145 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+  ducked players piids:
+12-26 16:57:00:545 player piid:135 new AudioAttributes:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-26 16:57:07:598 new player piid:143 uid/pid:10192/6396 type:android.media.AudioTrack attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SPEECH flags=0x900 tags= bundle=null session:153
+12-26 16:57:07:598 ducking player piid:135 uid/pid:10151/6947 skip ramp:false
+12-26 16:57:17:640 unducking piid:135
+12-26 16:57:17:642 ducking (strong) player piid:135 uid/pid:10151/6947 skip ramp:false

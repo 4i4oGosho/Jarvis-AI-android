@@ -1,0 +1,68 @@
+12-26 16:54:50.394 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:53.012 I mic: open
+12-26 16:54:53.117 I voice: local loaded in 2243 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:53.602 I voice: 9 letters, 777 ms of speech in 473 ms and 12 ms of polish
+12-26 16:54:54.423 I voice: 21 letters, 1098 ms of speech in 809 ms and 7 ms of polish
+12-26 16:54:54.573 I voice: 4 letters, 580 ms of speech in 136 ms and 8 ms of polish
+12-26 16:54:54.810 I voice: 16 letters, 961 ms of speech in 231 ms and 3 ms of polish
+12-26 16:54:55.006 I voice: 10 letters, 754 ms of speech in 183 ms and 4 ms of polish
+12-26 16:54:55.639 I notes: connected
+12-26 16:54:55.663 I notes: put my own notification away
+12-26 16:54:55.876 I voice: 15 letters, 1118 ms of speech in 479 ms and 3 ms of polish
+12-26 16:54:56.708 I voice: 36 letters, 1985 ms of speech in 823 ms and 6 ms of polish
+12-26 16:54:56.805 I voice: 18 letters, 1097 ms of speech in 93 ms and 2 ms of polish
+12-26 16:54:56.887 I voice: 18 letters, 942 ms of speech in 78 ms and 3 ms of polish
+12-26 16:54:56.974 I hands: connected
+12-26 16:54:57.068 I voice: 11 letters, 833 ms of speech in 179 ms and 1 ms of polish
+12-26 16:54:57.127 I assist: ready as the default assistant
+12-26 16:54:57.197 I voice: 21 letters, 1178 ms of speech in 125 ms and 1 ms of polish
+12-26 16:54:57.296 I voice: 16 letters, 966 ms of speech in 96 ms and 2 ms of polish
+12-26 16:54:57.399 I voice: 17 letters, 1169 ms of speech in 99 ms and 2 ms of polish
+12-26 16:54:57.502 I voice: 15 letters, 985 ms of speech in 99 ms and 2 ms of polish
+12-26 16:54:57.569 I voice: 15 letters, 940 ms of speech in 64 ms and 2 ms of polish
+12-26 16:54:57.673 I voice: 15 letters, 859 ms of speech in 93 ms and 9 ms of polish
+12-26 16:54:57.823 I voice: 15 letters, 882 ms of speech in 147 ms and 2 ms of polish
+12-26 16:54:57.824 I voice: 21 lines at hand
+12-26 16:54:57.912 I voice: for bg the phone has com.google.android.tts
+12-26 16:55:01.406 I qa: seed phase=IDLE hits=0
+12-26 16:55:01.484 I qa: place phase=IDLE hits=0
+12-26 16:55:01.597 I qa: key phase=IDLE hits=0
+12-26 16:55:01.698 I qa: calm phase=IDLE hits=0
+12-26 16:55:04.615 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:55:04.732 I notes: connected
+12-26 16:55:04.761 I assist: ready as the default assistant
+12-26 16:55:04.774 I hands: connected
+12-26 16:55:04.857 I mic: open
+12-26 16:55:04.864 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:55:04.918 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:55:04.965 I voice: for bg the phone has com.google.android.tts
+12-26 16:55:05.995 I notes: put the remark about the orb away
+12-26 16:55:46.027 I voice: local loaded in 2358 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:55:53.032 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:56:28.323 I qa: hear phase=IDLE hits=0
+12-26 16:56:31.358 I qa: hear phase=IDLE hits=0
+12-26 16:56:32.136 I wake: heard, score 0.96 and 0.99, 40 dB above the room, at -18 dB
+12-26 16:56:33.393 I speed: first sound 25 ms after the first words
+12-26 16:56:33.638 I talk: listening
+12-26 16:56:35.927 I qa: stop phase=IDLE hits=1
+12-26 16:56:37.265 I qa: notice phase=IDLE hits=1
+12-26 16:56:44.117 I qa: notice phase=IDLE hits=1
+12-26 16:56:46.690 I qa: pause phase=IDLE hits=1
+12-26 16:56:46.740 I mic: closed
+12-26 16:56:49.235 I qa: pause phase=OFF hits=1
+12-26 16:56:49.236 I mic: open
+12-26 16:57:01.223 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:57:01.245 I notes: connected
+12-26 16:57:01.246 I assist: ready as the default assistant
+12-26 16:57:01.259 I hands: connected
+12-26 16:57:01.324 I mic: open
+12-26 16:57:01.487 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:57:01.499 I voice: for bg the phone has com.google.android.tts
+12-26 16:57:50.390 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:57:50.981 I assist: ready as the default assistant
+12-26 16:57:51.489 I notes: connected
+12-26 16:57:51.571 I hands: connected
+12-26 16:57:51.661 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:57:52.401 I mic: open
+12-26 16:57:54.278 I voice: for bg the phone has com.google.android.tts
+12-26 16:58:07.707 I boot: android.intent.action.BOOT_COMPLETED

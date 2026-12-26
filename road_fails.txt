@@ -1,0 +1,10 @@
+=== no alarms out of thin air
+=== I am driving
+=== the way there
+=== his list, and back to the map
+    topResumedActivity=ActivityRecord{92a79df u0 com.waze/bg.gerdjika.stub.Guide t10}
+=== a message on the way
+=== the journey is over
+=== a clip that shows nobody its player
+=== a weak signal
+=== learning his lists

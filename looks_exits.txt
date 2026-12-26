@@ -1,0 +1,28 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: bg.gerdjika.jarvis
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-26 17:02:21.672 pid=8469 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=220MB rss=351MB description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-26 17:01:55.482 pid=7583 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=224MB rss=354MB description=crash state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-26 16:58:08.216 pid=7364 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=212MB rss=338MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-26 16:57:37.138 pid=7191 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0.00 rss=0.00 description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2026-12-26 16:56:57.453 pid=6698 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=259MB rss=392MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2026-12-26 16:55:01.232 pid=6313 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=194MB rss=323MB description=null state=empty trace=null

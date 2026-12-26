@@ -1,0 +1,25 @@
+4270 ms of work in 30 s, a third of them speech
+  : speed: first sound 894 ms after the first words
+  : speed: he fell silent, words after 79 ms, voice after 973 ms
+  : speed: first sound 12 ms after the first words
+  : speed: he fell silent, words after 23 ms, voice after 35 ms
+33
+a Bulgarian name takes 1561 ms in the natural voice
+I voice: local loaded in 1000 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local loaded in 921 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local loaded in 702 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local loaded in 1196 ms, 8 speakers, 22050 Hz, 3 threads
+I voice: local with 3 threads: 0.071 s of work for a second of speech
+I voice: local loaded in 869 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local with 2 threads: 0.084 s of work for a second of speech
+I voice: local loaded in 966 ms, 8 speakers, 22050 Hz, 3 threads
+I voice: settled on 3 threads
+I voice: premium loaded in 1447 ms, 11 speakers, 24000 Hz, 2 threads
+I voice: premium loaded in 1487 ms, 11 speakers, 24000 Hz, 3 threads
+I voice: premium with 3 threads: 0.248 s of work for a second of speech
+I voice: premium loaded in 1607 ms, 11 speakers, 24000 Hz, 2 threads
+I voice: premium with 2 threads: 0.313 s of work for a second of speech
+I voice: premium loaded in 1469 ms, 11 speakers, 24000 Hz, 3 threads
+I voice: settled on 3 threads
+  Native Heap   324451   324360        0        0   328084   400040   378007    16154
+         Native Heap:   324360                         328084

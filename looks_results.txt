@@ -1,0 +1,25 @@
+PASS  installs
+PASS  3D orb draws
+PASS  becomes the default assistant
+PASS  screen control connects
+PASS  notification access connects
+PASS  offline British voice loads
+PASS  moves to the next model when one is used up
+PASS  speaks the answer
+PASS  reads the screen
+PASS  measures how many cores speak fastest
+PASS  basic commands work without a key
+PASS  offline alarm command
+PASS  saves the diary when asked, without a key too
+PASS  learns the owner's voice
+PASS  the row is there
+PASS  pressing it opens the list of apps
+PASS  and another app can read the file
+PASS  one copy of it is in Downloads
+PASS  with the phone and the whole log in it
+PASS  and without the key
+PASS  he did not close himself on the way
+PASS  says that he fell
+PASS  and offers the diary
+PASS  no crash in the whole part (0)
+PASS  never froze

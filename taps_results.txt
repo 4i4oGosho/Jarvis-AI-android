@@ -1,0 +1,8 @@
+PASS  installs
+PASS  installs without a single permission
+PASS  nothing on the first page makes him fall
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  nothing at all makes him fall
+PASS  no crash in the whole part (0)
+PASS  never froze

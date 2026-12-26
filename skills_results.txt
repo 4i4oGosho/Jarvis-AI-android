@@ -1,0 +1,47 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  weather
+PASS  the weather is said aloud without a second question to the model
+PASS  weather for the week
+PASS  arithmetic
+PASS  golden hour
+PASS  travel time
+PASS  Burgas is the town by the sea and not a street round the corner
+PASS  nearest places
+PASS  QR code
+PASS  web search without Google's own
+PASS  starts recording
+PASS  a recording is always shown
+PASS  stops recording
+PASS  writes up the notes
+PASS  answers from the notes
+PASS  focus mode starts
+PASS  YouTube is turned away
+PASS  focus mode ends
+PASS  keeps a rule
+PASS  the charger wakes it
+PASS  and he says what he was told to
+PASS  a message wakes a rule
+PASS  and its command is carried out
+PASS  lists the rules
+PASS  knows where home is
+PASS  and forgets the rules when told
+PASS  interpreter starts
+PASS  the translation is spoken
+PASS  and he goes on listening
+PASS  driving mode starts
+PASS  reads the message and asks
+PASS  the answer reaches the friend
+PASS  asks before a call in Viber
+PASS  and does not call before the yes
+PASS  calls in Viber after the yes
+PASS  Bulgarian radio without an app
+PASS  the station plays on after the conversation
+PASS  and stops when told
+PASS  asks what to do with a shared page
+PASS  reads the page
+PASS  the morning greeting
+PASS  the recording is a sound file others can read
+PASS  no crash in the whole part (0)
+PASS  never froze

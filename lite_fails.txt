@@ -1,0 +1,4 @@
+=== without hands
+=== hidden by the owner's own hand
+    topResumedActivity=ActivityRecord{f269ecf u0 com.android.settings/.SubSettings t11}
+=== the larger voice

@@ -1,0 +1,15 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 38767 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 38767 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 39444 turns 5 tools 73
+POST gemini-3.5-flash-lite bytes 40010 turns 9 tools 73
+POST gemini-3.5-flash-lite bytes 40479 turns 13 tools 73
+POST gemini-3.5-flash-lite bytes 40901 turns 17 tools 73
+POST gemini-3.1-flash-lite bytes 41184 turns 21 tools 73
+POST gemini-3.1-flash-lite bytes 41610 turns 25 tools 73
+POST gemini-3.1-flash-lite bytes 42012 turns 29 tools 73
+POST gemini-3.1-flash-lite bytes 42339 turns 31 tools 73
+POST gemini-3.1-flash-lite bytes 42467 turns 33 tools 73
+POST gemini-3.1-flash-lite bytes 43496 turns 37 tools 73
+POST gemini-3.1-flash-lite bytes 85 turns 1 tools 0

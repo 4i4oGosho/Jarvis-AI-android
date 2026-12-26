@@ -1,0 +1,5 @@
+    topResumedActivity=ActivityRecord{3862263 u0 bg.gerdjika.jarvis/.ui.AssistActivity t14}
+    topResumedActivity=ActivityRecord{bafe718 u0 com.android.camera2/com.android.camera.SecureCameraActivity t19}
+    topResumedActivity=ActivityRecord{183610e u0 com.spotify.music/bg.gerdjika.stub.Player t21}
+    topResumedActivity=ActivityRecord{9f57710 u0 bg.gerdjika.jarvis/.ui.AssistActivity t22}
+    topResumedActivity=ActivityRecord{183610e u0 com.spotify.music/bg.gerdjika.stub.Player t21}

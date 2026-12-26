@@ -1,0 +1,511 @@
+12-26 16:52:03.881   286   286 E AndroidRuntime: Original WTF:
+12-26 16:52:03.881   286   286 E AndroidRuntime: android.util.Log$TerribleFailure: Outgoing transactions from this process must be FLAG_ONEWAY
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.util.Log.wtf(Log.java:338)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.util.Log.wtf(Log.java:332)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:549)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:507)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.os.ServiceManagerProxy.checkService(ServiceManagerNative.java:73)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService2(ServiceManagerNative.java:69)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:430)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:175)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.hardware.display.DisplayManagerGlobal.getInstance(DisplayManagerGlobal.java:228)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ResourcesManager.getDisplayMetrics(ResourcesManager.java:474)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ResourcesManager.getDisplayMetrics(ResourcesManager.java:466)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ContextImpl.createSystemContext(ContextImpl.java:3455)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ActivityThread.getSystemContext(ActivityThread.java:3196)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ActivityThread.initializeSystemThread(ActivityThread.java:8680)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ActivityThread.attach(ActivityThread.java:8641)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at android.app.ActivityThread.systemMain(ActivityThread.java:8692)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at com.android.server.SystemServer.createSystemContext(SystemServer.java:1077)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at com.android.server.SystemServer.run(SystemServer.java:904)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at com.android.server.SystemServer.main(SystemServer.java:683)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:591)
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:889)
+12-26 16:52:03.881   286   286 E AndroidRuntime: Caused by: java.lang.Throwable
+12-26 16:52:03.881   286   286 E AndroidRuntime: 	... 20 more
+12-26 16:52:09.839   718   718 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 16:52:10.553   998   998 E DEBUG   : failed to read process info: failed to open /proc/855: No such file or directory
+12-26 16:52:10.677   998   998 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 16:52:10.677   998   998 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:15/BP1A.250505.005.D1/eng.root:userdebug/test-keys'
+12-26 16:52:10.677   998   998 F DEBUG   : Revision: '0'
+12-26 16:52:10.677   998   998 F DEBUG   : ABI: 'arm64'
+12-26 16:52:10.677   998   998 F DEBUG   : Timestamp: 2026-12-26 16:52:10.553259968+0000
+12-26 16:52:10.677   998   998 F DEBUG   : Process uptime: 0s
+12-26 16:52:10.677   998   998 F DEBUG   : Cmdline: com.android.bluetooth
+12-26 16:52:10.677   998   998 F DEBUG   : pid: 855, tid: 990, name: bt_stack_manage  >>> com.android.bluetooth <<<
+12-26 16:52:10.677   998   998 F DEBUG   : uid: 1002
+12-26 16:52:10.677   998   998 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-26 16:52:10.677   998   998 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-26 16:52:10.677   998   998 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 16:52:10.677   998   998 F DEBUG   : Abort message: 'Failed HIDL return status not checked. Usually this happens because of a transport error (error parceling, binder driver, or from unparceling). If you see this in code calling into "Bn" classes in for a HAL server process, then it is likely that the code there is returning transport errors there (as opposed to errors defined within its protocol). Error is: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+12-26 16:52:10.677   998   998 F DEBUG   :     x0  0000000000000000  x1  00000000000003de  x2  0000000000000006  x3  0000f0c9801a4ad0
+12-26 16:52:10.677   998   998 F DEBUG   :     x4  67621f736e6d1f72  x5  67621f736e6d1f72  x6  67621f736e6d1f72  x7  7f7f7f7f7f7f7f7f
+12-26 16:52:10.677   998   998 F DEBUG   :     x8  00000000000000f0  x9  fee8b9f0cf265a76  x10 000000ff00000020  x11 000000005a2e9579
+12-26 16:52:10.677   998   998 F DEBUG   :     x12 000000000019800d  x13 0000000000000000  x14 0000000000000000  x15 0000000000000000
+12-26 16:52:10.677   998   998 F DEBUG   :     x16 0000f0ccc7925058  x17 0000f0ccc790e880  x18 0000f0c8eff00068  x19 0000000000000357
+12-26 16:52:10.677   998   998 F DEBUG   :     x20 00000000000003de  x21 00000000ffffffff  x22 0000f0ca0fe0d000  x23 0000f0ca0fe0e270
+12-26 16:52:10.677   998   998 F DEBUG   :     x24 0000f0c8f8c8d8e8  x25 000000000000008f  x26 0000f0c9801a5a80  x27 0000f0c9801a4c40
+12-26 16:52:10.677   998   998 F DEBUG   :     x28 b400f0cb21813950  x29 0000f0c9801a4b50
+12-26 16:52:10.677   998   998 F DEBUG   :     lr  0000f0ccc78ada60  sp  0000f0c9801a4ad0  pc  0000f0ccc78ada84  pst 0000000000001000
+12-26 16:52:10.677   998   998 F DEBUG   : 18 total frames
+12-26 16:52:10.677   998   998 F DEBUG   : backtrace:
+12-26 16:52:10.677   998   998 F DEBUG   :       #00 pc 000000000005ba84  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:10.677   998   998 F DEBUG   :       #01 pc 000000000071fb04  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+640) (BuildId: 29de2213ce2448a49b79fc75574aeaf2)
+12-26 16:52:10.677   998   998 F DEBUG   :       #02 pc 0000000000015d1c  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 5127de8a6bcdd5f5d7eda5e2d83a2425)
+12-26 16:52:10.677   998   998 F DEBUG   :       #03 pc 0000000000bb2cf8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::base::LogMessage::~LogMessage()+996) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #04 pc 0000000000b1ddec  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::hardware::details::return_status::assertOk() const+240) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #05 pc 0000000000b1de1c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::hardware::details::return_status::~return_status()+32) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #06 pc 0000000000a8e404  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HidlHci::initialize(std::__1::shared_ptr<bluetooth::hal::HciBackendCallbacks>)+396) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #07 pc 0000000000a88aa4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalImpl::Start()+792) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #08 pc 0000000000a82c04  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+728) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #09 pc 0000000000a82908  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #10 pc 0000000000a8363c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>)+24) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #11 pc 0000000000a83ae8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>), base::internal::UnretainedWrapper<bluetooth::StackManager>, bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>>, void ()>::RunOnce(base::internal::BindStateBase*)+80) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #12 pc 0000000000a74b34  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+308) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #13 pc 0000000000a86430  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+772) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #14 pc 0000000000a873c4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+244) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #15 pc 0000000000a87560  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy[abi:nn190000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (bluetooth::os::Thread::*)(bluetooth::os::Thread::Priority), bluetooth::os::Thread*, bluetooth::os::Thread::Priority>>(void*)+68) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:10.677   998   998 F DEBUG   :       #16 pc 000000000006b768  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:10.677   998   998 F DEBUG   :       #17 pc 000000000005ea18  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:11.230  1057  1057 E DEBUG   : failed to read process info: failed to open /proc/1016: No such file or directory
+12-26 16:52:11.340  1057  1057 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 16:52:11.340  1057  1057 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:15/BP1A.250505.005.D1/eng.root:userdebug/test-keys'
+12-26 16:52:11.340  1057  1057 F DEBUG   : Revision: '0'
+12-26 16:52:11.340  1057  1057 F DEBUG   : ABI: 'arm64'
+12-26 16:52:11.340  1057  1057 F DEBUG   : Timestamp: 2026-12-26 16:52:11.230471274+0000
+12-26 16:52:11.340  1057  1057 F DEBUG   : Process uptime: 0s
+12-26 16:52:11.340  1057  1057 F DEBUG   : Cmdline: com.android.bluetooth
+12-26 16:52:11.340  1057  1057 F DEBUG   : pid: 1016, tid: 1044, name: bt_stack_manage  >>> com.android.bluetooth <<<
+12-26 16:52:11.340  1057  1057 F DEBUG   : uid: 1002
+12-26 16:52:11.340  1057  1057 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-26 16:52:11.340  1057  1057 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-26 16:52:11.340  1057  1057 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 16:52:11.340  1057  1057 F DEBUG   : Abort message: 'Failed HIDL return status not checked. Usually this happens because of a transport error (error parceling, binder driver, or from unparceling). If you see this in code calling into "Bn" classes in for a HAL server process, then it is likely that the code there is returning transport errors there (as opposed to errors defined within its protocol). Error is: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x0  0000000000000000  x1  0000000000000414  x2  0000000000000006  x3  0000f0c980202ad0
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x4  67621f736e6d1f72  x5  67621f736e6d1f72  x6  67621f736e6d1f72  x7  7f7f7f7f7f7f7f7f
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x8  00000000000000f0  x9  5d1819e248b5e242  x10 000000ff00000020  x11 00000000d409015b
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x12 000000000019800d  x13 0000000000000000  x14 0000000000000000  x15 0000000000000000
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x16 0000f0ccc7925058  x17 0000f0ccc790e880  x18 0000f0c8ed998068  x19 00000000000003f8
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x20 0000000000000414  x21 00000000ffffffff  x22 0000f0ca0fe0d000  x23 0000f0ca0fe0e270
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x24 0000f0c8f8ae38e8  x25 000000000000008f  x26 0000f0c980203a80  x27 0000f0c980202c40
+12-26 16:52:11.340  1057  1057 F DEBUG   :     x28 b400f0cb21821410  x29 0000f0c980202b50
+12-26 16:52:11.340  1057  1057 F DEBUG   :     lr  0000f0ccc78ada60  sp  0000f0c980202ad0  pc  0000f0ccc78ada84  pst 0000000000001000
+12-26 16:52:11.340  1057  1057 F DEBUG   : 18 total frames
+12-26 16:52:11.340  1057  1057 F DEBUG   : backtrace:
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #00 pc 000000000005ba84  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #01 pc 000000000071fb04  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+640) (BuildId: 29de2213ce2448a49b79fc75574aeaf2)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #02 pc 0000000000015d1c  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 5127de8a6bcdd5f5d7eda5e2d83a2425)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #03 pc 0000000000bb2cf8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::base::LogMessage::~LogMessage()+996) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #04 pc 0000000000b1ddec  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::hardware::details::return_status::assertOk() const+240) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #05 pc 0000000000b1de1c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::hardware::details::return_status::~return_status()+32) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #06 pc 0000000000a8e404  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HidlHci::initialize(std::__1::shared_ptr<bluetooth::hal::HciBackendCallbacks>)+396) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #07 pc 0000000000a88aa4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalImpl::Start()+792) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #08 pc 0000000000a82c04  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+728) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #09 pc 0000000000a82908  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #10 pc 0000000000a8363c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>)+24) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #11 pc 0000000000a83ae8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>), base::internal::UnretainedWrapper<bluetooth::StackManager>, bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>>, void ()>::RunOnce(base::internal::BindStateBase*)+80) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #12 pc 0000000000a74b34  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+308) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #13 pc 0000000000a86430  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+772) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #14 pc 0000000000a873c4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+244) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #15 pc 0000000000a87560  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy[abi:nn190000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (bluetooth::os::Thread::*)(bluetooth::os::Thread::Priority), bluetooth::os::Thread*, bluetooth::os::Thread::Priority>>(void*)+68) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #16 pc 000000000006b768  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:11.340  1057  1057 F DEBUG   :       #17 pc 000000000005ea18  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:12.774  1148  1148 E DEBUG   : failed to read process info: failed to open /proc/1096: No such file or directory
+12-26 16:52:12.875  1148  1148 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 16:52:12.875  1148  1148 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:15/BP1A.250505.005.D1/eng.root:userdebug/test-keys'
+12-26 16:52:12.875  1148  1148 F DEBUG   : Revision: '0'
+12-26 16:52:12.875  1148  1148 F DEBUG   : ABI: 'arm64'
+12-26 16:52:12.875  1148  1148 F DEBUG   : Timestamp: 2026-12-26 16:52:12.773910438+0000
+12-26 16:52:12.875  1148  1148 F DEBUG   : Process uptime: 0s
+12-26 16:52:12.875  1148  1148 F DEBUG   : Cmdline: com.android.bluetooth
+12-26 16:52:12.875  1148  1148 F DEBUG   : pid: 1096, tid: 1124, name: bt_stack_manage  >>> com.android.bluetooth <<<
+12-26 16:52:12.875  1148  1148 F DEBUG   : uid: 1002
+12-26 16:52:12.875  1148  1148 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-26 16:52:12.875  1148  1148 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-26 16:52:12.875  1148  1148 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 16:52:12.875  1148  1148 F DEBUG   : Abort message: 'system/gd/hal/hci_backend_hidl.cc:110 operator(): Unable to get a Bluetooth service after 500ms, start the HAL before starting Bluetooth'
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x0  0000000000000000  x1  0000000000000464  x2  0000000000000006  x3  0000f0c980202700
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x4  622d6b6368675e63  x5  622d6b6368675e63  x6  622d6b6368675e63  x7  7f7f7f7f7f7f7f7f
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x8  00000000000000f0  x9  22dcd6a178bede48  x10 000000ff00000020  x11 0000000083d0d711
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x12 0000000000090008  x13 0000000000000000  x14 0000000000000000  x15 0000000000000000
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x16 0000f0ccc7925058  x17 0000f0ccc790e880  x18 0000f0c8f0858038  x19 0000000000000448
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x20 0000000000000464  x21 00000000ffffffff  x22 0000f0ca0fe0d000  x23 0000f0ca0fe0e270
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x24 0000f0c980202e10  x25 0000f0c9802028c8  x26 0000f0c980203a80  x27 0000f0c980202d10
+12-26 16:52:12.875  1148  1148 F DEBUG   :     x28 0000f0c980202e18  x29 0000f0c980202780
+12-26 16:52:12.875  1148  1148 F DEBUG   :     lr  0000f0ccc78ada60  sp  0000f0c980202700  pc  0000f0ccc78ada84  pst 0000000000001000
+12-26 16:52:12.875  1148  1148 F DEBUG   : 12 total frames
+12-26 16:52:12.875  1148  1148 F DEBUG   : backtrace:
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #00 pc 000000000005ba84  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #01 pc 000000000071fb04  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+640) (BuildId: 29de2213ce2448a49b79fc75574aeaf2)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #02 pc 0000000000015d1c  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 5127de8a6bcdd5f5d7eda5e2d83a2425)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #03 pc 0000000000bbb150  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::log_internal::vlog(bluetooth::log_internal::Level, char const*, bluetooth::log_internal::source_location, std::__1::basic_string_view<char, std::__1::char_traits<char>>, std::__1::basic_format_args<std::__1::basic_format_context<std::__1::back_insert_iterator<std::__1::__format::__output_buffer<char>>, char>>)+1216) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #04 pc 0000000000a8ed08  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void bluetooth::log::fatal<unsigned int&>(std::__1::basic_format_string<char, std::__1::type_identity<unsigned int&>::type>, unsigned int&, bluetooth::log_internal::source_location)+96) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #05 pc 0000000000a8ec9c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<bluetooth::hal::HidlHci::HidlHci(bluetooth::os::Handler*)::'lambda'(unsigned int), int>, void ()>::RunOnce(base::internal::BindStateBase*)+568) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #06 pc 0000000000a83f0c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Alarm::on_fire()+280) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #07 pc 0000000000a86430  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+772) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #08 pc 0000000000a873c4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+244) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #09 pc 0000000000a87560  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy[abi:nn190000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (bluetooth::os::Thread::*)(bluetooth::os::Thread::Priority), bluetooth::os::Thread*, bluetooth::os::Thread::Priority>>(void*)+68) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #10 pc 000000000006b768  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:12.875  1148  1148 F DEBUG   :       #11 pc 000000000005ea18  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:14.931  1733  1733 E DEBUG   : failed to read process info: failed to open /proc/1492: No such file or directory
+12-26 16:52:15.035  1733  1733 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 16:52:15.035  1733  1733 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:15/BP1A.250505.005.D1/eng.root:userdebug/test-keys'
+12-26 16:52:15.035  1733  1733 F DEBUG   : Revision: '0'
+12-26 16:52:15.035  1733  1733 F DEBUG   : ABI: 'arm64'
+12-26 16:52:15.035  1733  1733 F DEBUG   : Timestamp: 2026-12-26 16:52:14.931872953+0000
+12-26 16:52:15.035  1733  1733 F DEBUG   : Process uptime: 0s
+12-26 16:52:15.035  1733  1733 F DEBUG   : Cmdline: com.android.bluetooth
+12-26 16:52:15.035  1733  1733 F DEBUG   : pid: 1492, tid: 1567, name: bt_stack_manage  >>> com.android.bluetooth <<<
+12-26 16:52:15.035  1733  1733 F DEBUG   : uid: 1002
+12-26 16:52:15.035  1733  1733 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-26 16:52:15.035  1733  1733 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-26 16:52:15.035  1733  1733 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 16:52:15.035  1733  1733 F DEBUG   : Abort message: 'system/gd/hal/hci_backend_hidl.cc:110 operator(): Unable to get a Bluetooth service after 500ms, start the HAL before starting Bluetooth'
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x0  0000000000000000  x1  000000000000061f  x2  0000000000000006  x3  0000f0c980300700
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x4  622d6b6368675e63  x5  622d6b6368675e63  x6  622d6b6368675e63  x7  7f7f7f7f7f7f7f7f
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x8  00000000000000f0  x9  6e0f3356adb6e91c  x10 000000ff00000020  x11 000000007d86bb69
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x12 0000000000090008  x13 0000000000000000  x14 0000000000000000  x15 0000000000000000
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x16 0000f0ccc7925058  x17 0000f0ccc790e880  x18 0000f0c8f0fe8038  x19 00000000000005d4
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x20 000000000000061f  x21 00000000ffffffff  x22 0000f0ca0fe0d000  x23 0000f0ca0fe0e270
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x24 0000f0c980300e10  x25 0000f0c9803008c8  x26 0000f0c980301a80  x27 0000f0c980300d10
+12-26 16:52:15.035  1733  1733 F DEBUG   :     x28 0000f0c980300e18  x29 0000f0c980300780
+12-26 16:52:15.035  1733  1733 F DEBUG   :     lr  0000f0ccc78ada60  sp  0000f0c980300700  pc  0000f0ccc78ada84  pst 0000000000001000
+12-26 16:52:15.035  1733  1733 F DEBUG   : 12 total frames
+12-26 16:52:15.035  1733  1733 F DEBUG   : backtrace:
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #00 pc 000000000005ba84  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #01 pc 000000000071fb04  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+640) (BuildId: 29de2213ce2448a49b79fc75574aeaf2)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #02 pc 0000000000015d1c  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 5127de8a6bcdd5f5d7eda5e2d83a2425)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #03 pc 0000000000bbb150  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::log_internal::vlog(bluetooth::log_internal::Level, char const*, bluetooth::log_internal::source_location, std::__1::basic_string_view<char, std::__1::char_traits<char>>, std::__1::basic_format_args<std::__1::basic_format_context<std::__1::back_insert_iterator<std::__1::__format::__output_buffer<char>>, char>>)+1216) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #04 pc 0000000000a8ed08  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void bluetooth::log::fatal<unsigned int&>(std::__1::basic_format_string<char, std::__1::type_identity<unsigned int&>::type>, unsigned int&, bluetooth::log_internal::source_location)+96) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #05 pc 0000000000a8ec9c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<bluetooth::hal::HidlHci::HidlHci(bluetooth::os::Handler*)::'lambda'(unsigned int), int>, void ()>::RunOnce(base::internal::BindStateBase*)+568) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #06 pc 0000000000a83f0c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Alarm::on_fire()+280) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #07 pc 0000000000a86430  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+772) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #08 pc 0000000000a873c4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+244) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #09 pc 0000000000a87560  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy[abi:nn190000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (bluetooth::os::Thread::*)(bluetooth::os::Thread::Priority), bluetooth::os::Thread*, bluetooth::os::Thread::Priority>>(void*)+68) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #10 pc 000000000006b768  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:15.035  1733  1733 F DEBUG   :       #11 pc 000000000005ea18  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:16.769  1867  1867 E DEBUG   : failed to read process info: failed to open /proc/1833: No such file or directory
+12-26 16:52:16.870  1867  1867 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 16:52:16.870  1867  1867 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:15/BP1A.250505.005.D1/eng.root:userdebug/test-keys'
+12-26 16:52:16.870  1867  1867 F DEBUG   : Revision: '0'
+12-26 16:52:16.870  1867  1867 F DEBUG   : ABI: 'arm64'
+12-26 16:52:16.870  1867  1867 F DEBUG   : Timestamp: 2026-12-26 16:52:16.769408968+0000
+12-26 16:52:16.870  1867  1867 F DEBUG   : Process uptime: 0s
+12-26 16:52:16.870  1867  1867 F DEBUG   : Cmdline: com.android.bluetooth
+12-26 16:52:16.870  1867  1867 F DEBUG   : pid: 1833, tid: 1860, name: bt_stack_manage  >>> com.android.bluetooth <<<
+12-26 16:52:16.870  1867  1867 F DEBUG   : uid: 1002
+12-26 16:52:16.870  1867  1867 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-26 16:52:16.870  1867  1867 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-26 16:52:16.870  1867  1867 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 16:52:16.870  1867  1867 F DEBUG   : Abort message: 'Failed HIDL return status not checked. Usually this happens because of a transport error (error parceling, binder driver, or from unparceling). If you see this in code calling into "Bn" classes in for a HAL server process, then it is likely that the code there is returning transport errors there (as opposed to errors defined within its protocol). Error is: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x0  0000000000000000  x1  0000000000000744  x2  0000000000000006  x3  0000f0c980104ad0
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x4  67621f736e6d1f72  x5  67621f736e6d1f72  x6  67621f736e6d1f72  x7  7f7f7f7f7f7f7f7f
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x8  00000000000000f0  x9  2197ca0d32dee9f3  x10 000000ff00000020  x11 000000002d182ad9
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x12 000000000019800d  x13 0000000000000000  x14 0000000000000000  x15 0000000000000000
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x16 0000f0ccc7925058  x17 0000f0ccc790e880  x18 0000f0c8ef6bc068  x19 0000000000000729
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x20 0000000000000744  x21 00000000ffffffff  x22 0000f0ca0fe0d000  x23 0000f0ca0fe0e270
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x24 0000f0c8f803d8e8  x25 000000000000008f  x26 0000f0c980105a80  x27 0000f0c980104c40
+12-26 16:52:16.870  1867  1867 F DEBUG   :     x28 b400f0cb21827990  x29 0000f0c980104b50
+12-26 16:52:16.870  1867  1867 F DEBUG   :     lr  0000f0ccc78ada60  sp  0000f0c980104ad0  pc  0000f0ccc78ada84  pst 0000000000001000
+12-26 16:52:16.870  1867  1867 F DEBUG   : 18 total frames
+12-26 16:52:16.870  1867  1867 F DEBUG   : backtrace:
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #00 pc 000000000005ba84  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #01 pc 000000000071fb04  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+640) (BuildId: 29de2213ce2448a49b79fc75574aeaf2)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #02 pc 0000000000015d1c  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 5127de8a6bcdd5f5d7eda5e2d83a2425)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #03 pc 0000000000bb2cf8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::base::LogMessage::~LogMessage()+996) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #04 pc 0000000000b1ddec  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::hardware::details::return_status::assertOk() const+240) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #05 pc 0000000000b1de1c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (android::hardware::details::return_status::~return_status()+32) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #06 pc 0000000000a8e404  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HidlHci::initialize(std::__1::shared_ptr<bluetooth::hal::HciBackendCallbacks>)+396) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #07 pc 0000000000a88aa4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::hal::HciHalImpl::Start()+792) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #08 pc 0000000000a82c04  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleFactory const*, bluetooth::os::Thread*)+728) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #09 pc 0000000000a82908  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::ModuleRegistry::Start(bluetooth::ModuleList*, bluetooth::os::Thread*)+56) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #10 pc 0000000000a8363c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::StackManager::handle_start_up(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>)+24) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #11 pc 0000000000a83ae8  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<void (bluetooth::StackManager::*)(bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>), base::internal::UnretainedWrapper<bluetooth::StackManager>, bluetooth::ModuleList*, bluetooth::os::Thread*, std::__1::promise<void>>, void ()>::RunOnce(base::internal::BindStateBase*)+80) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #12 pc 0000000000a74b34  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Handler::handle_next_event()+308) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #13 pc 0000000000a86430  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+772) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #14 pc 0000000000a873c4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+244) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #15 pc 0000000000a87560  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy[abi:nn190000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (bluetooth::os::Thread::*)(bluetooth::os::Thread::Priority), bluetooth::os::Thread*, bluetooth::os::Thread::Priority>>(void*)+68) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #16 pc 000000000006b768  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:16.870  1867  1867 F DEBUG   :       #17 pc 000000000005ea18  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:19.491  1944  1944 E DEBUG   : failed to read process info: failed to open /proc/1905: No such file or directory
+12-26 16:52:19.591  1944  1944 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 16:52:19.591  1944  1944 F DEBUG   : Build fingerprint: 'redroid/redroid_arm64_only/redroid_arm64_only:15/BP1A.250505.005.D1/eng.root:userdebug/test-keys'
+12-26 16:52:19.591  1944  1944 F DEBUG   : Revision: '0'
+12-26 16:52:19.591  1944  1944 F DEBUG   : ABI: 'arm64'
+12-26 16:52:19.591  1944  1944 F DEBUG   : Timestamp: 2026-12-26 16:52:19.491679874+0000
+12-26 16:52:19.591  1944  1944 F DEBUG   : Process uptime: 0s
+12-26 16:52:19.591  1944  1944 F DEBUG   : Cmdline: com.android.bluetooth
+12-26 16:52:19.591  1944  1944 F DEBUG   : pid: 1905, tid: 1931, name: bt_stack_manage  >>> com.android.bluetooth <<<
+12-26 16:52:19.591  1944  1944 F DEBUG   : uid: 1002
+12-26 16:52:19.591  1944  1944 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-26 16:52:19.591  1944  1944 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+12-26 16:52:19.591  1944  1944 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 16:52:19.591  1944  1944 F DEBUG   : Abort message: 'system/gd/hal/hci_backend_hidl.cc:110 operator(): Unable to get a Bluetooth service after 500ms, start the HAL before starting Bluetooth'
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x0  0000000000000000  x1  000000000000078b  x2  0000000000000006  x3  0000f0c980202700
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x4  622d6b6368675e63  x5  622d6b6368675e63  x6  622d6b6368675e63  x7  7f7f7f7f7f7f7f7f
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x8  00000000000000f0  x9  56656072a0164dcc  x10 000000ff00000020  x11 00000000330b9fd9
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x12 0000000000090008  x13 0000000000000000  x14 0000000000000000  x15 0000000000000000
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x16 0000f0ccc7925058  x17 0000f0ccc790e880  x18 0000f0c8f1684038  x19 0000000000000771
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x20 000000000000078b  x21 00000000ffffffff  x22 0000f0ca0fe0d000  x23 0000f0ca0fe0e270
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x24 0000f0c980202e10  x25 0000f0c9802028c8  x26 0000f0c980203a80  x27 0000f0c980202d10
+12-26 16:52:19.591  1944  1944 F DEBUG   :     x28 0000f0c980202e18  x29 0000f0c980202780
+12-26 16:52:19.591  1944  1944 F DEBUG   :     lr  0000f0ccc78ada60  sp  0000f0c980202700  pc  0000f0ccc78ada84  pst 0000000000001000
+12-26 16:52:19.591  1944  1944 F DEBUG   : 12 total frames
+12-26 16:52:19.591  1944  1944 F DEBUG   : backtrace:
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #00 pc 000000000005ba84  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #01 pc 000000000071fb04  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+640) (BuildId: 29de2213ce2448a49b79fc75574aeaf2)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #02 pc 0000000000015d1c  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+80) (BuildId: 5127de8a6bcdd5f5d7eda5e2d83a2425)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #03 pc 0000000000bbb150  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::log_internal::vlog(bluetooth::log_internal::Level, char const*, bluetooth::log_internal::source_location, std::__1::basic_string_view<char, std::__1::char_traits<char>>, std::__1::basic_format_args<std::__1::basic_format_context<std::__1::back_insert_iterator<std::__1::__format::__output_buffer<char>>, char>>)+1216) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #04 pc 0000000000a8ed08  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void bluetooth::log::fatal<unsigned int&>(std::__1::basic_format_string<char, std::__1::type_identity<unsigned int&>::type>, unsigned int&, bluetooth::log_internal::source_location)+96) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #05 pc 0000000000a8ec9c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (base::internal::Invoker<base::internal::BindState<bluetooth::hal::HidlHci::HidlHci(bluetooth::os::Handler*)::'lambda'(unsigned int), int>, void ()>::RunOnce(base::internal::BindStateBase*)+568) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #06 pc 0000000000a83f0c  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Alarm::on_fire()+280) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #07 pc 0000000000a86430  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Reactor::Run()+772) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #08 pc 0000000000a873c4  /apex/com.android.btservices/lib64/libbluetooth_jni.so (bluetooth::os::Thread::run(bluetooth::os::Thread::Priority)+244) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #09 pc 0000000000a87560  /apex/com.android.btservices/lib64/libbluetooth_jni.so (void* std::__1::__thread_proxy[abi:nn190000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (bluetooth::os::Thread::*)(bluetooth::os::Thread::Priority), bluetooth::os::Thread*, bluetooth::os::Thread::Priority>>(void*)+68) (BuildId: 325949fb5a77daa8445725d73f1ec756)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #10 pc 000000000006b768  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:19.591  1944  1944 F DEBUG   :       #11 pc 000000000005ea18  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: e9818ca81db5b81b81dbc595f73f7d87)
+12-26 16:52:20.046  1963  1963 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 16:52:20.049  1963  1963 I AndroidRuntime: Using default boot image
+12-26 16:52:20.049  1963  1963 I AndroidRuntime: Leaving lock profiling enabled
+12-26 16:52:20.144  1963  1963 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 16:52:20.148  1963  1963 D AndroidRuntime: Shutting down VM
+12-26 16:53:33.932  2247  2247 I Jarvis  : app: start 1.0.47 sdk 35 redroid redroid15_arm64_only
+12-26 16:53:34.871  2247  2297 I Jarvis  : mic: open
+12-26 16:53:35.216  2247  2288 I Jarvis  : voice: local loaded in 1010 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:53:35.308  2247  2288 I Jarvis  : voice: 9 letters, 870 ms of speech in 87 ms and 5 ms of polish
+12-26 16:53:35.460  2247  2288 I Jarvis  : voice: 21 letters, 1060 ms of speech in 146 ms and 4 ms of polish
+12-26 16:53:35.513  2247  2288 I Jarvis  : voice: 4 letters, 545 ms of speech in 51 ms and 1 ms of polish
+12-26 16:53:35.634  2247  2288 I Jarvis  : voice: 16 letters, 968 ms of speech in 119 ms and 1 ms of polish
+12-26 16:53:35.729  2247  2288 I Jarvis  : voice: 10 letters, 794 ms of speech in 93 ms and 1 ms of polish
+12-26 16:53:35.858  2247  2288 I Jarvis  : voice: 15 letters, 940 ms of speech in 127 ms and 1 ms of polish
+12-26 16:53:36.043  2247  2288 I Jarvis  : voice: 36 letters, 1916 ms of speech in 182 ms and 2 ms of polish
+12-26 16:53:36.144  2247  2288 I Jarvis  : voice: 18 letters, 1008 ms of speech in 99 ms and 1 ms of polish
+12-26 16:53:36.238  2247  2288 I Jarvis  : voice: 18 letters, 1114 ms of speech in 92 ms and 1 ms of polish
+12-26 16:53:36.324  2247  2288 I Jarvis  : voice: 11 letters, 812 ms of speech in 83 ms and 1 ms of polish
+12-26 16:53:36.435  2247  2288 I Jarvis  : voice: 21 letters, 1177 ms of speech in 110 ms and 1 ms of polish
+12-26 16:53:36.562  2247  2288 I Jarvis  : voice: 16 letters, 1153 ms of speech in 125 ms and 1 ms of polish
+12-26 16:53:36.692  2247  2288 I Jarvis  : voice: 17 letters, 1272 ms of speech in 128 ms and 1 ms of polish
+12-26 16:53:36.799  2247  2288 I Jarvis  : voice: 15 letters, 856 ms of speech in 105 ms and 1 ms of polish
+12-26 16:53:36.887  2247  2288 I Jarvis  : voice: 15 letters, 1033 ms of speech in 86 ms and 0 ms of polish
+12-26 16:53:36.981  2247  2288 I Jarvis  : voice: 15 letters, 1056 ms of speech in 92 ms and 1 ms of polish
+12-26 16:53:37.095  2247  2288 I Jarvis  : voice: 15 letters, 880 ms of speech in 112 ms and 1 ms of polish
+12-26 16:53:37.096  2247  2269 I Jarvis  : voice: 21 lines at hand
+12-26 16:53:37.098  2247  2299 W Jarvis  : voice: the phone has no voice for bg
+12-26 16:53:37.636  2347  2347 I Jarvis  : app: start 1.0.50 sdk 35 redroid redroid15_arm64_only
+12-26 16:53:37.646  2347  2347 I Jarvis  : boot: android.intent.action.MY_PACKAGE_REPLACED
+12-26 16:53:37.654  2347  2347 W Jarvis  : service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.655  2347  2347 W Jarvis  : service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.677  2347  2347 W Jarvis  : service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.679  2347  2347 W Jarvis  : service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.916  2347  2381 I Jarvis  : mic: open
+12-26 16:53:38.943  2347  2382 I Jarvis  : voice: local loaded in 1028 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:53:39.075  2347  2382 I Jarvis  : voice: 9 letters, 835 ms of speech in 126 ms and 5 ms of polish
+12-26 16:53:39.211  2347  2382 I Jarvis  : voice: 21 letters, 1242 ms of speech in 131 ms and 3 ms of polish
+12-26 16:53:39.267  2347  2382 I Jarvis  : voice: 4 letters, 568 ms of speech in 55 ms and 0 ms of polish
+12-26 16:53:39.402  2347  2382 I Jarvis  : voice: 16 letters, 992 ms of speech in 132 ms and 1 ms of polish
+12-26 16:53:39.492  2347  2382 I Jarvis  : voice: 10 letters, 805 ms of speech in 89 ms and 0 ms of polish
+12-26 16:53:39.645  2347  2382 I Jarvis  : voice: 15 letters, 1082 ms of speech in 149 ms and 1 ms of polish
+12-26 16:53:39.847  2347  2382 I Jarvis  : voice: 36 letters, 1896 ms of speech in 198 ms and 2 ms of polish
+12-26 16:53:39.962  2347  2382 I Jarvis  : voice: 18 letters, 1114 ms of speech in 113 ms and 1 ms of polish
+12-26 16:53:40.056  2347  2382 I Jarvis  : voice: 18 letters, 1114 ms of speech in 92 ms and 1 ms of polish
+12-26 16:53:40.145  2347  2382 I Jarvis  : voice: 11 letters, 857 ms of speech in 87 ms and 1 ms of polish
+12-26 16:53:40.257  2347  2382 I Jarvis  : voice: 21 letters, 1173 ms of speech in 110 ms and 0 ms of polish
+12-26 16:53:40.390  2347  2382 I Jarvis  : voice: 16 letters, 1057 ms of speech in 132 ms and 0 ms of polish
+12-26 16:53:40.519  2347  2382 I Jarvis  : voice: 17 letters, 1021 ms of speech in 128 ms and 1 ms of polish
+12-26 16:53:40.644  2347  2382 I Jarvis  : voice: 15 letters, 961 ms of speech in 123 ms and 1 ms of polish
+12-26 16:53:40.723  2347  2382 I Jarvis  : voice: 15 letters, 917 ms of speech in 77 ms and 1 ms of polish
+12-26 16:53:40.814  2347  2382 I Jarvis  : voice: 15 letters, 1091 ms of speech in 90 ms and 1 ms of polish
+12-26 16:53:40.934  2347  2382 I Jarvis  : voice: 15 letters, 972 ms of speech in 119 ms and 1 ms of polish
+12-26 16:53:40.934  2347  2369 I Jarvis  : voice: 21 lines at hand
+12-26 16:53:40.937  2347  2368 W Jarvis  : voice: the phone has no voice for bg
+12-26 16:53:46.798  2347  2382 I Jarvis  : voice: local loaded in 831 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:53:47.361  2347  2368 I Jarvis  : voice: local with 3 threads: 0.059 s of work for a second of speech
+12-26 16:53:48.325  2347  2382 I Jarvis  : voice: local loaded in 929 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:53:49.119  2347  2368 I Jarvis  : voice: local with 2 threads: 0.083 s of work for a second of speech
+12-26 16:53:50.215  2347  2382 I Jarvis  : voice: local loaded in 1056 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:53:50.215  2347  2368 I Jarvis  : voice: settled on 3 threads
+12-26 16:54:01.213  2512  2512 I Jarvis  : app: start 1.0.50 sdk 35 redroid redroid15_arm64_only
+12-26 16:54:02.159  2512  2560 I Jarvis  : mic: open
+12-26 16:54:02.489  2512  2552 I Jarvis  : voice: local loaded in 1000 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:02.595  2512  2552 I Jarvis  : voice: 9 letters, 940 ms of speech in 100 ms and 6 ms of polish
+12-26 16:54:02.715  2512  2552 I Jarvis  : voice: 21 letters, 1242 ms of speech in 114 ms and 2 ms of polish
+12-26 16:54:02.770  2512  2552 I Jarvis  : voice: 4 letters, 568 ms of speech in 53 ms and 1 ms of polish
+12-26 16:54:02.899  2512  2552 I Jarvis  : voice: 16 letters, 1025 ms of speech in 127 ms and 0 ms of polish
+12-26 16:54:02.991  2512  2552 I Jarvis  : voice: 10 letters, 808 ms of speech in 90 ms and 0 ms of polish
+12-26 16:54:03.116  2512  2552 I Jarvis  : voice: 15 letters, 1064 ms of speech in 121 ms and 0 ms of polish
+12-26 16:54:03.292  2512  2552 I Jarvis  : voice: 36 letters, 2018 ms of speech in 173 ms and 2 ms of polish
+12-26 16:54:03.403  2512  2552 I Jarvis  : voice: 18 letters, 1121 ms of speech in 110 ms and 1 ms of polish
+12-26 16:54:03.499  2512  2552 I Jarvis  : voice: 18 letters, 932 ms of speech in 94 ms and 1 ms of polish
+12-26 16:54:03.582  2512  2552 I Jarvis  : voice: 11 letters, 813 ms of speech in 81 ms and 0 ms of polish
+12-26 16:54:03.692  2512  2552 I Jarvis  : voice: 21 letters, 1161 ms of speech in 109 ms and 1 ms of polish
+12-26 16:54:03.820  2512  2552 I Jarvis  : voice: 16 letters, 1041 ms of speech in 126 ms and 1 ms of polish
+12-26 16:54:03.946  2512  2552 I Jarvis  : voice: 17 letters, 995 ms of speech in 124 ms and 1 ms of polish
+12-26 16:54:04.068  2512  2552 I Jarvis  : voice: 15 letters, 961 ms of speech in 120 ms and 1 ms of polish
+12-26 16:54:04.155  2512  2552 I Jarvis  : voice: 15 letters, 986 ms of speech in 86 ms and 0 ms of polish
+12-26 16:54:04.197  2512  2512 I Jarvis  : notes: connected
+12-26 16:54:04.198  2512  2512 I Jarvis  : notes: put my own notification away
+12-26 16:54:04.264  2512  2552 I Jarvis  : voice: 15 letters, 1000 ms of speech in 106 ms and 0 ms of polish
+12-26 16:54:04.378  2512  2552 I Jarvis  : voice: 15 letters, 1092 ms of speech in 113 ms and 1 ms of polish
+12-26 16:54:04.379  2512  2531 I Jarvis  : voice: 21 lines at hand
+12-26 16:54:04.381  2512  2559 W Jarvis  : voice: the phone has no voice for bg
+12-26 16:54:04.869  2512  2512 I Jarvis  : hands: connected
+12-26 16:54:04.929  2512  2512 I Jarvis  : assist: ready as the default assistant
+12-26 16:54:08.351  2512  2512 I Jarvis  : qa: seed phase=IDLE hits=0
+12-26 16:54:08.501  2512  2512 I Jarvis  : qa: place phase=IDLE hits=0
+12-26 16:54:08.627  2512  2512 I Jarvis  : qa: key phase=IDLE hits=0
+12-26 16:54:08.681  2512  2512 I Jarvis  : qa: calm phase=IDLE hits=0
+12-26 16:54:20.083  2706  2706 I Jarvis  : app: start 1.0.50 sdk 35 redroid redroid15_arm64_only
+12-26 16:54:20.109  2706  2706 I Jarvis  : hands: connected
+12-26 16:54:20.110  2706  2706 I Jarvis  : notes: connected
+12-26 16:54:20.113  2706  2706 I Jarvis  : assist: ready as the default assistant
+12-26 16:54:20.116  2706  2724 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:54:20.152  2706  2728 I Jarvis  : mic: open
+12-26 16:54:20.352  2706  2724 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-26 16:54:20.354  2706  2724 W Jarvis  : voice: the phone has no voice for bg
+12-26 16:54:20.909  2706  2706 I Jarvis  : notes: put the remark about the orb away
+12-26 16:54:50.907  2706  2823 I Jarvis  : voice: local loaded in 921 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:56.256  2706  2706 I Jarvis  : qa: hear phase=IDLE hits=0
+12-26 16:54:57.748  2706  2706 I Jarvis  : world: here: null null, null, null m, null s old
+12-26 16:54:59.324  2706  2706 I Jarvis  : qa: hear phase=IDLE hits=0
+12-26 16:55:00.158  2706  2728 I Jarvis  : wake: heard, score 0.99 and 1.00, 40 dB above the room, at -18 dB
+12-26 16:55:01.319  2706  2724 I Jarvis  : speed: first sound 16 ms after the first words
+12-26 16:55:01.542  2706  2724 I Jarvis  : talk: listening
+12-26 16:55:01.683  2706  2706 I Jarvis  : qa: hear phase=LISTENING hits=1
+12-26 16:55:03.719  2706  2726 W Jarvis  : gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:55:03.879  2706  2868 I Jarvis  : ears: gemini-transcribe-1 172 ms, 3 words
+12-26 16:55:04.089  2706  2726 I Jarvis  : gemini: gemini-3.5-flash-lite 367 ms (began 47, first word 47), 1 calls, STOP
+12-26 16:55:04.270  2706  2724 I Jarvis  : tool: open_app ok, 16 chars in 18 ms
+12-26 16:55:04.436  2706  2823 I Jarvis  : voice: 22 letters, 1351 ms of speech in 158 ms and 2 ms of polish
+12-26 16:55:05.688  2706  2724 I Jarvis  : speed: first sound 167 ms after the first words
+12-26 16:55:05.888  2706  2724 I Jarvis  : speed: he fell silent, words after 82 ms, voice after 249 ms, with a head start
+12-26 16:55:05.888  2706  2724 I Jarvis  : talk: listening
+12-26 16:55:07.594  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:08.137  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:08.681  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:09.227  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:09.770  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:10.316  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:10.862  2706  2706 I Jarvis  : qa: ping phase=LISTENING hits=1
+12-26 16:55:11.406  2706  2706 I Jarvis  : qa: ping phase=IDLE hits=1
+12-26 16:55:14.072  2706  2706 I Jarvis  : qa: hear phase=IDLE hits=1
+12-26 16:55:19.751  2706  2728 I Jarvis  : wake: heard, score 0.99 and 0.33, 13 dB above the room, where somebody is talking, at -17 dB, as usual
+12-26 16:55:21.282  2706  2913 I Jarvis  : speed: first sound 22 ms after the first words
+12-26 16:55:21.513  2706  2913 I Jarvis  : talk: listening
+12-26 16:55:26.428  2706  2868 I Jarvis  : ears: gemini-transcribe-1 156 ms, 2 words
+12-26 16:55:26.645  2706  2726 I Jarvis  : gemini: gemini-3.5-flash-lite 370 ms (began 9, first word 9), 1 calls, STOP
+12-26 16:55:26.784  2706  2723 I Jarvis  : tool: open_app ok, 16 chars in 8 ms
+12-26 16:55:28.058  2706  2723 I Jarvis  : speed: first sound 4 ms after the first words
+12-26 16:55:28.142  2706  2706 I Jarvis  : qa: hear phase=SPEAKING hits=2
+12-26 16:55:28.256  2706  2723 I Jarvis  : speed: he fell silent, words after 23 ms, voice after 27 ms, with a head start
+12-26 16:55:28.257  2706  2723 I Jarvis  : talk: listening
+12-26 16:55:58.210  2706  2706 I Jarvis  : qa: calm phase=IDLE hits=2
+12-26 16:56:02.326  3109  3109 I Jarvis  : app: start 1.0.50 sdk 35 redroid redroid15_arm64_only
+12-26 16:56:02.440  3109  3137 I Jarvis  : mic: open
+12-26 16:56:02.613  3109  3130 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-26 16:56:03.316  3109  3156 I Jarvis  : voice: local loaded in 702 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:56:03.554  3109  3109 I Jarvis  : hands: connected
+12-26 16:56:03.554  3109  3109 I Jarvis  : notes: connected
+12-26 16:56:03.557  3109  3109 I Jarvis  : assist: ready as the default assistant
+12-26 16:56:03.579  3109  3129 W Jarvis  : voice: the phone has no voice for bg
+12-26 16:56:08.855  3109  3156 I Jarvis  : voice: local loaded in 1196 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:56:09.519  3109  3129 I Jarvis  : voice: local with 3 threads: 0.071 s of work for a second of speech
+12-26 16:56:09.564  3109  3109 I Jarvis  : world: here: null null, null, null m, null s old
+12-26 16:56:10.424  3109  3156 I Jarvis  : voice: local loaded in 869 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:56:11.208  3109  3135 I Jarvis  : voice: local with 2 threads: 0.084 s of work for a second of speech
+12-26 16:56:12.210  3109  3156 I Jarvis  : voice: local loaded in 966 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:56:12.210  3109  3135 I Jarvis  : voice: settled on 3 threads
+12-26 16:56:12.824  3109  3109 I Jarvis  : qa: premium phase=IDLE hits=0
+12-26 16:56:31.821  3109  3135 I Jarvis  : premium: installed
+12-26 16:56:33.305  3109  3156 I Jarvis  : voice: premium loaded in 1447 ms, 11 speakers, 24000 Hz, 2 threads
+12-26 16:56:33.850  3109  3156 I Jarvis  : voice: 21 letters, 1559 ms of speech in 542 ms and 2 ms of polish
+12-26 16:56:34.226  3109  3156 I Jarvis  : voice: 9 letters, 940 ms of speech in 375 ms and 1 ms of polish
+12-26 16:56:34.974  3109  3156 I Jarvis  : voice: 28 letters, 2155 ms of speech in 745 ms and 2 ms of polish
+12-26 16:56:35.275  3109  3156 I Jarvis  : voice: 4 letters, 854 ms of speech in 300 ms and 1 ms of polish
+12-26 16:56:35.325  3109  3136 I Jarvis  : speed: first sound 2031 ms after the first words
+12-26 16:56:35.740  3109  3156 I Jarvis  : voice: 16 letters, 1224 ms of speech in 463 ms and 1 ms of polish
+12-26 16:56:36.145  3109  3156 I Jarvis  : voice: 10 letters, 1078 ms of speech in 403 ms and 1 ms of polish
+12-26 16:56:36.605  3109  3156 I Jarvis  : voice: 15 letters, 1225 ms of speech in 458 ms and 1 ms of polish
+12-26 16:56:37.309  3109  3156 I Jarvis  : voice: 36 letters, 2133 ms of speech in 701 ms and 1 ms of polish
+12-26 16:56:37.805  3109  3156 I Jarvis  : voice: 18 letters, 1346 ms of speech in 493 ms and 1 ms of polish
+12-26 16:56:38.301  3109  3156 I Jarvis  : voice: 18 letters, 1357 ms of speech in 494 ms and 1 ms of polish
+12-26 16:56:38.730  3109  3156 I Jarvis  : voice: 11 letters, 1125 ms of speech in 427 ms and 1 ms of polish
+12-26 16:56:39.227  3109  3156 I Jarvis  : voice: 21 letters, 1354 ms of speech in 494 ms and 1 ms of polish
+12-26 16:56:39.694  3109  3156 I Jarvis  : voice: 16 letters, 1244 ms of speech in 465 ms and 1 ms of polish
+12-26 16:56:40.189  3109  3156 I Jarvis  : voice: 17 letters, 1415 ms of speech in 492 ms and 1 ms of polish
+12-26 16:56:40.675  3109  3156 I Jarvis  : voice: 15 letters, 1343 ms of speech in 485 ms and 1 ms of polish
+12-26 16:56:41.121  3109  3156 I Jarvis  : voice: 15 letters, 1195 ms of speech in 443 ms and 1 ms of polish
+12-26 16:56:41.577  3109  3156 I Jarvis  : voice: 15 letters, 1234 ms of speech in 454 ms and 1 ms of polish
+12-26 16:56:42.046  3109  3156 I Jarvis  : voice: 15 letters, 1267 ms of speech in 464 ms and 1 ms of polish
+12-26 16:56:42.047  3109  3129 I Jarvis  : voice: 21 lines at hand
+12-26 16:56:48.587  3109  3156 I Jarvis  : voice: premium loaded in 1487 ms, 11 speakers, 24000 Hz, 3 threads
+12-26 16:56:51.083  3109  3135 I Jarvis  : voice: premium with 3 threads: 0.248 s of work for a second of speech
+12-26 16:56:52.743  3109  3156 I Jarvis  : voice: premium loaded in 1607 ms, 11 speakers, 24000 Hz, 2 threads
+12-26 16:56:55.884  3109  3135 I Jarvis  : voice: premium with 2 threads: 0.313 s of work for a second of speech
+12-26 16:56:57.407  3109  3156 I Jarvis  : voice: premium loaded in 1469 ms, 11 speakers, 24000 Hz, 3 threads
+12-26 16:56:57.407  3109  3135 I Jarvis  : voice: settled on 3 threads
+12-26 16:57:21.927  3109  3109 I Jarvis  : qa: calm phase=IDLE hits=0
+12-26 16:57:23.053  3109  3109 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:57:23.391  3109  3135 I Jarvis  : gemini: gemini-3.1-flash-lite 247 ms (began 3, first word 3), 0 calls, STOP
+12-26 16:57:24.037  3109  3156 I Jarvis  : voice: 21 letters, 1497 ms of speech in 458 ms and 1 ms of polish
+12-26 16:57:25.068  3109  3156 I Jarvis  : voice: 63 letters, 3559 ms of speech in 1027 ms and 2 ms of polish
+12-26 16:57:25.435  3109  3266 I Jarvis  : speed: first sound 894 ms after the first words
+12-26 16:57:25.607  3109  3156 I Jarvis  : voice: 30 letters, 1798 ms of speech in 537 ms and 1 ms of polish
+12-26 16:57:29.080  3109  3135 I Jarvis  : world: here: null null, null, null m, null s old
+12-26 16:57:31.192  3109  3135 I Jarvis  : speed: he fell silent, words after 79 ms, voice after 973 ms
+12-26 16:57:31.192  3109  3135 I Jarvis  : talk: listening for the answer
+12-26 16:57:31.192  3109  3135 I Jarvis  : talk: listening
+12-26 16:57:31.625  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:32.192  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:32.740  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:33.288  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:33.835  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:34.383  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:34.932  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:35.480  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:36.030  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:36.580  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:37.131  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:37.679  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:38.227  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:38.787  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:39.336  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:39.886  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:40.434  3109  3109 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:57:42.108  3109  3109 I Jarvis  : qa: text phase=IDLE hits=0
+12-26 16:57:42.378  3109  3135 I Jarvis  : gemini: gemini-3.1-flash-lite 248 ms (began 5, first word 5), 0 calls, STOP
+12-26 16:57:42.964  3109  3156 I Jarvis  : voice: 31 letters, 2221 ms of speech in 826 ms and 1 ms of polish
+12-26 16:57:43.512  3109  3156 I Jarvis  : voice: 31 letters, 1670 ms of speech in 541 ms and 2 ms of polish
+12-26 16:57:43.564  3109  3129 I Jarvis  : speed: first sound 12 ms after the first words
+12-26 16:57:49.746  3109  3129 I Jarvis  : speed: he fell silent, words after 23 ms, voice after 35 ms
+12-26 16:57:49.746  3109  3129 I Jarvis  : talk: listening for the answer
+12-26 16:57:49.746  3109  3129 I Jarvis  : talk: listening
+12-26 16:57:50.030  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:50.613  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:51.184  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:51.737  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:52.285  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:52.833  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:53.397  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:53.950  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:54.499  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:55.047  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:55.596  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:56.151  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:56.700  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:57.251  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:57.799  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:58.350  3109  3109 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-26 16:57:58.904  3109  3109 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:58:01.628  3812  3812 I Jarvis  : app: start 1.0.50 sdk 35 redroid redroid15_arm64_only
+12-26 16:58:01.743  3812  3838 I Jarvis  : mic: open
+12-26 16:58:02.847  3812  3812 I Jarvis  : hands: connected
+12-26 16:58:02.850  3812  3812 I Jarvis  : assist: ready as the default assistant
+12-26 16:58:02.858  3812  3812 I Jarvis  : notes: connected
+12-26 16:58:02.898  3812  3812 I Jarvis  : qa: ping phase=IDLE hits=0
+12-26 16:58:03.026  3812  3859 I Jarvis  : voice: premium loaded in 1116 ms, 11 speakers, 24000 Hz, 3 threads
+12-26 16:58:03.562  3812  3859 I Jarvis  : voice: 21 letters, 1561 ms of speech in 527 ms and 9 ms of polish
+12-26 16:58:03.570  3812  3833 I Jarvis  : voice: 21 lines at hand
+12-26 16:58:03.579  3812  3833 W Jarvis  : voice: the phone has no voice for bg
+12-26 16:58:03.694  3812  3812 I Jarvis  : qa: say phase=IDLE hits=0
+12-26 16:58:04.664  3812  3859 I Jarvis  : voice: 31 letters, 2120 ms of speech in 949 ms and 3 ms of polish

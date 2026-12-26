@@ -1,0 +1,9 @@
+=== works above other apps
+    topResumedActivity=ActivityRecord{7d5c8a1 u0 com.android.settings/.SubSettings t10}
+    topResumedActivity=ActivityRecord{3a90963 u0 com.android.settings/.SubSettings t11}
+=== calls need a yes
+    topResumedActivity=ActivityRecord{8178f51 u0 com.google.android.dialer/com.android.incallui.LegacyInCallActivity t15}
+=== which of them
+=== a slow model, and one that talks nonsense
+=== reminder
+=== little things

@@ -1,0 +1,143 @@
+jarvis: 1.0.50 full, written 12-26 17:01:47
+phone: Google sdk_gphone64_x86_64, Android 14 (34), sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys
+mind: 1 keys, hears through gemini, live false, answers in en
+ear: service true, hearing true, waiting for the name true, wanted true, only while charging false, threshold 0.8, taught true, his level 0.0
+hands: true, notifications true
+missing: nothing
+notification: hidden true, allowed true
+players: YouTube Music, YouTube; prefers auto, last 
+voice: local, speed 1.0
+ended: 12-26 16:58:08 reason 2, importance 100, 
+ended: 12-26 16:57:37 reason 2, importance 100, 
+ended: 12-26 16:56:57 reason 2, importance 100, 
+ended: 12-26 16:55:01 reason 2, importance 100, 
+
+12-26 16:54:29.466 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:33.034 I mic: open
+12-26 16:54:33.441 I voice: local loaded in 3583 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:35.083 I voice: 9 letters, 893 ms of speech in 1614 ms and 25 ms of polish
+12-26 16:54:35.555 I voice: 21 letters, 1207 ms of speech in 456 ms and 14 ms of polish
+12-26 16:54:35.656 I voice: 4 letters, 545 ms of speech in 95 ms and 3 ms of polish
+12-26 16:54:35.823 I voice: 16 letters, 1021 ms of speech in 163 ms and 2 ms of polish
+12-26 16:54:35.965 I voice: 10 letters, 831 ms of speech in 138 ms and 1 ms of polish
+12-26 16:54:36.142 I voice: 15 letters, 966 ms of speech in 171 ms and 3 ms of polish
+12-26 16:54:36.408 I voice: 36 letters, 1886 ms of speech in 260 ms and 3 ms of polish
+12-26 16:54:36.590 I voice: 18 letters, 1062 ms of speech in 178 ms and 2 ms of polish
+12-26 16:54:36.743 I voice: 18 letters, 978 ms of speech in 148 ms and 2 ms of polish
+12-26 16:54:36.865 I voice: 11 letters, 806 ms of speech in 119 ms and 2 ms of polish
+12-26 16:54:37.068 I voice: 21 letters, 1159 ms of speech in 196 ms and 2 ms of polish
+12-26 16:54:37.384 I voice: 16 letters, 1225 ms of speech in 305 ms and 3 ms of polish
+12-26 16:54:37.686 I voice: 17 letters, 1037 ms of speech in 289 ms and 10 ms of polish
+12-26 16:54:37.885 I voice: 15 letters, 964 ms of speech in 192 ms and 3 ms of polish
+12-26 16:54:38.068 I voice: 15 letters, 1021 ms of speech in 171 ms and 2 ms of polish
+12-26 16:54:38.207 I voice: 15 letters, 1033 ms of speech in 133 ms and 3 ms of polish
+12-26 16:54:38.402 I voice: 15 letters, 1098 ms of speech in 187 ms and 2 ms of polish
+12-26 16:54:38.403 I voice: 21 lines at hand
+12-26 16:54:38.464 I voice: for bg the phone has com.google.android.tts
+12-26 16:54:39.577 I qa: calm phase=IDLE hits=0
+12-26 16:54:40.752 I notes: connected
+12-26 16:54:40.753 I notes: put my own notification away
+12-26 16:54:41.417 I hands: connected
+12-26 16:54:41.514 I assist: ready as the default assistant
+12-26 16:54:44.042 I voice: local loaded in 596 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:54:44.664 I voice: local with 3 threads: 0.060 s of work for a second of speech
+12-26 16:54:46.048 I voice: local loaded in 1334 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:46.610 I voice: local with 2 threads: 0.054 s of work for a second of speech
+12-26 16:54:47.246 I voice: local loaded in 598 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:47.246 I voice: settled on 2 threads
+12-26 16:54:59.914 I qa: seed phase=IDLE hits=0
+12-26 16:54:59.947 I qa: place phase=IDLE hits=0
+12-26 16:54:59.976 I qa: key phase=IDLE hits=0
+12-26 16:55:00.001 I qa: calm phase=IDLE hits=0
+12-26 16:55:02.301 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:55:02.353 I hands: connected
+12-26 16:55:02.358 I assist: ready as the default assistant
+12-26 16:55:02.358 I notes: connected
+12-26 16:55:02.425 I mic: open
+12-26 16:55:02.569 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:55:02.581 I voice: for bg the phone has com.google.android.tts
+12-26 16:55:02.823 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:55:03.356 I notes: put the remark about the orb away
+12-26 16:55:42.791 I voice: local loaded in 1541 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:55:49.906 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:55:52.114 I qa: text phase=IDLE hits=0
+12-26 16:55:52.881 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:55:53.159 I gemini: gemini-3.5-flash-lite 268 ms (began 59, first word 59), 0 calls, STOP
+12-26 16:55:53.533 I voice: 21 letters, 1364 ms of speech in 565 ms and 15 ms of polish
+12-26 16:55:54.696 I voice: 31 letters, 1749 ms of speech in 1129 ms and 33 ms of polish
+12-26 16:55:54.828 I speed: first sound 591 ms after the first words
+12-26 16:55:55.296 I voice: 31 letters, 1561 ms of speech in 519 ms and 77 ms of polish
+12-26 16:55:55.888 I voice: 30 letters, 1499 ms of speech in 564 ms and 22 ms of polish
+12-26 16:56:00.290 I speed: he fell silent, words after 751 ms, voice after 1342 ms
+12-26 16:56:00.290 I talk: listening for the answer
+12-26 16:56:00.294 I talk: listening
+12-26 16:56:10.239 I qa: text phase=IDLE hits=0
+12-26 16:56:10.989 I gemini: gemini-3.5-flash-lite 617 ms (began 617, first word 0), 1 calls, STOP
+12-26 16:56:13.159 I tool: read_screen ok, 373 chars in 2168 ms
+12-26 16:56:13.743 I gemini: gemini-3.5-flash-lite 526 ms (began 526, first word 0), 1 calls, STOP
+12-26 16:56:16.356 I tool: tap ok, 374 chars in 2584 ms
+12-26 16:56:17.045 I gemini: gemini-3.5-flash-lite 557 ms (began 556, first word 556), 0 calls, STOP
+12-26 16:56:18.329 I gemini: gemini-3.5-flash-lite 620 ms (began 619, first word 619), 0 calls, STOP
+12-26 16:56:18.331 I talk: looked again: it is finished
+12-26 16:56:18.682 I voice: 19 letters, 833 ms of speech in 337 ms and 10 ms of polish
+12-26 16:56:19.339 I speed: first sound 0 ms after the first words
+12-26 16:56:19.575 I speed: he fell silent, words after 8086 ms, voice after 2671 ms
+12-26 16:56:22.062 I qa: key phase=IDLE hits=0
+12-26 16:56:23.226 I qa: text phase=IDLE hits=0
+12-26 16:56:23.913 I voice: 19 letters, 2101 ms of speech in 646 ms and 15 ms of polish
+12-26 16:56:25.850 I speed: first sound 673 ms after the first words
+12-26 16:56:26.094 I speed: he fell silent, words after 15 ms, voice after 688 ms
+12-26 16:56:36.777 I qa: text phase=IDLE hits=0
+12-26 16:56:38.394 I clock: alarm: it is set
+12-26 16:56:38.417 I tool: set_alarm ok, 33 chars in 1558 ms
+12-26 16:56:38.513 I rooster: the phone will ring in 14 hours, and so shall I
+12-26 16:56:39.911 I voice: 25 letters, 1823 ms of speech in 1481 ms and 8 ms of polish
+12-26 16:56:40.774 I voice: 12 letters, 1233 ms of speech in 860 ms and 1 ms of polish
+12-26 16:56:41.654 I speed: first sound 1578 ms after the first words
+12-26 16:56:43.404 I speed: he fell silent, words after 1640 ms, voice after 3218 ms
+12-26 16:56:50.956 I qa: text phase=IDLE hits=0
+12-26 16:56:51.133 I diary: saved as Jarvis-log.txt
+12-26 16:56:51.135 I tool: self_check ok, 37 chars in 92 ms
+12-26 16:56:51.719 I voice: 34 letters, 2054 ms of speech in 567 ms and 9 ms of polish
+12-26 16:56:53.617 I speed: first sound 587 ms after the first words
+12-26 16:56:53.852 I speed: he fell silent, words after 170 ms, voice after 757 ms
+12-26 16:56:55.838 I qa: key phase=IDLE hits=0
+12-26 16:56:56.263 I qa: calm phase=IDLE hits=0
+12-26 16:56:58.522 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:56:58.585 I hands: connected
+12-26 16:56:58.596 I assist: ready as the default assistant
+12-26 16:56:58.596 I notes: connected
+12-26 16:56:58.652 I mic: open
+12-26 16:56:58.817 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:56:58.828 I voice: for bg the phone has com.google.android.tts
+12-26 16:57:01.339 I voice: local loaded in 1757 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:57:39.401 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:57:39.776 I mic: open
+12-26 16:57:39.872 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:57:41.081 I voice: local loaded in 1207 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:57:43.321 I hands: connected
+12-26 16:57:43.334 I assist: ready as the default assistant
+12-26 16:57:43.336 I notes: connected
+12-26 16:57:43.387 I voice: for bg the phone has com.google.android.tts
+12-26 16:57:45.472 I qa: hear phase=IDLE hits=0
+12-26 16:57:46.416 I wake: heard, score 0.99 and 1.00, 58 dB above the room, at -18 dB
+12-26 16:57:49.092 I qa: hear phase=IDLE hits=1
+12-26 16:57:50.009 I wake: heard, score 0.99 and 1.00, 40 dB above the room, at -18 dB
+12-26 16:57:52.791 I qa: hear phase=IDLE hits=2
+12-26 16:57:53.742 I wake: heard, score 0.98 and 1.00, 28 dB above the room, at -18 dB
+12-26 16:57:56.366 I qa: hear phase=IDLE hits=3
+12-26 16:57:57.353 I wake: heard, score 0.99 and 1.00, 21 dB above the room, at -18 dB
+12-26 16:57:59.969 I qa: hear phase=IDLE hits=4
+12-26 16:58:00.894 I wake: heard, score 1.00 and 1.00, 21 dB above the room, at -18 dB
+12-26 16:58:02.829 I teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-26 16:58:13.280 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:58:13.719 I mic: open
+12-26 16:58:13.738 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:58:15.717 I voice: local loaded in 1975 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:58:18.385 I hands: connected
+12-26 16:58:18.386 I assist: ready as the default assistant
+12-26 16:58:18.387 I notes: connected
+12-26 16:58:18.561 I voice: for bg the phone has com.google.android.tts
+12-26 16:58:18.888 I voice: for bg the phone has com.google.android.tts
+12-26 16:59:54.524 I diary: offered to other apps, 9 KB
+12-26 17:01:39.869 I diary: saved as Jarvis-log.txt

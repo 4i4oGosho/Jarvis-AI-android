@@ -1,0 +1,172 @@
+CallsManager: 
+  mCalls: 
+    [Call id=TC@2, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:********44, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+  mCallAudioManager:
+    All calls:
+      TC@2
+    Active dialing, or connecting calls:
+      TC@2
+    Ringing calls:
+    Holding calls:
+    Foreground call:
+    [Call id=TC@2, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:********44, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    CallAudioModeStateMachine:
+      History:
+      2026-12-26T16:52:50.237409 - Enter UNFOCUSED
+      2026-12-26T16:57:10.654787 - Enter SIM_CALL
+      2026-12-26T16:57:10.657691 - Mode MODE_IN_CALL
+      2026-12-26T16:57:15.419198 - Enter TONE/HOLDING
+      2026-12-26T16:57:15.419502 - Mode 2
+      2026-12-26T16:57:16.937505 - Enter UNFOCUSED
+      2026-12-26T16:57:16.937631 - Mode MODE_NORMAL
+      2026-12-26T16:57:56.744231 - Enter SIM_CALL
+      2026-12-26T16:57:56.744592 - Mode MODE_IN_CALL
+      Pending Msg:
+      Looper (CallAudioModeStateMachine, tid 204) {1e0aa53}
+        (Total messages: 0, polling=true, quitting=false)
+    CallAudioRouteStateMachine:
+      Current state: ActiveSpeakerRoute
+      Pending messages:
+        Looper (com.android.server.telecom.CallAudioRouteStateMachine, tid 203) {fbfff90}
+          (Total messages: 0, polling=true, quitting=false)
+    BluetoothDeviceManager:
+      2026-12-26T16:52:50.825317 - Got BluetoothHearingAid: android.bluetooth.BluetoothHearingAid@7652e6b
+      2026-12-26T16:52:50.825377 - Got BluetoothHeadset: android.bluetooth.BluetoothHeadset@ffe7e61
+  mTtyManager:
+    mCurrentTtyMode: 0
+  mInCallController:
+    mInCallServices (InCalls registered):
+      [ComponentInfo{com.google.android.bluetooth/com.android.bluetooth.telephony.BluetoothInCallService} supportsExternal? false supportsSelfMg?true]
+      [ComponentInfo{android/com.android.server.companion.datatransfer.contextsync.CallMetadataSyncInCallService} supportsExternal? false supportsSelfMg?true]
+      [ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS} supportsExternal? false supportsSelfMg?false]
+      [ComponentInfo{com.google.android.dialer/com.android.incallui.InCallServiceImpl} supportsExternal? true supportsSelfMg?false]
+    ServiceConnections (InCalls bound):
+      Car Swapping ICS [connected]
+        Dialer: Emergency ICS Connection [not proxying, connected]
+          Emergency: BindingConnection [connected, bound, [ComponentInfo{com.google.android.dialer/com.android.incallui.InCallServiceImpl} supportsExternal? true supportsSelfMg?false]
+          
+        Car Mode: BindingConnection [not connected, not bound, [ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.libraries.assistant.auto.tng.morris.framework.datasources.impl.phone.MorrisInCallService} supportsExternal? false supportsSelfMg?true]
+        
+      CarModeTracker:
+        Current car mode apps:
+        Car mode history:
+    mCallDiagnosticServiceController:
+      activeCallDiagnosticService: 
+      isConnected: false
+    mCallAnomalyWatchdog:
+      Anomaly log:
+      Pending timeouts: 
+      Pending destruction: 
+    mEmergencyCallDiagnosticLogger:
+        PERSISTED DIAGNOSTIC DATA FROM DROP BOX
+        END OF PERSISTED DIAGNOSTIC DATA FROM DROP BOX
+    mDefaultDialerCache:
+      User 0: com.google.android.dialer
+    mConnectionServiceRepository:
+      mServiceCache:
+        ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}
+    mRoleManager:
+      DefaultCallRedirectionApp: 
+      DefaultCallScreeningApp: 
+      DefaultCallCompanionApps: (override ) 
+    mConnectionSvrFocusMgr:
+      Call Focus History:
+      2026-12-26T16:57:10.732386 - TC@1
+      2026-12-26T16:57:15.415364 - <none>
+      2026-12-26T16:57:56.862035 - TC@2
+  PhoneAccountRegistrar: 
+    xmlVersion: 0
+    defaultOutgoing: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}
+    outgoingPhoneAccountForTelScheme: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}
+    simCallManager: null
+    phoneAccounts:
+      [[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]
+      test emergency PhoneAccount filter: null
+  Analytics:
+    Call TC@1: {
+        startTime: 1798304232954
+        endTime: 1798304235414
+        direction: OUTGOING
+        isAdditionalCall: false
+        isInterrupted: false
+        isEmergency: false
+        callTechnologies: [GSM ]
+        callTerminationReason: DisconnectCause [ Code: (LOCAL) Label: () Description: () Reason: (LOCAL) Tone: (27)  TelephonyCause: 3/-1 ImsReasonInfo: null]
+        missedReason: []
+        connectionService: com.android.phone/com.android.services.telephony.TelephonyConnectionService
+        isVideoCall: false
+        inCallServices: [
+        name: com.google.android.dialer/com.android.incallui.InCallServiceImpl type: 2 is crashed: false service last time in ms: 6832
+        name: android/com.android.server.companion.datatransfer.contextsync.CallMetadataSyncInCallService type: 4 is crashed: false service last time in ms: 6829
+        name: com.google.android.as/com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS type: 4 is crashed: false service last time in ms: 6829
+        name: com.google.android.bluetooth/com.android.bluetooth.telephony.BluetoothInCallService type: 4 is crashed: false service last time in ms: 6825
+    ]
+        callProperties: []
+        callSource: UNSPECIFIED
+    }
+    
+    Call TC@2: {
+        startTime: 1798304279128
+        endTime: 0
+        direction: OUTGOING
+        isAdditionalCall: false
+        isInterrupted: false
+        isEmergency: false
+        callTechnologies: [GSM ]
+        callTerminationReason: NOT SET
+        missedReason: []
+        connectionService: com.android.phone/com.android.services.telephony.TelephonyConnectionService
+        isVideoCall: false
+        inCallServices: [
+    ]
+        callProperties: []
+        callSource: UNSPECIFIED
+    }
+    
+    CSW.sA: 262.50
+    CSW.sDc: 1990.00
+    CSW.rC: 2032.00
+    Hardware Version: 
+    Past analytics dumps: 
+  Historical Events:
+    CallTC@1 [Dec 26, 2026 4:57:10 PM](MO - outgoing)(User=UserHandle{0})
+    	>>>Target PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} (T-Mobile)
+    	>>>Conn mgr: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}
+    	To address: tel:********56 Presentation: Allowed
+      16:57:10.557 - CREATED (bg.gerdjika.jarvis;requestedAcct:none, selfMgd:false):TSI.pC(bgj)@AUw
+      16:57:10.603 - SET_CONNECTING (ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP(bgj)@AUw
+      16:57:10.747 - START_CONNECTION (tel:********56 via:com.android.phone):SBC.oSC(cap)@AVE
+      16:57:10.893 - CAPABILITY_CHANGE (Current: [[ sup_hld mut !v2a]], Removed [[]], Added [[ sup_hld mut !v2a]]):(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC(cap/cast)@E-E-AVE
+      16:57:10.894 - SET_DIALING (successful outgoing call):(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC(cap/cast)@E-E-AVE
+      16:57:11.923 - AUDIO_ROUTE (Leaving state QuiescentSpeakerRoute):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(bgj)@AUw
+      16:57:11.927 - AUDIO_ROUTE (Entering state ActiveSpeakerRoute):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(bgj)@AUw
+      16:57:11.927 - AUDIO_ROUTE_SPEAKER:TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(bgj)@AUw
+      16:57:12.954 - SET_ACTIVE (active set explicitly):CSW.sA(cap)@AYo
+      16:57:12.969 - CONF_CALLS_CHANGED ():CSW.sCC(cap)@AYs
+      16:57:12.975 - CAPABILITY_CHANGE (Current: [[ hld sup_hld mut !v2a]], Removed [[]], Added [[ hld]]):CSW.sCC(cap)@AY0
+      16:57:15.394 - REQUEST_DISCONNECT (internal):TSI.eC(a)@AbA
+      16:57:15.414 - SET_DISCONNECTED (disconnected set explicitly> DisconnectCause [ Code: (LOCAL) Label: () Description: () Reason: (LOCAL) Tone: (27)  TelephonyCause: 3/-1 ImsReasonInfo: null]):CSW.sDc(cap)@Abc
+      16:57:15.417 - LOG_CALL (number=********56,postDial=,pres=1):CSW.sDc(cap)@Abc
+      16:57:15.427 - CONF_CALLS_CHANGED ():CSW.sCC(cap)@Abs
+      16:57:15.430 - CONF_CALLS_CHANGED ():CSW.sCC(cap)@Abw
+      16:57:15.433 - DESTROYED:CSW.rC->CM.pR(cap)@Ab4
+      Timings (average for this call, milliseconds):
+        disconnect: 20.00
+        outgoing_time_to_dialing: 147.00
+    CallTC@2 [Dec 26, 2026 4:57:56 PM](MO - outgoing)(User=UserHandle{0})
+    	>>>Target PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} (T-Mobile)
+    	>>>Conn mgr: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}
+    	To address: tel:********44 Presentation: Allowed
+      16:57:56.677 - CREATED (bg.gerdjika.jarvis;requestedAcct:none, selfMgd:false):TSI.pC(bgj)@AfY
+      16:57:56.686 - SET_CONNECTING (ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP(bgj)@AfY
+      16:57:56.888 - START_CONNECTION (tel:********44 via:com.android.phone):SBC.oSC(cap)@Afw
+      16:57:57.044 - CAPABILITY_CHANGE (Current: [[ sup_hld mut !v2a]], Removed [[]], Added [[ sup_hld mut !v2a]]):(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC(cap/cast)@E-E-Afw
+      16:57:57.046 - SET_DIALING (successful outgoing call):(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC(cap/cast)@E-E-Afw
+      16:57:57.125 - AUDIO_ROUTE (Leaving state QuiescentSpeakerRoute):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(bgj)@AfY
+      16:57:57.125 - AUDIO_ROUTE (Entering state ActiveSpeakerRoute):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(bgj)@AfY
+      16:57:57.125 - AUDIO_ROUTE_SPEAKER:TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(bgj)@AfY
+      16:57:59.128 - SET_ACTIVE (active set explicitly):CSW.sA(cap)@Alg
+      16:57:59.133 - CONF_CALLS_CHANGED ():CSW.sCC(cap)@Alk
+      16:57:59.135 - CAPABILITY_CHANGE (Current: [[ hld sup_hld mut !v2a]], Removed [[]], Added [[ hld]]):CSW.sCC(cap)@Alw
+      Timings (average for this call, milliseconds):
+        outgoing_time_to_dialing: 158.00

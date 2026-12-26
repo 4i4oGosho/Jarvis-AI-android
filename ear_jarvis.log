@@ -1,0 +1,189 @@
+12-26 16:54:39.052 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:42.468 I mic: open
+12-26 16:54:44.010 I notes: connected
+12-26 16:54:44.027 I notes: put my own notification away
+12-26 16:54:45.261 I hands: connected
+12-26 16:54:45.340 I voice: local loaded in 5814 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:54:45.382 I assist: ready as the default assistant
+12-26 16:54:45.859 I voice: 9 letters, 824 ms of speech in 460 ms and 59 ms of polish
+12-26 16:54:46.053 I voice: 21 letters, 1080 ms of speech in 184 ms and 6 ms of polish
+12-26 16:54:46.122 I voice: 4 letters, 568 ms of speech in 65 ms and 2 ms of polish
+12-26 16:54:46.272 I voice: 16 letters, 1026 ms of speech in 137 ms and 6 ms of polish
+12-26 16:54:46.433 I voice: 10 letters, 780 ms of speech in 155 ms and 1 ms of polish
+12-26 16:54:46.624 I voice: 15 letters, 1138 ms of speech in 186 ms and 3 ms of polish
+12-26 16:54:47.001 I voice: 36 letters, 1959 ms of speech in 370 ms and 4 ms of polish
+12-26 16:54:47.209 I voice: 18 letters, 1150 ms of speech in 204 ms and 3 ms of polish
+12-26 16:54:47.406 I voice: 18 letters, 1076 ms of speech in 191 ms and 2 ms of polish
+12-26 16:54:47.609 I voice: 11 letters, 1033 ms of speech in 198 ms and 2 ms of polish
+12-26 16:54:48.249 I voice: 21 letters, 1142 ms of speech in 634 ms and 4 ms of polish
+12-26 16:54:49.233 I voice: 16 letters, 1005 ms of speech in 918 ms and 6 ms of polish
+12-26 16:54:49.623 I qa: seed phase=IDLE hits=0
+12-26 16:54:49.669 I voice: 17 letters, 1066 ms of speech in 431 ms and 1 ms of polish
+12-26 16:54:49.699 I qa: place phase=IDLE hits=0
+12-26 16:54:49.803 I qa: key phase=IDLE hits=0
+12-26 16:54:49.877 I qa: calm phase=IDLE hits=0
+12-26 16:54:49.996 I voice: 15 letters, 986 ms of speech in 321 ms and 2 ms of polish
+12-26 16:54:50.159 I voice: 15 letters, 986 ms of speech in 159 ms and 2 ms of polish
+12-26 16:54:50.334 I voice: 15 letters, 998 ms of speech in 169 ms and 2 ms of polish
+12-26 16:54:50.548 I voice: 15 letters, 947 ms of speech in 208 ms and 3 ms of polish
+12-26 16:54:50.550 I voice: 21 lines at hand
+12-26 16:54:50.613 I voice: for bg the phone has com.google.android.tts
+12-26 16:54:52.447 I app: start 1.0.50 sdk 34 Google sdk_gphone64_x86_64
+12-26 16:54:52.632 I assist: ready as the default assistant
+12-26 16:54:52.640 I hands: connected
+12-26 16:54:52.641 I notes: connected
+12-26 16:54:52.721 I mic: open
+12-26 16:54:52.748 I voice: 21 lines at hand, all of them from the shelf
+12-26 16:54:52.780 I voice: for bg the phone has com.google.android.tts
+12-26 16:54:53.089 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-26 16:54:53.825 I notes: put the remark about the orb away
+12-26 16:55:36.195 I voice: local loaded in 4555 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:55:41.579 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-26 16:55:44.520 I qa: hear phase=IDLE hits=0
+12-26 16:55:47.710 I qa: hear phase=IDLE hits=0
+12-26 16:55:48.517 I wake: heard, score 0.95 and 0.99, 40 dB above the room, at -18 dB
+12-26 16:55:49.783 I speed: first sound 39 ms after the first words
+12-26 16:55:50.188 I talk: listening
+12-26 16:55:50.859 I qa: hear phase=LISTENING hits=1
+12-26 16:55:53.333 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:55:53.433 I ears: gemini-transcribe-1 298 ms, 3 words
+12-26 16:55:53.791 I gemini: gemini-3.5-flash-lite 443 ms (began 117, first word 118), 1 calls, STOP
+12-26 16:55:54.039 I tool: open_app ok, 16 chars in 191 ms
+12-26 16:55:56.884 I voice: 22 letters, 1358 ms of speech in 2717 ms and 84 ms of polish
+12-26 16:55:58.368 I speed: first sound 2978 ms after the first words
+12-26 16:55:58.552 I speed: he fell silent, words after 406 ms, voice after 3384 ms, with a head start
+12-26 16:55:58.565 I talk: listening
+12-26 16:56:07.595 I qa: hear phase=IDLE hits=1
+12-26 16:56:37.756 I qa: hear phase=IDLE hits=1
+12-26 16:56:43.582 I wake: heard, score 0.99 and 0.33, 0 dB above the room, where somebody is talking, at -17 dB, as usual
+12-26 16:56:45.133 I speed: first sound 24 ms after the first words
+12-26 16:56:45.397 I talk: listening
+12-26 16:56:51.224 I ears: gemini-transcribe-1 188 ms, 2 words
+12-26 16:56:51.482 I gemini: gemini-3.5-flash-lite 426 ms (began 169, first word 169), 1 calls, STOP
+12-26 16:56:51.835 I tool: open_app ok, 16 chars in 233 ms
+12-26 16:56:53.260 I speed: first sound 44 ms after the first words
+12-26 16:56:53.522 I speed: he fell silent, words after 272 ms, voice after 316 ms, with a head start
+12-26 16:56:53.524 I talk: listening
+12-26 16:57:04.718 I qa: stop phase=IDLE hits=2
+12-26 16:57:14.674 I qa: hear phase=IDLE hits=2
+12-26 16:57:15.559 I wake: heard, score 0.99 and 0.99, 12 dB above the room, where somebody is talking, at -17 dB, as usual, both ears agree
+12-26 16:57:15.565 I lock: called with the phone locked, screen off
+12-26 16:57:21.653 I ears: gemini-transcribe-1 821 ms, 5 words
+12-26 16:57:21.660 I gemini: gemini-3.1-flash-lite 425 ms (began 293, first word 0), 1 calls, STOP
+12-26 16:57:22.531 I tool: weather ok, 1094 chars in 149 ms
+12-26 16:57:22.813 I voice: 9 letters, 617 ms of speech in 377 ms and 10 ms of polish
+12-26 16:57:23.142 I voice: 20 letters, 1482 ms of speech in 298 ms and 27 ms of polish
+12-26 16:57:23.262 I speed: first sound 2 ms after the first words
+12-26 16:57:23.603 I voice: 24 letters, 2008 ms of speech in 412 ms and 46 ms of polish
+12-26 16:57:23.917 I voice: 20 letters, 1180 ms of speech in 295 ms and 13 ms of polish
+12-26 16:57:30.375 I speed: he fell silent, words after 2663 ms, voice after 2665 ms, with a head start
+12-26 16:57:30.376 I talk: listening
+12-26 16:57:48.181 I qa: live phase=IDLE hits=3
+12-26 16:57:48.212 I qa: talk phase=IDLE hits=3
+12-26 16:57:48.217 I lock: called with the phone locked, but open to him, screen on
+12-26 16:57:48.324 I live: connecting to gemini-3.8-live
+12-26 16:57:49.106 I live: ready
+12-26 16:57:53.568 I qa: hear phase=LISTENING hits=3
+12-26 16:57:54.598 I tool: device_status ok, 260 chars in 3 ms
+12-26 16:57:54.634 I tool: end_conversation ok, 6 chars in 0 ms
+12-26 16:58:05.025 I qa: live phase=IDLE hits=3
+12-26 16:58:05.056 I qa: stop phase=IDLE hits=3
+12-26 16:58:08.198 I qa: hear phase=IDLE hits=3
+12-26 16:58:11.239 I qa: hear phase=IDLE hits=3
+12-26 16:58:12.021 I wake: heard, score 0.96 and 0.99, 40 dB above the room, at -18 dB, as usual
+12-26 16:58:12.025 I lock: called with the phone locked, but open to him, screen on
+12-26 16:58:13.542 I speed: first sound 156 ms after the first words
+12-26 16:58:14.058 I talk: listening
+12-26 16:58:15.068 I qa: hear phase=LISTENING hits=4
+12-26 16:58:17.316 W ears: gemini-transcribe-1 said 429 RESOURCE_EXHAUSTED: You exceeded your current quota 
+12-26 16:58:17.378 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.420 W ears: gemini-3.5-transcribe said 429 RESOURCE_EXHAUSTED: You exceeded your current quota 
+12-26 16:58:17.518 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.526 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.619 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.629 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.741 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.779 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:17.780 W ears: nobody can write it down: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"Gener
+12-26 16:58:18.064 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:18.189 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:18.574 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:18.733 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:18.735 W agent: failed: Failure: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:58:19.900 I voice: 53 letters, 2543 ms of speech in 1139 ms and 7 ms of polish
+12-26 16:58:20.284 I voice: 27 letters, 1696 ms of speech in 348 ms and 15 ms of polish
+12-26 16:58:20.583 I voice: 18 letters, 1137 ms of speech in 257 ms and 36 ms of polish
+12-26 16:58:22.280 I speed: first sound 1177 ms after the first words
+12-26 16:58:25.522 I speed: he fell silent, words after 913 ms, voice after 2090 ms, with a head start
+12-26 16:58:25.524 I talk: listening through Google
+12-26 16:58:25.768 I mic: closed
+12-26 16:58:28.644 I ear: error 7
+12-26 16:58:28.645 I mic: open
+12-26 16:58:34.361 I qa: stop phase=IDLE hits=4
+12-26 16:58:35.416 I qa: text phase=IDLE hits=4
+12-26 16:58:35.420 I lock: called with the phone locked, but open to him, screen on
+12-26 16:58:35.575 I tool: flashlight ok, 9 chars in 47 ms
+12-26 16:58:36.334 I qa: ping phase=THINKING hits=4
+12-26 16:58:36.714 I voice: 24 letters, 1125 ms of speech in 1060 ms and 53 ms of polish
+12-26 16:58:37.423 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:37.711 I speed: first sound 1203 ms after the first words
+12-26 16:58:38.493 I qa: ping phase=IDLE hits=4
+12-26 16:58:39.940 I lock: called with the phone locked, but open to him, screen on
+12-26 16:58:39.954 I qa: text phase=IDLE hits=4
+12-26 16:58:39.996 I tool: media FAILED: This player does not let anybody wind this one; free accounts and advertisements are often locked. in 1 ms
+12-26 16:58:41.428 I qa: ping phase=THINKING hits=4
+12-26 16:58:42.705 I qa: ping phase=THINKING hits=4
+12-26 16:58:42.875 I voice: 47 letters, 2239 ms of speech in 2841 ms and 28 ms of polish
+12-26 16:58:43.596 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:44.073 I voice: 50 letters, 2356 ms of speech in 1176 ms and 13 ms of polish
+12-26 16:58:44.389 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:44.990 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:45.013 I speed: first sound 2899 ms after the first words
+12-26 16:58:45.593 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:46.240 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:46.886 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:47.462 I qa: ping phase=SPEAKING hits=4
+12-26 16:58:48.161 I qa: ping phase=IDLE hits=4
+12-26 16:58:59.000 I qa: text phase=IDLE hits=4
+12-26 16:58:59.018 I lock: called with the phone locked, but open to him, screen on
+12-26 16:58:59.256 I people: 2 of that name, asking which one
+12-26 16:58:59.272 I tool: call ok, 199 chars in 115 ms
+12-26 16:59:00.663 I qa: ping phase=THINKING hits=4
+12-26 16:59:01.214 I voice: 15 letters, 1137 ms of speech in 1922 ms and 2 ms of polish
+12-26 16:59:02.210 I speed: first sound 1956 ms after the first words
+12-26 16:59:02.618 I voice: 33 letters, 1886 ms of speech in 1356 ms and 25 ms of polish
+12-26 16:59:04.637 I talk: listening for the answer
+12-26 16:59:04.640 I talk: listening through Google
+12-26 16:59:04.716 I mic: closed
+12-26 16:59:07.559 I ear: error 7
+12-26 16:59:07.561 I mic: open
+12-26 16:59:12.027 I qa: ping phase=IDLE hits=4
+12-26 16:59:12.790 I qa: text phase=IDLE hits=4
+12-26 16:59:12.804 I lock: called with the phone locked, but open to him, screen on
+12-26 16:59:13.047 I people: he means number 2 of 2
+12-26 16:59:13.047 I guard: waiting for his yes
+12-26 16:59:13.863 I qa: ping phase=THINKING hits=4
+12-26 16:59:14.028 I voice: 33 letters, 1665 ms of speech in 922 ms and 8 ms of polish
+12-26 16:59:14.850 I qa: ping phase=SPEAKING hits=4
+12-26 16:59:15.558 I speed: first sound 1012 ms after the first words
+12-26 16:59:15.802 I talk: listening for the answer
+12-26 16:59:15.804 I talk: listening through Google
+12-26 16:59:15.865 I mic: closed
+12-26 16:59:17.098 I qa: ping phase=LISTENING hits=4
+12-26 16:59:17.940 I qa: ping phase=LISTENING hits=4
+12-26 16:59:18.550 I qa: ping phase=LISTENING hits=4
+12-26 16:59:19.137 I qa: ping phase=LISTENING hits=4
+12-26 16:59:19.389 I ear: error 7
+12-26 16:59:19.391 I mic: open
+12-26 16:59:20.018 I qa: ping phase=IDLE hits=4
+12-26 16:59:21.472 I lock: called with the phone locked, but open to him, screen on
+12-26 16:59:21.588 I qa: text phase=IDLE hits=4
+12-26 16:59:22.109 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:59:22.158 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:59:22.279 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:59:22.385 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-26 16:59:22.668 I guard: he says no
+12-26 16:59:22.668 I tool: confirm ok, 28 chars in 270 ms
+12-26 16:59:23.205 I qa: ping phase=SPEAKING hits=4
+12-26 16:59:23.755 I speed: first sound 5 ms after the first words
+12-26 16:59:24.048 I qa: ping phase=IDLE hits=4

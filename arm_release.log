@@ -1,0 +1,32 @@
+12-26 16:53:37.646 I boot: android.intent.action.MY_PACKAGE_REPLACED
+12-26 16:53:37.654 W service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.655 W service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.677 W service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.679 W service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{63e3785 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-26 16:53:37.916 I mic: open
+12-26 16:53:38.944 I voice: local loaded in 1028 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:53:39.075 I voice: 9 letters, 835 ms of speech in 126 ms and 5 ms of polish
+12-26 16:53:39.211 I voice: 21 letters, 1242 ms of speech in 131 ms and 3 ms of polish
+12-26 16:53:39.267 I voice: 4 letters, 568 ms of speech in 55 ms and 0 ms of polish
+12-26 16:53:39.402 I voice: 16 letters, 992 ms of speech in 132 ms and 1 ms of polish
+12-26 16:53:39.492 I voice: 10 letters, 805 ms of speech in 89 ms and 0 ms of polish
+12-26 16:53:39.645 I voice: 15 letters, 1082 ms of speech in 149 ms and 1 ms of polish
+12-26 16:53:39.847 I voice: 36 letters, 1896 ms of speech in 198 ms and 2 ms of polish
+12-26 16:53:39.962 I voice: 18 letters, 1114 ms of speech in 113 ms and 1 ms of polish
+12-26 16:53:40.056 I voice: 18 letters, 1114 ms of speech in 92 ms and 1 ms of polish
+12-26 16:53:40.145 I voice: 11 letters, 857 ms of speech in 87 ms and 1 ms of polish
+12-26 16:53:40.257 I voice: 21 letters, 1173 ms of speech in 110 ms and 0 ms of polish
+12-26 16:53:40.390 I voice: 16 letters, 1057 ms of speech in 132 ms and 0 ms of polish
+12-26 16:53:40.519 I voice: 17 letters, 1021 ms of speech in 128 ms and 1 ms of polish
+12-26 16:53:40.644 I voice: 15 letters, 961 ms of speech in 123 ms and 1 ms of polish
+12-26 16:53:40.723 I voice: 15 letters, 917 ms of speech in 77 ms and 1 ms of polish
+12-26 16:53:40.814 I voice: 15 letters, 1091 ms of speech in 90 ms and 1 ms of polish
+12-26 16:53:40.934 I voice: 15 letters, 972 ms of speech in 119 ms and 1 ms of polish
+12-26 16:53:40.934 I voice: 21 lines at hand
+12-26 16:53:40.937 W voice: the phone has no voice for bg
+12-26 16:53:46.798 I voice: local loaded in 831 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:53:47.361 I voice: local with 3 threads: 0.059 s of work for a second of speech
+12-26 16:53:48.325 I voice: local loaded in 929 ms, 8 speakers, 22050 Hz, 2 threads
+12-26 16:53:49.119 I voice: local with 2 threads: 0.083 s of work for a second of speech
+12-26 16:53:50.215 I voice: local loaded in 1056 ms, 8 speakers, 22050 Hz, 3 threads
+12-26 16:53:50.215 I voice: settled on 3 threads

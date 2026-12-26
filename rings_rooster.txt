@@ -1,0 +1,17 @@
+  : rooster: the alarm is ringing
+  : rooster: sounding: usage 4, alarm volume 6 of 7
+  : rooster: the alarm offers: Snooze, Stop
+  : rooster: the phone will ring in 10 minutes, and so shall I
+  : rooster: the alarm is put off
+  : rooster: the alarm is ringing
+  : rooster: sounding: usage 4, alarm volume 6 of 7
+  : rooster: the alarm offers: Snooze, Stop
+  : rooster: the alarm is off
+ALARM no wake_alarm offered: True
+ALARM yes wake_alarm offered: True
+  : rooster: is he up?
+  : rooster: no sign of life: the alarm rings again in two minutes
+  : rooster: the phone will ring in 2 minutes, and so shall I
+  : rooster: it has stopped after 16 s
+  : rooster: is he up?
+  : rooster: he is up

@@ -1,0 +1,10 @@
+=== answers with something to look at
+=== a lecture
+=== studying in peace
+      topResumedActivity=ActivityRecord{e7f2cc2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+=== when something happens
+=== interpreting
+=== a message on the road
+=== a call in Viber
+=== radio, a page that somebody has shared
+=== good morning

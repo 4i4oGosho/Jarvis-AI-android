@@ -1,0 +1,22 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  wakes up when called
+PASS  spoken command opens Settings
+PASS  ordinary speech does not wake him
+PASS  hears his name over the television
+PASS  answers the name at once instead of recording the film
+PASS  carries out the command while the television goes on
+PASS  wakes up on a locked phone
+PASS  answers a one-breath question without greeting
+PASS  live mode connects
+PASS  live mode uses the tools
+PASS  says that the allowance is spent
+PASS  and goes on listening with the other ears
+PASS  a simple command is carried out at once
+PASS  one about the song too
+PASS  without asking the model in vain
+PASS  asks which of two by himself
+PASS  and understands the answer
+PASS  and the no after it
+PASS  no crash in the whole part (0)
+PASS  never froze

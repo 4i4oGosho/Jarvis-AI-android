@@ -1,0 +1,72 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 38724 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 38724 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 39610 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 40261 turns 5 tools 73
+POST gemini-3.5-flash-lite bytes 41175 turns 7 tools 73
+LOOK BACK Какво има на екрана? | the screen came along: True
+POST gemini-3.5-flash-lite bytes 40334 turns 7 tools 73
+POST gemini-3.5-flash-lite bytes 40679 turns 9 tools 73
+POST gemini-3.5-flash-lite bytes 40814 turns 11 tools 73
+POST gemini-3.5-flash-lite bytes 41679 turns 13 tools 73
+POST gemini-3.5-flash-lite bytes 42342 turns 15 tools 73
+POST gemini-3.5-flash-lite bytes 43274 turns 17 tools 73
+LOOK BACK Влез в настройките за мрежата | the screen came along: True
+POST gemini-3.5-flash-lite bytes 42459 turns 17 tools 73
+POST gemini-3.5-flash-lite bytes 43353 turns 19 tools 73
+POST gemini-3.5-flash-lite bytes 44459 turns 21 tools 73
+LOOK BACK Включи тъмния режим | the screen came along: True
+POST gemini-3.5-flash-lite bytes 45423 turns 23 tools 73
+POST gemini-3.5-flash-lite bytes 46664 turns 25 tools 73
+LOOK BACK Включи тъмния режим | the screen came along: True
+POST gemini-3.5-flash-lite bytes 47489 turns 27 tools 73
+POST gemini-3.5-flash-lite bytes 47592 turns 29 tools 73
+POST gemini-3.5-flash-lite bytes 47951 turns 31 tools 73
+POST gemini-3.8-flash bytes 48159 turns 33 tools 73
+POST gemini-3.5-flash-lite bytes 48377 turns 35 tools 73
+POST gemini-3.5-flash-lite bytes 48736 turns 37 tools 73
+POST gemini-3.8-flash bytes 48928 turns 39 tools 73
+BUSY gemini-3.8-flash
+POST gemini-3.6-flash bytes 48928 turns 39 tools 73
+BUSY gemini-3.6-flash
+POST gemini-3.5-flash-lite bytes 49059 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 49034 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 47642 turns 37 tools 73
+PEN gemini-transcribe-1 audio/wav 58284 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Не, недей
+POST gemini-3.1-flash-lite bytes 143942 turns 41 tools 73
+CLIP no seconds 1.82
+POST gemini-3.1-flash-lite bytes 48246 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 126885 turns 39 tools 73
+CLIP yes seconds 1.62
+PEN gemini-transcribe-1 audio/wav 51884 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 46628 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 183884 turns 39 tools 73
+CLIP second seconds 2.62
+PEN gemini-transcribe-1 audio/wav 83884 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Втората, моля
+PEN gemini-transcribe-1 audio/wav 76204 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 164189 turns 39 tools 73
+CLIP yes seconds 2.38
+POST gemini-3.1-flash-lite bytes 43420 turns 37 tools 73
+PEN gemini-transcribe-1 audio/wav 64684 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Не, недей
+POST gemini-3.1-flash-lite bytes 153451 turns 41 tools 73
+CLIP no seconds 2.02
+POST gemini-3.1-flash-lite bytes 43656 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 44115 turns 41 tools 73
+SLOW gemini-3.1-flash-lite
+POST gemini-3.5-flash-lite bytes 44019 turns 41 tools 73
+POST gemini-3.5-flash-lite bytes 43820 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 43833 turns 41 tools 73
+ODD malformed from gemini-3.1-flash-lite
+POST gemini-3.5-flash-lite bytes 43789 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 43611 turns 41 tools 73
+ODD empty from gemini-3.1-flash-lite
+POST gemini-3.5-flash-lite bytes 43591 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 43546 turns 41 tools 73
+ODD leak from gemini-3.1-flash-lite
+POST gemini-3.5-flash-lite bytes 43554 turns 41 tools 73
+POST gemini-3.5-flash-lite bytes 43307 turns 41 tools 73
+POST gemini-3.5-flash-lite bytes 43246 turns 41 tools 73
+POST gemini-3.5-flash-lite bytes 43399 turns 41 tools 73
+POST gemini-3.5-flash-lite bytes 43323 turns 41 tools 73
+POST gemini-3.5-flash-lite bytes 45662 turns 43 tools 73

@@ -1,0 +1,123 @@
+ready
+GET /v1beta/models
+PEN gemini-transcribe-1 audio/wav 77484 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.1-flash-lite bytes 162250 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 162250 turns 1 tools 73
+CLIP misheard as alarm seconds 2.42 | in a car: False
+POST gemini-3.5-flash-lite bytes 38746 turns 1 tools 73
+PEN gemini-transcribe-1 audio/wav 77484 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | 
+POST gemini-3.5-flash-lite bytes 154222 turns 5 tools 73
+CLIP misheard as alarm seconds 2.42 | in a car: False
+PEN gemini-transcribe-1 audio/wav 82604 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | 
+POST gemini-3.5-flash-lite bytes 179527 turns 5 tools 73
+CLIP misheard as heard seconds 2.58 | in a car: False
+PEN gemini-transcribe-1 audio/wav 60844 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Джарвис
+POST gemini-3.5-flash-lite bytes 139259 turns 9 tools 73
+CLIP misheard as alarm seconds 1.9 | in a car: False
+PEN gemini-transcribe-1 audio/wav 80044 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Сложи аларма, Джарвис
+POST gemini-3.5-flash-lite bytes 163231 turns 9 tools 73
+CLIP misheard as alarm seconds 2.5 | in a car: False
+POST gemini-3.5-flash-lite bytes 39567 turns 9 tools 73
+POST gemini-3.5-flash-lite bytes 39937 turns 11 tools 73
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.5-flash-lite bytes 160337 turns 9 tools 73
+CLIP misheard as alarm seconds 2.26 | in a car: False
+PEN gemini-3.5-transcribe audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.5-flash-lite bytes 121564 turns 1 tools 0
+PEN gemini-3.5-flash-lite stands in | Пусни фенерчето
+POST gemini-3.5-flash-lite bytes 39557 turns 9 tools 73
+POST gemini-3.5-flash-lite bytes 99037 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 138145 turns 13 tools 73
+CLIP misheard as echo seconds 2.02 | in a car: False
+POST gemini-3.8-flash bytes 99078 turns 1 tools 0
+POST gemini-3.6-flash bytes 99078 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 99037 turns 1 tools 0
+POST gemini-3.5-flash-lite bytes 99037 turns 1 tools 0
+POST gemini-3.5-flash-lite bytes 138193 turns 13 tools 73
+CLIP misheard as echo seconds 2.02 | in a car: False
+POST gemini-3.8-flash bytes 99078 turns 1 tools 0
+POST gemini-3.8-flash bytes 138186 turns 13 tools 73
+CLIP misheard as echo seconds 2.02 | in a car: False
+POST gemini-3.6-flash bytes 99078 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 99037 turns 1 tools 0
+PEN gemini-transcribe-1 audio/wav 74924 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | 
+POST gemini-3.1-flash-lite bytes 164787 turns 13 tools 73
+CLIP misheard as alarm seconds 2.34 | in a car: False
+PEN gemini-3.5-transcribe audio/wav 74924 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | 
+POST gemini-3.5-flash-lite bytes 125679 turns 1 tools 0
+POST gemini-3.8-flash bytes 125720 turns 1 tools 0
+POST gemini-3.6-flash bytes 125720 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 125679 turns 1 tools 0
+POST gemini-3.5-flash-lite bytes 125679 turns 1 tools 0
+POST gemini-3.8-flash bytes 125720 turns 1 tools 0
+POST gemini-3.6-flash bytes 125720 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 165212 turns 15 tools 73
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | 
+POST gemini-3.1-flash-lite bytes 159267 turns 13 tools 73
+CLIP misheard as torch seconds 2.26 | in a car: False
+PEN gemini-3.5-transcribe audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | 
+POST gemini-3.5-flash-lite bytes 120159 turns 1 tools 0
+POST gemini-3.8-flash bytes 120200 turns 1 tools 0
+POST gemini-3.6-flash bytes 120200 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 120159 turns 1 tools 0
+POST gemini-3.5-flash-lite bytes 120159 turns 1 tools 0
+POST gemini-3.8-flash bytes 120200 turns 1 tools 0
+POST gemini-3.6-flash bytes 120200 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 120159 turns 1 tools 0
+PEN gemini-3.1-flash-lite stands in | Да, обади се
+PEN gemini-transcribe-1 audio/wav 63404 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.1-flash-lite bytes 135492 turns 17 tools 73
+CLIP misheard as torch seconds 1.98 | in a car: False
+PEN gemini-transcribe-1 audio/wav 63404 bytes, header 524946 languages ['bg-BG', 'en-US'] names  | Пусни фенерчето
+PEN gemini-transcribe-1 audio/wav 62124 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Шофирам
+POST gemini-3.1-flash-lite bytes 134807 turns 21 tools 73
+CLIP misheard as driver seconds 1.94 | in a car: False
+PEN gemini-transcribe-1 audio/wav 92844 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Изключи режим шофиране
+POST gemini-3.1-flash-lite bytes 201419 turns 23 tools 73
+CLIP misheard as which seconds 2.9 | in a car: True
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Протокол шофиране
+POST gemini-3.1-flash-lite bytes 147542 turns 25 tools 73
+CLIP misheard as which seconds 2.1 | in a car: False
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Закарай ме в Равда
+POST gemini-3.1-flash-lite bytes 152364 turns 29 tools 73
+CLIP misheard as navigate seconds 2.26 | in a car: True
+PEN gemini-transcribe-1 audio/wav 77484 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Закарай ме до кафе Синият пингвин
+POST gemini-3.1-flash-lite bytes 164930 turns 33 tools 73
+CLIP misheard as cafe seconds 2.42 | in a car: True
+PEN gemini-transcribe-1 audio/wav 62124 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни плейлиста ми Summer Vibes 2023
+POST gemini-3.1-flash-lite bytes 143219 turns 37 tools 73
+CLIP misheard as song seconds 1.94 | in a car: True
+PEN gemini-transcribe-1 audio/wav 71084 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Превърти песента
+POST gemini-3.1-flash-lite bytes 146905 turns 41 tools 73
+CLIP misheard as song seconds 2.22 | in a car: True
+PEN gemini-transcribe-1 audio/wav 87724 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни плейлиста Summer Vibes 2023
+POST gemini-3.1-flash-lite bytes 173766 turns 39 tools 73
+CLIP misheard as posne seconds 2.74 | in a car: True
+PEN gemini-transcribe-1 audio/wav 92844 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни плейлиста ми Непознат
+POST gemini-3.1-flash-lite bytes 181592 turns 41 tools 73
+CLIP misheard as song seconds 2.9 | in a car: True
+PEN gemini-transcribe-1 audio/wav 87724 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пиши на Рене по Viber, че закъснявам с десет минути
+POST gemini-3.1-flash-lite bytes 195592 turns 41 tools 73
+CLIP misheard as reni seconds 2.74 | in a car: True
+PEN gemini-transcribe-1 audio/wav 62124 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да
+POST gemini-3.1-flash-lite bytes 144842 turns 41 tools 73
+CLIP misheard as yes seconds 1.94 | in a car: True
+POST gemini-3.1-flash-lite bytes 44144 turns 43 tools 73
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Спри клипа
+POST gemini-3.1-flash-lite bytes 155904 turns 41 tools 73
+CLIP misheard as stop_clip seconds 2.1 | in a car: False
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни клипа
+POST gemini-3.1-flash-lite bytes 164105 turns 41 tools 73
+CLIP misheard as go_on seconds 2.26 | in a car: False
+PEN gemini-transcribe-1 audio/aac 10884 bytes, header fff160 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.1-flash-lite bytes 59060 turns 41 tools 73
+CLIP misheard as torch seconds 0.34 | in a car: False
+PEN gemini-transcribe-1 audio/aac 11697 bytes, header fff160 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.1-flash-lite bytes 60075 turns 41 tools 73
+PACKED gemini-3.1-flash-lite refused
+POST gemini-3.1-flash-lite bytes 195953 turns 41 tools 73
+CLIP misheard as torch seconds 2.74 | in a car: False
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Summer Vibes 2023, Summer Hits, Discover Weekly, Gym, Summer Vibes 2022, Drive, Чалга микс, Study, Rap BG, House 2024, Рени, Кафе Синият пингвин, Равда, Добро утро, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Пусни фенерчето
+POST gemini-3.1-flash-lite bytes 164855 turns 41 tools 73
+CLIP misheard as torch seconds 2.26 | in a car: False
+POST gemini-3.1-flash-lite bytes 43853 turns 41 tools 73
