@@ -52,6 +52,7 @@ import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.service.Rooster

@@ -4,6 +4,7 @@ import android.app.KeyguardManager
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.ui.AssistActivity
@@ -82,7 +83,7 @@ object Lock {
         JLog.i("lock", if (firm) "waiting for his finger" else "it is not really locked, moving it aside")
         if (firm && !byHand) {
             val line = plea(private)
-            if (!Kit.tell(line, if (private) "Това е само за Вас, сър. Отключете телефона." else "Отключете телефона, сър, и продължавам.") && Kit.teller == null) Kit.scope.launch { Voice.say(line) }
+            if (!Kit.tell(line) && Kit.teller == null) Kit.scope.launch { Voice.say(line) }
             Bus.note.value = "Чакам да отключите"
         }
         var answer: Boolean? = null

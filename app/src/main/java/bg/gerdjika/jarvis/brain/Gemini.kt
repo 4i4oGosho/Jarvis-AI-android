@@ -8,6 +8,7 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -208,8 +209,12 @@ object Gemini {
     /** What came back from [model] made no sense: for a while the others are asked before it. */
     fun distrust(model: String) { shaky[model] = Mark(System.currentTimeMillis() + 30 * 60_000) }
 
-    private class Lane(val model: String, val key: String, val blocked: Boolean, val second: Boolean = false)
+    /** [again]: the same model is asked a second time, because it seems to be stuck with the first question. [read]: it has had his words, not the sound. */
+    private class Lane(val model: String, val key: String, val blocked: Boolean, val second: Boolean = false, val again: Boolean = false) { @Volatile var read = false }
     private class Beaten : Exception()
+    /** Every model that could be asked has been asked, and not one of them has said a word. */
+    class Silence : IOException("nobody answered in time")
+    private const val SILENCE = 18_000
     private sealed class News(val lane: Lane) {
         class Began(l: Lane) : News(l)
         class Done(l: Lane, val r: Result<Reply>) : News(l)
@@ -223,17 +228,24 @@ object Gemini {
      * [effort] is how hard it should think (LOW, MEDIUM); the light models think as little as possible by default, which
      * is quick, but makes them stop half-way through work that takes several steps.
      * [avoid] are the models that have just failed at this very question.
+     * [plainer] is the same question with his words in place of the recording, as soon as somebody has written them down. Read it is answered
+     * in half the time, so with [rush] the next model gets it at once, whoever is still listening to the sound.
      */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     suspend fun ask(
-        body: JSONObject, smart: Boolean = false, extra: Boolean = false, effort: String? = null, rush: Boolean = false, avoid: Set<String> = emptySet(), onText: (String) -> Unit = {}
+        body: JSONObject, smart: Boolean = false, extra: Boolean = false, effort: String? = null, rush: Boolean = false, avoid: Set<String> = emptySet(), plainer: Deferred<JSONObject?>? = null,
+        onText: (String) -> Unit = {}
     ): Reply = withContext(Dispatchers.IO) {
         val keys = Vault.geminiKeys.ifEmpty { throw Failure(401, "NO_KEY", "API key missing") }
         val models = chain(smart).let { l ->
             if (extra) l.take(2) else l.sortedBy { (if (it in avoid) 8 else 0) + (if (on(shaky, it)) 4 else 0) + (if (on(quick, it)) 0 else 1) }
         }
         val all = models.flatMap { m -> keys.map { k -> Lane(m, k, blocked(m, k)) } }
-        val queue = ArrayDeque(all.filter { !it.blocked })
+        val up = all.filter { !it.blocked }
+        val queue = ArrayDeque(up.take(3))
+        // a question can get stuck on its way; put once more it is often answered at once
+        if (rush && !extra) queue.addAll(up.take(2).map { Lane(it.model, it.key, blocked = false, second = true, again = true) })
+        queue.addAll(up.drop(3))
         if (!extra) queue.addAll(all.filter { it.blocked })                        // those that are resting come last
         if (queue.isEmpty()) throw Failure(429, "ALL_BUSY", "every free model is used up for now")
 
@@ -243,11 +255,19 @@ object Gemini {
         val began = System.currentTimeMillis()
         supervisorScope {
             val running = LinkedHashMap<Lane, Job>()
+            var better: JSONObject? = null
+            /** Is there anybody else to ask? Whoever has been sent away in the meantime does not have to be asked again. */
+            fun ready(): Boolean {
+                queue.removeAll { it.again && blocked(it.model, it.key) }
+                return queue.firstOrNull()?.blocked == false
+            }
             fun start() {
                 val l = queue.removeFirst()
+                val ask = better ?: body
+                l.read = better != null
                 running[l] = launch {
                     val r = runCatching {
-                        once(l.model, l.key, body, if (smart && "lite" !in l.model) "LOW" else effort ?: if ("lite" in l.model) null else "LOW", begin = {
+                        once(l.model, l.key, ask, if (smart && "lite" !in l.model) "LOW" else effort ?: if ("lite" in l.model) null else "LOW", begin = {
                             if (first.compareAndSet(null, l)) news.trySend(News.Began(l)) else if (first.get() !== l) throw Beaten()
                         }) {
                             spoken.set(true)
@@ -263,27 +283,31 @@ object Gemini {
             var last: Exception = Failure(429, "ALL_BUSY", "every free model is used up for now")
             var patience = began + patience(smart)                                   // by then a healthy light model has begun
             var helpers = 0
+            var reading = rush && !extra && plainer != null
             while (true) {
-                val mayHelp = rush && !extra && first.get() == null && helpers < 2 && queue.firstOrNull()?.blocked == false
+                val mayHelp = rush && !extra && first.get() == null && helpers < 4 && ready()
                 val now = System.currentTimeMillis()
-                val until = if (mayHelp) patience else if (rush && first.get() == null) began + 28_000 else Long.MAX_VALUE
+                val until = if (mayHelp) patience else if (rush && first.get() == null) maxOf(patience, began + SILENCE) else Long.MAX_VALUE
+                var written = false
                 val n = select<News?> {                                                // unlike a timeout around receive() this cannot lose what comes at the last moment
                     news.onReceive { it }
+                    if (reading) plainer!!.onAwait { better = it; reading = false; written = true; null }
                     if (until != Long.MAX_VALUE) onTimeout(maxOf(1L, until - now)) { null }
                 }
                 if (n == null) {
                     if (first.get() != null) continue
-                    if (!mayHelp) { stop(); lost(); throw IOException("nobody answered in time") }
+                    if (written && (better == null || !mayHelp)) continue                // there is nothing to think about, or nobody left to do it
+                    if (!mayHelp) { stop(); if (better == null) lost(); throw Silence() }          // whoever has written his words down has got through
                     helpers++
-                    patience = System.currentTimeMillis() + if (smart) 4500 else 3000
-                    JLog.i("gemini", "${running.keys.joinToString { it.model }} keeps him waiting, asking ${queue.first().model} too")
+                    patience = System.currentTimeMillis() + if (smart) 4500 else if (better != null) 2500 else 3000
+                    JLog.i("gemini", if (written) "his words are there, ${queue.first().model} gets them" else "${running.keys.joinToString { it.model }} keeps him waiting, asking ${queue.first().model} too${if (better != null) ", in writing" else ""}")
                     start()
                     continue
                 }
                 val l = n.lane
                 if (n is News.Began) {
                     if ("lite" in l.model && helpers == 0) pace += (System.currentTimeMillis() - began - pace) * .3f
-                    val slow = running.keys.firstOrNull()?.takeIf { it !== l && it.model != l.model }
+                    val slow = running.keys.firstOrNull()?.takeIf { it !== l && it.model != l.model && it.read == l.read }          // reading is quicker than listening for everybody
                     if (slow != null) { quick[l.model] = Mark(System.currentTimeMillis() + 10 * 60_000); quick.remove(slow.model) }
                     running.filter { it.key !== l }.forEach { (o, j) -> j.cancel(); running.remove(o) }
                     continue
@@ -323,6 +347,7 @@ object Gemini {
                     first.set(null)
                 }
                 if (running.isEmpty()) {
+                    ready()
                     // when the free allowance is what is missing, the ones that rest for the same reason have nothing to add
                     if ((last as? Failure)?.quota == true && queue.none { !it.blocked || it.second } && all.any { !it.blocked }) queue.clear()
                     if (queue.isEmpty()) throw last

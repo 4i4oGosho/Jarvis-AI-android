@@ -123,6 +123,7 @@ object Ears {
         if (rx("(^| )(не (съм )?(шофир|кара)\\p{L}+|stopped driving|not driving)( |$)").containsMatchIn(b)) return false
         val stops = halt.containsMatchIn(b)
         val core = little.replace(little.replace(halt.replace(b, " "), " "), " ").replace(Regex("\\s+"), " ").trim().split(' ').filter { it.length > 1 }
+        if (core.size in 2..3 && core.joinToString("").let { j -> drive.any { Words.score(j, it) > .9 && j.length <= it.length + 1 } }) return !stops            // "шо фирам"
         val said = core.firstOrNull { w -> drive.any { Words.score(w, it) > .74 } }
         if (said == null) {
             if (stops || core.isNotEmpty() && core.any { it !in also }) return null

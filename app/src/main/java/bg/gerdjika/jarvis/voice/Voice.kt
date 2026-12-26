@@ -14,6 +14,7 @@ import bg.gerdjika.jarvis.audio.Mic
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Road
@@ -159,10 +160,10 @@ object Voice {
         delay(250)                                                       // the first picture on the screen goes first
         runCatching {
             Bus.voiceReady.value = false
-            synth("Yes, sir?", shelve = true)
+            synth(Lines.his("Yes, sir?"), shelve = true)
             Bus.voiceReady.value = true
             Bus.voiceError.value = ""
-            val ready = stock + Wit.greetings() + Wit.acks()
+            val ready = (stock.map { Lines.his(it) } + Wit.greetings() + Wit.acks() + Wit.waits()).distinct()
             for (s in ready) synth(s, shelve = true)
             JLog.i("voice", "${ready.size + 1} lines at hand${if (tts == null) ", all of them from the shelf" else ""}")
             if (Bus.screenOpen.value) stir()                              // somebody is looking at him already
@@ -573,8 +574,14 @@ object Voice {
             if (buf.isNotBlank()) return
             push(s)
             limit = after(s)
-            led = s.contains("sir")
+            led = s.contains("sir") || s.contains("сър")
         }
+
+        /** He has asked after his answer already, and has been told that it is on its way. */
+        @Volatile var comforted = false
+        @Volatile internal var skip = false
+        /** What is only being said to pass the time stops in the middle of the word; the real answer is still to come. */
+        fun hush() { if (written == 0L && isSpeaking) skip = true }
 
         @Synchronized
         fun end() {
@@ -594,7 +601,8 @@ object Voice {
 
         private fun push(s: String) {
             saidAnything = true
-            if (language != null || !english()) { pieces.trySend(Piece(s, language)); return }
+            if (language != null) { pieces.trySend(Piece(s, language)); return }
+            if (!english()) { pieces.trySend(Piece(s, if (Lines.foreign(s)) "en" else null)); return }
             val (parts, open) = Speech.tongues(s, quoting)
             quoting = open
             for (p in parts) pieces.trySend(Piece(p.text, if (p.bulgarian) "bg" else null))
@@ -631,7 +639,7 @@ object Voice {
     /** Says one thing and returns when it has been heard to the end (or interrupted). */
     suspend fun say(text: String) {
         val s = open()
-        s.feed(text)
+        s.feed(Lines.his(text))
         s.end()
         s.await()
     }
@@ -670,8 +678,36 @@ object Voice {
         var rate = if (wanted() == "premium") 24_000 else 22_050
         var track: AudioTrack? = runCatching { speaker(rate) }.getOrNull()      // opened while the first words are still being prepared
         var written = 0L
+        /** Breaks off what is being heard. The next piece begins as if nothing had been said. */
+        fun breakOff() {
+            st.skip = false
+            track?.runCatching { pause(); flush() }
+            written = 0L
+            isSpeaking = false
+            Bus.level = 0f
+        }
+        /** The next piece. If it is not there by the time the last one has been heard, he is silent until it comes, and everybody may know it. */
+        suspend fun following(): Pair<Pcm, Boolean>? {
+            var over = 0L
+            while (gen == generation) {
+                val r = ready.tryReceive()
+                r.getOrNull()?.let { return it }
+                if (r.isClosed) return null
+                if (st.skip) breakOff()
+                val t = track
+                if (isSpeaking && t != null && (t.playbackHeadPosition.toLong() and 0xffffffffL) >= written - 32) {
+                    if (over == 0L) over = System.currentTimeMillis()
+                    Bus.level = 0f
+                    if (System.currentTimeMillis() - over > 300) isSpeaking = false              // not between two sentences
+                }
+                if (!isSpeaking || t == null) return ready.receiveCatching().getOrNull()
+                delay(15)
+            }
+            return null
+        }
         try {
-            for ((pcm, own) in ready) {
+            while (true) {
+                val (pcm, own) = following() ?: break
                 if (gen != generation) break
                 if (own) deafUntil = System.currentTimeMillis() + pcm.data.size * 1000L / pcm.rate + 1500
                 if (track == null || rate != pcm.rate) {
@@ -685,11 +721,11 @@ object Voice {
                     if (!isSpeaking && over) am.requestAudioFocus(overFocus)
                     else if (!isSpeaking && !Bus.far && am.isMusicActive) am.requestAudioFocus(focus)          // with nothing to be heard here there is nobody to ask
                     track.play()
-                    isSpeaking = true
                 }
+                isSpeaking = true
                 val chunk = rate / 40
                 var i = 0
-                while (i < pcm.data.size && gen == generation) {
+                while (i < pcm.data.size && gen == generation && !st.skip) {
                     val n = minOf(chunk, pcm.data.size - i)
                     val w = track.write(pcm.data, i, n)
                     if (w <= 0) break
@@ -698,13 +734,14 @@ object Voice {
                     i += w
                     written += w
                 }
+                if (st.skip) breakOff()
                 if (st.written > 0 && st.heard > 0 && lastGapOf != gen) {
                     lastGapOf = gen
                     lastGap = maxOf(0, st.heard - st.written)
                     JLog.i("speed", "first sound $lastGap ms after the first words")
                 }
             }
-            track?.let { if (written > 0) drain(it, written, gen) }
+            track?.let { if (written > 0 && isSpeaking) drain(it, written, gen) }
         } finally {
             maker.cancel()
             track?.runCatching { pause(); flush(); release() }

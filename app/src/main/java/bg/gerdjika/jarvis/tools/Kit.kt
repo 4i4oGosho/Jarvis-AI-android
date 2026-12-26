@@ -10,6 +10,7 @@ import android.os.Build
 import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Pending
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
@@ -103,7 +104,7 @@ object Kit {
     /** False when it has not been said, because nobody is listening or he speaks another language with his owner and there are no words for it ([bg]). */
     fun tell(s: String, bg: String? = null): Boolean {
         val t = teller ?: return false
-        t(if (Prefs.replyLanguage == "en") s else bg ?: return false)
+        t(if (!Lines.bulgarian) s else bg ?: Lines.bg(s) ?: return false)
         return true
     }
 
@@ -119,6 +120,7 @@ object Kit {
      */
     fun askFirst(question: String, detail: String, no: () -> Unit = {}, said: String? = null, last: Boolean = false, run: suspend () -> String): Out {
         val id = "a" + (System.currentTimeMillis() % 100000)
+        val question = Lines.his(question)
         Bus.pending.value = Pending(id, question, detail, turn, no, said, last, run)
         Bus.mini.value = false                                            // the question and its two buttons have to be seen
         JLog.i("guard", "waiting for his yes")
@@ -156,7 +158,7 @@ object Kit {
         val him = JarvisService.live
         him?.stopTalking()
         val o = settle(id, yes, byHand = true)
-        val line = o.speak ?: if (o.ok) o.data else "That did not work, I'm afraid, sir."
+        val line = Lines.his(o.speak ?: if (o.ok) o.data else "That did not work, I'm afraid, sir.")
         when {
             line.isBlank() -> Bus.say(false, o.data)
             !yes || him == null -> Bus.say(false, line)                  // he has pressed "no" himself; there is nothing to tell him

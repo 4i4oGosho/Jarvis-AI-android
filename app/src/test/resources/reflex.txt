@@ -50,7 +50,21 @@ QUIET:Искам плейлиста ми фънк => play_music query=Phonk kind
 Надуй я малко => volume change=up which=media
 Направи го по-тихо => volume change=down which=media
 Намали звука на трийсет => volume percent=30 which=media
+Следващта песен => media action=next
+Превъртите песента => media action=next
+Песена след тази => media action=next
+Предишнота песен => media action=previous
+Шо фирам => mode which=driving on=true
+Шафирам => mode which=driving on=true
+Шофьора => mode which=driving on=true
 // not without music, and not when there is more to it
+Следващата седмица => nothing
+Следващата лекция => nothing
+Другата година => nothing
+Предишната поръчка => nothing
+Следващото събитие => nothing
+Смени паролата => nothing
+Превърти видеото => media action=forward seconds=15
 Продължи нататък => nothing
 Не превъртай => nothing
 Не я сменяй => nothing
@@ -67,7 +81,7 @@ QUIET:По-силно => nothing
 Пусни плейлиста ми фънк и усили звука => nothing
 Пусни плейлиста ми Непознат => nothing
 Пусни следващия епизод на телевизора => nothing
-Спри радиото => nothing
+Спри радиото => radio action=stop
 Спри филма => nothing
 Продължи => nothing
 Кажи го отначало => nothing
@@ -80,3 +94,84 @@ QUIET:По-силно => nothing
 Обади се на шофьора => nothing
 Как се казва плейлиста ми => nothing
 Изтрий плейлиста фънк => nothing
+// whole sentences that can only mean one thing; no music is needed for them
+QUIET:Отвори Инстаграм => open_app name=Instagram more=false
+QUIET:Отвори ми ютуб => open_app name=YouTube more=false
+QUIET:Отвори приложението Спотифай => open_app name=Spotify more=false
+QUIET:Стартирай CapCut => open_app name=CapCut more=false
+QUIET:Джарвис, отвори YouTube Music => open_app name=YouTube Music more=false
+QUIET:Отвори уейз => open_app name=Waze more=false
+QUIET:Open Spotify => open_app name=Spotify more=false
+QUIET:Отвори ютуб и пусни Менталиста => nothing
+QUIET:Отвори прозореца => nothing
+QUIET:Отвори чата с Рени => nothing
+QUIET:Отвори първия клип => nothing
+QUIET:Пусни Спотифай => nothing
+QUIET:Пусни фенерчето => flashlight on=true
+QUIET:Загаси фенера => flashlight on=false
+QUIET:Фенерчето => nothing
+QUIET:Пусни фенерчето след пет минути => nothing
+QUIET:Колко е часът? => clock
+QUIET:Колко е часът в Ню Йорк? => nothing
+QUIET:Коя дата сме => day
+QUIET:Кой ден е Великден => nothing
+QUIET:Колко батерия имам? => battery
+QUIET:Каква батерия има новият Samsung => nothing
+QUIET:Усили звука => volume change=up which=media
+QUIET:Намали малко звука => volume change=down which=media
+QUIET:Звука на 50 => volume percent=50 which=media
+QUIET:Намали звука на трийсет процента => volume percent=30 which=media
+QUIET:Изключи звука => volume change=mute
+QUIET:Изключи звука на телевизора => nothing
+QUIET:Намали яркостта => brightness change=down
+QUIET:Яркост на 70 процента => brightness percent=70
+QUIET:Включи блутут => switch_setting what=bluetooth on=true
+QUIET:Изключи Wi-Fi => switch_setting what=wifi on=false
+QUIET:Спри вайфая => switch_setting what=wifi on=false
+QUIET:Изключи вайфая след половин час => nothing
+QUIET:Мобилни данни => nothing
+QUIET:Таймер за 10 минути => set_timer seconds=600
+QUIET:Сложи ми таймер за пет минути => set_timer seconds=300
+QUIET:Пусни таймер за час и половина => set_timer seconds=5400
+QUIET:Засечи 45 секунди => set_timer seconds=45
+QUIET:Таймер половин час => set_timer seconds=1800
+QUIET:Таймер за яйцата => nothing
+QUIET:Сложи таймер за 10 минути за макароните => nothing
+QUIET:Спри таймера => nothing
+QUIET:Назад => phone_button action=back
+QUIET:Начален екран => phone_button action=home
+QUIET:Отиди на началния екран => phone_button action=home
+QUIET:Върни се => phone_button action=back
+QUIET:Направи скрийншот => phone_button action=screenshot
+QUIET:Заключи телефона => phone_button action=lock_screen
+QUIET:Изключи режим фокус => mode which=focus on=false
+QUIET:Говори на български => adjust_jarvis setting=language value=bg
+QUIET:Говори ми английски => adjust_jarvis setting=language value=en
+QUIET:Speak English => adjust_jarvis setting=language value=en
+QUIET:Как се казва котка на английски => nothing
+QUIET:Изчисти известията => clear_notifications
+QUIET:Изчисти известията от Facebook => nothing
+QUIET:Благодаря => say Always a pleasure, sir.
+QUIET:Благодаря ти, Джарвис => say Always a pleasure, sir.
+QUIET:Това е всичко => say Always a pleasure, sir.
+QUIET:Това е моят телефон => nothing
+QUIET:Остави => say Always a pleasure, sir.
+QUIET:Остави съобщение на Рени => nothing
+QUIET:Какво е времето => weather day=today plain=true
+QUIET:Какво ще е времето утре => weather day=tomorrow plain=true
+QUIET:Какво е времето в Равда => nothing
+QUIET:Какво ще е времето през уикенда => nothing
+QUIET:Обади се на Рени => call who=Рени
+QUIET:Звънни на Рени по вайбър => call who=Рени app=viber
+QUIET:Обади се на Иван => nothing
+QUIET:Обади се на Рени и ѝ кажи, че закъснявам => nothing
+QUIET:Не ме безпокой => do_not_disturb on=true
+QUIET:Изключи не ме безпокой => nothing
+QUIET:Спри => nothing
+QUIET:Изключи => nothing
+QUIET:Запомни плейлистите ми => play_music query= kind=names_only app=auto
+QUIET:Какво е начало => nothing
+QUIET:Обади се => nothing
+QUIET:Вдигни => call_control action=answer
+QUIET:Затвори телефона => call_control action=hang_up
+QUIET:Затвори => nothing

@@ -361,7 +361,7 @@ object Tv {
             "open" -> {
                 val (link, name) = open(what) ?: return fail("Known on the television: ${doors.keys.joinToString()}. Others open with their package name or from its home screen with the arrows.")
                 r.open(link)
-                ok("$name was sent to the television. If that app is not installed there, nothing happens.", if (name == "the link") "It is on its way to the television, sir." else "$name, sir.")
+                ok("$name was sent to the television. If that app is not installed there, nothing happens.", if (name == "the link") "It is on its way to the television, sir." else bg.gerdjika.jarvis.core.Lines.named(name))
             }
             "type" -> {
                 if (what.isBlank()) return fail("What should be typed?")

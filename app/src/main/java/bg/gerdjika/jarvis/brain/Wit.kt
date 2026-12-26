@@ -1,5 +1,6 @@
 package bg.gerdjika.jarvis.brain
 
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 
 /** His character: the owner decides how much of a tongue he has. It changes the words and never the work. */
@@ -18,11 +19,9 @@ object Wit {
     )
     val now: Kind get() = kinds[Prefs.wit.coerceIn(1, 4) - 1]
 
-    /** One of the [sharp] lines as often as his character allows, otherwise the [plain] one. */
-    fun line(plain: String, vararg sharp: String): String {
-        if (Prefs.replyLanguage != "en" || sharp.isEmpty()) return plain
-        return if (Math.random() < doubleArrayOf(0.0, .2, .6, .9)[now.id - 1]) sharp.random() else plain
-    }
+    /** One of the [sharp] lines as often as his character allows, otherwise the [plain] one; in the language he is to be spoken to in. */
+    fun line(plain: String, vararg sharp: String): String =
+        Lines.his(if (sharp.isNotEmpty() && Math.random() < doubleArrayOf(0.0, .2, .6, .9)[now.id - 1]) sharp.random() else plain)
 
     private val calls = listOf("Yes, sir?", "At your service, sir.", "Sir?")
     private val cheek = listOf("You rang, sir?", "What is it this time, sir?", "Speak, and I shall pretend to be surprised, sir.", "I was enjoying the silence, sir. Do go on.")
@@ -32,7 +31,7 @@ object Wit {
         1, 2 -> calls
         3 -> calls.take(2) + cheek.take(2)
         else -> calls.take(1) + cheek
-    }
+    }.map { Lines.his(it) }
 
     fun greeting(luck: Double = Math.random()): String {
         val l = greetings()
@@ -43,10 +42,16 @@ object Wit {
     private val shrugs = listOf("If I must, sir.", "Naturally, sir.", "With boundless joy, sir.", "Since you ask so nicely, sir.")
 
     /** That he has understood and is about it. Prepared in advance, so it is heard at once, and whatever takes longer is done meanwhile. */
-    fun acks(): List<String> = when (now.id) { 1, 2 -> nods; 3 -> nods + shrugs.take(2); else -> nods.take(3) + shrugs }
+    fun acks(): List<String> = when (now.id) { 1, 2 -> nods; 3 -> nods + shrugs.take(2); else -> nods.take(3) + shrugs }.map { Lines.his(it) }
     private var nodded = ""
     @Synchronized
     fun ack(): String = acks().filter { it != nodded }.random().also { nodded = it }
+
+    private val patience = listOf("Still on it, sir.", "I have not forgotten you, sir.", "Google is thinking it over, sir. I would not have.", "Patience, sir. Even I have to ask upstairs.")
+
+    /** It takes longer than it should, and he is beginning to wonder. */
+    fun waits(): List<String> = patience.take(if (now.id < 3) 2 else 4).map { Lines.his(it) }
+    fun still(): String = if (now.id < 3) waits()[0] else waits().random()
 
     // ------------------------------------------------------------------ getting him out of bed
 
@@ -66,7 +71,7 @@ object Wit {
     /** The [n]th remark over the alarm, counted from one; after five minutes he is no longer quite so polite. */
     fun waking(n: Int, clock: String): String {
         val l = when (now.id) { 1 -> patient; 2 -> dry; 3 -> if (n % 2 == 0) cruel else dry; else -> cruel }
-        return l[(n - 1).coerceIn(0, l.size - 1)].replace("@", clock)
+        return Lines.his(l[(n - 1).coerceIn(0, l.size - 1)].replace("@", clock))
     }
 
     /** Nothing has been touched since he said that he was up. */
@@ -78,9 +83,4 @@ object Wit {
 
     val up get() = line("Splendid, sir. The day is yours.", "Vertical, sir? I am proud of us both.", "Welcome back to the living, sir.", "And without a crane, sir. Remarkable.")
     val later get() = line("As you wish, sir. I shall be back shortly.", "A few minutes, sir. The bed sends its thanks.", "Very well, sir. I shall pretend that I did not hear that.")
-
-    val bg = listOf(
-        "Сър, минаха пет минути. Търпението ми е безкрайно, но песента не е.", "Виждал съм ледници с повече амбиция, сър.", "Да Ви прочета ли общите условия на мобилния оператор, сър? Всичките?",
-        "Денят започна без Вас, сър. Праща поздрави.", "Вече не съм асистент, сър. Аз съм свидетел.", "Предавам се, сър. Песента е Ваша."
-    )
 }

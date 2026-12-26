@@ -697,10 +697,11 @@ class LogicTest {
     /** Things that are done at once, whatever the model makes of them: reflex.txt. */
     @Test fun whatNeedsNoThinking() {
         val wrong = ArrayList<String>()
+        val nick = mapOf("инстаграм" to "Instagram", "ютуб" to "YouTube", "спотифай" to "Spotify", "уейз" to "Waze", "capcut" to "CapCut", "youtube music" to "YouTube Music", "spotify" to "Spotify")
         for (l in javaClass.getResourceAsStream("/reflex.txt")!!.bufferedReader().readLines()) {
             if (l.isBlank() || l.startsWith("//")) continue
             val (said, meant) = l.split(" => ")
-            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.removePrefix("QUIET:"), !said.startsWith("QUIET:")) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
+            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.removePrefix("QUIET:"), !said.startsWith("QUIET:"), { nick[it.lowercase()] }, { it == "Рени" }) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
             if (got != meant) wrong += "$said: $got instead of $meant"
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())

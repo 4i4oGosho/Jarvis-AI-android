@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Clock
@@ -276,17 +277,10 @@ object Rooster {
         val now = LocalTime.now()
         val clock = Herald.clock(now)
         if (n == 0 && !early()) return label().let { l ->
-            if (Prefs.replyLanguage == "bg") "Сър, часът е ${now.toString().take(5)} и алармата Ви звъни.${if (l.isEmpty()) "" else " Пише: $l."}"
-            else Wit.line("Sir, it is $clock. Your alarm is ringing.", "Sir, it is $clock. You asked to be disturbed.", "It is $clock, sir. You wanted noise at this hour. Here it is.") + if (l.isEmpty()) "" else " It says: „$l“."
-        }
-        if (Prefs.replyLanguage == "bg") return when (n) {
-            0 -> "Добро утро, сър. Часът е ${now.toString().take(5)}. Време е за ставане."
-            1 -> "Сър, песента каза каквото имаше. Ваш ред е."
-            2 -> "Още съм тук, сър. Леглото също, за съжаление."
-            else -> Wit.bg.getOrElse(n - 3) { "Часът е ${now.toString().take(5)}, сър. Моля Ви." }
+            Wit.line("Sir, it is $clock. Your alarm is ringing.", "Sir, it is $clock. You asked to be disturbed.", "It is $clock, sir. You wanted noise at this hour. Here it is.") + if (l.isEmpty()) "" else Lines.either(" It says: „$l“.", " Пише: „$l“.")
         }
         if (n == 0 && System.currentTimeMillis() - upAt < 90 * 60_000) return Wit.again(clock)
-        if (n == 0) return (Herald.morning(force = true, rousing = true) ?: "Good morning, sir. It is $clock. Time to rise.") + label().let { if (it.isEmpty()) "" else " Your note on the alarm says: „$it“." }
+        if (n == 0) return (Herald.morning(force = true, rousing = true) ?: Lines.his("Good morning, sir. It is $clock. Time to rise.")) + label().let { if (it.isEmpty()) "" else Lines.either(" Your note on the alarm says: „$it“.", " На алармата сте си написали: „$it“.") }
         return Wit.waking(n, clock)
     }
 

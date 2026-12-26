@@ -1,6 +1,7 @@
 package bg.gerdjika.jarvis.tools
 
 import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisService
@@ -52,7 +53,7 @@ val mindTools = listOf(
         when (a.s("action")) {
             "run" -> Store.findProtocol(a.s("name"))?.let { ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
                 ?: fail("No such protocol. Known ones: ${Store.protocols().joinToString { it.name }}")
-            "save" -> if (a.s("name").isEmpty() || a.s("steps").isEmpty()) fail("A protocol needs a name and steps.") else { Store.saveProtocol(a.s("name"), a.s("steps")); ok("Saved.", "Protocol ${Words.latin(a.s("name"))} is ready, sir.") }
+            "save" -> if (a.s("name").isEmpty() || a.s("steps").isEmpty()) fail("A protocol needs a name and steps.") else { Store.saveProtocol(a.s("name"), a.s("steps")); ok("Saved.", "Protocol ${if (Lines.bulgarian) a.s("name") else Words.latin(a.s("name"))} is ready, sir.") }
             "delete" -> if (Store.findProtocol(a.s("name"))?.let { Store.deleteProtocol(it.name) } == true) ok("Deleted.", "Gone, sir.") else fail("Only the owner's own protocols can be deleted.")
             else -> ok(Store.protocols().joinToString("\n") { "${it.name}: ${it.steps}" })
         }
@@ -82,7 +83,13 @@ val mindTools = listOf(
         val on = v in listOf("on", "true", "yes", "1")
         when (a.s("setting")) {
             "speech_speed" -> { Prefs.voiceSpeed = (when (v) { "slower" -> Prefs.voiceSpeed - 0.1f; "faster" -> Prefs.voiceSpeed + 0.1f; "normal" -> 1f; else -> v.toFloatOrNull() ?: 1f }).coerceIn(0.7f, 1.5f); Voice.refresh() }
-            "language" -> { Prefs.replyLanguage = if (v.startsWith("b")) "bg" else "en"; Voice.refresh() }
+            "language" -> {
+                val bg = v.startsWith("b")
+                val was = Lines.bulgarian
+                Prefs.replyLanguage = if (bg) "bg" else "en"
+                if (was != bg) Voice.refresh()
+                if (bg) return@Tool ok("Done. From now on every word of yours to him is Bulgarian.", "I shall speak Bulgarian from now on, sir.")
+            }
             "voice" -> {
                 val hit = Words.best(v, Voice.actors, 0.6) { listOf(it.name) }.firstOrNull()?.first ?: return@Tool fail("Voices: ${Voice.actors.joinToString { Words.latin(it.name) }}")
                 Prefs.voiceEngine = "local"; Prefs.voiceId = hit.id; Voice.refresh()
@@ -156,7 +163,7 @@ object Toolbox {
         val t = byName[name] ?: return fail("There is no tool called $name.")
         // one finger is enough for everything he has asked for: the lock goes first, and then all is as on an open phone
         val secret = Lock.shut && Lock.secret(name, args) && !(name == "send_message" && bg.gerdjika.jarvis.service.Caller.justNow(args.s("to")))
-        if ((secret || Lock.up && Lock.visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), it.line) }
+        if ((secret || Lock.up && Lock.visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), Lines.ready(it.line)) }
         val t0 = System.currentTimeMillis()
         val road = if (Road.trip(name, video = args.s("kind") == "video")) Road.guide() else null          // where he has to be taken back to
         val r = try {
@@ -171,6 +178,6 @@ object Toolbox {
         }
         bg.gerdjika.jarvis.core.JLog.i("tool", "$name ${if (r.ok) "ok, ${r.data.length} chars" else "FAILED: ${r.data.take(160)}"} in ${System.currentTimeMillis() - t0} ms")   // never the content: it may be someone's message
         if (road != null) Road.back(road)
-        return r
+        return if (Lines.bulgarian) Out(r.ok, r.data, Lines.ready(r.speak), r.end) else r
     }
 }

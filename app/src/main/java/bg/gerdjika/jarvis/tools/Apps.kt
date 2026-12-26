@@ -61,6 +61,15 @@ object Apps {
         Words.best(name, among, 0.7) { e -> listOf(e.label) + (nick[e.pkg]?.split(if ('|' in nick[e.pkg]!!) '|' else ' ') ?: emptyList()) }
             .sortedByDescending { it.second + if (Words.norm(it.first.label) == Words.norm(name)) .2 else 0.0 }
 
+    /** The label of the one app that can be meant, or null when it might be another one or none at all. */
+    fun surely(name: String): String? {
+        if (name.length !in 2..40) return null
+        val hit = find(name)
+        val best = hit.firstOrNull()
+        if (best != null && best.second > .93 && (hit.getOrNull(1)?.second ?: 0.0) < best.second - .05) return best.first.label
+        return name.takeIf { builtIn(it) != null }
+    }
+
     fun byPackage(pkg: String) = all().firstOrNull { it.pkg == pkg }
     fun has(pkg: String) = runCatching { Kit.ctx.packageManager.getLaunchIntentForPackage(pkg) != null }.getOrDefault(false)
 

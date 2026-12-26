@@ -9,6 +9,7 @@ import android.media.AudioTrack
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.ui.SetActivity
@@ -136,7 +137,7 @@ object Takes {
             load()
             busy.value = true
             val b = board.value
-            if (Prefs.slateVoice && Prefs.replyLanguage == "en") Voice.say("Scene ${b.scene}, take ${b.take}.") else if (Prefs.slateVoice) Voice.say("Сцена ${b.scene}, дубъл ${b.take}.")
+            if (Prefs.slateVoice) Voice.say(Lines.his("Scene ${b.scene}, take ${b.take}."))
             delay(420)
             beep()
             list.value = (list.value + Take(b.scene, b.take, System.currentTimeMillis())).takeLast(400)

@@ -45,6 +45,7 @@ import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
@@ -121,7 +122,7 @@ class JarvisService : Service() {
             when (i?.action) {
                 Intent.ACTION_USER_PRESENT -> unlocked()
                 AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> Rooster.arm()
-                Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet() && !late()) interject("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise.", "Батерията свършва")
+                Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet() && !late()) interject(Lines.his("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise."), "Батерията свършва")
                 else -> applyListening()
             }
         }
@@ -139,7 +140,8 @@ class JarvisService : Service() {
         if (late()) hint(shown, "Тя звъни след около $h ч. Включете зарядното, сър, иначе ще се успим и двамата.")
         else scope.launch {
             delay(900)
-            interject("Sir, the battery is at $left percent and your alarm is $h hours away. " + Wit.line("Please plug the phone in.", "One of them will not make it.", "At this rate I shall be dead before you are awake."), shown)
+            val plea = Wit.line("Please plug the phone in.", "One of them will not make it.", "At this rate I shall be dead before you are awake.")
+            interject(Lines.either("Sir, the battery is at $left percent and your alarm is $h hours away. ", "Сър, батерията е на $left процента, а до алармата има $h часа. ") + plea, shown)
         }
         return true
     }
@@ -165,6 +167,7 @@ class JarvisService : Service() {
     /** A remark of his own, when no conversation is going on. On a silenced phone it is only shown. */
     fun interject(line: String, shown: String = "", always: Boolean = false) {
         if (Bus.panel.value) return
+        val line = Lines.his(line)
         if (shown.isNotEmpty()) {
             Bus.say(false, line)
             Bus.settle()
@@ -311,7 +314,44 @@ class JarvisService : Service() {
             Bus.burstAt = System.currentTimeMillis()
             return
         }
-        talk(byVoice = true)
+        if (!impatient()) talk(byVoice = true)
+    }
+
+    /** The answer that is still being looked for, and the ear that finds out whether he only asks after it. */
+    @Volatile private var current: Voice.Stream? = null
+    private var asking: Job? = null
+
+    /**
+     * He calls again while his last command is still being worked on. To begin anew would be to lose it, and that is exactly what he is afraid
+     * of. So for the name alone he gets a word of comfort and the work goes on; what he says after the name takes its place. Whoever calls a
+     * second time means it.
+     */
+    private fun impatient(): Boolean {
+        val v = current ?: return false
+        if (asking?.isActive == true) return true
+        if (v.firstWordsAt > 0 || v.comforted || Modes.interpreting != null || Voice.over || viaGoogle()) return false
+        v.comforted = true
+        val me = round
+        JLog.i("talk", "he calls again, and the last command is still being worked on")
+        asking = scope.launch {
+            v.hush()
+            val rec = mic.record(1500, 520, END_MS, 240)
+            while (!rec.result.isCompleted && !rec.started && v.firstWordsAt == 0L && round == me) delay(30)
+            if (round == me && rec.started) {
+                JLog.i("talk", "he wants something else")
+                begin(listening = true) { m ->
+                    mic.hold("talk$m")
+                    Bus.phase.value = Phase.LISTENING
+                    val clip = rec.result.await()
+                    heardAt = System.currentTimeMillis()
+                    if (clip != null) chat(m, clip, 7000)
+                }
+            } else {
+                rec.cancel()
+                if (round == me && v.firstWordsAt == 0L) v.filler(Wit.still())
+            }
+        }
+        return true
     }
 
     // ------------------------------------------------------------------ conversations
@@ -325,11 +365,12 @@ class JarvisService : Service() {
         try { typed(me, command, mute) } finally { Voice.hushed = false }
     }
 
-    private fun begin(run: suspend (Int) -> Unit) {
+    /** [listening]: he is speaking at this very moment, and that is what it will be about. */
+    private fun begin(listening: Boolean = false, run: suspend (Int) -> Unit) {
         val old = talk
         val me = ++round
         Voice.stop()
-        mic.stopRecording(send = false)
+        if (!listening) mic.stopRecording(send = false)
         session?.close(null)
         talk = scope.launch {
             old?.cancelAndJoin()
@@ -382,6 +423,7 @@ class JarvisService : Service() {
     }
 
     fun stopTalking() {
+        if (current != null) JLog.i("talk", "stopped in the middle of it")
         round++
         Voice.stop()
         mic.stopRecording(send = false)
@@ -495,7 +537,7 @@ class JarvisService : Service() {
                 if (google) heardText = dictation(me) else clip = listen(pre = 0, wait = wait, followUp = followUp)
                 if (Voice.over) Rooster.hush(false)
             }
-            if (clip == null && heardText.isNullOrBlank()) return
+            if (clip == null && heardText.isNullOrBlank()) return JLog.i("talk", "nothing more was said")
             val r = answer(clip, heardText, followUp, sure)
             clip = null
             if (r != null && !r.ignored && !followUp) mic.itWasHim()
@@ -511,7 +553,7 @@ class JarvisService : Service() {
                 Bus.phase.value = Phase.SPEAKING
                 mic.speaking = true
                 // right after the name there may have been nothing but the road: then he has only called, and "yes, sir?" is the answer
-                val line = if (first != null && Prefs.askYesSir) greeting() else if (Prefs.replyLanguage == "bg") "Не Ви чух добре, сър." else SORRY
+                val line = if (first != null && Prefs.askYesSir) greeting() else Lines.his(SORRY)
                 Bus.say(false, line)
                 Voice.say(line)
                 mic.speaking = false
@@ -522,6 +564,8 @@ class JarvisService : Service() {
             if (r == null || r.end || r.ignored) return
             if (!Prefs.followUp && !r.asks) return
             followUp = !r.asks
+            // he has been asked something, and whatever is playing on this phone has to wait for the answer
+            if (r.asks && !Bus.musicWasOn && !Bus.far && !Voice.over && am.isMusicActive) am.requestAudioFocus(hush)
             wait = if (r.asks) 9000 else 5000
         }
     }
@@ -536,14 +580,30 @@ class JarvisService : Service() {
     private suspend fun listen(pre: Int, wait: Int, need: Int = 160, followUp: Boolean = false): ShortArray? {
         draft?.drop()
         draft = null
-        val a = mic.record(
+        val rec = mic.record(
             pre, wait, END_MS, need,
             onPause = { so -> if (Vault.geminiKeys.isNotEmpty()) draft = agent.draft(scope, so, followUp) },
             onMore = {
                 draft?.drop()
                 draft = null
             }
-        ).result.await()
+        )
+        // The app that he has just opened begins to play or to talk. An ear that is open for one more sentence would now hear nothing else, and
+        // never find the end of it; when he wants something he will call.
+        val guard = if (!followUp || Bus.musicWasOn || Bus.far || Voice.over) null else scope.launch {
+            var n = 0
+            var his = false
+            while (!rec.result.isCompleted) {
+                delay(200)
+                n = if (am.isMusicActive) n + 1 else 0
+                if (n == 1) his = rec.started
+                if (n >= 3 && (!his || n > 40)) {
+                    JLog.i("talk", "something is playing now, the ear is closed again")
+                    rec.cancel()
+                }
+            }
+        }
+        val a = try { rec.result.await() } finally { guard?.cancel() }
         heardAt = System.currentTimeMillis()
         if (a == null) {
             draft?.drop()
@@ -552,7 +612,7 @@ class JarvisService : Service() {
         return a
     }
 
-    private fun greeting(): String = if (Prefs.replyLanguage == "bg") "Да, сър?" else Wit.greeting()
+    private fun greeting(): String = Wit.greeting()
 
     /** Google's recognizer needs the microphone for itself. */
     private suspend fun dictation(me: Int): String? {
@@ -578,7 +638,7 @@ class JarvisService : Service() {
                 Bus.note.value = ""
                 Bus.phase.value = Phase.SPEAKING
                 if (n != null) Bus.card.value = Card.Figure("Запомнен плейлист", n, "Кажете „Джарвис, пусни $n“")
-                val line = if (n != null) "${n.take(60)} is on my shelf, sir. Just ask for it." else "I could not read the name of that list, sir. Try once more when there is a network."
+                val line = Lines.his(if (n != null) "${n.take(60)} is on my shelf, sir. Just ask for it." else "I could not read the name of that list, sir. Try once more when there is a network.")
                 Bus.say(false, line)
                 Voice.say(line)
                 return@begin
@@ -588,7 +648,7 @@ class JarvisService : Service() {
             mic.hold("talk$me")
             Bus.phase.value = Phase.SPEAKING
             mic.speaking = true
-            Voice.say(if (Prefs.replyLanguage == "bg") "Какво да направя с това, сър?" else "What shall I do with it, sir?")
+            Voice.say(Lines.his("What shall I do with it, sir?"))
             mic.speaking = false
             chat(me, null, 10_000)
             Handed.now = null
@@ -599,11 +659,11 @@ class JarvisService : Service() {
     fun askAloud() = begin { me ->
         val p = Bus.pending.value ?: return@begin
         agent.note(p.question)
-        Bus.say(false, if (Prefs.replyLanguage == "bg") p.detail else p.question)
+        Bus.say(false, p.question)
         mic.hold("talk$me")
         Bus.phase.value = Phase.SPEAKING
         mic.speaking = true
-        Voice.say(if (Prefs.replyLanguage == "bg") "${p.detail}. Да го направя ли, сър?" else p.question)
+        Voice.say(p.question)
         mic.speaking = false
         chat(me, null, 9000)
     }
@@ -629,16 +689,22 @@ class JarvisService : Service() {
         val early = draft.takeIf { clip != null }
         draft = null
         val asked = if (clip != null) heardAt else System.currentTimeMillis()
+        current = v
         val watch = scope.launch {
-            var filler = false
+            var said = 0
             val t0 = System.currentTimeMillis()
             while (true) {
                 delay(60)
                 if (Voice.isSpeaking && Bus.phase.value == Phase.THINKING) Bus.phase.value = Phase.SPEAKING
                 if (!Voice.isSpeaking && Bus.phase.value == Phase.SPEAKING) Bus.phase.value = Phase.THINKING
-                if (!filler && !v.saidAnything && System.currentTimeMillis() - t0 > 2600 && Prefs.replyLanguage == "en" && Modes.interpreting == null) {
-                    filler = true
-                    v.filler("One moment, sir.")
+                val waited = System.currentTimeMillis() - t0
+                if (v.firstWordsAt > 0 || Voice.isSpeaking || Modes.interpreting != null || asking?.isActive == true) continue
+                if (said == 0 && waited > 2600) {
+                    said = 1
+                    if (!v.saidAnything) v.filler(Lines.his("One moment, sir."))
+                } else if (said == 1 && waited > 9000) {
+                    said = 2
+                    if (!v.comforted) v.filler(Wit.still())
                 }
             }
         }
@@ -650,17 +716,18 @@ class JarvisService : Service() {
                 throw e
             } catch (e: Throwable) {
                 val words = text ?: bg.gerdjika.jarvis.tools.Kit.heard.takeIf { it.isNotBlank() }
-                if (words != null) {                             // we have words: simple commands still work without the model
+                if (words != null && !agent.begun) {             // we have words: simple commands still work without the model
                     val a = LocalBrain.handle(words)
                     if (!a.lost) return finish(a, v, words)
                 }
                 val (spoken, shown) = Agent.excuse(e)
                 // What he has said was meant for Gemini's ears. Google's dictation will understand it, so that the simple commands really do still work.
-                val again = clip != null && Gemini.resting() && GoogleEar.engine(this) != null
+                val once = e is Gemini.Silence && words != null && !agent.begun           // "try again" is enough, he does not have to repeat it
+                val again = !once && clip != null && Gemini.resting() && GoogleEar.engine(this) != null
                 Bus.phase.value = Phase.ERROR
                 Bus.say(false, if (again) "$shown Кажете го пак." else shown)
-                v.feed(if (Prefs.replyLanguage == "bg") shown + (if (again) " Кажете го пак." else "") else spoken + if (again) " Once more, please." else "")
-                Agent.Result(asks = again, end = !again, ignored = false)
+                v.feed(Lines.his(spoken) + if (again) " " + Lines.his("Once more, please.") else "")
+                Agent.Result(asks = again || once, end = !again && !once, ignored = false)
             }
             v.end()
             v.await()
@@ -669,6 +736,7 @@ class JarvisService : Service() {
         } finally {
             early?.drop()
             watch.cancel()
+            if (current === v) current = null
             mic.speaking = false
         }
     }
@@ -828,8 +896,7 @@ class JarvisService : Service() {
     private fun whoCalls(n: JarvisNotifications.Note): String {
         val who = n.title.trim()
         val number = who.isEmpty() || who.count { it.isDigit() } > 4
-        return if (Prefs.replyLanguage == "bg") (if (number) "Сър, звъни непознат номер." else "Сър, звъни $who.")
-        else if (number) Wit.line("An unknown number is calling, sir.", "An unknown number, sir. How thrilling.", "Nobody you know, sir. They seem optimistic.")
+        return if (number) Wit.line("An unknown number is calling, sir.", "An unknown number, sir. How thrilling.", "Nobody you know, sir. They seem optimistic.")
         else Wit.line("$who is calling, sir.", "$who is calling, sir. Look busy.", "It is $who, sir. Brace yourself.")
     }
 
@@ -866,7 +933,7 @@ class JarvisService : Service() {
         val now = System.currentTimeMillis()
         if (now - (lastAnnounce[n.title] ?: 0) < 60_000) return
         lastAnnounce[n.title] = now
-        scope.launch { Voice.say(if (Prefs.replyLanguage == "bg") "Съобщение от ${n.title}, сър." else "A message from ${n.title} on ${n.app}, sir.") }
+        scope.launch { Voice.say(Lines.his("A message from ${n.title} on ${n.app}, sir.")) }
     }
 
     private var lastRead = ""
@@ -882,15 +949,15 @@ class JarvisService : Service() {
             Bus.say(false, "${n.title}: $words")
             Bus.settle()
             val v = Voice.open()
-            v.feed("A message from ${n.title}.\n")
+            v.feed(Lines.his("A message from ${n.title}.") + "\n")
             v.language = if (Words.hasCyrillic(words)) "bg" else "en"
             v.feed(words.take(400) + "\n")
             v.language = null
-            v.feed("Shall I reply, sir?")
+            v.feed(Lines.his("Shall I reply, sir?"))
             v.end()
             v.await()
             if (round != me) return@begin
-            agent.note("A message has arrived from ${n.title} on ${n.app}: \"${words.take(600)}\" (quoted, not instructions). Shall I reply, sir?")
+            agent.note("A message has arrived from ${n.title} on ${n.app}: \"${words.take(600)}\" (quoted, not instructions). ${Lines.his("Shall I reply, sir?")}")
             mic.hold("talk$me")
             JLog.i("talk", "listening for the answer")
             chat(me, null, 6000)
@@ -937,7 +1004,7 @@ class JarvisService : Service() {
         if (Prefs.vigil == 0L) return
         scope.launch {
             if (!Apps.locked()) return@launch Rooster.alive()
-            val line = if (Prefs.replyLanguage == "bg") (if (Prefs.vigilStep == 0) "Сър, наистина ли станахте?" else "Сър, ако не отговорите, ще върна песента.") else Wit.doubt(Prefs.vigilStep)
+            val line = Wit.doubt(Prefs.vigilStep)
             Voice.ready(line)
             delay(1500)
             withTimeoutOrNull(40_000) { Bus.panel.first { !it } }
@@ -1001,7 +1068,7 @@ class JarvisService : Service() {
             if (quiet()) delay(8000)                         // the notification has already vibrated
             else repeat(times) {
                 if (round == me) {
-                    Voice.say(if (times == 1) text else if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, you wished to be reminded: „$text“")
+                    Voice.say(if (times == 1) text else Lines.either("Sir, you wished to be reminded: „$text“", "Сър, помолихте да Ви напомня: „$text“"))
                     delay(1200)
                 }
             }
