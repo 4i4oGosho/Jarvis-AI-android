@@ -304,13 +304,18 @@ object PhoneTools {
 
     /** Finds the switch in the quick settings, which open over the lock screen as well, presses it, and looks whether it has really moved. */
     private suspend fun flip(h: JarvisAccessibility, what: String, on: Boolean): Flip {
-        h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
-        delay(1100)
         fun tile() = h.scan(140).filter { it.kind != "text" }.map { i -> i to tiles[what]!!.maxOf { tileScore(it, i.label) } }.maxByOrNull { it.second }?.takeIf { it.second > .8 }?.first
         fun lit(i: JarvisAccessibility.Item) = when (i.kind) {
             "switch on" -> true
             "switch off" -> false
             else -> Regex("(^|[, ])(on|вкл\\.?|включен[оа]?|свързан[оа]?|connected)($|[, .])").containsMatchIn(i.label.lowercase())
+        }
+        for (k in 0 until 3) {
+            h.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
+            delay(1100)
+            // while the lock screen is still coming back from behind his own page, it lets the panel drop without a word
+            if (!Lock.up || tile() != null || h.scan(140).count { it.kind.startsWith("switch") } > 1) break
+            JLog.i("phone", "the panel has not come down")
         }
         var r = Flip.MISSING
         for (page in 0..2) {

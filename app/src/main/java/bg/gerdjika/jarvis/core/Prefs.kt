@@ -91,6 +91,8 @@ object Prefs {
     var lowBattery by bool(true)             // says it once when the battery is running out
     var readMessages by bool(false)          // the text too, not only who it is from
     var driving by bool(false)               // reads messages aloud and offers to answer
+    var driveFrom by long(0L)                // since when
+    var driveCar by bool(false)              // the sound went to a car, or to something else on Bluetooth
     var shelf by str("[]")                   // the playlists that have been seen in his libraries, and where
     var lastList by str("")                  // the one he listened to last, by name
     var wavOnly by bool(false)               // Google has refused a packed recording: from then on they go as they are

@@ -78,6 +78,9 @@ object Store {
         return own + presets.filter { p -> own.none { it.name.equals(p.name, true) } }
     }
 
+    /** He has arranged for himself what is to happen when he says that he is driving, and that counts for more than what comes with the app. */
+    fun ownDriving(): Boolean = read("protocols.json").let { a -> (0 until a.length()).any { i -> a.getJSONObject(i).optString("name").let { bg.gerdjika.jarvis.brain.Ears.driving(it) == true || it.equals("Drive", true) } } }
+
     val presets = listOf(
         Protocol("Good morning", "Greet the owner, then give the daily briefing in at most five short sentences: weather, calendar, reminders, battery.", "Добро утро", "Поздрав, времето, графикът, напомнянията и батерията в няколко изречения."),
         Protocol("Good night", "Turn on do not disturb, set the brightness to 10 percent, set media volume to 20 percent, say which alarm or first event is tomorrow, tell him to plug the phone in if the battery is below 30 percent and not charging, and wish a good night.", "Лека нощ", "„Не безпокойте“, тъмен екран, тиха медия и кога звъни алармата."),

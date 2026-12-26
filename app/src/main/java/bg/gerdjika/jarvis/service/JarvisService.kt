@@ -61,6 +61,7 @@ import bg.gerdjika.jarvis.tools.PhoneTools
 import bg.gerdjika.jarvis.tools.Radio
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Reminders
+import bg.gerdjika.jarvis.tools.Road
 import bg.gerdjika.jarvis.tools.Triggers
 import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.ui.AssistActivity
@@ -859,7 +860,7 @@ class JarvisService : Service() {
     }
 
     fun onMessage(n: JarvisNotifications.Note) {
-        if (Prefs.driving) return readOut(n)
+        if (Road.driving) return readOut(n)
         if (!Prefs.announceMessages || Bus.panel.value || Bus.ringing.value.isNotEmpty()) return
         if (quiet()) return
         val now = System.currentTimeMillis()

@@ -1,6 +1,10 @@
 package bg.gerdjika.jarvis.tools
 
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.PowerManager
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
@@ -20,13 +24,72 @@ object Road {
     fun guide(): String? {
         val a = JarvisAccessibility.self?.app() ?: Bus.front.value
         if (a in guides) return a
-        return if (Prefs.driving) JarvisNotifications.self?.ongoing(guides) else null
+        return if (driving) JarvisNotifications.self?.ongoing(guides) else null
     }
 
     fun busy() = guide() != null
 
     /** Cheap enough for the ear, which asks at every word that sounds like his name. */
-    val on get() = Prefs.driving || Bus.front.value in guides
+    val on get() = driving || Bus.front.value in guides
+
+    // ------------------------------------------------------------------ when the journey is over
+
+    private const val MIN = 60_000L
+    /** When the map was last in front of him. */
+    @Volatile private var mapAt = 0L
+    @Volatile private var looked = 0L
+
+    /** Told by whoever sees the apps come and go, before [pkg] takes the place of the one that was there. */
+    fun seen(pkg: String) { if (pkg in guides || Bus.front.value in guides) mapAt = System.currentTimeMillis() }
+
+    private fun car() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+
+    fun mark(on: Boolean) {
+        Prefs.driving = on
+        if (!on) return
+        Prefs.driveFrom = System.currentTimeMillis()
+        Prefs.driveCar = car()
+        looked = 0
+    }
+
+    /** For the test phone: he has arrived long ago. */
+    fun longAgo() {
+        Prefs.driveFrom = System.currentTimeMillis() - 120 * MIN
+        mapAt = System.currentTimeMillis() - 25 * MIN
+        looked = 0
+    }
+
+    /** Why the journey must be over, or null for as long as it may still be going on. [on]: how long the mode has been on; [away]: how long the map has not been in front. */
+    internal fun over(on: Long, away: Long, inFront: Boolean, awake: Boolean, wifi: Boolean, running: Boolean, hadCar: Boolean, hasCar: Boolean): String? = when {
+        on > 600 * MIN -> "ten hours are enough for anybody"
+        inFront -> if (!awake && wifi && on > 10 * MIN) "the screen is dark and the phone is on Wi-Fi" else null
+        away < 10 * MIN -> null
+        wifi -> "the map has been gone for a while and the phone is on Wi-Fi"
+        hadCar && !hasCar -> "the car is gone"
+        away > 20 * MIN && !running -> "the map is closed"
+        else -> null
+    }
+
+    /** The mode ends by itself. Nobody tells his phone that he has stopped driving, and messages read aloud are not meant for the living room. */
+    val driving: Boolean
+        get() {
+            if (!Prefs.driving) return false
+            val now = System.currentTimeMillis()
+            if (now - looked < MIN / 2) return true
+            looked = now
+            val cm = Kit.ctx.getSystemService(ConnectivityManager::class.java)
+            val wifi = cm.getNetworkCapabilities(cm.activeNetwork)?.let { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) } == true
+            val inFront = Bus.front.value in guides && !Bus.screenOpen.value
+            val here = car()
+            if (here) Prefs.driveCar = true
+            val why = over(
+                now - Prefs.driveFrom, if (inFront) 0 else now - maxOf(mapAt, Prefs.driveFrom), inFront, Kit.ctx.getSystemService(PowerManager::class.java).isInteractive,
+                wifi, JarvisNotifications.self?.ongoing(guides) != null, Prefs.driveCar, here
+            ) ?: return true
+            Prefs.driving = false
+            JLog.i("road", "the journey is over: $why")
+            return false
+        }
 
     private fun app(): String? = listOf(if (Prefs.navApp == "waze") WAZE else MAPS, WAZE, MAPS).firstOrNull { Apps.has(it) }
     private fun nice(pkg: String) = when (pkg) { WAZE -> "Waze"; MAPS -> "Google Maps"; else -> Apps.byPackage(pkg)?.label ?: "the navigation" }
@@ -36,7 +99,7 @@ object Road {
 
     /** "Шофирам": messages are read to him, the sound is loud enough for an engine, and the navigation is open. */
     suspend fun start(place: String): Out {
-        Prefs.driving = true
+        mark(true)
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         if (am.getStreamVolume(AudioManager.STREAM_MUSIC) < max * .7f) runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(max * .7f), 0) }          // never softer than he has it
         val reads = JarvisNotifications.self != null
@@ -53,7 +116,7 @@ object Road {
     }
 
     fun stop(): Out {
-        Prefs.driving = false
+        mark(false)
         JLog.i("road", "driving mode off")
         return Out(true, "Driving mode is off.", "Welcome back, sir.", end = true)
     }

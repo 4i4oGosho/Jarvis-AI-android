@@ -750,7 +750,7 @@ class Agent {
             sb.append("- For simple actions write one short line and call the tool in the same reply.\n")
             sb.append("- Music and videos: play_music, also when he says to open YouTube or Spotify first. It opens the app, finds the thing and starts it. Nothing named: an empty query.\n")
             sb.append("- What is on already - the next song, another one, the previous, pause, from the beginning, louder - is media or volume, never play_music.\n")
-            sb.append("- Шофирам, карам, протокол шофиране, режим шофьор: he is behind the wheel. mode with which=driving, at once and without a question.\n")
+            sb.append("- Шофирам, карам, протокол шофиране, режим шофьор: he is behind the wheel. ${if (Store.ownDriving()) "He has a protocol of his own for that: protocol, action=run" else "mode with which=driving"}, at once and without a question.\n")
             sb.append("- An alarm, a timer, a reminder or an event only when he has just asked for one. If you have not understood him, say so in a few words; never do something else instead.\n")
             sb.append("- Messages: send_message, also when he says to open the chat first. It opens the app, writes, asks him and sends.\n")
             sb.append("- play_music, weather with plain=true and end_conversation speak for themselves: call them without writing any words of your own.\n")
@@ -786,7 +786,7 @@ class Agent {
             if (facts.isNotEmpty()) sb.append("\n\nWHAT YOU KNOW ABOUT HIM\n").append(facts.takeLast(60).joinToString("\n") { "- $it" })
             if (!shut) Past.brief(before)?.let { sb.append("\n\nEARLIER CONVERSATIONS, oldest first. For \"again\", \"the other one\", \"as I told you\"; do not bring them up yourself.\n").append(it) }
             if (Modes.focusing) sb.append("\n\nFOCUS MODE is on for ${Modes.left()} more minutes${Prefs.focusWhat.let { if (it.isEmpty()) "" else ", for $it" }}.")
-            if (Prefs.driving) sb.append("\n\nHE IS DRIVING: be even shorter, never ask him to look at the screen or to press anything, use the hands-free ways. The navigation stays in front of him; after music or a message it comes back by itself.")
+            if (Road.driving) sb.append("\n\nHE IS DRIVING: be even shorter, never ask him to look at the screen or to press anything, use the hands-free ways. The navigation stays in front of him; after music or a message it comes back by itself.")
             Recorder.tape.value?.let { sb.append("\n\nRECORDING NOW: ${it.title}, for ${(System.currentTimeMillis() - it.since) / 60_000} minutes. recorder with action=stop ends it.") }
             if (Bus.ringing.value.isNotEmpty()) sb.append(
                 "\n\nTHE PHONE IS RINGING: ${Bus.ringing.value}. His next words are most likely about that. Вдигни, приеми, да: call_control answer. Откажи, не, не сега: call_control decline. If he also wants that person told something, such as that he will call back: decline first, then send_message to ${Bus.ringing.value}."

@@ -723,6 +723,26 @@ class LogicTest {
         assertEquals(null, bg.gerdjika.jarvis.brain.Ears.listAmong("Пусни Back in Black", his))
     }
 
+    /** Driving mode has to end by itself, but not at a red light, not in a tunnel and not while he looks for a song. */
+    @Test fun whenTheJourneyIsOver() {
+        val m = 60_000L
+        fun over(on: Long, away: Long, front: Boolean = false, awake: Boolean = true, wifi: Boolean = false, running: Boolean = false, had: Boolean = false, has: Boolean = false) =
+            bg.gerdjika.jarvis.tools.Road.over(on * m, away * m, front, awake, wifi, running, had, has) != null
+        assertEquals("just started", false, over(0, 0, front = true))
+        assertEquals("three hours with the map in front", false, over(180, 0, front = true))
+        assertEquals("the map in front of him, on the hotspot of a friend", false, over(60, 0, front = true, wifi = true))
+        assertEquals("a song has covered the map", false, over(60, 2, wifi = true))
+        assertEquals("guided from behind another app", false, over(60, 45, running = true))
+        assertEquals("the car's Bluetooth stutters, the map is there", false, over(60, 0, front = true, had = true, has = false))
+        assertEquals("the screen has gone dark on the road", false, over(60, 0, front = true, awake = false))
+        assertEquals("a quarter of an hour in a petrol station", false, over(60, 15))
+        assertEquals("at home on Wi-Fi", true, over(60, 12, wifi = true))
+        assertEquals("the phone lies on the table at home, the map still open", true, over(60, 0, front = true, awake = false, wifi = true))
+        assertEquals("the car is gone", true, over(60, 12, had = true, has = false))
+        assertEquals("the map has been closed", true, over(60, 25))
+        assertEquals("forgotten since yesterday", true, over(700, 0, front = true))
+    }
+
     /** With a film on the television and a song on the phone it matters which of them is wound. */
     @Test fun theSongAndNotTheFilm() {
         for ((said, what) in listOf(

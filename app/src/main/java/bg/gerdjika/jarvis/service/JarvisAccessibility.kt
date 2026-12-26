@@ -37,6 +37,7 @@ class JarvisAccessibility : AccessibilityService() {
             if (p != packageName && p != "com.android.systemui") {
                 Triggers.opened(p)
                 front = p
+                bg.gerdjika.jarvis.tools.Road.seen(p)
                 bg.gerdjika.jarvis.core.Bus.front.value = p
                 bg.gerdjika.jarvis.tools.Modes.appeared(p, this)
             }

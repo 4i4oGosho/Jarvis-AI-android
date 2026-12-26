@@ -194,7 +194,7 @@ object LocalBrain {
         val t = clean(said)
         val l = t.lowercase().replace(reason, "")
         if (l.isEmpty() || l.length > 80 || several.containsMatchIn(l)) return null
-        Ears.driving(t)?.let { return use("mode", "which" to "driving", "on" to it) }
+        Ears.driving(t)?.let { on -> return if (on && bg.gerdjika.jarvis.tools.Store.ownDriving()) null else use("mode", "which" to "driving", "on" to on) }
         if (elsewhere.containsMatchIn(l)) return null
         if (Ears.listIn(t).let { it.isNotEmpty() } && rx("^(\\S+\\s+){0,5}?(пусни|пускай|включи|дай|искам|сложи|play|put on)|^(моят|моя|моята)?\\s*плейлист").containsMatchIn(l)) kept(Ears.listIn(t))?.let { return use("play_music", "query" to it, "kind" to "my_playlist", "app" to "auto", "more" to false) }
         if (!music) return null
