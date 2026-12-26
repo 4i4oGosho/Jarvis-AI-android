@@ -91,7 +91,7 @@ object Apps {
     /** Opens a screen from wherever we are. Tools have seen to the lock before they come here; for a finger on one of his cards it is done now. */
     fun start(i: Intent): Boolean {
         if (!locked() || AssistActivity.current == null) return go(i)
-        Kit.scope.launch { if (Lock.open()) go(i) }
+        Kit.scope.launch { if (Lock.open(byHand = true)) go(i) }
         return true
     }
 

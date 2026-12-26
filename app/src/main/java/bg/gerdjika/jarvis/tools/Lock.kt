@@ -7,7 +7,9 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.ui.AssistActivity
+import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The lock screen. Most of what he does needs nothing from behind it. For the rest the phone itself asks for a finger, a face or the
@@ -39,15 +41,16 @@ object Lock {
 
     /**
      * Gets the lock screen out of the way and says whether that has worked. Without a PIN, or while the phone trusts him, it simply goes;
-     * otherwise he hears what it is for and the phone waits for his finger.
+     * otherwise he hears what it is for and the phone waits for his finger. [byHand]: he has just touched something and knows.
      */
-    suspend fun open(private: Boolean = false, ms: Long = PATIENCE): Boolean {
+    suspend fun open(private: Boolean = false, byHand: Boolean = false, ms: Long = PATIENCE): Boolean {
         if (!up) return true
         val t0 = System.currentTimeMillis()
         val firm = firm
         JLog.i("lock", if (firm) "waiting for his finger" else "it is not really locked, moving it aside")
-        if (firm) {
-            Kit.tell(plea(private), if (private) "Това е само за Вас, сър. Отключете телефона." else "Отключете телефона, сър, и продължавам.")
+        if (firm && !byHand) {
+            val line = plea(private)
+            if (!Kit.tell(line, if (private) "Това е само за Вас, сър. Отключете телефона." else "Отключете телефона, сър, и продължавам.") && Kit.teller == null) Kit.scope.launch { Voice.say(line) }
             Bus.note.value = "Чакам да отключите"
         }
         var answer: Boolean? = null
@@ -86,7 +89,7 @@ object Lock {
 
     /** Only a screen of his own that is really in front may ask the phone to unlock. */
     private suspend fun screen(again: Boolean): AssistActivity? {
-        if (!again) AssistActivity.current?.let { return it }
+        if (!again) AssistActivity.current?.let { if (it.seen) return it }
         JarvisService.live?.appear() ?: return AssistActivity.current
         for (i in 0 until 25) {
             delay(100)

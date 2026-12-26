@@ -383,7 +383,7 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; sleep 2; $A shell input keyevent 4; waitlog "tool: open_app" 1; waitlog "lock: " 45; waitlog "lock: he has waved it away" 40 || waitlog "lock: nobody has unlocked it" 5; check "without one he lets it be" $?; ! top com.spotify.music; check "and nothing has been opened" $?; keep; quiet_now
 
   begin "what is private"
-  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.film/bg.gerdjika.stub.Friend >/dev/null; sleep 2; $A shell input keyevent 223; sleep 2
+  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; sleep 2; $A shell input keyevent 223; sleep 2
   clear; qa text "Прочети ми съобщенията"; waitlog "lock: waiting for his finger" 20; check "his messages wait for his finger" $?; sleep 1.5; shot private; ! logs | grep -q "tool: read_notifications"; check "and are not touched before" $?; finger; waitlog "tool: read_notifications ok" 15; check "then he reads them without being asked again" $?; keep; quiet_now
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Личните неща и на заключен екран"; waitlog "lock: waiting for his finger" 20; check "nobody else can switch that off" $?; finger; waitlog "guard: waiting for his yes" 15; check "he asks once more" $?; shot private_ask; reply yes.wav "guard: he says yes"; waitlog "tool: confirm ok" 10; check "and then does as he is told" $?; keep; quiet_now
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "from then on he reads them at once" $?; ! asked; check "without a finger" $?; keep; quiet_now
@@ -393,7 +393,7 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
   qa private 0
 
   begin "what he has arranged himself"
-  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.film/bg.gerdjika.stub.Friend >/dev/null; $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa order "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 30; check "is done on a locked phone too" $?; ! asked; check "without a finger" $?; keep; quiet_now 40
+  $A shell am broadcast -f 0x20 -n bg.gerdjika.stub.music/bg.gerdjika.stub.Friend >/dev/null; $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa order "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 30; check "is done on a locked phone too" $?; ! asked; check "without a finger" $?; keep; quiet_now 40
   clear; qa text "Прочети ми съобщенията"; waitlog "lock: waiting for his finger" 20; check "but only that" $?; qa stop; sleep 1
   unlock
 
