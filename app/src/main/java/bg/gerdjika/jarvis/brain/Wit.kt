@@ -60,6 +60,9 @@ object Wit {
         return l[(n - 1).coerceIn(0, l.size - 1)].replace("@", clock)
     }
 
+    /** He has been up once already this morning, or so he said. */
+    fun again(clock: String) = line("Another alarm, sir. It is $clock.", "Another alarm, sir. Evidently you did not trust yourself.", "It is $clock, sir. You set this one as well. I merely enforce it.", "Again, sir? One of us has gone back to bed, and it was not me.")
+
     val up get() = line("Splendid, sir. The day is yours.", "Vertical, sir? I am proud of us both.", "Welcome back to the living, sir.", "And without a crane, sir. Remarkable.")
     val later get() = line("As you wish, sir. I shall be back shortly.", "A few minutes, sir. The bed sends its thanks.", "Very well, sir. I shall pretend that I did not hear that.")
 

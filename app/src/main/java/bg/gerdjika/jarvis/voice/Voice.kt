@@ -70,8 +70,6 @@ object Voice {
     /** From the first written words of the last answer to the first sound, for the settings page and the log. */
     @Volatile var lastGap = 0L
         private set
-    private var droid: TextToSpeech? = null
-    private var droidReady = CompletableDeferred<Boolean>()
     private val cache = ConcurrentHashMap<String, Pcm>()
     private var job: Job? = null
     private var warming: Job? = null
@@ -342,27 +340,40 @@ object Voice {
         }
     }
 
-    /** Whether the phone itself can speak that language; the answer may take a moment the first time. */
-    suspend fun speaks(language: String): Boolean {
-        if (language == "en") return true
-        val t = droid ?: withContext(Dispatchers.Main) {
-            droidReady = CompletableDeferred()
-            TextToSpeech(ctx) { ok -> droidReady.complete(ok == TextToSpeech.SUCCESS) }.also { droid = it }
-        }
-        return withTimeoutOrNull(6000) { droidReady.await() } == true && t.isLanguageAvailable(Locale.forLanguageTag(language)) >= TextToSpeech.LANG_AVAILABLE
+    private val tongues = ConcurrentHashMap<String, TextToSpeech>()
+    private val mute = ConcurrentHashMap<String, Long>()
+
+    private suspend fun wake(engine: String?): TextToSpeech? {
+        val up = CompletableDeferred<Boolean>()
+        val t = withContext(Dispatchers.Main) { TextToSpeech(ctx, { ok -> up.complete(ok == TextToSpeech.SUCCESS) }, engine) }
+        return if (withTimeoutOrNull(6000) { up.await() } == true) t else null.also { runCatching { t.shutdown() } }
     }
+
+    /** The phone's own voice for that language: the one that is set, or Google's when that one has never learnt it. */
+    private suspend fun tongue(loc: Locale): TextToSpeech? {
+        tongues[loc.language]?.let { return it }
+        if (System.currentTimeMillis() < (mute[loc.language] ?: 0)) return null
+        for (engine in listOf(null, "com.google.android.tts")) {
+            val t = (if (engine == null) tongues.values.firstOrNull() else null) ?: wake(engine) ?: continue
+            if (runCatching { t.isLanguageAvailable(loc) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE) {
+                tongues[loc.language] = t
+                JLog.i("voice", "for ${loc.language} the phone has ${engine ?: t.defaultEngine}")
+                return t
+            }
+            if (t !in tongues.values) runCatching { t.shutdown() }
+        }
+        mute[loc.language] = System.currentTimeMillis() + 10 * 60_000
+        JLog.w("voice", "the phone has no voice for ${loc.language}")
+        return null
+    }
+
+    /** Whether the phone itself can speak that language; the answer may take a moment the first time. */
+    suspend fun speaks(language: String): Boolean = language == "en" || tongue(Locale.forLanguageTag(language)) != null
 
     private suspend fun droid(text: String, loc: Locale): Pcm? {
         val en = loc.language == "en"
-        val t = droid ?: withContext(Dispatchers.Main) {
-            droidReady = CompletableDeferred()
-            TextToSpeech(ctx) { ok -> droidReady.complete(ok == TextToSpeech.SUCCESS) }.also { droid = it }
-        }
-        if (withTimeoutOrNull(6000) { droidReady.await() } != true) return null
-        if (t.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) {
-            JLog.w("voice", "system voice has no $loc")
-            return null
-        }
+        val t = tongue(loc) ?: return null
+        if (t.setLanguage(loc) < TextToSpeech.LANG_AVAILABLE) return null
         if (en) {
             val men = listOf("rjs", "gbb", "gbd")
             runCatching { t.voices }.getOrNull()?.filter { v -> v.locale == Locale.UK && men.any { "-x-$it-" in v.name } }

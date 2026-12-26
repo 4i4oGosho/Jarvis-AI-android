@@ -11,7 +11,7 @@ object Names {
     private val weak = mapOf('а' to 'ă', 'ъ' to 'ė', 'о' to 'ŏ', 'е' to 'ĕ', 'и' to 'ĭ', 'у' to 'ŭ')
     /** One sound, one letter; 5 stands for дж. */
     private val rest = mapOf(
-        'б' to 'ŵ', 'в' to 'ŷ', 'г' to 'ĝ', 'д' to 'ď', 'ж' to 'ž', 'з' to 'ź', 'й' to 'ĵ', 'к' to 'ķ', 'л' to 'ĺ', 'н' to 'ň', 'м' to 'ŋ', 'р' to 'ř', 'с' to 'ś', 'ш' to 'š', 'т' to 'ť', 'х' to 'ĥ',
+        'б' to 'ŵ', 'в' to 'ŷ', 'г' to 'ĝ', 'д' to 'ď', 'ж' to 'ż', 'з' to 'ź', 'й' to 'ĵ', 'к' to 'ķ', 'л' to 'ĺ', 'н' to 'ň', 'м' to 'ń', 'р' to 'ř', 'с' to 'ś', 'ш' to 'ŝ', 'т' to 'ť', 'х' to 'ĥ',
         'п' to 'ł', 'ф' to 'ŧ', 'ч' to 'ĉ', '5' to 'ġ'
     )
     private val soften = mapOf('б' to 'п', 'в' to 'ф', 'г' to 'к', 'д' to 'т', 'ж' to 'ш', 'з' to 'с', '5' to 'ч')

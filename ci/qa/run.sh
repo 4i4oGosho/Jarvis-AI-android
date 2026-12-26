@@ -269,6 +269,7 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
   in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25
   qa calm 1; sleep 1; clear; qa text "Какво можеш?"; waitlog "voice after" 30; check "and answers in it" $?; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt; log_of > $OUT/arm_voice.log
+  quiet_now; clear; qa say "Рени Петрова is calling, sir."; waitlog "ms of speech" 40; M=$(logs | grep "ms of speech" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "a Bulgarian name takes $M ms in the natural voice" | tee -a $OUT/arm_speed.txt; [ "${M:-9999}" -gt 1100 ] && [ "$M" -lt 3600 ]; check "a Bulgarian name is said and not spelled out" $?
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
   grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?
   $A shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
@@ -364,12 +365,12 @@ rings() { # the phone's own alarm and its calls: things that ring by themselves
 
   begin "over the song of the alarm"
   $A shell input keyevent 3; sleep 1; clear; qa text "Направи ми аларма след малко"; waitlog "clock: alarm: it is set" 25; check "an alarm of the phone's own clock" $?; waitlog "and so shall I" 5; check "he knows when it will ring" $?; quiet_now
-  $A shell input keyevent 223; sleep 2; clear
+  $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 2; clear
   waitlog "rooster: the alarm is ringing" 140; check "is there when it rings" $?; sleep 3; shot alarm_rings; front | tee -a $OUT/rings_front.txt
   waitlog "ms of speech" 25; check "and speaks over it" $?; sleep 1; shot alarm_speaks; $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/rings_front.txt | grep -qi clock; check "the alarm keeps its own screen" $?
   waitlog "talk: listening" 40; check "waits for a word from the bed" $?; $A shell dumpsys audio | grep -iE "duck|USAGE_ALARM" | head -12 | tee $OUT/rings_audio.txt
   qa hear no.wav; waitlog "rooster: the alarm is put off" 25; check "puts it off when asked to" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; sleep 3; shot alarm_later
-  $A shell input keyevent 224; $A shell input keyevent 82; sleep 2; $A shell input keyevent 3; sleep 1; quiet_now
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 1; $A shell input keyevent 3; sleep 1; quiet_now
   clear; qa text "Направи ми аларма след малко"; waitlog "clock: alarm: it is set" 25; quiet_now; clear; waitlog "rooster: the alarm is ringing" 140; check "the same with the phone in his hand" $?; waitlog "talk: listening" 45; shot alarm_in_hand
   qa hear yes.wav; waitlog "rooster: the alarm is off" 25; check "stops it when he is up" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; sleep 4; ! $A shell dumpsys audio | grep -E "state:started" | grep -q "USAGE_ALARM"; check "nothing sounds any more" $?; quiet_now
   grep "ALARM" $OUT/server.log | tee -a $OUT/rings_rooster.txt | grep -q "offered: True"; check "the model is told what is ringing" $?
@@ -512,7 +513,7 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 NEWS:150 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 $PART

@@ -186,7 +186,7 @@ class JarvisService : Service() {
         }
         scope.launch(Dispatchers.Main) { Bus.mini.collectLatest { overlay.mini(it) } }
         scope.launch(Dispatchers.Main) {
-            combine(orbs, Bus.panel, Bus.screenOpen, Bus.front) { _, p, s, f -> Prefs.orb && !p && !s && !Guard.isPrivate(f) }.distinctUntilChanged().collectLatest { on ->
+            combine(orbs, Bus.panel, Bus.screenOpen, Bus.inApp, Bus.front) { _, p, s, m, f -> Prefs.orb && Prefs.setupSeen && !p && !s && !m && !Guard.isPrivate(f) }.distinctUntilChanged().collectLatest { on ->
                 if (on) { delay(350); bubble.show() } else bubble.hide()
             }
         }
@@ -324,11 +324,13 @@ class JarvisService : Service() {
             is Card.Picture -> if (c.keep) 90_000L else 15_000L
             is Card.Rows -> 9_000L
             is Card.Tune -> 0L
+            is Card.Ask -> 60_000L                                       // for as long as the phone rings; then the card goes by itself
             else -> 5_000L
         }
         if (ms == 0L) return
         mic.release("talk$me")
         am.abandonAudioFocusRequest(hush)
+        if (c is Card.Ask) Caller.restore()
         Bus.phase.value = if (mic.wakeOn) Phase.IDLE else Phase.OFF
         val until = System.currentTimeMillis() + ms
         while (round == me && Bus.card.value === c && System.currentTimeMillis() < until) delay(200)
@@ -746,6 +748,7 @@ class JarvisService : Service() {
     private var ringing: Job? = null
 
     /** Somebody is calling. The phone rings once as always; then the ringtone steps back, he says who it is and waits for a word. */
+    @Synchronized
     fun onIncomingCall(n: JarvisNotifications.Note, raw: Notification) {
         if (!Caller.wants(raw)) return onCallGone()                             // it has been answered
         Caller.note = n
@@ -847,6 +850,8 @@ class JarvisService : Service() {
             withTimeoutOrNull(15_000) { while (!Rooster.ringing()) delay(300) } ?: return@launch JLog.i("rooster", "nothing is ringing after all")
             JLog.i("rooster", "the alarm is ringing")
             val t0 = System.currentTimeMillis()
+            delay(1500)
+            if (!Rooster.loud()) { delay(4000); if (!Rooster.loud()) return@launch JLog.i("rooster", "it makes no sound, so neither do I") }
             var n = Rooster.begin()
             var k = 0
             while (true) {
@@ -1010,7 +1015,7 @@ class JarvisService : Service() {
         /** Android wants a notification for as long as he listens. The one with nothing to say has a number and a channel of its own, so that it alone can be hidden. */
         const val SHOWN = 1
         const val SILENT = 4
-        private const val END_MS = 900
+        private const val END_MS = 820
         private const val SORRY = "I'm afraid I didn't catch that, sir."
 
         @Volatile var live: JarvisService? = null

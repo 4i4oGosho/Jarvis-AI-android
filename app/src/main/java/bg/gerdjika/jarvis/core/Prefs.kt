@@ -121,6 +121,7 @@ object Prefs {
     var hideNotice by bool(true)             // the notification that only says "I am here" stays out of sight
     var fellAt by long(0L)                   // when he last closed because of an error of his own
     var updateBuild by int(0)
+    var newsSeen by int(0)                   // which "what is new" he has looked at
     var qaBase by str("")                    // test server, honoured only in QA builds
     var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
     var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow

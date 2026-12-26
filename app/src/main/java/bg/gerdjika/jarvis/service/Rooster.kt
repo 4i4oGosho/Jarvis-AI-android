@@ -3,7 +3,10 @@ package bg.gerdjika.jarvis.service
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -12,6 +15,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.AlarmClock
 import android.service.notification.StatusBarNotification
+import androidx.core.content.ContextCompat
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
@@ -33,6 +37,7 @@ object Rooster {
     /** How often he has spoken this morning, and when the last time was: a second alarm goes on where the first one ended. */
     private var count = 0
     private var lastAt = 0L
+    private var upAt = 0L                                                 // when he has told him that he is up
     @Volatile private var snoozedUntil = 0L
 
     // ------------------------------------------------------------------ is it ringing
@@ -49,6 +54,13 @@ object Rooster {
     }
 
     fun ringing() = sounding() || notice() != null
+
+    /** Somebody may be asleep beside him: an alarm that only shakes is not to be spoken over. */
+    fun loud(): Boolean {
+        val l = runCatching { am.activePlaybackConfigurations }.getOrDefault(emptyList()).filter { it.audioAttributes.contentType != AudioAttributes.CONTENT_TYPE_SPEECH }
+        JLog.i("rooster", "sounding: ${l.joinToString { "usage ${it.audioAttributes.usage}" }.ifEmpty { "nothing" }}, alarm volume ${am.getStreamVolume(AudioManager.STREAM_ALARM)} of ${am.getStreamMaxVolume(AudioManager.STREAM_ALARM)}")
+        return sounding(l) || l.isNotEmpty() && notice() != null
+    }
 
     // ------------------------------------------------------------------ being there in time
 
@@ -78,7 +90,19 @@ object Rooster {
         }
     }
 
-    fun listen(on: Boolean) = runCatching { if (on) am.registerAudioPlaybackCallback(ear, Handler(Looper.getMainLooper())) else am.unregisterAudioPlaybackCallback(ear) }
+    /** Some clocks, Samsung's among them, tell the other apps themselves that an alarm has gone off. */
+    private val shout = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) {
+            JLog.i("rooster", "the clock says so itself")
+            JarvisService.live?.rouse()
+        }
+    }
+    private val shouts = listOf("com.samsung.sec.android.clockpackage.alarm.ALARM_ALERT", "com.sec.android.app.clockpackage.alarm.ALARM_ALERT", "com.android.deskclock.ALARM_ALERT", "com.google.android.deskclock.action.ALARM_ALERT")
+
+    fun listen(on: Boolean) {
+        runCatching { if (on) am.registerAudioPlaybackCallback(ear, Handler(Looper.getMainLooper())) else am.unregisterAudioPlaybackCallback(ear) }
+        runCatching { if (on) ContextCompat.registerReceiver(ctx, shout, IntentFilter().apply { shouts.forEach { addAction(it) } }, ContextCompat.RECEIVER_EXPORTED) else ctx.unregisterReceiver(shout) }
+    }
 
     // ------------------------------------------------------------------ quiet enough to hear him
 
@@ -129,7 +153,7 @@ object Rooster {
 
     suspend fun stop(): Boolean = press(stopWords, AlarmClock.ACTION_DISMISS_ALARM).also {
         JLog.i("rooster", if (it) "the alarm is off" else "the alarm will not be stopped")
-        if (it) { count = 0; snoozedUntil = 0 }
+        if (it) { count = 0; snoozedUntil = 0; upAt = System.currentTimeMillis() }
     }
 
     /** [minutes] is what he asks for; the clock has its own idea of it, so what is missing is added as an alarm of its own. */
@@ -170,6 +194,7 @@ object Rooster {
             2 -> "Още съм тук, сър. Леглото също, за съжаление."
             else -> Wit.bg.getOrElse(n - 3) { "Часът е ${now.toString().take(5)}, сър. Моля Ви." }
         }
+        if (n == 0 && System.currentTimeMillis() - upAt < 90 * 60_000) return Wit.again(clock)
         if (n == 0) return Herald.morning(force = true, rousing = true) ?: "Good morning, sir. It is $clock. Time to rise."
         return Wit.waking(n, clock)
     }

@@ -100,25 +100,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     Panel { VoicePicker(::changed) }
 
                     Heading("Характер")
-                    Panel {
-                        val k = Wit.now
-                        Text(k.name, style = T.title, color = C.ink)
-                        Text(k.about, style = T.small, color = C.dim)
-                        var w by remember { mutableFloatStateOf(Prefs.wit.toFloat()) }
-                        Slider(
-                            w, { w = it }, valueRange = 1f..4f, steps = 2,
-                            onValueChangeFinished = {
-                                Prefs.wit = w.roundToInt().coerceIn(1, 4)
-                                Voice.refresh()
-                                changed()
-                                scope.launch { Voice.say(listOf("Good evening, sir. How may I be of service?", "At your service, sir. As always, whether you deserve it or not.", "Ah, sir. I was beginning to enjoy the quiet.", "Oh, splendid. A slider for my personality. What could possibly go wrong, sir?")[Prefs.wit - 1]) }
-                            },
-                            colors = SliderDefaults.colors(thumbColor = C.ink, activeTrackColor = C.cyan, inactiveTrackColor = C.glassEdge, activeTickColor = C.void, inactiveTickColor = C.faint)
-                        )
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Hud("Иконом", color = C.faint); Hud("Тони в понеделник", color = C.faint) }
-                        Gap(6.dp)
-                        Note("Мени само приказките. Работата я върши еднакво и пак пита, преди да звънне или да изпрати.")
-                    }
+                    Panel { Character(::changed) }
 
                     Heading("Слушане")
                     Panel {
@@ -142,18 +124,15 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     }
 
                     Heading("Кълбото")
-                    Panel {
-                        Row2("Малко кълбо над другите приложения", "Докосвате го и той слуша. Мести се с пръст, скрива се, като го пуснете върху кръстчето. В банковите приложения го няма.", Prefs.orb) { Prefs.orb = it; JarvisService.live?.orb(); changed() }
-                        if (Prefs.orb && !android.provider.Settings.canDrawOverlays(ctx)) Tap("Още не може да се покаже", "Трябва разрешението „Показване над други приложения“.", C.amber) { go(Page.SETUP) }
-                    }
+                    Panel { OrbSwitch(go, ::changed) }
 
                     Heading("Обажда се сам")
                     Panel {
-                        Row2("Говори над алармата Ви", "Песента и картината остават от часовника на телефона. Няколко секунди след нея Джарвис казва „Good morning, sir“, часа и времето и чака дума: „станах“ я спира, „още пет минути“ я отлага. Ако не станете, става все по-малко учтив.", Prefs.rooster) { Prefs.rooster = it; Rooster.arm(); changed() }
+                        RoosterSwitch(::changed)
                         Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
                         Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
                         Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
-                        Row2("Казва кой звъни", "Мелодията утихва, чувате името, после казвате „вдигни“ или „откажи“. Може и „откажи и му пиши, че ще звънна после“.", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+                        CallsSwitch(::changed)
                         Row2("Казва от кого е съобщението", "Само името и приложението, не и текста.", Prefs.announceMessages) { Prefs.announceMessages = it; changed() }
                     }
 
@@ -214,6 +193,83 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
             Box(Modifier.navigationBarsPadding())
         }
     }
+}
+
+/** Raised when there is something new worth a page. */
+const val NEWS = 2
+
+/** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
+@Composable
+fun NewsPage(resumes: Int, go: (Page) -> Unit) {
+    val ctx = LocalContext.current
+    var v by remember { mutableIntStateOf(0) }
+    fun changed() { v++ }
+    LaunchedEffect(Unit) { Prefs.newsSeen = NEWS }
+    Sheet {
+        Column(Modifier.fillMaxSize()) {
+            TopBar("Ново", { go(Page.HOME) })
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+                Fresh(v + resumes) {
+                    Heading("Сутрин")
+                    Panel { RoosterSwitch(::changed) }
+                    Heading("Когато звънят")
+                    Panel { CallsSwitch(::changed) }
+                    Heading("Характер")
+                    Panel { Character(::changed) }
+                    Heading("Кълбото")
+                    Panel { OrbSwitch(go, ::changed) }
+                    Heading("Къде го оставих")
+                    Panel { Note("„Джарвис, ключовете са в синьото яке“. После: „Къде са ми ключовете?“") }
+                    Heading("Имената")
+                    Panel { Note("Българските имена вече ги казва с български звуци, със същия глас. А когато чете съобщение, което сте написали на български, го чете българският глас на телефона.") }
+                    Gap(14.dp)
+                    Pill("Разбрах", Modifier.fillMaxWidth(), strong = true) { go(Page.HOME) }
+                    Gap(30.dp)
+                }
+            }
+            Box(Modifier.navigationBarsPadding())
+        }
+    }
+}
+
+@Composable
+private fun RoosterSwitch(changed: () -> Unit) =
+    Row2("Говори над алармата Ви", "Песента и картината остават от часовника на телефона. Няколко секунди след нея Джарвис казва „Good morning, sir“, часа и времето и чака дума: „станах“ я спира, „още пет минути“ я отлага. Ако не станете, става все по-малко учтив.", Prefs.rooster) { Prefs.rooster = it; Rooster.arm(); changed() }
+
+@Composable
+private fun CallsSwitch(changed: () -> Unit) =
+    Row2("Казва кой звъни", "Мелодията утихва, чувате името, после казвате „вдигни“ или „откажи“. Може и „откажи и му пиши, че ще звънна после“.", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+
+@Composable
+private fun OrbSwitch(go: (Page) -> Unit, changed: () -> Unit) {
+    val ctx = LocalContext.current
+    Row2("Малко кълбо над другите приложения", "Докосвате го и той слуша. Мести се с пръст, скрива се, като го пуснете върху кръстчето. В банковите приложения го няма.", Prefs.orb) { Prefs.orb = it; JarvisService.live?.orb(); changed() }
+    if (Prefs.orb && !android.provider.Settings.canDrawOverlays(ctx)) Tap("Още не може да се покаже", "Трябва разрешението „Показване над други приложения“.", C.amber) { go(Page.SETUP) }
+}
+
+@Composable
+private fun Character(changed: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var w by remember { mutableFloatStateOf(Prefs.wit.toFloat()) }
+    val k = Wit.kinds[w.roundToInt().coerceIn(1, 4) - 1]
+    Text(k.name, style = T.title, color = C.ink)
+    Text(k.about, style = T.small, color = C.dim)
+    Slider(
+        w, { w = it }, valueRange = 1f..4f, steps = 2,
+        onValueChangeFinished = {
+            val was = Prefs.wit
+            Prefs.wit = w.roundToInt().coerceIn(1, 4)
+            if (Prefs.wit != was) {
+                Voice.refresh()
+                changed()
+                scope.launch { Voice.say(listOf("Good evening, sir. How may I be of service?", "At your service, sir. As always, whether you deserve it or not.", "Ah, sir. I was beginning to enjoy the quiet.", "Oh, splendid. A slider for my personality. What could possibly go wrong, sir?")[Prefs.wit - 1]) }
+            }
+        },
+        colors = SliderDefaults.colors(thumbColor = C.ink, activeTrackColor = C.cyan, inactiveTrackColor = C.glassEdge, activeTickColor = C.void, inactiveTickColor = C.faint)
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Hud("Иконом", color = C.faint); Hud("Тони в понеделник", color = C.faint) }
+    Gap(6.dp)
+    Note("Мени само приказките. Работата я върши еднакво и пак пита, преди да звънне или да изпрати.")
 }
 
 @Composable

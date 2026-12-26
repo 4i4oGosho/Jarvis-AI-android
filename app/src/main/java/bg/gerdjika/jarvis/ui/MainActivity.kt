@@ -143,15 +143,17 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         Bus.screenOpen.value = true
+        Bus.inApp.value = true
     }
 
     override fun onStop() {
         super.onStop()
         Bus.screenOpen.value = false
+        Bus.inApp.value = false
     }
 }
 
-enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV }
+enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV, NEWS }
 
 @Composable
 fun Root(resumes: Int, start: String?, opened: String? = null) {
@@ -179,6 +181,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
                 Page.GUIDE -> Guide({ page = it }) { page = Page.HOME }
                 Page.NOTES -> Notes(opened) { page = Page.HOME }
                 Page.TV -> Television { page = Page.HOME }
+                Page.NEWS -> NewsPage(resumes) { page = it }
             }
         }
     }
@@ -258,7 +261,7 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
                         Prefs.fellAt = 0
                         fell = false
                         scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
-                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else Unit
+                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: говоря над алармата Ви, казвам кой звъни и стоя в ъгъла на екрана", "Виж", C.cyan) { go(Page.NEWS) } else Unit
             }
 
             Gap(10.dp)

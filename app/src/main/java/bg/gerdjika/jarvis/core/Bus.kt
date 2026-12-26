@@ -30,6 +30,7 @@ object Bus {
     val ringing = MutableStateFlow("")              // who is calling right now
     val screenOpen = MutableStateFlow(false)        // our own activity is in front, no overlay needed
     val front = MutableStateFlow("")                // the app he is looking at
+    val inApp = MutableStateFlow(false)             // ... and that is ourselves, whichever page
     val card = MutableStateFlow<Card?>(null)        // something to look at next to the words
 
     /** Something was playing when he was called; it is only waiting for the conversation to end. */
