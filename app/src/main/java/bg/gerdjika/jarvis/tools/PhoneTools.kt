@@ -19,6 +19,7 @@ import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
+import bg.gerdjika.jarvis.service.Caller
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisNotifications
 import kotlinx.coroutines.delay
@@ -64,7 +65,7 @@ object PhoneTools {
                 val t = p.firstOrNull { it.primary } ?: p.first()
                 val app = a.s("app").ifEmpty { if (a.b("video")) "whatsapp" else "phone" }
                 if (app != "phone") chatCall(p, app, a.b("video"), who)
-                else Kit.askFirst("Shall I call ${Words.latin(t.name)}, sir?", "Обаждане до ${t.name} (${t.number})", no = { People.forget(who) }, said = "", last = true) {
+                else Kit.askFirst("Shall I call ${t.name}, sir?", "Обаждане до ${t.name} (${t.number})", no = { People.forget(who) }, said = "", last = true) {
                     val x = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, a.b("speaker")) }
                     ctx.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", t.number, null), x)
                     "Calling ${t.name}."
@@ -73,10 +74,10 @@ object PhoneTools {
         },
 
         Tool(
-            "call_control", "Answer, decline or end the current phone call.",
-            schema(str("action", "What to do", true, listOf("answer", "decline", "hang_up", "speaker_on", "speaker_off", "mute", "unmute")))
+            "call_control", "Answer, decline or end the current call, also one in Viber, WhatsApp or another chat app.",
+            schema(str("action", "What to do", true, listOf("answer", "decline", "hang_up", "speaker_on", "speaker_off", "mute", "unmute")), flag("to_ear", "answer: true only if he does not want the loudspeaker"))
         ) { a ->
-            callControl(a.s("action"))
+            callControl(a.s("action"), a.b("to_ear"))
         },
 
         Tool(
@@ -106,7 +107,7 @@ object PhoneTools {
             val s = JarvisNotifications.self ?: return@Tool noNotes()
             val n = s.findReplyable(a.s("who")) ?: return@Tool fail("There is no message from ${a.s("who")} that can be answered from the notifications.")
             val t = a.s("text")
-            Kit.askFirst("Reply to ${Words.latin(n.title)}: ${Words.latin(t)}. Shall I send it, sir?", "Отговор до ${n.title} (${n.app}): „$t“", said = "Sent, sir.") {
+            Kit.askFirst("Reply to ${n.title}: „$t“ Shall I send it, sir?", "Отговор до ${n.title} (${n.app}): „$t“", said = "Sent, sir.") {
                 if (s.reply(n, t)) "Sent to ${n.title}." else throw Snag("${n.app} would not take the answer, sir. Nothing has been sent.")
             }
         },
@@ -215,7 +216,7 @@ object PhoneTools {
         val (who, line) = people.firstNotNullOfOrNull { p -> People.line(p, app, video)?.let { p to it } }
             ?: return fail("$nice has no ${if (video) "video " else ""}call button for ${people.first().name}: either that person does not use $nice, or $nice may not see the contacts. An ordinary call is possible.")
         val kind = if (video) "video call" else "call"
-        return Kit.askFirst("Shall I $kind ${Words.latin(who.name)} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}", no = { People.forget(said) }, said = "", last = true) {
+        return Kit.askFirst("Shall I $kind ${who.name} on $nice, sir?", "${if (video) "Видеоразговор" else "Обаждане"} в $nice до ${who.name}", no = { People.forget(said) }, said = "", last = true) {
             val i = Intent(Intent.ACTION_VIEW).setDataAndType(android.content.ContentUris.withAppendedId(android.provider.ContactsContract.Data.CONTENT_URI, line.id), line.mime)
             // straight into the app it belongs to, without a question which one to use
             val able = runCatching { ctx.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.packageName } }.getOrDefault(emptyList())
@@ -225,18 +226,13 @@ object PhoneTools {
         }
     }
 
-    @Suppress("DEPRECATION", "MissingPermission")
-    fun callControl(action: String): Out {
-        if (!Kit.may(Manifest.permission.ANSWER_PHONE_CALLS)) return Kit.lacks(Manifest.permission.ANSWER_PHONE_CALLS)
-        val tm = ctx.getSystemService(TelecomManager::class.java)
-        return when (action) {
-            "answer" -> { tm.acceptRingingCall(); ok("Answered.") }
-            "decline", "hang_up" -> if (tm.endCall()) ok("Call ended.", "Done, sir.") else fail("There is no call to end.")
-            "speaker_on" -> { am.isSpeakerphoneOn = true; ok("Loudspeaker on.") }
-            "speaker_off" -> { am.isSpeakerphoneOn = false; ok("Loudspeaker off.") }
-            "mute" -> { am.isMicrophoneMute = true; ok("Microphone muted.") }
-            else -> { am.isMicrophoneMute = false; ok("Microphone on.") }
-        }
+    suspend fun callControl(action: String, quietly: Boolean = false): Out = when (action) {
+        "answer" -> Caller.answer(aloud = !quietly)
+        "decline", "hang_up" -> Caller.decline()
+        "speaker_on" -> if (Caller.loud(true)) ok("Loudspeaker on.", "") else fail("The loudspeaker could not be turned on.")
+        "speaker_off" -> if (Caller.loud(false)) ok("Loudspeaker off.", "") else fail("The loudspeaker could not be turned off.")
+        "mute" -> { am.isMicrophoneMute = true; ok("Microphone muted.", "") }
+        else -> { am.isMicrophoneMute = false; ok("Microphone on.", "") }
     }
 
     private fun ago(t: Long): String {

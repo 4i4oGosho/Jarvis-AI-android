@@ -164,8 +164,8 @@ object People {
                 }
             }
         })
-        val latin = names.map { Words.latin(it).filter { c -> c.isLetterOrDigit() || c in " .-'" }.trim().ifEmpty { "one without a name" } }
-        val said = latin.mapIndexed { i, n -> if (latin.count { it.equals(n, true) } < 2) n else "$n ending in ${l.first { it.name == names[i] }.number.filter { d -> d.isDigit() }.takeLast(2)}" }.take(4)
+        val plain = names.map { it.filter { c -> c.isLetterOrDigit() || c in " .-'" }.trim().ifEmpty { "one without a name" } }
+        val said = plain.mapIndexed { i, n -> if (plain.count { it.equals(n, true) } < 2) n else "$n ending in ${l.first { it.name == names[i] }.number.filter { d -> d.isDigit() }.takeLast(2)}" }.take(4)
         return ok(
             "NOT DONE YET, several contacts match: ${names.mapIndexed { i, n -> "${i + 1} $n" }.joinToString()}. He sees this list and has just been asked which one. When he answers, call this again with pick = the number of the one he means.",
             "Which one, sir: ${said.dropLast(1).joinToString(", ")} or ${said.last()}?"

@@ -93,7 +93,7 @@ object Handy {
             return People.meant(to, 0, "На кого да изпратя снимката?") { p ->
                 val t = p.firstOrNull { it.primary } ?: p.first()
                 i.putExtra("jid", People.e164(t.number) + "@s.whatsapp.net")
-                Kit.askFirst("Send $what to ${Words.latin(t.name)} on WhatsApp, sir?", "${if (l.size == 1) "Последната снимка" else "Последните ${l.size} снимки"} до ${t.name} в WhatsApp", no = { People.forget(to) }, said = "Sent, sir.") {
+                Kit.askFirst("Send $what to ${t.name} on WhatsApp, sir?", "${if (l.size == 1) "Последната снимка" else "Последните ${l.size} снимки"} до ${t.name} в WhatsApp", no = { People.forget(to) }, said = "Sent, sir.") {
                     if (!Apps.start(i)) throw Snag("WhatsApp did not open, sir. Nothing has been sent.")
                     Chats.press("WhatsApp", listOf("com.whatsapp"), null)
                     "Sent to ${t.name}."
@@ -128,7 +128,7 @@ object Handy {
                 else -> l.first()
             }
         }
-        return Kit.askFirst("The mail to ${Words.latin(name)}, about ${Words.latin(subject.ifEmpty { "nothing in particular" })}, is written. Shall I send it, sir?", "Имейл до $mail\n„$subject“\n${body.take(500)}", said = "The mail is on its way, sir.") {
+        return Kit.askFirst("The mail to $name, about ${if (subject.isEmpty()) "nothing in particular" else "„$subject“"}, is written. Shall I send it, sir?", "Имейл до $mail\n„$subject“\n${body.take(500)}", said = "The mail is on its way, sir.") {
             val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf(mail)).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body)
             if (Apps.has("com.google.android.gm")) i.setPackage("com.google.android.gm")
             if (!Apps.start(i)) throw Snag("There is no mail app on this phone, sir.")

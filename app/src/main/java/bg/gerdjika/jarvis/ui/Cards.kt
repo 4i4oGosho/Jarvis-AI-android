@@ -72,6 +72,15 @@ fun CardView(c: Card, modifier: Modifier = Modifier) {
             Image(c.image.asImageBitmap(), c.title, Modifier.heightIn(max = 230.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Fit)
             Text(c.title, Modifier.padding(top = 9.dp), style = T.small, color = C.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        is Card.Ask -> Column(modifier.fillMaxWidth().glass(tint = C.green).padding(horizontal = 18.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(c.title, style = T.small, color = C.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(c.big, style = T.hero.copy(fontSize = 28.sp, lineHeight = 38.sp), color = C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (c.sub.isNotEmpty()) Text(c.sub, style = T.small, color = C.dim, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(Modifier.padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Pill(c.no, tint = C.red) { c.answer(false) }
+                Pill(c.yes, strong = true, tint = C.green) { c.answer(true) }
+            }
+        }
         is Card.Figure -> Column(
             modifier.fillMaxWidth().glass().then(if (c.tap != null) Modifier.clickable(role = Role.Button) { c.tap.invoke() } else Modifier).padding(horizontal = 18.dp, vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally
         ) {

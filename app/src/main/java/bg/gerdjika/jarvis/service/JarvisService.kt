@@ -2,6 +2,7 @@ package bg.gerdjika.jarvis.service
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -24,6 +25,8 @@ import android.os.VibratorManager
 import android.os.Vibrator
 import android.os.Build
 import android.provider.Settings
+import android.telephony.TelephonyCallback
+import android.telephony.TelephonyManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -38,6 +41,7 @@ import bg.gerdjika.jarvis.brain.GoogleEar
 import bg.gerdjika.jarvis.brain.Live
 import bg.gerdjika.jarvis.brain.LocalBrain
 import bg.gerdjika.jarvis.brain.Past
+import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
@@ -46,6 +50,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
+import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Links
 import bg.gerdjika.jarvis.tools.Modes
@@ -57,6 +62,7 @@ import bg.gerdjika.jarvis.tools.Reminders
 import bg.gerdjika.jarvis.tools.Triggers
 import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.ui.AssistActivity
+import bg.gerdjika.jarvis.ui.Bubble
 import bg.gerdjika.jarvis.ui.MainActivity
 import bg.gerdjika.jarvis.ui.Overlay
 import bg.gerdjika.jarvis.voice.Voice
@@ -85,6 +91,7 @@ class JarvisService : Service() {
     lateinit var mic: Mic
         private set
     private lateinit var overlay: Overlay
+    private lateinit var bubble: Bubble
     private val agent = Agent()
     private var talk: Job? = null
     private var session: Live? = null
@@ -108,6 +115,7 @@ class JarvisService : Service() {
             }
             when (i?.action) {
                 Intent.ACTION_USER_PRESENT -> unlocked()
+                AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> Rooster.arm()
                 Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet()) interject("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise.", "Батерията свършва")
                 else -> applyListening()
             }
@@ -116,7 +124,7 @@ class JarvisService : Service() {
 
     /** The first unlocking of the day gets a good morning, once the phone has settled and nobody is on a call. */
     private fun unlocked() {
-        if (!Prefs.morning || Bus.panel.value || quiet() || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive) return
+        if (!Prefs.morning || Bus.panel.value || rousing?.isActive == true || quiet() || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive) return
         scope.launch {
             delay(900)
             Herald.morning()?.let { interject(it, "Добро утро, сър") }
@@ -140,16 +148,30 @@ class JarvisService : Service() {
 
     override fun onBind(i: Intent?): IBinder? = null
 
+    private val orbs = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** The orb has been put away or called back. */
+    fun orb() { orbs.value++ }
+
+    override fun onConfigurationChanged(c: android.content.res.Configuration) {
+        super.onConfigurationChanged(c)
+        bubble.settle()
+    }
+
     override fun onCreate() {
         super.onCreate()
         foreground()
         mic = Mic(this) { onWake() }
         overlay = Overlay(this)
+        bubble = Bubble(this)
+        Caller.restore()                                                 // should he have fallen over while a call was coming in
         Voice.prepare()
         live = this
         registerReceiver(power, IntentFilter().apply {
-            for (a in listOf(Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED, Intent.ACTION_USER_PRESENT, Intent.ACTION_BATTERY_LOW)) addAction(a)
+            for (a in listOf(Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED, Intent.ACTION_USER_PRESENT, Intent.ACTION_BATTERY_LOW, AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)) addAction(a)
         })
+        Rooster.listen(true)
+        listenToPhone()
+        runCatching { Rooster.arm() }.onFailure { JLog.w("rooster", "arm", it) }
         Recorder.resume()
         runCatching { Triggers.arm(this) }.onFailure { JLog.w("when", "arm", it) }
         if (BuildConfig.QA) ContextCompat.registerReceiver(this, Qa(), IntentFilter("bg.gerdjika.jarvis.QA"), ContextCompat.RECEIVER_EXPORTED)
@@ -163,11 +185,17 @@ class JarvisService : Service() {
             }
         }
         scope.launch(Dispatchers.Main) { Bus.mini.collectLatest { overlay.mini(it) } }
+        scope.launch(Dispatchers.Main) {
+            combine(orbs, Bus.panel, Bus.screenOpen, Bus.front) { _, p, s, f -> Prefs.orb && !p && !s && !Guard.isPrivate(f) }.distinctUntilChanged().collectLatest { on ->
+                if (on) { delay(350); bubble.show() } else bubble.hide()
+            }
+        }
         scope.launch(Dispatchers.IO) { runCatching { Gemini.refreshModels() } }
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         foreground()
+        listenToPhone()                                                  // the permission may have come later
         Bus.serviceUp.value = true
         when (i?.action) {
             TALK -> talk(byVoice = false)
@@ -177,6 +205,7 @@ class JarvisService : Service() {
             RADIO_OFF -> Radio.stop()
             HANDED -> handed()
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
+            ROUSE -> rouse()
             REMIND -> remind(i.getStringExtra("text").orEmpty(), i.getBooleanExtra("command", false))
             else -> Unit
         }
@@ -340,14 +369,18 @@ class JarvisService : Service() {
             Bus.far = runCatching { Music.elsewhere() }.getOrDefault(false)
             // Only what sounds from this very phone has to wait. With nothing to be heard here, asking for silence would do no more
             // than stop a film that the phone is sending to the television.
-            if (Bus.musicWasOn && !Bus.far) am.requestAudioFocus(hush)
+            val call = Bus.ringing.value.isNotEmpty()
+            Voice.over = call || Rooster.ringing()
+            Voice.gain = if (call) Caller.gain() else 1f
+            if (call) Caller.lower()
+            if (Bus.musicWasOn && !Bus.far && !Voice.over) am.requestAudioFocus(hush)
         }
         Bus.burstAt = System.currentTimeMillis()
         Bus.note.value = ""
         Bus.card.value = null
         Bus.mini.value = false
         Bus.panel.value = true
-        lightUp()
+        if (!Voice.over) lightUp()                                       // an alarm and a call have a screen of their own, and their buttons are on it
         if (Prefs.vibrateOnWake) buzz()
         // everything that can be made ready while he is still speaking
         Voice.stir()
@@ -368,6 +401,10 @@ class JarvisService : Service() {
         Bus.panel.value = false
         Bus.phase.value = if (mic.wakeOn && Prefs.listening) Phase.IDLE else Phase.OFF
         am.abandonAudioFocusRequest(hush)
+        Rooster.hush(false)
+        Caller.restore()
+        Voice.over = false
+        Voice.gain = 1f
         Bus.musicWasOn = false
         Bus.far = false
         wakeLock?.runCatching { if (isHeld) release() }
@@ -414,7 +451,9 @@ class JarvisService : Service() {
                 Bus.phase.value = Phase.LISTENING
                 val google = viaGoogle()                                       // each time anew: the free allowance may have run out just now
                 JLog.i("talk", if (google) "listening through Google" else "listening")
+                if (Voice.over) Rooster.hush(true)
                 if (google) heardText = dictation(me) else clip = listen(pre = 0, wait = wait, followUp = followUp)
+                if (Voice.over) Rooster.hush(false)
             }
             if (clip == null && heardText.isNullOrBlank()) return
             val r = answer(clip, heardText, followUp)
@@ -470,10 +509,7 @@ class JarvisService : Service() {
         return a
     }
 
-    private fun greeting(): String {
-        val pool = listOf("Yes, sir?", "Yes, sir?", "Yes, sir?", "At your service, sir.", "Sir?")
-        return if (Prefs.replyLanguage == "bg") "Да, сър?" else pool[(System.currentTimeMillis() / 7 % pool.size).toInt()]
-    }
+    private fun greeting(): String = if (Prefs.replyLanguage == "bg") "Да, сър?" else Wit.greeting()
 
     /** Google's recognizer needs the microphone for itself. */
     private suspend fun dictation(me: Int): String? {
@@ -499,7 +535,7 @@ class JarvisService : Service() {
                 Bus.note.value = ""
                 Bus.phase.value = Phase.SPEAKING
                 if (n != null) Bus.card.value = Card.Figure("Запомнен плейлист", n, "Кажете „Джарвис, пусни $n“")
-                val line = if (n != null) "${Words.latin(n).take(60)} is on my shelf, sir. Just ask for it." else "I could not read the name of that list, sir. Try once more when there is a network."
+                val line = if (n != null) "${n.take(60)} is on my shelf, sir. Just ask for it." else "I could not read the name of that list, sir. Try once more when there is a network."
                 Bus.say(false, line)
                 Voice.say(line)
                 return@begin
@@ -683,20 +719,81 @@ class JarvisService : Service() {
 
     // ------------------------------------------------------------------ things that happen by themselves
 
+    private var phoneEar: Any? = null
+
+    /** Dialers differ in when and how they show a call; the phone itself always knows that it is ringing. */
+    private fun listenToPhone() {
+        if (phoneEar != null || Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) return
+        runCatching {
+            val c = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
+                override fun onCallStateChanged(s: Int) {
+                    if (s != TelephonyManager.CALL_STATE_RINGING) onCallGone()
+                    else scope.launch {
+                        for (k in 0 until 8) {
+                            delay(300)
+                            if (Bus.ringing.value.isNotEmpty()) return@launch
+                            JarvisNotifications.self?.call()?.let { (n, raw) -> return@launch onIncomingCall(n, raw) }
+                        }
+                        JLog.i("call", "it rings, but no notification says who it is")
+                    }
+                }
+            }
+            getSystemService(TelephonyManager::class.java).registerTelephonyCallback(mainExecutor, c)
+            phoneEar = c
+        }.onFailure { JLog.w("call", "listening to the phone", it) }
+    }
+
+    private var ringing: Job? = null
+
+    /** Somebody is calling. The phone rings once as always; then the ringtone steps back, he says who it is and waits for a word. */
     fun onIncomingCall(n: JarvisNotifications.Note, raw: Notification) {
-        val ringing = raw.fullScreenIntent != null || getSystemService(AudioManager::class.java).mode == AudioManager.MODE_RINGTONE
-        if (!ringing || Bus.ringing.value.isNotEmpty()) return
+        if (!Caller.wants(raw)) return onCallGone()                             // it has been answered
+        Caller.note = n
+        if (Bus.ringing.value.isNotEmpty() || talkingNow()) return
         Bus.ringing.value = n.title.ifBlank { "unknown number" }
-        if (!Prefs.announceCalls || Bus.panel.value || quiet()) return
-        scope.launch {
-            delay(1500)
-            if (Bus.ringing.value.isEmpty()) return@launch
-            Voice.say(if (Prefs.replyLanguage == "bg") "Сър, звъни ${n.title}." else "Sir, ${Words.latin(n.title)} is calling.")
+        JLog.i("call", "somebody is calling, in ${n.app}")
+        ringing?.cancel()
+        ringing = scope.launch {
+            launch {                                                            // nothing tells him that he has been too slow except the call itself
+                while (Bus.ringing.value.isNotEmpty()) { delay(300); if (talkingNow()) onCallGone() }
+            }
+            if (!Prefs.announceCalls || Bus.panel.value || quiet()) return@launch
+            delay(1600)
+            if (Bus.ringing.value.isNotEmpty() && !Bus.panel.value) announce(n)
         }
     }
 
+    private fun talkingNow() = am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION
+
+    private fun announce(n: JarvisNotifications.Note) = begin { me ->
+        val who = n.title.ifBlank { "" }
+        val bg = Prefs.replyLanguage == "bg"
+        val number = who.isEmpty() || who.count { it.isDigit() } > 4
+        val line = if (bg) (if (number) "Сър, звъни непознат номер." else "Сър, звъни $who.")
+        else if (number) Wit.line("An unknown number is calling, sir.", "An unknown number, sir. How thrilling.", "Nobody you know, sir. They seem optimistic.")
+        else Wit.line("$who is calling, sir.", "$who is calling, sir. Look busy.", "It is $who, sir. Brace yourself.")
+        Bus.say(false, line)
+        Bus.settle()
+        Bus.card.value = Card.Ask("Звъни${if (n.app.isEmpty() || Regex("phone|телефон|dialer|call|обажд", RegexOption.IGNORE_CASE).containsMatchIn(n.app)) "" else " в ${n.app}"}", who.ifEmpty { "Непознат номер" }, "Кажете „вдигни“ или „откажи“", "Откажи", "Вдигни") { yes ->
+            stopTalking()
+            scope.launch { val o = if (yes) Caller.answer(aloud = false) else Caller.decline(); if (!o.ok) interject("That did not work, sir.", "Не стана") }
+        }
+        agent.note(line)
+        mic.hold("talk$me")
+        Bus.phase.value = Phase.SPEAKING
+        mic.speaking = true
+        Voice.say(line)
+        mic.speaking = false
+        if (Bus.ringing.value.isNotEmpty()) chat(me, null, 6500, sure = false)
+    }
+
+    /** The call has been answered, declined, or given up. */
     fun onCallGone() {
+        if (Bus.ringing.value.isEmpty()) return
         Bus.ringing.value = ""
+        Caller.note = null
+        Caller.restore()
+        if (Bus.card.value is Card.Ask) { Bus.card.value = null; if (talkingNow() || Bus.phase.value != Phase.THINKING) stopTalking() }
     }
 
     fun onMessage(n: JarvisNotifications.Note) {
@@ -706,7 +803,7 @@ class JarvisService : Service() {
         val now = System.currentTimeMillis()
         if (now - (lastAnnounce[n.title] ?: 0) < 60_000) return
         lastAnnounce[n.title] = now
-        scope.launch { Voice.say(if (Prefs.replyLanguage == "bg") "Съобщение от ${n.title}, сър." else "A message from ${Words.latin(n.title)} on ${n.app}, sir.") }
+        scope.launch { Voice.say(if (Prefs.replyLanguage == "bg") "Съобщение от ${n.title}, сър." else "A message from ${n.title} on ${n.app}, sir.") }
     }
 
     private var lastRead = ""
@@ -722,7 +819,7 @@ class JarvisService : Service() {
             Bus.say(false, "${n.title}: $words")
             Bus.settle()
             val v = Voice.open()
-            v.feed("A message from ${Words.latin(n.title)}.\n")
+            v.feed("A message from ${n.title}.\n")
             v.language = if (Words.hasCyrillic(words)) "bg" else "en"
             v.feed(words.take(400) + "\n")
             v.language = null
@@ -735,6 +832,52 @@ class JarvisService : Service() {
             JLog.i("talk", "listening for the answer")
             chat(me, null, 6000)
         }
+    }
+
+    private var rousing: Job? = null
+
+    /**
+     * The phone's alarm has gone off. The song has the stage to itself for a few seconds, then he speaks over it, waits for a word from
+     * the bed, and keeps at it, less and less politely, for as long as the song goes on.
+     */
+    @Synchronized
+    fun rouse() {
+        if (!Prefs.rooster || rousing?.isActive == true) return
+        rousing = scope.launch {
+            withTimeoutOrNull(15_000) { while (!Rooster.ringing()) delay(300) } ?: return@launch JLog.i("rooster", "nothing is ringing after all")
+            JLog.i("rooster", "the alarm is ringing")
+            val t0 = System.currentTimeMillis()
+            var n = Rooster.begin()
+            var k = 0
+            while (true) {
+                val at = Rooster.wait(k++).takeIf { it >= 0 } ?: break
+                while (System.currentTimeMillis() - t0 < at) {
+                    delay(300)
+                    if (!Rooster.ringing()) { delay(700); if (!Rooster.ringing()) return@launch JLog.i("rooster", "it has stopped after ${(System.currentTimeMillis() - t0) / 1000} s") }
+                }
+                withTimeoutOrNull(60_000) { Bus.panel.first { !it } }                     // he is talking to him already
+                if (!Rooster.ringing()) return@launch
+                if (am.mode != AudioManager.MODE_NORMAL) continue
+                wakeCall(Rooster.line(n))
+                Rooster.said()
+                n++
+            }
+        }
+    }
+
+    private suspend fun wakeCall(line: String) {
+        begin { me ->
+            agent.note(line)
+            Bus.say(false, line)
+            Bus.settle()
+            mic.hold("talk$me")
+            Bus.phase.value = Phase.SPEAKING
+            mic.speaking = true
+            Voice.say(line)
+            mic.speaking = false
+            if (Rooster.ringing()) chat(me, null, 6500, sure = false)
+        }
+        talk?.join()
     }
 
     private fun remind(text: String, command: Boolean) {
@@ -774,7 +917,7 @@ class JarvisService : Service() {
             if (quiet()) delay(8000)                         // the notification has already vibrated
             else repeat(times) {
                 if (round == me) {
-                    Voice.say(if (times == 1) text else if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, a reminder. $text")
+                    Voice.say(if (times == 1) text else if (Prefs.replyLanguage == "bg") "Сър, напомням Ви: $text" else "Sir, you wished to be reminded: „$text“")
                     delay(1200)
                 }
             }
@@ -838,7 +981,11 @@ class JarvisService : Service() {
         Bus.serviceUp.value = false
         Bus.phase.value = Phase.OFF
         Bus.panel.value = false
+        bubble.hide()
+        Caller.restore()
         runCatching { unregisterReceiver(power) }
+        Rooster.listen(false)
+        if (Build.VERSION.SDK_INT >= 31) (phoneEar as? TelephonyCallback)?.let { runCatching { getSystemService(TelephonyManager::class.java).unregisterTelephonyCallback(it) } }
         runCatching { Triggers.disarm(this) }
         overlay.hide()
         session?.close(null)
@@ -858,6 +1005,7 @@ class JarvisService : Service() {
         const val HANDED = "handed"
         const val RESUME = "resume"
         const val REMIND = "remind"
+        const val ROUSE = "rouse"
 
         /** Android wants a notification for as long as he listens. The one with nothing to say has a number and a channel of its own, so that it alone can be hidden. */
         const val SHOWN = 1

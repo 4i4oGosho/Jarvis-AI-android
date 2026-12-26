@@ -130,7 +130,7 @@ object Modes {
         Prefs.focusTries++
         JLog.i("modes", "sent $label away")
         val r = remarks[(Prefs.focusTries - 1) % remarks.size]
-        val name = Words.latin(label)
+        val name = label
         val line = if ("%s" in r && "%d" in r) r.replace("%s", name).replace("%d", "${left()}") else r.replace("%d", "${left()}").replace("%s", name)
         JarvisService.live?.interject(line, "Фокус: още ${left()} мин", always = Prefs.focusLoud)
     }

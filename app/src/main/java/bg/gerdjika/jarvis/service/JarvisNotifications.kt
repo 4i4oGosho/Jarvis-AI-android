@@ -61,8 +61,12 @@ class JarvisNotifications : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (sbn.notification.category == Notification.CATEGORY_CALL) JarvisService.live?.onCallGone()
+        if (sbn.notification.category == Notification.CATEGORY_CALL && (Caller.note == null || Caller.note?.sbn?.key == sbn.key)) JarvisService.live?.onCallGone()
     }
+
+    /** The call that is waiting to be answered, if one of the notifications is about that. */
+    fun call(): Pair<Note, Notification>? = runCatching { activeNotifications }.getOrNull()
+        ?.firstOrNull { it.packageName != packageName && it.notification.category == Notification.CATEGORY_CALL && Caller.wants(it.notification) }?.let { describe(it) to it.notification }
 
     fun describe(s: StatusBarNotification): Note {
         val e = s.notification.extras

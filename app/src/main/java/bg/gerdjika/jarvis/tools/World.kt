@@ -231,7 +231,7 @@ object World {
 
     /** The answer to "what is the weather like", the way a butler would put it. */
     private fun sentence(town: String, temp: Int, code: Int, d: Card.Day, focus: Int): String {
-        val where = if (town.isEmpty()) "" else " in ${Words.latin(town)}"
+        val where = if (town.isEmpty()) "" else " in $town"
         val wet = when {
             d.code in 71..77 || d.code in 85..86 -> if (d.rain >= 50) "Snow is on its way." else ""
             d.code >= 95 -> "I would stay clear of the thunderstorms."

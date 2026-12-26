@@ -11,6 +11,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.audio.Mic
+import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
@@ -94,6 +95,17 @@ object Voice {
     private val attrs = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
 
+    /** Something of the phone's own is ringing, an alarm or a call: he speaks over it, as loud as the alarm is, however low the media volume. */
+    @Volatile var over = false
+    /** How much of it, for when the alarms are louder than what it is about. */
+    @Volatile var gain = 1f
+    private val overAttrs = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+    /** Under his words the song goes on softly; Android itself turns it down and up again, also if he should fall over in the middle. */
+    private val overFocus by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(overAttrs).setOnAudioFocusChangeListener { }.build()
+    }
+
     /** Said while he is fetching something, so that nobody has to wonder whether he has heard. */
     val fillers = listOf("Let me check, sir.", "Checking now, sir.", "Let me see.", "Looking into it, sir.")
 
@@ -138,7 +150,8 @@ object Voice {
             synth("Yes, sir?")
             Bus.voiceReady.value = true
             Bus.voiceError.value = ""
-            for (s in stock) synth(s)
+            for (s in stock + Wit.greetings()) synth(s)
+            scope.launch { runCatching { if (english()) speaks("bg") } }               // so that the first Bulgarian sentence does not have to wait for it
             tune()
         }.onFailure {
             if (it is CancellationException) throw it
@@ -285,12 +298,12 @@ object Voice {
     private suspend fun synth(raw: String, language: String? = null): Pcm? {
         val own = language.isNullOrEmpty() || language == Prefs.replyLanguage
         val en = if (own) english() else language == "en"
-        val text = Speech.clean(raw, en)
+        val kind = if (own) wanted() else if (en) "local" else "android"
+        val text = Speech.clean(raw, en, names = kind != "android")
         if (text.none { it.isLetterOrDigit() }) return null
         val key = "${if (own) voiceKey() else language}|$text"
         cache[key]?.let { return it }
-        val kind = if (own) wanted() else if (en) "local" else "android"
-        val pcm = if (kind == "android") droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!)) ?: (if (en) neural("local", text) else null)
+        val pcm = if (kind == "android") droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!)) ?: (if (en) neural("local", text) else if (language == "bg" && english()) neural(wanted().takeIf { it != "android" } ?: "local", Speech.clean(raw, true, names = true)) else null)
         else neural(kind, text)
         if (pcm != null && text.length < 60) {
             if (cache.size > 120) cache.clear()
@@ -442,9 +455,14 @@ object Voice {
             }
         }
 
+        private var quoting = false
+
         private fun push(s: String) {
             saidAnything = true
-            pieces.trySend(Piece(s, language))
+            if (language != null || !english()) { pieces.trySend(Piece(s, language)); return }
+            val (parts, open) = Speech.tongues(s, quoting)
+            quoting = open
+            for (p in parts) pieces.trySend(Piece(p.text, if (p.bulgarian) "bg" else null))
         }
 
         suspend fun await() = finished.await()
@@ -486,14 +504,14 @@ object Voice {
         isSpeaking = false
     }
 
-    private fun speaker(rate: Int): AudioTrack = AudioTrack.Builder().setAudioAttributes(attrs)
+    private fun speaker(rate: Int): AudioTrack = AudioTrack.Builder().setAudioAttributes(if (over) overAttrs else attrs)
         .setAudioFormat(
             AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
         )
         .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT), rate / 5 * 2))
         .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)          // otherwise media goes through the deep, slow buffer
-        .setTransferMode(AudioTrack.MODE_STREAM).build()
+        .setTransferMode(AudioTrack.MODE_STREAM).build().also { if (over && gain < 1f) it.setVolume(gain) }
 
     private suspend fun play(st: Stream, gen: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)
@@ -525,7 +543,8 @@ object Voice {
                     track = speaker(rate)
                 }
                 if (written == 0L) {
-                    if (!isSpeaking && !Bus.far && am.isMusicActive) am.requestAudioFocus(focus)          // with nothing to be heard here there is nobody to ask
+                    if (!isSpeaking && over) am.requestAudioFocus(overFocus)
+                    else if (!isSpeaking && !Bus.far && am.isMusicActive) am.requestAudioFocus(focus)          // with nothing to be heard here there is nobody to ask
                     track.play()
                     isSpeaking = true
                 }
@@ -551,6 +570,7 @@ object Voice {
             maker.cancel()
             track?.runCatching { pause(); flush(); release() }
             am.abandonAudioFocusRequest(focus)
+            am.abandonAudioFocusRequest(overFocus)
         }
     }
 

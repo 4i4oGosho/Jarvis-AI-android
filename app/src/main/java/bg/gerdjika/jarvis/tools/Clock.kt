@@ -20,7 +20,8 @@ object Clock {
     private val DAYS = mapOf("mon" to Calendar.MONDAY, "tue" to Calendar.TUESDAY, "wed" to Calendar.WEDNESDAY, "thu" to Calendar.THURSDAY, "fri" to Calendar.FRIDAY, "sat" to Calendar.SATURDAY, "sun" to Calendar.SUNDAY)
 
     /** The next moment at which the phone will ring, unless it is one of Jarvis' own reminders. */
-    fun next(): LocalDateTime? = runCatching { am.nextAlarmClock }.getOrNull()?.takeIf { it.showIntent?.creatorPackage != Kit.ctx.packageName }?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it.triggerTime), ZoneId.systemDefault()) }
+    fun nextAt(): Long? = runCatching { am.nextAlarmClock }.getOrNull()?.takeIf { it.showIntent?.creatorPackage != Kit.ctx.packageName }?.triggerTime
+    fun next(): LocalDateTime? = nextAt()?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
 
     /** The first time after [now] at which a clock shows [t]. */
     internal fun coming(t: LocalTime, now: LocalDateTime): LocalDateTime = now.toLocalDate().atTime(t).let { if (it.isAfter(now)) it else it.plusDays(1) }

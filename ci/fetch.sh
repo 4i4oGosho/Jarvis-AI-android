@@ -35,4 +35,6 @@ if [ ! -f $V/en_GB.onnx ]; then
   cp "$S"/espeak-ng-data/lang/gmw/en* $V/espeak-ng-data/lang/gmw/
   rm -rf "$T"
 fi
+# eSpeak NG's own data with a few more sounds in it, so that Bulgarian names can be said the Bulgarian way; see ci/espeak
+cp ci/espeak/{en_dict,phontab,phonindex,phondata} $V/espeak-ng-data/
 du -sh $V app/libs

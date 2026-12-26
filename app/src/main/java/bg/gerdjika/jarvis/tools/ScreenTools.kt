@@ -61,7 +61,7 @@ val screenTools = listOf(
             val it = h.find(a.s("target")) ?: return@hands fail("\"${a.s("target")}\" is not on the screen. Call read_screen again, or scroll.")
             if (Guard.isRisky(it.label)) {
                 val name = it.label.take(40)
-                Kit.askFirst("That is the ${bg.gerdjika.jarvis.core.Words.latin(name)} button. Shall I press it, sir?", "Натискане на „$name“ в ${Apps.byPackage(h.app())?.label ?: h.app()}") {
+                Kit.askFirst("That is the „$name“ button. Shall I press it, sir?", "Натискане на „$name“ в ${Apps.byPackage(h.app())?.label ?: h.app()}") {
                     val again = h.find(it.label) ?: it
                     if (h.tap(again)) "Pressed $name." else error("the button did not react")
                 }

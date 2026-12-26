@@ -48,14 +48,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
+import bg.gerdjika.jarvis.tools.Things
 import bg.gerdjika.jarvis.tools.Tv
 import bg.gerdjika.jarvis.voice.Premium
 import bg.gerdjika.jarvis.voice.Voice
@@ -64,6 +67,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
@@ -95,6 +99,27 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     Heading("Глас")
                     Panel { VoicePicker(::changed) }
 
+                    Heading("Характер")
+                    Panel {
+                        val k = Wit.now
+                        Text(k.name, style = T.title, color = C.ink)
+                        Text(k.about, style = T.small, color = C.dim)
+                        var w by remember { mutableFloatStateOf(Prefs.wit.toFloat()) }
+                        Slider(
+                            w, { w = it }, valueRange = 1f..4f, steps = 2,
+                            onValueChangeFinished = {
+                                Prefs.wit = w.roundToInt().coerceIn(1, 4)
+                                Voice.refresh()
+                                changed()
+                                scope.launch { Voice.say(listOf("Good evening, sir. How may I be of service?", "At your service, sir. As always, whether you deserve it or not.", "Ah, sir. I was beginning to enjoy the quiet.", "Oh, splendid. A slider for my personality. What could possibly go wrong, sir?")[Prefs.wit - 1]) }
+                            },
+                            colors = SliderDefaults.colors(thumbColor = C.ink, activeTrackColor = C.cyan, inactiveTrackColor = C.glassEdge, activeTickColor = C.void, inactiveTickColor = C.faint)
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Hud("Иконом", color = C.faint); Hud("Тони в понеделник", color = C.faint) }
+                        Gap(6.dp)
+                        Note("Мени само приказките. Работата я върши еднакво и пак пита, преди да звънне или да изпрати.")
+                    }
+
                     Heading("Слушане")
                     Panel {
                         Row2("Отзовава се на „Джарвис“", "И при изключен екран. Микрофонът остава отворен, затова харчи батерия.", Prefs.listening) { Prefs.listening = it; Prefs.pausedUntil = 0; JarvisService.live?.applyListening() ?: JarvisService.start(ctx); changed() }
@@ -116,12 +141,19 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         if (seen) Tap("Още се вижда?", "Това право Android дава само на Вас. На следващия екран изключете „Джарвис е на линия“.", C.amber) { Steps.noticePage(ctx) }
                     }
 
+                    Heading("Кълбото")
+                    Panel {
+                        Row2("Малко кълбо над другите приложения", "Докосвате го и той слуша. Мести се с пръст, скрива се, като го пуснете върху кръстчето. В банковите приложения го няма.", Prefs.orb) { Prefs.orb = it; JarvisService.live?.orb(); changed() }
+                        if (Prefs.orb && !android.provider.Settings.canDrawOverlays(ctx)) Tap("Още не може да се покаже", "Трябва разрешението „Показване над други приложения“.", C.amber) { go(Page.SETUP) }
+                    }
+
                     Heading("Обажда се сам")
                     Panel {
+                        Row2("Говори над алармата Ви", "Песента и картината остават от часовника на телефона. Няколко секунди след нея Джарвис казва „Good morning, sir“, часа и времето и чака дума: „станах“ я спира, „още пет минути“ я отлага. Ако не станете, става все по-малко учтив.", Prefs.rooster) { Prefs.rooster = it; Rooster.arm(); changed() }
                         Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
                         Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
                         Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
-                        Row2("Казва кой звъни", "„Sir, Dimitar is calling.“", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+                        Row2("Казва кой звъни", "Мелодията утихва, чувате името, после казвате „вдигни“ или „откажи“. Може и „откажи и му пиши, че ще звънна после“.", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
                         Row2("Казва от кого е съобщението", "Само името и приложението, не и текста.", Prefs.announceMessages) { Prefs.announceMessages = it; changed() }
                     }
 
@@ -144,6 +176,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         val facts = Store.facts()
                         if (facts.isEmpty()) Note("Още нищо. Кажете например „Запомни, че пия кафето без захар“.")
                         for (f in facts.reversed()) Tap(f, end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.forgetExact(f); changed() }
+                        for (t in Things.all().reversed().take(12)) Tap(t.name.replaceFirstChar { it.uppercase() }, t.where, end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Things.forget(t.name); changed() }
                         for ((n, l) in Store.lists()) Tap("Списък „$n“", l.joinToString(", ").take(140), end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.setList(n, emptyList()); changed() }
                     }
 

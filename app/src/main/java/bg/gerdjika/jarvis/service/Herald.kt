@@ -1,6 +1,7 @@
 package bg.gerdjika.jarvis.service
 
 import android.Manifest
+import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
@@ -18,13 +19,14 @@ import java.util.Locale
 object Herald {
 
     /** The first time the phone is unlocked in the morning. Null when it is not the moment, or has been said already. */
-    suspend fun morning(force: Boolean = false): String? {
+    suspend fun morning(force: Boolean = false, rousing: Boolean = false): String? {
         val now = LocalTime.now()
         val today = LocalDate.now().toString()
         if (!force && (!Prefs.morning || Prefs.morningDay == today || now.hour !in 5..10)) return null
         Prefs.morningDay = today
         if (Prefs.replyLanguage != "en") return null
-        val out = StringBuilder("Good morning, sir. It is ${clock(now)}.")
+        val out = StringBuilder("Good ${if (now.hour in 4..11) "morning" else if (now.hour in 12..17) "afternoon" else "evening"}, sir. It is ${clock(now)}.")
+        if (rousing) out.append(' ').append(Wit.line("Time to rise.", "The horizontal part of your day is over.", "Your bed has been informed of your departure.", "Do try to look alive."))
         runCatching { World.brief() }.getOrNull()?.let { out.append(' ').append(it) }
         if (Kit.may(Manifest.permission.READ_CALENDAR)) runCatching {
             val from = LocalDateTime.now()
@@ -42,7 +44,7 @@ object Herald {
         return out.toString()
     }
 
-    private fun title(t: String) = Words.latin(t).take(50)
+    private fun title(t: String) = if (Words.hasCyrillic(t)) "„${t.take(60)}“" else t.take(60)
 
     /** 7:05 is "five past seven"; other times are read as numbers. */
     fun clock(t: LocalTime): String {

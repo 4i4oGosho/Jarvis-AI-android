@@ -52,7 +52,7 @@ object Chats {
         if (app != "sms" && (place == null || there(place) == null)) return fail("${place?.nice ?: app} is not installed. Offer an SMS or another app: ${places.filter { there(it.value) != null }.values.joinToString { it.nice }}.")
         // an answer to somebody who has just written needs no walk through the app
         JarvisNotifications.self?.findReplyable(to)?.takeIf { n -> Words.score(to, n.title) > .78 && place?.pkgs?.contains(n.sbn.packageName) == true }?.let { n ->
-            return Kit.askFirst("${place!!.nice} to ${Words.latin(n.title)}: ${Words.latin(text)}. Shall I send it, sir?", "До ${n.title} (${n.app}): „$text“", said = "Sent, sir.") {
+            return Kit.askFirst("${place!!.nice} to ${n.title}: „$text“ Shall I send it, sir?", "До ${n.title} (${n.app}): „$text“", said = "Sent, sir.") {
                 if (JarvisNotifications.self?.reply(n, text) == true) "Sent." else throw Snag("${place.nice} would not take the answer, sir. Nothing has been sent.")
             }
         }
@@ -61,7 +61,7 @@ object Chats {
         val nice = place?.nice ?: "SMS"
         return People.meant(to, pick, "На кого да го изпратя?") { p ->
             val t = p.firstOrNull { it.primary } ?: p.first()
-            Kit.askFirst("$nice to ${Words.latin(t.name)}: ${Words.latin(text)}. Shall I send it, sir?", "$nice до ${t.name}: „$text“", no = { People.forget(to) }, said = "Sent, sir.") {
+            Kit.askFirst("$nice to ${t.name}: „$text“ Shall I send it, sir?", "$nice до ${t.name}: „$text“", no = { People.forget(to) }, said = "Sent, sir.") {
                 if (place == null) sms(t.number, text) else chat(place, People.e164(t.number), text)
                 "Sent to ${t.name} by $nice."
             }
@@ -197,7 +197,7 @@ object Chats {
             h.tap(him)
             delay(900)
         }
-        return Kit.askFirst("${p.nice} to ${Words.latin(name)}: ${Words.latin(text)}. Shall I send it, sir?", "${p.nice} до $name: „$text“", no = { repeat(2) { h.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) } }, said = "Sent, sir.") {
+        return Kit.askFirst("${p.nice} to $name: „$text“ Shall I send it, sir?", "${p.nice} до $name: „$text“", no = { repeat(2) { h.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) } }, said = "Sent, sir.") {
             // the button of the list itself; it says so when it has done it, or the list closes
             val t1 = System.currentTimeMillis()
             var sent = false
@@ -210,7 +210,7 @@ object Chats {
             }
             if (!sent) {
                 JLog.i("chat", "${p.nice}: not sent; there are: ${h.names()}")
-                throw Snag("The message to ${Words.latin(name)} is ready in ${p.nice}, sir, but its send button does not answer me. One tap from you will do.", "It is ready in ${p.nice}, but the send button did not react, so it is NOT sent. The owner has to tap it.")
+                throw Snag("The message to $name is ready in ${p.nice}, sir, but its send button does not answer me. One tap from you will do.", "It is ready in ${p.nice}, but the send button did not react, so it is NOT sent. The owner has to tap it.")
             }
             JLog.i("chat", "${p.nice}: sent from the list")
             "Sent to $name in ${p.nice}."

@@ -6,7 +6,8 @@ import bg.gerdjika.jarvis.core.Words
 object Speech {
     private val emoji = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{FE0F}\\x{200D}]")
 
-    fun clean(raw: String, english: Boolean): String {
+    /** [names]: the voice has been taught Bulgarian sounds; the phone's own English voice has not, and gets Latin letters. */
+    fun clean(raw: String, english: Boolean, names: Boolean = false): String {
         var s = raw.replace(emoji, "")
             .replace(Regex("```[\\s\\S]*?```"), " ")
             .replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
@@ -18,10 +19,39 @@ object Speech {
             s = s.replace("°C", " degrees").replace("° C", " degrees").replace("°", " degrees")
                 .replace("km/h", " kilometres per hour").replace("%", " percent")
                 .replace(Regex("€\\s?(\\d+(?:[.,]\\d+)?)"), "$1 euros").replace("€", " euros").replace("&", " and ")
-            if (Words.hasCyrillic(s)) s = Words.latin(s)
+            if (Words.hasCyrillic(s)) s = if (names) Names.say(s) else Words.latin(s)
         }
         return s.replace(Regex("\\s+"), " ").trim()
     }
+
+    class Part(val text: String, val bulgarian: Boolean)
+
+    private val run = Regex("[А-Яа-яѝ][А-Яа-яѝ'’-]*(?:[\\s,;:.!?…()–—-]+(?:[А-Яа-яѝ][А-Яа-яѝ'’-]*|\\d+(?=[\\s,.:]+[А-Яа-я])))*[.!?…]*")
+
+    /**
+     * Parts the English of a sentence from the Bulgarian in it. A name stays where it is, the same voice says it; a whole phrase, such
+     * as what somebody has written, is for a Bulgarian voice. [open]: the piece before this one has ended inside a quotation.
+     */
+    fun tongues(s: String, open: Boolean = false): Pair<List<Part>, Boolean> {
+        if (!Words.hasCyrillic(s)) return listOf(Part(s, false)) to s.fold(open, ::quoted)
+        val out = ArrayList<Part>()
+        var at = 0
+        var inside = open
+        var seen = 0
+        for (m in run.findAll(s)) {
+            while (seen < m.range.first) inside = quoted(inside, s[seen++])
+            val words = Regex("[А-Яа-яѝ]{2,}").findAll(m.value).map { it.value }.toList()
+            if (words.size < if (inside) 3 else if (words.all { it[0].isUpperCase() }) 99 else 6) continue
+            if (m.range.first > at) out += Part(s.substring(at, m.range.first), false)
+            out += Part(m.value, true)
+            at = m.range.last + 1
+        }
+        while (seen < s.length) inside = quoted(inside, s[seen++])
+        if (at < s.length) out += Part(s.substring(at), false)
+        return out.map { Part(it.text.trim(' ', '„', '“', '”', '"', '«', '»'), it.bulgarian) }.filter { p -> p.text.any { it.isLetterOrDigit() } } to inside
+    }
+
+    private fun quoted(open: Boolean, c: Char) = when (c) { '„', '«' -> true; '“', '”', '»' -> !open && c == '“'; '"' -> !open; else -> open }
 
     private val abbr = Regex("(?i)\\b(mr|mrs|ms|dr|st|vs|e\\.g|i\\.e|etc|no|a\\.m|p\\.m|j\\.a\\.r\\.v\\.i\\.s|г|ул|бул|т\\.е|др)\\.$")
 
