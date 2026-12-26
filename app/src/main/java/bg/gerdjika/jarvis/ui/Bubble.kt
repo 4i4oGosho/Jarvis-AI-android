@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
@@ -50,6 +51,12 @@ class Bubble(private val ctx: Context) {
         init {
             contentDescription = "Джарвис"
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        }
+
+        /** It lives in the very strip where a finger means "back" to the phone; whoever pulls at the orb means the orb. */
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            super.onLayout(changed, l, t, r, b)
+            systemGestureExclusionRects = listOf(Rect(0, 0, r - l, b - t))
         }
 
         override fun onDraw(c: Canvas) {
