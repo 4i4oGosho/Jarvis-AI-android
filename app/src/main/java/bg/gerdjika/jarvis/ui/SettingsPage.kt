@@ -254,7 +254,7 @@ private fun CallsSwitch(changed: () -> Unit) =
 @Composable
 private fun OrbSwitch(go: (Page) -> Unit, changed: () -> Unit) {
     val ctx = LocalContext.current
-    Row2("Малко кълбо над другите приложения", "Докосвате го и той слуша, задържате го и пишете. Мести се с пръст, скрива се, като го пуснете върху кръстчето. В банковите приложения го няма.", Prefs.orb) { Prefs.orb = it; JarvisService.live?.orb(); changed() }
+    Row2("Малко кълбо над другите приложения", "Докосвате го и той слуша. Задържате го и си пишете, без звук. Мести се с пръст, скрива се, като го пуснете върху кръстчето. В банковите приложения го няма.", Prefs.orb) { Prefs.orb = it; JarvisService.live?.orb(); changed() }
     if (Prefs.orb && !android.provider.Settings.canDrawOverlays(ctx)) Tap("Още не може да се покаже", "Трябва разрешението „Показване над други приложения“.", C.amber) { go(Page.SETUP) }
 }
 

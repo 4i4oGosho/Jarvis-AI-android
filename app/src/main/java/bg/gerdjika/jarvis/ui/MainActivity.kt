@@ -266,8 +266,8 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
             }
 
             Gap(10.dp)
-            if (typing) Composer(onClose = { typing = false }) { t ->
-                JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", t) }
+            if (typing) Composer(if (write) "Напишете, отговарям писмено" else "Напишете на Джарвис", onClose = { typing = false }) { t ->
+                JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", t).putExtra("mute", write) }
             } else Row(Modifier.fillMaxWidth().padding(start = 34.dp, end = 34.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Round(Ico.KEYS, "Напишете", size = 52.dp, tint = C.dim) { typing = true }
                 TalkButton(phase, tint) {
@@ -414,7 +414,7 @@ private fun TalkButton(phase: Phase, tint: Color, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Composer(onClose: () -> Unit, send: (String) -> Unit) {
+private fun Composer(hint: String, onClose: () -> Unit, send: (String) -> Unit) {
     var t by remember { mutableStateOf("") }
     val f = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -432,7 +432,7 @@ private fun Composer(onClose: () -> Unit, send: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Round(Ico.CLOSE, "Затвори", size = 46.dp, tint = C.dim, onClick = onClose)
         Box(Modifier.weight(1f).glass(RoundedCornerShape(24.dp)).padding(horizontal = 18.dp, vertical = 14.dp)) {
-            if (t.isEmpty()) Text("Напишете на Джарвис", style = T.body, color = C.faint)
+            if (t.isEmpty()) Text(hint, style = T.body, color = C.faint)
             BasicTextField(
                 t, { t = it }, Modifier.fillMaxWidth().focusRequester(f), textStyle = T.body.copy(color = C.ink), cursorBrush = SolidColor(C.cyan), maxLines = 5,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { go() })

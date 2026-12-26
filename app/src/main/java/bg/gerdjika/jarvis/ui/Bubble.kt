@@ -170,7 +170,7 @@ class Bubble(private val ctx: Context) {
         cross = null
     }
 
-    /** Held instead of touched: when speaking aloud would not do, one can write. */
+    /** Held instead of touched: when speaking aloud would not do, one can write, and is answered in writing. */
     private fun held(v: View) {
         JLog.i("orb", "held")
         v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -228,6 +228,11 @@ class Bubble(private val ctx: Context) {
                 MotionEvent.ACTION_UP -> {
                     letGo(v)
                     v.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
+                    if (!long && hypot(e.rawX - x0, e.rawY - y0) > slop) {                  // a flick may be over before anything has been seen of its way
+                        moving = true
+                        l.x = px + (e.rawX - x0).toInt()
+                        l.y = py + (e.rawY - y0).toInt()
+                    }
                     if (long) v.alpha = rest()
                     else if (!moving) { v.performClick(); v.animate().alpha(rest()).setDuration(500).start() }
                     else if (near(l)) dismissed() else dock(v, l)
