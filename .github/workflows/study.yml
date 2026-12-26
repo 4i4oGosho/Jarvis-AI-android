@@ -31,7 +31,7 @@ jobs:
           ./ci/fetch.sh > /dev/null
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           JARVIS_STUBS=1 gradle :app:assembleFullQa :app:assembleLiteQa :stub:assembleDebug --no-daemon --console=plain 2>&1 | grep -E "^e: |error:|FAILED|BUILD|What went wrong"
-          mkdir -p out && cp app/build/outputs/apk/full/qa/*.apk out/qa.apk && cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk
+          mkdir -p out && cp app/build/outputs/apk/full/qa/*.apk out/qa.apk && cp app/build/outputs/apk/lite/qa/*.apk out/qa-lite.apk || exit 1
           for f in ytmusic spotify film tube viber insta bank; do [ -d ci/stub/build/outputs/apk/$f ] && cp ci/stub/build/outputs/apk/$f/debug/*.apk out/stub-$f.apk; done; true
       - uses: actions/upload-artifact@v4
         with: {name: apk, path: out, retention-days: 2}
