@@ -98,7 +98,31 @@ def v34_loud(p, q, out, t2, t30):
     return v34(p, q, out, t2, t30) or out >= -3 and two(p[0], q[0], .95)
 
 
-RULES = {"v25": ("v32", v25), "v32": ("v32", v32), "v33": ("v33", v33), "v34": ("v33", v34), "v34_loud": ("v33", v34_loud)}
+class Twice:
+    """Whoever is not heard says it once more: the second time within twelve seconds counts, however soft it is. [near]: what counts at once
+    because both ears agree; that much is asked in a car, and at home of a voice as loud as his."""
+    now = 0
+
+    def __init__(self, base, near=None):
+        self.base, self.near, self.missed, self.before = base, near, -10 ** 9, -10 ** 9
+
+    def __call__(self, p, q, out, t2, t30):
+        if max(p) < .68 or max(q) < .476:
+            return False
+        if Twice.now - self.missed > 11:
+            self.before = self.missed
+        ok = self.base(p, q, out, t2, t30)
+        if not ok and (t2 > .2 or t30 > .12):
+            agree = self.near is not None and min(p) >= self.near[0] and max(p) >= self.near[1] and max(q) >= .6
+            ok = agree or Twice.now - self.before < 150 and (two(p[0], q[0], .85) or two(p[-1], q[-1], .9))
+        if ok:
+            self.missed = -10 ** 9
+        elif max(p) >= .85:
+            self.missed = Twice.now
+        return ok
+
+
+RULES = {"v25": ("v32", v25), "v34": ("v33", v34), "v34_loud": ("v33", v34_loud), "v48": ("v33", Twice(v34)), "v48_loud": ("v33", Twice(v34_loud, (.95, .95))), "v48_car": ("v33", Twice(v34, (.85, .93)))}
 
 
 def main():
@@ -132,6 +156,7 @@ def main():
             for i in range(len(y) // HOP):
                 f = y[i * HOP:(i + 1) * HOP]
                 p = ear.process(f)
+                Twice.now += 1
                 lv = (lv + [db(f)])[-393:]
                 if ear.quiet <= 12:
                     t = vad.feed(f) > .5
