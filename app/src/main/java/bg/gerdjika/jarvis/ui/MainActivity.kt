@@ -138,20 +138,23 @@ class MainActivity : ComponentActivity() {
         resumes.intValue++
         // the microphone may only be opened from a visible screen, so every visit is a chance to bring him back
         if (JarvisService.live?.hearing != true) JarvisService.start(this) else JarvisService.live?.applyListening()
+        Voice.stir()                                                     // whoever opens this screen is about to ask for something
     }
 
     override fun onStart() {
         super.onStart()
         Bus.screenOpen.value = true
+        Bus.inApp.value = true
     }
 
     override fun onStop() {
         super.onStop()
         Bus.screenOpen.value = false
+        Bus.inApp.value = false
     }
 }
 
-enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV }
+enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV, NEWS }
 
 @Composable
 fun Root(resumes: Int, start: String?, opened: String? = null) {
@@ -179,6 +182,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null) {
                 Page.GUIDE -> Guide({ page = it }) { page = Page.HOME }
                 Page.NOTES -> Notes(opened) { page = Page.HOME }
                 Page.TV -> Television { page = Page.HOME }
+                Page.NEWS -> NewsPage(resumes) { page = it }
             }
         }
     }
@@ -258,7 +262,7 @@ private fun Home(resumes: Int, go: (Page) -> Unit) {
                         Prefs.fellAt = 0
                         fell = false
                         scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
-                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else Unit
+                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: говоря над алармата Ви, казвам кой звъни и стоя в ъгъла на екрана", "Виж", C.cyan) { go(Page.NEWS) } else Unit
             }
 
             Gap(10.dp)
@@ -413,7 +417,11 @@ private fun TalkButton(phase: Phase, tint: Color, onClick: () -> Unit) {
 private fun Composer(onClose: () -> Unit, send: (String) -> Unit) {
     var t by remember { mutableStateOf("") }
     val f = remember { FocusRequester() }
-    LaunchedEffect(Unit) { f.requestFocus() }
+    LaunchedEffect(Unit) {
+        f.requestFocus()
+        Voice.stir()
+        kotlinx.coroutines.withContext(Dispatchers.IO) { bg.gerdjika.jarvis.brain.Gemini.warm() }
+    }
     BackHandler { onClose() }
     fun go() {
         if (t.isBlank()) return

@@ -3,7 +3,7 @@
 | Part | Used for | Licence |
 |---|---|---|
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 1.13.8 | runs the voice on the phone | Apache-2.0 |
-| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (inside sherpa-onnx) | English pronunciation | GPL-3.0 |
+| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (inside sherpa-onnx) | English pronunciation; its English data is rebuilt here with the Bulgarian sounds added, see `ci/espeak/` | GPL-3.0 |
 | Piper voice `en_GB-southern_english_male` | the bundled voices | trained on [OpenSLR 83](https://www.openslr.org/83/), CC BY-SA 4.0 |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | optional voice, downloaded on request | Apache-2.0 |
 | Speech embedding and mel models from [openWakeWord](https://github.com/dscripka/openWakeWord) (originally by Google) | hearing the name | Apache-2.0 |

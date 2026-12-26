@@ -353,8 +353,8 @@ object Music {
 
     /** Small courtesies for those who know the films. */
     private fun line(t: Track, kind: String): String {
-        val a = Words.latin(t.artist)
-        val n = Words.latin(t.title.replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").trim().ifEmpty { t.title }).take(60)
+        val a = t.artist
+        val n = t.title.replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").trim().ifEmpty { t.title }.take(60)
         val k = Words.norm("${t.title} ${t.artist}")
         val own = when {
             "bak in blak" in k && "ak dk" in k -> "Back in Black, sir. Mr Stark would approve."
@@ -375,7 +375,7 @@ object Music {
     /** "Play some music": first whatever was playing last, then a station made from the last song he asked for. */
     private suspend fun anything(app: String): Out {
         val order = order(app)
-        val told = Kit.tell(listOf("Some music, sir.", "Certainly, sir. Let us see what there is.", "Music it is, sir.").random())
+        val told = Kit.tell(listOf("Some music, sir.", "Let us see what there is, sir.", "Music it is, sir.").random())
         for (c in sessions().filter { c -> title(c).isNotEmpty() && order.any { real(it) == c.packageName } }.sortedBy { c -> order.indexOfFirst { real(it) == c.packageName } }) {
             c.transportControls.play()
             if (sounding(c.packageName, 3500, "", null)) return done(c.packageName, title(c), told)
@@ -484,7 +484,7 @@ object Music {
         if (link == null && !sure) return null
         val shown = link?.name ?: name
         Bus.card.value = Card.Tune(shown, "Вашият плейлист", "", names[link?.app ?: order(app).firstOrNull()] ?: "")
-        val told = Kit.tell("${Words.latin(shown).take(60)}, sir.")
+        val told = Kit.tell("${shown.take(60)}, sir.")
         if (link != null && Apps.has(link.app)) {
             val was = title(sessions().firstOrNull { it.packageName == link.app })
             val direct = sessions().firstOrNull { it.packageName == link.app && (it.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_URI != 0L }
@@ -581,7 +581,7 @@ object Music {
             val other = if (p == SPOTIFY && t != null && kind == "song") substitute(t) else null
             if (other != null) {
                 JLog.i("music", "Spotify has put on something else")
-                if (n + 1 >= order.size) return done(p, other, false).let { Out(true, "${it.data} It is not the song he asked for: Spotify chose it. Free accounts cannot always pick.", "Spotify insists on ${Words.latin(other)} instead, sir.", end = true) }
+                if (n + 1 >= order.size) return done(p, other, false).let { Out(true, "${it.data} It is not the song he asked for: Spotify chose it. Free accounts cannot always pick.", "Spotify insists on $other instead, sir.", end = true) }
                 sessions().firstOrNull { it.packageName == p }?.transportControls?.pause()
             }
             JLog.i("music", "${names[p]} did not start")
@@ -652,7 +652,7 @@ object Music {
     private suspend fun something(): Out {
         val p = real(YT)
         val h = JarvisAccessibility.self
-        val told = Kit.tell(listOf("Let us see what they have for you today, sir.", "Something to watch. Certainly, sir.", "Leave it to me, sir.").random())
+        val told = Kit.tell(listOf("Let us see what they have for you today, sir.", "Something to watch, sir.", "Leave it to me, sir.").random())
         if (h != null && Apps.has(p) && !Apps.locked()) {
             val was = title(sessions().firstOrNull { it.packageName == p })
             Bus.mini.value = true
@@ -957,7 +957,7 @@ object Music {
         val app = Apps.byPackage(c.packageName)?.label ?: c.packageName
         val pic = runCatching { c.metadata?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) } }.getOrNull()
         Bus.card.value = Card.Tune(title(c), artist(c), "", names[c.packageName] ?: app, pic)
-        val line = "This is ${Words.latin(title(c))}${artist(c).let { if (it.isEmpty()) "" else " by ${Words.latin(it)}" }}, sir."
+        val line = "This is ${title(c)}${artist(c).let { if (it.isEmpty()) "" else " by $it" }}, sir."
         return if (title(c).isEmpty()) ok("$app is playing something without a name.") else ok(now().orEmpty(), line)
     }
 

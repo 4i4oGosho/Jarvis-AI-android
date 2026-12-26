@@ -115,8 +115,8 @@ hands() {
 
   begin "a slow model, and one that talks nonsense"
   echo "gemini-3.1-flash-lite 7" > $OUT/slow; clear; T0=$(date +%s%N); qa text "Пусни фенерчето"; waitlog "tool: flashlight" 6; check "does not wait for a slow model" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with a slow model" | tee -a $OUT/hands_race.txt; logs | grep "keeps him waiting" | tee -a $OUT/hands_race.txt; quiet_now
-  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow
-  for k in malformed empty leak; do echo $k > $OUT/odd; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
+  clear; T0=$(date +%s%N); qa text "Спри фенерчето"; waitlog "tool: flashlight" 6; check "and asks the quick one first the next time" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after that" | tee -a $OUT/hands_race.txt; ! logs | grep -q "keeps him waiting"; check "without trying the slow one again" $?; quiet_now; rm -f $OUT/slow; sleep 7     # until the slow one is done with its nap
+  for k in malformed empty leak; do echo $k > $OUT/odd; qa fresh; sleep 0.5; clear; qa text "Пусни фенерчето"; waitlog "asking another" 10; check "notices an answer that is $k" $?; waitlog "tool: flashlight" 10; check "and another model does it" $?; quiet_now; done
 
   begin "reminder"
   open_app; sleep 1
@@ -251,7 +251,7 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
     $A uninstall $P >/dev/null; curl -fsSL --retry 3 -o out/before.apk https://github.com/${GITHUB_REPOSITORY:-4i4oGosho/Jarvis-AI-android}/releases/latest/download/Jarvis.apk
     $A install -r -g out/before.apk >/dev/null; check "the published one installs" $?; open_app; in_log "36 letters" 90; $A shell "echo '- mark' >> /data/data/$P/files/mark"
     $A install -r -g out/Jarvis.apk >/dev/null; check "the new one goes over it" $?; $A shell grep -q mark /data/data/$P/files/mark; check "and keeps what was there" $?
-    $A shell rm /data/data/$P/files/jarvis.log; open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
+    $A shell rm -r /data/data/$P/files/jarvis.log /data/data/$P/files/said; open_app; in_log "voice: local loaded in" 60; check "the voice loads" $?; in_log "36 letters" 60; check "and speaks" $?
     B=$($A shell pidof $P); sleep 20; [ -n "$B" ] && [ "$B" = "$($A shell pidof $P)" ]; check "and he stays on his feet" $?; shot release
     log_of > $OUT/arm_release.log; grep -E "letters|loaded" $OUT/arm_release.log | tail -6; ! grep -qiE "crash|wake: model did not load" $OUT/arm_release.log; check "nothing went wrong" $?
     $A uninstall $P >/dev/null; $A install -r -g out/qa.apk >/dev/null
@@ -269,6 +269,10 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   clear; qa premium; in_log "premium: installed" 300; check "downloads the natural voice" $?
   in_log "premium loaded" 90; check "the natural voice loads" $?; in_log "premium with 2 threads" 200; sleep 25
   qa calm 1; sleep 1; clear; qa text "Какво можеш?"; waitlog "voice after" 30; check "and answers in it" $?; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt; log_of > $OUT/arm_voice.log
+  quiet_now; $A shell input keyevent 3; sleep 1; clear; qa text "Настрой аларма за 7:30"; waitlog "voice after" 30; logs | grep "speed:" | cut -c40- | tee -a $OUT/arm_speed.txt
+  M=$(logs | grep "first sound" | tail -1 | grep -oE "sound [0-9]+" | grep -oE "[0-9]+"); [ "${M:-9999}" -lt 400 ]; check "a nod hides the time that a long sentence takes ($M ms)" $?
+  quiet_now; restart; clear; open_app; in_log "all of them from the shelf" 40; check "after a restart the ready lines come from the shelf" $?; $A shell ls /data/data/$P/files/said | wc -l | tee -a $OUT/arm_speed.txt
+  quiet_now; clear; qa say "Рени Петрова is calling, sir."; waitlog "ms of speech" 40; M=$(logs | grep "ms of speech" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "a Bulgarian name takes $M ms in the natural voice" | tee -a $OUT/arm_speed.txt; [ "${M:-9999}" -gt 1100 ] && [ "$M" -lt 3600 ]; check "a Bulgarian name is said and not spelled out" $?
   grep -E "with [0-9] threads|settled|loaded in|too slow" $OUT/arm_voice.log | cut -c20- | tee -a $OUT/arm_speed.txt
   grep -qE "premium with [0-9] threads: 0\.[0-2]" $OUT/arm_voice.log; check "a second of the natural voice takes less than three tenths" $?
   $A shell top -b -n 1 -m 8 | tail -9 | cut -c1-110; $A shell dumpsys meminfo $P | grep -E "TOTAL PSS|Native Heap" | head -2 | tee -a $OUT/arm_speed.txt
@@ -356,6 +360,59 @@ errands() { # what is only done when it is done to the end
   quiet_now; restart; sleep 12; open_app; sleep 5; shot home_after; clear; qa text "Направи го пак"; waitlog "tool: flashlight" 20; tail -1 $OUT/requests.jsonl | grep -q "EARLIER CONVERSATIONS"; tail -3 $OUT/requests.jsonl | grep -q "Колко бърз е интернетът"; check "after a restart he still knows what they talked about" $?; quiet_now
   $A shell input tap 916 2170; sleep 3; shot talk
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
+}
+
+rings() { # the phone's own alarm and its calls: things that ring by themselves
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; person "Рени Вайбър" 0888765001
+  ring_volume() { $A shell cmd media_session volume --stream 2 --get 2>/dev/null | grep -oE "volume is [0-9]+" | grep -oE "[0-9]+"; }
+
+  begin "over the song of the alarm"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Направи ми аларма след малко"; waitlog "clock: alarm: it is set" 25; check "an alarm of the phone's own clock" $?; waitlog "and so shall I" 5; check "he knows when it will ring" $?; quiet_now
+  $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 2; clear
+  waitlog "rooster: the alarm is ringing" 140; check "is there when it rings" $?; sleep 3; shot alarm_rings; front | tee -a $OUT/rings_front.txt
+  waitlog "ms of speech" 25; check "and speaks over it" $?; sleep 1; shot alarm_speaks; $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee -a $OUT/rings_front.txt | grep -qi clock; check "the alarm keeps its own screen" $?
+  waitlog "talk: listening" 40; check "waits for a word from the bed" $?; $A shell dumpsys audio | grep -iE "duck|USAGE_ALARM" | head -12 | tee $OUT/rings_audio.txt
+  qa hear no.wav; waitlog "rooster: the alarm is put off" 25; check "puts it off when asked to" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; sleep 3; shot alarm_later
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 1; $A shell input keyevent 3; sleep 1; quiet_now
+  clear; qa text "Направи ми аларма след малко"; waitlog "clock: alarm: it is set" 25; quiet_now; clear; waitlog "rooster: the alarm is ringing" 140; check "the same with the phone in his hand" $?; waitlog "talk: listening" 45; shot alarm_in_hand
+  qa hear yes.wav; waitlog "rooster: the alarm is off" 25; check "stops it when he is up" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; sleep 4; ! $A shell dumpsys audio | grep -E "state:started" | grep -q "USAGE_ALARM"; check "nothing sounds any more" $?; quiet_now
+  grep "ALARM" $OUT/server.log | tee -a $OUT/rings_rooster.txt | grep -q "offered: True"; check "the model is told what is ringing" $?
+
+  begin "a word in his sleep"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Направи ми аларма след малко"; waitlog "clock: alarm: it is set" 25; quiet_now
+  $A shell locksettings set-pin 1234 >/dev/null 2>&1; $A shell input keyevent 223; sleep 2; clear
+  waitlog "rooster: the alarm is ringing" 140; waitlog "talk: listening" 45; sleep 0.5; qa hear open_settings.wav; waitlog "rooster: that was the song" 25; check "the song cannot stop its own alarm" $?; sleep 1; qa hear yes.wav; waitlog "rooster: the alarm is off" 150; check "he can" $?
+  waitlog "we shall see whether he is up" 15; check "a word is not yet a man on his feet" $?; quiet_now; clear; qa vigil; waitlog "rooster: is he up?" 12; check "so he asks" $?; waitlog "talk: listening" 20; quiet_now 40; sleep 1
+  clear; qa vigil; waitlog "rooster: no sign of life: the alarm rings again" 60; check "without an answer the alarm gets another turn" $?; logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; clear
+  waitlog "rooster: the alarm is ringing" 140; check "and it does ring" $?; waitlog "talk: listening" 45; sleep 0.5; qa hear yes.wav; waitlog "rooster: the alarm is off" 40; quiet_now; clear; qa vigil; waitlog "talk: listening" 30; sleep 0.5; qa hear yes.wav; waitlog "rooster: he is up" 25; check "one yes and he is left in peace" $?
+  logs | grep "rooster:" | cut -c40-240 | tee -a $OUT/rings_rooster.txt; quiet_now
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell input text 1234; $A shell input keyevent 66; sleep 1; $A shell locksettings clear --old 1234 >/dev/null 2>&1; sleep 1; $A shell input keyevent 3; sleep 1; quiet_now
+
+  begin "who is calling"
+  $A shell input keyevent 3; sleep 1; V=$(ring_volume); clear; $A emu gsm call 0888765001 >/dev/null; waitlog "call: somebody is calling" 20; check "hears the call" $?; waitlog "call: the ringtone steps back" 10; check "the ringtone steps back" $?
+  waitlog "ms of speech" 20; check "says who it is" $?; sleep 1; shot call; waitlog "talk: listening" 20; sleep 0.5; qa hear yes.wav; waitlog "call: answered" 20; check "answers when told to" $?; sleep 2; shot call_answered
+  $A shell dumpsys telecom | grep -qE "state=ACTIVE|: ACTIVE|ACTIVE,"; check "the line is open" $?; logs | grep "call:" | cut -c40-220 | tee -a $OUT/rings_calls.txt; $A emu gsm cancel 0888765001 >/dev/null; sleep 3
+  [ "$(ring_volume)" = "$V" ]; check "the ringtone is as loud as it was ($V)" $?
+  $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; sleep 0.5; qa hear no.wav; waitlog "call: declined" 20; check "declines when told to" $?; logs | grep "call:" | cut -c40-220 | tee -a $OUT/rings_calls.txt; $A emu gsm cancel 0888765001 >/dev/null; sleep 3; quiet_now; [ "$(ring_volume)" = "$V" ]; check "and the ringtone comes back" $?
+  $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; tap_text "Откажи" 1; waitlog "call: declined" 15; check "a finger will do too" $?; $A emu gsm cancel 0888765001 >/dev/null; sleep 2; quiet_now
+  $A shell input keyevent 3; sleep 2; clear; $A emu gsm call 0888765001 >/dev/null; waitlog "talk: listening" 40; $A emu gsm cancel 0888765001 >/dev/null; sleep 3; qa ping; sleep 0.5; logs | grep "qa: ping" | tail -1 | grep -qE "phase=(IDLE|OFF)"; check "falls silent when the caller gives up" $?
+
+  begin "the small orb"
+  $A shell input keyevent 3; sleep 3; shot orb; on_screen "Джарвис"; check "it is there above other apps" $?; $A shell cmd notification list 2>/dev/null | tr -d '\r' > $OUT/rings_notes.txt; logs | grep "notes: put" | cut -c40-160 | tee -a $OUT/rings_notes.txt; ! grep "AlertWindow" $OUT/rings_notes.txt; check "and Android makes no remark about it" $?; clear; tap_text "Джарвис" 1; waitlog "orb: touched" 5; check "one touch" $?; waitlog "talk: listening" 15; check "and he listens" $?; qa stop; sleep 3
+  $A shell monkey -p bg.gerdjika.stub.bank 1 >/dev/null 2>&1; sleep 4; ! on_screen "Джарвис"; check "not in a bank" $?; shot orb_bank; $A shell input keyevent 3; sleep 3; on_screen "Джарвис"; check "and back outside of it" $?
+  Y=$(ui | python3 ci/qa/where.py "Джарвис"); H=$($A shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | cut -dx -f2); clear; $A shell input swipe $Y 300 1100 600; sleep 2; shot orb_moved; on_screen "Джарвис"; check "goes where a finger pulls it" $?
+  $A shell input swipe $(ui | python3 ci/qa/where.py "Джарвис") 540 $((H - 315)) 900; waitlog "orb: put away" 6; check "and away on the cross" $?; sleep 2; ! on_screen "Джарвис"; check "it is gone" $?
+  clear; qa text "Покажи кълбото"; waitlog "tool: adjust_jarvis ok" 15; quiet_now; sleep 1; on_screen "Джарвис"; check "and comes back when called" $?
+
+  begin "where he has left it"
+  clear; qa text "Ключовете са в синьото яке"; waitlog "tool: things ok" 15; check "notes where the keys are" $?; sleep 1; shot thing; quiet_now
+  clear; qa text "Къде са ми ключовете?"; waitlog "tool: things ok" 15; check "and tells him" $?; sleep 1.5; shot thing_found; quiet_now
+  clear; qa text "Къде е паспортът?"; waitlog "tool: things ok" 15; check "admits what he was never told" $?; quiet_now
+
+  begin "names, and his character"
+  clear; qa say "Рени Петрова is calling, sir."; waitlog "ms of speech" 20; M=$(logs | grep "ms of speech" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "a Bulgarian name takes $M ms" | tee -a $OUT/rings_names.txt; [ "${M:-9999}" -gt 1100 ] && [ "$M" -lt 3600 ]; check "a Bulgarian name is said and not spelled out" $?
+  clear; qa text "Бъди по-саркастичен"; waitlog "tool: adjust_jarvis ok" 15; check "sharpens his tongue when asked" $?; quiet_now 30
+  open_app --es page SETTINGS; sleep 4; tap_text "Характер" 6; shot character
 }
 
 skills() {
@@ -469,7 +526,7 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 NEWS:150 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 $PART

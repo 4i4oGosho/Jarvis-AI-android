@@ -37,6 +37,7 @@ class JarvisAccessibility : AccessibilityService() {
             if (p != packageName && p != "com.android.systemui") {
                 Triggers.opened(p)
                 front = p
+                bg.gerdjika.jarvis.core.Bus.front.value = p
                 bg.gerdjika.jarvis.tools.Modes.appeared(p, this)
             }
         }
@@ -170,6 +171,8 @@ class JarvisAccessibility : AccessibilityService() {
         it.node.getBoundsInScreen(it.box)
         return touch(it.box.exactCenterX(), it.box.exactCenterY(), if (long) 700 else 60)
     }
+
+    suspend fun drag(x: Float, y: Float, toX: Float, toY: Float, ms: Long = 420): Boolean = gesture(Path().apply { moveTo(x, y); lineTo(toX, toY) }, ms)
 
     suspend fun touch(x: Float, y: Float, ms: Long): Boolean = gesture(Path().apply { moveTo(x, y) }, ms)
 

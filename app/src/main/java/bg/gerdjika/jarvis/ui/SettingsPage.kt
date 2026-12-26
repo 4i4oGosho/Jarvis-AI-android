@@ -48,14 +48,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Store
+import bg.gerdjika.jarvis.tools.Things
 import bg.gerdjika.jarvis.tools.Tv
 import bg.gerdjika.jarvis.voice.Premium
 import bg.gerdjika.jarvis.voice.Voice
@@ -64,6 +67,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
@@ -93,7 +97,10 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     }
 
                     Heading("Глас")
-                    Panel { VoicePicker(::changed) }
+                    Panel { VoicePicker(resumes, ::changed) }
+
+                    Heading("Характер")
+                    Panel { Character(::changed) }
 
                     Heading("Слушане")
                     Panel {
@@ -116,12 +123,17 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         if (seen) Tap("Още се вижда?", "Това право Android дава само на Вас. На следващия екран изключете „Джарвис е на линия“.", C.amber) { Steps.noticePage(ctx) }
                     }
 
+                    Heading("Кълбото")
+                    Panel { OrbSwitch(go, ::changed) }
+
                     Heading("Обажда се сам")
                     Panel {
+                        RoosterSwitch(::changed)
+                        WakeSwitch(::changed)
                         Row2("„Good morning, sir“", "При първото отключване сутрин: часът, времето и какво Ви чака. Мълчи, ако телефонът е на вибрация или „Не безпокойте“.", Prefs.morning) { Prefs.morning = it; changed() }
                         Row2("Казва, когато батерията свършва", "", Prefs.lowBattery) { Prefs.lowBattery = it; changed() }
                         Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори.", Prefs.driving) { Prefs.driving = it; changed() }
-                        Row2("Казва кой звъни", "„Sir, Dimitar is calling.“", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+                        CallsSwitch(::changed)
                         Row2("Казва от кого е съобщението", "Само името и приложението, не и текста.", Prefs.announceMessages) { Prefs.announceMessages = it; changed() }
                     }
 
@@ -144,6 +156,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         val facts = Store.facts()
                         if (facts.isEmpty()) Note("Още нищо. Кажете например „Запомни, че пия кафето без захар“.")
                         for (f in facts.reversed()) Tap(f, end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.forgetExact(f); changed() }
+                        for (t in Things.all().reversed().take(12)) Tap(t.name.replaceFirstChar { it.uppercase() }, t.where, end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Things.forget(t.name); changed() }
                         for ((n, l) in Store.lists()) Tap("Списък „$n“", l.joinToString(", ").take(140), end = { Icon(Ico.TRASH, size = 18.dp, color = C.faint) }) { Store.setList(n, emptyList()); changed() }
                     }
 
@@ -181,6 +194,93 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
             Box(Modifier.navigationBarsPadding())
         }
     }
+}
+
+/** Raised when there is something new worth a page. */
+const val NEWS = 2
+
+/** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
+@Composable
+fun NewsPage(resumes: Int, go: (Page) -> Unit) {
+    val ctx = LocalContext.current
+    var v by remember { mutableIntStateOf(0) }
+    fun changed() { v++ }
+    LaunchedEffect(Unit) { Prefs.newsSeen = NEWS }
+    Sheet {
+        Column(Modifier.fillMaxSize()) {
+            TopBar("Ново", { go(Page.HOME) })
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+                Fresh(v + resumes) {
+                    Heading("Сутрин")
+                    Panel { RoosterSwitch(::changed); WakeSwitch(::changed) }
+                    Heading("Когато звънят")
+                    Panel { CallsSwitch(::changed) }
+                    Heading("Характер")
+                    Panel { Character(::changed) }
+                    Heading("Кълбото")
+                    Panel { OrbSwitch(go, ::changed) }
+                    Heading("Къде го оставих")
+                    Panel { Note("„Джарвис, ключовете са в синьото яке“. После: „Къде са ми ключовете?“") }
+                    Heading("Имената")
+                    Panel {
+                        Note("Българските имена вече ги казва с български звуци, със същия глас. А съобщение, което е на български, го чете българският глас на телефона.")
+                        if (Prefs.replyLanguage == "en") BulgarianVoice(resumes)
+                    }
+                    Heading("По-бързо")
+                    Panel { Note("Първите думи идват веднага. Честите изречения са готови предварително, а докато ги чувате, той подготвя останалото.") }
+                    Gap(14.dp)
+                    Pill("Разбрах", Modifier.fillMaxWidth(), strong = true) { go(Page.HOME) }
+                    Gap(30.dp)
+                }
+            }
+            Box(Modifier.navigationBarsPadding())
+        }
+    }
+}
+
+@Composable
+private fun RoosterSwitch(changed: () -> Unit) =
+    Row2("Говори над алармата Ви", "Песента и картината остават от часовника на телефона. Няколко секунди след нея Джарвис казва „Good morning, sir“, часа и времето и чака дума: „станах“ я спира, „още пет минути“ я отлага. Ако не станете, става все по-малко учтив.", Prefs.rooster) { Prefs.rooster = it; Rooster.arm(); changed() }
+
+@Composable
+private fun WakeSwitch(changed: () -> Unit) {
+    if (Prefs.rooster) Row2("Проверява дали сте станали", "Само когато спрете алармата с глас. Ако до пет минути телефонът още е заключен, пита. Без отговор връща песента.", Prefs.wakeCheck) { Prefs.wakeCheck = it; Rooster.alive(); changed() }
+}
+
+@Composable
+private fun CallsSwitch(changed: () -> Unit) =
+    Row2("Казва кой звъни", "Мелодията утихва, чувате името, после казвате „вдигни“ или „откажи“. Може и „откажи и му пиши, че ще звънна после“.", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+
+@Composable
+private fun OrbSwitch(go: (Page) -> Unit, changed: () -> Unit) {
+    val ctx = LocalContext.current
+    Row2("Малко кълбо над другите приложения", "Докосвате го и той слуша. Мести се с пръст, скрива се, като го пуснете върху кръстчето. В банковите приложения го няма.", Prefs.orb) { Prefs.orb = it; JarvisService.live?.orb(); changed() }
+    if (Prefs.orb && !android.provider.Settings.canDrawOverlays(ctx)) Tap("Още не може да се покаже", "Трябва разрешението „Показване над други приложения“.", C.amber) { go(Page.SETUP) }
+}
+
+@Composable
+private fun Character(changed: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var w by remember { mutableFloatStateOf(Prefs.wit.toFloat()) }
+    val k = Wit.kinds[w.roundToInt().coerceIn(1, 4) - 1]
+    Text(k.name, style = T.title, color = C.ink)
+    Text(k.about, style = T.small, color = C.dim)
+    Slider(
+        w, { w = it }, valueRange = 1f..4f, steps = 2,
+        onValueChangeFinished = {
+            val was = Prefs.wit
+            Prefs.wit = w.roundToInt().coerceIn(1, 4)
+            if (Prefs.wit != was) {
+                Voice.refresh()
+                changed()
+                scope.launch { Voice.say(listOf("Good evening, sir. How may I be of service?", "At your service, sir. As always, whether you deserve it or not.", "Ah, sir. I was beginning to enjoy the quiet.", "Oh, splendid. A slider for my personality. What could possibly go wrong, sir?")[Prefs.wit - 1]) }
+            }
+        },
+        colors = SliderDefaults.colors(thumbColor = C.ink, activeTrackColor = C.cyan, inactiveTrackColor = C.glassEdge, activeTickColor = C.void, inactiveTickColor = C.faint)
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Hud("Иконом", color = C.faint); Hud("Тони в понеделник", color = C.faint) }
+    Gap(6.dp)
+    Note("Мени само приказките. Работата я върши еднакво и пак пита, преди да звънне или да изпрати.")
 }
 
 @Composable
@@ -254,7 +354,7 @@ private fun Sensitivity() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VoicePicker(changed: () -> Unit) {
+private fun VoicePicker(resumes: Int, changed: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val err by Bus.voiceError.collectAsState()
@@ -294,8 +394,27 @@ private fun VoicePicker(changed: () -> Unit) {
         Bar(speed, .75f..1.35f, done = { Prefs.voiceSpeed = speed; Voice.refresh(); scope.launch { Voice.say("This is how fast I shall speak, sir.") } }) { speed = it }
         Row2("Ефект „холограма“", "По-плътен глас с лек отзвук на зала.", Prefs.hologram) { Prefs.hologram = it; Voice.refresh(); changed(); scope.launch { Voice.say("Is this more to your liking, sir?") } }
         Choice("Отговаря на", listOf("en" to "Английски, британски", "bg" to "Български"), Prefs.replyLanguage) { Prefs.replyLanguage = it; Voice.refresh(); changed() }
+        if (Prefs.replyLanguage == "en") BulgarianVoice(resumes)
         if (Voice.lastGap > 0) Note("Последният отговор прозвуча ${if (Voice.lastGap < 100) "веднага след" else "${"%.1f".format(Locale("bg"), Voice.lastGap / 1000f)} сек. след"} написания.")
         if (Prefs.replyLanguage == "bg") Note("На български говори системният глас на телефона. По-роботски е от английския.")
+    }
+}
+
+/** Who reads what somebody has written in Bulgarian: to be heard here, and to be fetched when the phone has nobody for it. */
+@Composable
+private fun BulgarianVoice(resumes: Int) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var has by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(resumes) { Voice.lookAgain("bg"); has = withContext(Dispatchers.IO) { Voice.speaks("bg") } }
+    VoiceRow("Български глас", if (has == false) "Телефонът няма такъв. Засега съобщенията ги чете британският." else "Чете съобщенията, които са на български", false) {
+        scope.launch { Voice.open().run { language = "bg"; feed("Така звучат съобщенията на български, сър."); end(); await() } }
+    }
+    if (has == false) Pill("Изтегли български глас (безплатен, на Google)", Modifier.fillMaxWidth()) {
+        listOf(
+            Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage("com.google.android.tts"), Intent("com.android.settings.TTS_SETTINGS"),
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.google.android.tts"))
+        ).firstOrNull { runCatching { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
     }
 }
 

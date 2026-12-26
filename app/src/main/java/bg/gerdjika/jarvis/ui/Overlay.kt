@@ -179,7 +179,7 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
                 AnimatedVisibility(mine != null, enter = fadeIn(), exit = fadeOut()) {
                     Text(mine?.text.orEmpty(), color = C.dim, style = T.small, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                if (his != null) {
+                if (his != null && his.text != pending?.question) {                   // the card below asks the same
                     Gap(6.dp)
                     Text(his.text, color = C.ink, style = T.title.copy(fontWeight = FontWeight.Normal, lineHeight = 25.sp), textAlign = TextAlign.Center, maxLines = if (card != null) 4 else 7, overflow = TextOverflow.Ellipsis)
                 }

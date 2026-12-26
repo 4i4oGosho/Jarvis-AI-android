@@ -151,3 +151,13 @@ what time is it => clock
 намали звука на звънене => volume change=down which=ring
 отвори камерата => open_app name=камерата
 отвори ми Spotify => open_app name=Spotify
+// where things are
+ключовете са в синьото яке => things action=put thing=ключовете where=в синьото яке
+запомни, че паспортът е в горното чекмедже => things action=put thing=паспортът where=в горното чекмедже
+оставих зарядното на бюрото => things action=put thing=зарядното where=на бюрото
+къде са ми ключовете => things action=find thing=ключовете
+къде оставих зарядното => things action=find thing=зарядното
+къде съм си сложил паспорта => things action=find thing=паспорта
+къде си => find_phone
+скрий кълбото => adjust_jarvis setting=floating_orb value=off
+покажи кълбото => adjust_jarvis setting=floating_orb value=on

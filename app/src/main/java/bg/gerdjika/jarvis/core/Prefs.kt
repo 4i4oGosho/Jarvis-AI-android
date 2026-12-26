@@ -76,6 +76,17 @@ object Prefs {
     var seen by str("")                      // the videos he has been shown lately, so that "put something on" is not the same thing twice
     var morning by bool(true)                // "Good morning, sir" when the phone is first unlocked
     var morningDay by str("")
+    var rooster by bool(true)                // speaks over the song of the phone's own alarm
+    var wakeCheck by bool(true)              // when a word has stopped that alarm: is he really up?
+    var vigil by long(0L)                    // since when that is in question, 0 when it is not
+    var vigilStep by int(0)
+    var rings by str("")                     // when that alarm was to go off, the last few times
+    var orb by bool(true)                    // the small orb above the other apps
+    var orbX by flt(1f)                      // which edge, 0 left, 1 right
+    var orbY by flt(.58f)                    // and how far down
+    var ringWas by int(0)                    // the volume of the ringtone while it steps back for his voice
+    var wit by int(2)                        // 1 an impeccable butler ... 4 Tony Stark on a Monday
+    var doomed by str("")                    // the alarm about whose battery he has warned already
     var lowBattery by bool(true)             // says it once when the battery is running out
     var readMessages by bool(false)          // the text too, not only who it is from
     var driving by bool(false)               // reads messages aloud and offers to answer
@@ -114,6 +125,7 @@ object Prefs {
     var hideNotice by bool(true)             // the notification that only says "I am here" stays out of sight
     var fellAt by long(0L)                   // when he last closed because of an error of his own
     var updateBuild by int(0)
+    var newsSeen by int(0)                   // which "what is new" he has looked at
     var qaBase by str("")                    // test server, honoured only in QA builds
     var qaCalm by bool(false)                // QA builds: a small, slow orb, because the emulator has no graphics chip
     var qaFine by bool(false)                // QA builds: full quality for the pictures, however slow

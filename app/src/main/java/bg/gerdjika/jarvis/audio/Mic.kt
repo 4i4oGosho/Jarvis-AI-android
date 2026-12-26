@@ -532,7 +532,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private const val FAR = 10f
         private const val FAINT = -3f              // below this it came from further away than whoever has been talking
         private const val SURE = .99f
-        private const val PAUSE_MS = 400
+        private const val PAUSE_MS = 340
 
         fun db(f: ShortArray): Float {
             var s = 0.0

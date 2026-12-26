@@ -190,6 +190,9 @@ object Gemini {
     private val crowded = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private fun on(m: Map<String, Mark>, k: String) = (m[k]?.until ?: 0) > System.currentTimeMillis()
 
+    /** For the test phone: what the models have done so far is forgotten. */
+    fun evenHands() { quick.clear(); shaky.clear(); crowded.clear() }
+
     /** What came back from [model] made no sense: for a while the others are asked before it. */
     fun distrust(model: String) { shaky[model] = Mark(System.currentTimeMillis() + 30 * 60_000) }
 
@@ -350,11 +353,16 @@ object Gemini {
             val calls = ArrayList<JSONObject>()
             var finish = ""
             var first = 0L
+            var came = 0L
+            var read = 0
+            var known = 0
             while (true) {
                 val line = src.readUtf8Line() ?: break
                 if (!line.startsWith("data:")) continue
                 val j = JSONObject(line.substring(5).trim())
                 j.optJSONObject("error")?.let { throw failure(it.optInt("code", 500), JSONObject().put("error", it).toString()) }
+                if (came == 0L) came = System.currentTimeMillis() - t0
+                j.optJSONObject("usageMetadata")?.let { u -> read = u.optInt("promptTokenCount", read); known = u.optInt("cachedContentTokenCount", known) }
                 val c = j.optJSONArray("candidates")?.optJSONObject(0)
                 if (c == null) {
                     j.optJSONObject("promptFeedback")?.optString("blockReason")?.takeIf { it.isNotEmpty() }?.let { finish = "BLOCKED_$it" }
@@ -378,7 +386,7 @@ object Gemini {
                 }
             }
             begin()
-            JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (first word $first), ${calls.size} calls, $finish")
+            JLog.i("gemini", "$model ${System.currentTimeMillis() - t0} ms (began $came, first word $first), ${calls.size} calls, $finish${if (read > 0) ", read $read, knew $known" else ""}")
             Reply(JSONObject().put("role", "model").put("parts", merge(parts)).put(BY, model), text.toString(), calls, finish, model)
         }
     }

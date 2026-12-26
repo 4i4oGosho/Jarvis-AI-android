@@ -31,6 +31,15 @@ class WakeReceiver : BroadcastReceiver() {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
+        if (i.action == Rooster.RING) {
+            JLog.i("rooster", "it is time")
+            JarvisService.start(ctx, JarvisService.ROUSE)
+            return
+        }
+        if (i.action == Rooster.VIGIL) {
+            JarvisService.start(ctx, JarvisService.VIGIL)
+            return
+        }
         val r = Reminders.fired(i.getIntExtra("id", 0)) ?: return
         JLog.i("remind", if (r.command) "command due" else "reminder due")
         if (!r.command) {

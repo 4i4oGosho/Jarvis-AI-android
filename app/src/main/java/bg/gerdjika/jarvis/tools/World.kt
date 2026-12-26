@@ -217,8 +217,7 @@ object World {
         val c = k.json.getJSONObject("current")
         val d = k.json.getJSONObject("daily")
         fun n(a: String) = d.getJSONArray(a).optDouble(0).let { if (it.isNaN()) 0 else it.roundToInt() }
-        return sentence(k.spot.town, c.getDouble("temperature_2m").roundToInt(), c.getInt("weather_code"), Card.Day("", d.getJSONArray("weather_code").optInt(0), n("temperature_2m_max"), n("temperature_2m_min"), d.getJSONArray("precipitation_probability_max").optInt(0)), 0)
-            .replace(", sir", "")
+        return sentence(k.spot.town, c.getDouble("temperature_2m").roundToInt(), c.getInt("weather_code"), Card.Day("", d.getJSONArray("weather_code").optInt(0), n("temperature_2m_max"), n("temperature_2m_min"), d.getJSONArray("precipitation_probability_max").optInt(0)), 0, alone = false)
     }
 
     /** How much of the sky is covered at that hour, if the forecast reaches so far. */
@@ -229,9 +228,24 @@ object World {
         (0 until h.getJSONArray("time").length()).firstOrNull { h.getJSONArray("time").getString(it).startsWith(at) }?.let { h.getJSONArray("cloud_cover").optInt(it) }
     }.getOrNull()
 
+    /** What it is like out there in a word or two. He knows them by heart, so they are heard while the figures are being prepared. */
+    val airs = listOf("Dramatic, sir.", "Snow, sir.", "Wet out there, sir.", "Foggy, sir.", "Freezing, sir.", "Rather cold, sir.", "On the cool side, sir.", "Pleasant, sir.", "Warm, sir.", "Rather hot, sir.")
+    internal fun air(temp: Int, code: Int) = airs[when {
+        code >= 95 -> 0
+        code in 71..77 || code in 85..86 -> 1
+        code in 51..67 || code in 80..82 -> 2
+        code in 45..48 -> 3
+        temp < -2 -> 4
+        temp < 7 -> 5
+        temp < 15 -> 6
+        temp < 25 -> 7
+        temp < 32 -> 8
+        else -> 9
+    }]
+
     /** The answer to "what is the weather like", the way a butler would put it. */
-    private fun sentence(town: String, temp: Int, code: Int, d: Card.Day, focus: Int): String {
-        val where = if (town.isEmpty()) "" else " in ${Words.latin(town)}"
+    private fun sentence(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true): String {
+        val where = if (town.isEmpty()) "" else " in $town"
         val wet = when {
             d.code in 71..77 || d.code in 85..86 -> if (d.rain >= 50) "Snow is on its way." else ""
             d.code >= 95 -> "I would stay clear of the thunderstorms."
@@ -240,11 +254,11 @@ object World {
             else -> "No rain to speak of."
         }
         fun deg(t: Int) = if (t < 0) "minus ${-t}" else "$t"
-        return if (focus == 1) "Tomorrow$where: ${sky[d.code] ?: "changeable"}, sir, between ${deg(d.low)} and ${deg(d.high)} degrees. $wet".trim()
+        return if (focus == 1) "Tomorrow, sir. ${(sky[d.code] ?: "changeable").replaceFirstChar { it.uppercase() }}$where, between ${deg(d.low)} and ${deg(d.high)} degrees. $wet".trim()
         else {
             val hour = java.time.LocalTime.now().hour
             val later = if (hour < 15 && d.high - temp >= 2) ", rising to ${deg(d.high)}" else if (hour >= 15 && temp - d.low >= 3) ", falling to ${deg(d.low)} tonight" else ""
-            "${deg(temp).replaceFirstChar { it.uppercase() }} degree${if (temp == 1 || temp == -1) "" else "s"} and ${sky[code] ?: "changeable"}$where, sir$later. $wet".trim()
+            (if (alone) air(temp, code) + " " else "") + "${deg(temp).replaceFirstChar { it.uppercase() }} degree${if (temp == 1 || temp == -1) "" else "s"} and ${sky[code] ?: "changeable"}$where$later. $wet".trim()
         }
     }
 

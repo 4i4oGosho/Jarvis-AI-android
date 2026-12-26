@@ -23,6 +23,8 @@ class Qa : BroadcastReceiver() {
             "key" -> Vault.put("gemini", i.getStringExtra("v").orEmpty())
             "text" -> s.text(i.getStringExtra("v").orEmpty())
             "talk" -> s.talk(false)
+            "say" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.voice.Voice.say(i.getStringExtra("v").orEmpty()) }
+            "wit" -> Prefs.wit = i.getStringExtra("v")?.toIntOrNull() ?: 2
             "stop" -> s.stopTalking()
             "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
             "calm" -> { Prefs.qaCalm = i.getStringExtra("v") == "1"; Prefs.qaFine = !Prefs.qaCalm }
@@ -34,10 +36,12 @@ class Qa : BroadcastReceiver() {
             "place" -> Prefs.qaPlace = i.getStringExtra("v").orEmpty()
             "morning" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.service.Herald.morning(force = true)?.let { s.interject(it, "Добро утро, сър") } }
             "card" -> Bus.card.value = null
+            "fresh" -> bg.gerdjika.jarvis.brain.Gemini.evenHands()
             "rest" -> bg.gerdjika.jarvis.brain.Gemini.lost()
             "notice" -> { Prefs.hideNotice = i.getStringExtra("v") == "1"; s.applyListening() }
             "pause" -> if (i.getStringExtra("v") == "1") s.pause(60) else { Prefs.pausedUntil = 0; s.applyListening() }
             "fall" -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ error("QA CRASH, on purpose") }, 300)
+            "vigil" -> JarvisService.start(ctx, JarvisService.VIGIL)
             "yes" -> Prefs.askYesSir = i.getStringExtra("v") == "1"
             "hear" -> {
                 val b = File(ctx.filesDir, i.getStringExtra("v") ?: return).takeIf { it.exists() }?.readBytes() ?: return JLog.w("qa", "no such clip")

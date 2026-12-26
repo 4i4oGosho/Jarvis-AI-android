@@ -449,4 +449,117 @@ class LogicTest {
             "Google Maps" to "com.google.android.apps.maps", "карти" to "com.google.android.apps.maps", "вайбър" to "com.viber.voip", "Clock" to "com.sec.android.app.clockpackage", "Google Play" to "com.android.vending", "Settings" to "com.android.settings", "Google Photos" to "com.google.android.apps.photos"
         )) assertEquals(said, pkg, bg.gerdjika.jarvis.tools.Apps.find(said, l).firstOrNull()?.first?.pkg)
     }
+
+    @Test fun namesAreSaidTheBulgarianWay() {
+        val n = bg.gerdjika.jarvis.voice.Names
+        fun at(w: String): String {
+            var k = -1
+            val s = n.stress(w)
+            return w.lowercase().map { if (it in "аъоеиуюя" && ++k == s) it.uppercaseChar() else it }.joinToString("")
+        }
+        for (w in listOf(
+            "рЕни", "геОрги", "димИтър", "петрОва", "ивАнов", "геОргиева", "стоЯнов", "красимИр", "пАнчев", "желЯзкова", "михАйлов", "кОлева", "караивАнова", "борИсова", "тОдоров", "николАев", "плОвдив", "рАвда", "несЕбър", "бургАс", "мИтко", "гОшо",
+            "щЕрьо", "крУмова", "милАнка", "чавдАр", "елЕна", "родОпи", "петкАна"
+        )) assertEquals(w, at(w))
+        assertEquals("řħēňĭ", n.say("Рени"))
+        assertEquals("Calling řħēňĭ łĕťřħōŷă, sir.", n.say("Calling Рени Петрова, sir."))
+        assertEquals("łĺħōŷďĭŧ", n.say("Пловдив"))                                       // the last sound is unvoiced
+        assertEquals("ġħōřġŏ", n.say("Джорджо"))
+        assertEquals("śŷħāďŵă", n.say("сватба"))                                       // and one that takes after its neighbour
+        assertEquals("řħēňĭ's phone, 25 degrees", n.say("Рени's phone, 25 degrees"))
+        assertEquals("nothing to do here", n.say("nothing to do here"))
+        // the phone's own English voice knows none of this
+        assertEquals("Calling Reni, sir.", Speech.clean("Calling Рени, sir.", true))
+        assertEquals("Calling řħēňĭ, sir.", Speech.clean("Calling Рени, sir.", true, names = true))
+    }
+
+    @Test fun whatSomebodyHasWrittenIsForABulgarianVoice() {
+        fun p(s: String, open: Boolean = false) = Speech.tongues(s, open).first.map { (if (it.bulgarian) "BG " else "EN ") + it.text }
+        assertEquals(listOf("EN Viber to Рени Вайбър:", "BG Закъснявам с десет минути", "EN Shall I send it, sir?"), p("Viber to Рени Вайбър: „Закъснявам с десет минути“ Shall I send it, sir?"))
+        assertEquals(listOf("EN Which one, sir: Рени Иванова, Рени Петрова or Рени Хотел?"), p("Which one, sir: Рени Иванова, Рени Петрова or Рени Хотел?"))
+        assertEquals(listOf("EN Рени is calling from Стара Загора, sir."), p("Рени is calling from Стара Загора, sir."))
+        assertEquals(listOf("EN The word is „Довиждане“, sir."), p("The word is „Довиждане“, sir."))
+        assertEquals(listOf("EN It is four degrees, sir."), p("It is four degrees, sir."))
+        assertEquals(listOf("EN SMS to Мама:", "BG Идвам в 18:30, чакайте ме.", "EN Shall I send it, sir?"), p("SMS to Мама: „Идвам в 18:30, чакайте ме.“ Shall I send it, sir?"))
+        assertEquals(listOf("EN Viber to Рени:", "BG Обичам те", "EN Shall I send it, sir?"), p("Viber to Рени: „Обичам те“. Shall I send it, sir?"))
+        assertEquals(listOf("EN SMS to Мама:", "BG Ще дойда в 18:30", "EN Shall I send it, sir?"), p("SMS to Мама: „Ще дойда в 18:30“. Shall I send it, sir?"))
+        assertEquals(listOf("BG Ще ти пиша във Viber като се прибера", "EN says Рени, sir."), p("„Ще ти пиша във Viber като се прибера“, says Рени, sir."))
+        assertEquals(listOf("EN „Стара Загора“ it is, sir."), p("„Стара Загора“ it is, sir."))
+        assertEquals(listOf("EN You wrote „on my way“ to Рени, sir."), p("You wrote „on my way“ to Рени, sir."))
+        assertEquals(listOf("EN He says", "BG добре"), p("He says „добре"))
+        // a sentence may end inside the quotation; the next piece goes on in it
+        val (l, open) = Speech.tongues("He writes: „Здравей, как си днес?")
+        assertEquals("BG", if (l.last().bulgarian) "BG" else "EN")
+        assertTrue(open)
+        assertEquals(listOf("BG Чакам те долу.", "EN That is all, sir."), p("Чакам те долу.“ That is all, sir.", true))
+        assertFalse(Speech.tongues("Чакам те долу.“ That is all, sir.", true).second)
+    }
+
+    @Test fun whereHeHasLeftIt() {
+        val t = bg.gerdjika.jarvis.tools.Things
+        for ((a, b) in listOf("ключовете" to "ключовете", "ключа" to "ключовете", "ключовете ми" to "ключове", "зарядното" to "зарядно", "паспорта" to "паспортът", "слушалките" to "слушалки JBL", "червената чанта" to "чантата")) assertTrue("$a = $b: ${t.like(a, b)}", t.like(a, b) > .6)
+        for ((a, b) in listOf("ключовете" to "паспортът", "чантата" to "шапката", "зарядното" to "батерията", "" to "ключ")) assertFalse("$a is not $b: ${t.like(a, b)}", t.like(a, b) > .6)
+        assertTrue("the car keys first", t.like("ключовете от колата", "ключовете от колата") > t.like("ключовете от колата", "ключовете"))
+    }
+
+    @Test fun anAlarmIsNoTimer() {
+        val r = bg.gerdjika.jarvis.service.Rooster
+        val at = 1_800_000_000_000L
+        assertTrue(r.due(at + 1000, listOf(at), 0))
+        assertTrue(r.due(at - 2000, listOf(at - 86_400_000, at), 0))
+        assertFalse("a timer in the afternoon", r.due(at + 4 * 3_600_000, listOf(at), 0))
+        assertTrue("put off for five minutes", r.due(at + 300_000, listOf(at), at + 300_000))
+        assertFalse(r.due(at + 900_000, listOf(at), at + 300_000))
+    }
+
+    @Test fun aSongCannotStopItsOwnAlarm() {
+        val r = bg.gerdjika.jarvis.service.Rooster
+        for (s in listOf("Станах", "станах де, спри я", "Добре, ставам", "Джарвис, стига", "айде айде", "буден съм", "Stop", "I'm up", "Jarvis, turn it off", "okay okay")) assertTrue(s, r.means(s))
+        for (s in listOf("", "♪", "I hit the sack, wake up now, get up and stop it", "la la la la", "Ooh yeah")) assertFalse(s, r.means(s))
+    }
+
+    @Test fun whatRingsDecidesWhatHeMeans() {
+        fun p(s: String, at: String) = bg.gerdjika.jarvis.brain.LocalBrain.plan(s, at = at).toString()
+        for (s in listOf("вдигни", "Да", "приеми", "отговори")) assertEquals(s, "call_control action=answer", p(s, "call"))
+        for (s in listOf("откажи", "Не", "затвори", "не сега")) assertEquals(s, "call_control action=decline", p(s, "call"))
+        for (s in listOf("станах", "спри", "буден съм", "добро утро", "спри алармата", "добре, ставам")) assertEquals(s, "wake_alarm action=stop", p(s, "alarm"))
+        assertEquals("wake_alarm action=snooze minutes=5", p("още малко", "alarm"))
+        assertEquals("wake_alarm action=snooze minutes=10", p("още десет минути", "alarm"))
+        assertEquals("media action=pause", p("спри", ""))
+    }
+
+    /** While "As you wish, sir." is heard, the rest is being prepared; one "sir" in a breath is enough. */
+    @Test fun afterANodTheLineDoesWithoutItsSir() {
+        assertEquals("Alarm set for 11:00, in 8 hours and 50 minutes.", Agent.bare("Alarm set for 11:00, sir, in 8 hours and 50 minutes."))
+        assertEquals("Shall I call Рени?", Agent.bare("Shall I call Рени, sir?"))
+        assertEquals("Back in Black by AC/DC. Coming right up.", Agent.bare("Back in Black by AC/DC. Coming right up, sir."))
+        assertEquals("", Agent.bare("One moment, sir."))
+        assertEquals("Viber to Рени: „Обичам те“. Shall I send it?", Agent.bare("Viber to Рени: „Обичам те“. Shall I send it, sir?"))
+    }
+
+    @Test fun aPhoneThatDiesInTheNightWakesNobody() {
+        val c = bg.gerdjika.jarvis.tools.Clock
+        assertFalse(c.lasts(14, 8.8f))
+        assertTrue(c.lasts(60, 8.8f))
+        assertTrue(c.lasts(28, 9f))
+        assertFalse(c.lasts(9, 2f))
+        assertTrue("half an hour is nothing", c.lasts(6, .5f))
+        assertTrue("tomorrow evening is another day", c.lasts(20, 20f))
+    }
+
+    @Test fun theWeatherInAWord() {
+        val w = bg.gerdjika.jarvis.tools.World
+        assertEquals("Rather cold, sir.", w.air(2, 0))
+        assertEquals("Wet out there, sir.", w.air(12, 61))
+        assertEquals("Snow, sir.", w.air(-4, 73))
+        assertEquals("Freezing, sir.", w.air(-7, 1))
+        assertEquals("Rather hot, sir.", w.air(36, 0))
+        for (t in -30..45) for (c in listOf(0, 3, 45, 51, 67, 77, 82, 86, 95, 99)) assertTrue(w.air(t, c) in w.airs)
+    }
+
+    @Test fun hisTongueFollowsTheSlider() {
+        val w = bg.gerdjika.jarvis.brain.Wit
+        assertEquals(4, w.kinds.size)
+        assertEquals(listOf(1, 2, 3, 4), w.kinds.map { it.id })
+    }
 }

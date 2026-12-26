@@ -356,7 +356,7 @@ object Tv {
                 val t = withTimeoutOrNull(7000) { runCatching { Music.find(what, "video") }.getOrNull() } ?: return fail("Nothing on YouTube matches \"$what\".")
                 r.open("https://www.youtube.com/watch?v=${t.id}")
                 Bus.card.value = Card.Tune(t.title, t.artist, t.art, Prefs.tvName.ifEmpty { "Телевизорът" })
-                ok("Sent to the television: ${t.title} by ${t.artist}. If YouTube asks who is watching, one press of ok goes on.", "${Words.latin(t.title.replace(Regex("\\s*[(\\[|].*"), "").trim().ifEmpty { t.title }).take(70)}, on the big screen, sir.")
+                ok("Sent to the television: ${t.title} by ${t.artist}. If YouTube asks who is watching, one press of ok goes on.", "${t.title.replace(Regex("\\s*[(\\[|].*"), "").trim().ifEmpty { t.title }.take(70)}, on the big screen, sir.")
             }
             "open" -> {
                 val (link, name) = open(what) ?: return fail("Known on the television: ${doors.keys.joinToString()}. Others open with their package name or from its home screen with the arrows.")

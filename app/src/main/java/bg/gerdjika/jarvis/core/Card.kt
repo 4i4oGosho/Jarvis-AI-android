@@ -21,6 +21,9 @@ sealed class Card {
     /** [keep] - somebody else has to be able to scan it, so it stays until he closes it. */
     class Picture(val image: Bitmap, val title: String, val keep: Boolean = false) : Card()
 
+    /** Somebody or something that wants a yes or a no at once. */
+    class Ask(val title: String, val big: String, val sub: String, val no: String, val yes: String, val answer: (Boolean) -> Unit) : Card()
+
     /** One large number or word with a line under it: a result, a distance, a moment. */
     class Figure(val title: String, val big: String, val sub: String, val tap: (() -> Unit)? = null) : Card()
 }

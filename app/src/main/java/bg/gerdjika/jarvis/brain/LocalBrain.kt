@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.brain
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Guard
+import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Out
 import bg.gerdjika.jarvis.tools.People
 import bg.gerdjika.jarvis.tools.PhoneTools
@@ -168,10 +169,27 @@ object LocalBrain {
 
     private const val OFF = "изключ|изгас|спри|загас|угас|махни| off|turn off|disable"
 
-    internal fun plan(t: String, tv: Boolean = false, now: LocalDateTime = LocalDateTime.now()): Plan {
+    /** "ключовете са в синьото яке": the thing and the place. */
+    private fun thing(t: String): Plan? {
+        rx("^(?:къде|где)\\s+(?:ли\\s+)?(?:(?:съм|си|са|е|ми|сложих|оставих|прибрах|оставил[аи]?|сложил[аи]?|прибрал[аи]?|дянах)\\s+)+(.+)$").find(t)?.let { m ->
+            val what = m.groupValues[1].trim()
+            return if (rx("кола(та)?|паркирал|телефон").containsMatchIn(what)) null else use("things", "action" to "find", "thing" to what)
+        }
+        val m = rx("^(?:запомни,?\\s+(?:че\\s+)?)?(?:(?:оставих|сложих|прибрах)\\s+)?((?:[\\p{L}\\d-]+\\s+){0,4}?[\\p{L}\\d-]+)\\s+(?:(?:ми|си)\\s+)?(?:(?:е|са)\\s+)?((?:в|във|на|под|зад|до|при|върху|зад|между|над)\\s+.+)$").find(t) ?: return null
+        val said = rx("^(запомни|оставих|сложих|прибрах)|\\s(е|са)\\s+(в|във|на|под|зад|до|при|върху|между|над)\\s").containsMatchIn(t)
+        if (!said || rx("^(пусни|отвори|спри|включи|изключи|кол|какво|кой|коя|кога|как|защо|има|обади|звънни|напомни|прати|кажи|покажи)").containsMatchIn(t) || rx("кола(та)?(\\s|$)|вкъщи|тук").containsMatchIn(m.groupValues[1])) return null
+        return use("things", "action" to "put", "thing" to m.groupValues[1].trim(), "where" to m.groupValues[2].trim())
+    }
+
+    /** [at]: what is ringing at this moment, "call" or "alarm". */
+    internal fun plan(t: String, tv: Boolean = false, now: LocalDateTime = LocalDateTime.now(), at: String = ""): Plan {
         val l = t.lowercase()
         val on = !rx(OFF).containsMatchIn(l)
         fun has(s: String) = rx(s).containsMatchIn(l)
+        when (at) {                                                    // something is ringing, and that is what he is talking about
+            "call" -> if (has("^(джарвис,? )?(вдигни|приеми|да|отговори|ало|добре|answer|yes|pick up)")) return use("call_control", "action" to "answer") else if (has("^(джарвис,? )?(откажи|не|затвори|отхвърли|остави|decline|no|reject)")) return use("call_control", "action" to "decline")
+            "alarm" -> if (has("още|дрям|отложи|малко|snooze|later")) return use("wake_alarm", "action" to "snooze", "minutes" to (span(l)?.div(60)?.coerceIn(1, 60) ?: 5)) else if (has("стана|ставам|спри|стига|буден|будна|събуди|изключи|добро утро|добре|да|ок|stop|awake|up|morning")) return use("wake_alarm", "action" to "stop")
+        }
         return when {
             l.isEmpty() -> Plan.Say("Yes, sir?", asks = true)
             has("^(благодаря|мерси|това е всичко|чао|довиждане|нищо|thanks|thank you|goodbye|never ?mind|that's all)") -> Plan.Say("Always a pleasure, sir.")
@@ -219,6 +237,8 @@ object LocalBrain {
             has("^(назад|върни се( назад)?|back|go back)$") -> use("navigate", "action" to "back", quiet = true)
             has("снимка на екрана|скрийншот|screenshot") -> use("navigate", "action" to "screenshot")
             has("^(заключи|lock)( (телефона|екрана|the phone|the screen))?$") -> use("navigate", "action" to "lock_screen", quiet = true)
+            has("(скрий|махни|покажи|върни|пусни) (ми )?(кълбото|топката|орба|orb)|(hide|show) the orb") -> use("adjust_jarvis", "setting" to "floating_orb", "value" to if (has("скрий|махни|hide")) "off" else "on")
+            thing(t) != null -> thing(t)!!
             tune(t) != null -> tune(t)!!
             has("^(отвори|стартирай|open|launch|start)\\s+") -> use("open_app", "name" to t.replace(rx("^(отвори|стартирай|open|launch|start)\\s+(ми )?"), ""))
             has("^(потърси|търси|search|google)\\s+") -> use("search_in_app", "app" to "google", "query" to t.replace(rx("^(потърси|търси|search|google)\\s+(ми )?(за |for )?"), ""))
@@ -244,6 +264,7 @@ object LocalBrain {
     suspend fun handle(raw: String): Answer {
         val t = raw.trim().replace(rx("^(хей|ей|hey|ok|okay)?[ ,]*(джарвис|jarvis|жарвис|джарвиз)[ ,.!]*"), "").trim().trimEnd('.', '!', '?').replace(rx("^(моля( те)?|please|можеш ли да|би ли)\\s+"), "")
 
+        Kit.heard = t
         Bus.pending.value?.let { p ->
             when (Guard.consent(t)) {
                 true -> return tool("confirm", args(mapOf("id" to p.id, "approve" to true))).let { Answer(if (it.say.length < 60) it.say else "Done, sir.") }
@@ -252,7 +273,8 @@ object LocalBrain {
             }
         }
         if (t.isNotEmpty() && Bus.pending.value == null) People.reply(t)?.let { return said(it) }
-        return when (val p = plan(t, Tv.paired)) {
+        val at = if (Bus.ringing.value.isNotEmpty()) "call" else if (bg.gerdjika.jarvis.service.Rooster.asking) "" else if (bg.gerdjika.jarvis.voice.Voice.over) "alarm" else ""
+        return when (val p = plan(t, Tv.paired, at = at)) {
             is Plan.Use -> tool(p.tool, args(p.args)).let { if (p.quiet) Answer("") else it }
             is Plan.Say -> Answer(p.line, asks = p.asks, end = !p.asks)
             Plan.Clock -> Answer("It is ${LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a", Locale.UK))}, sir.")

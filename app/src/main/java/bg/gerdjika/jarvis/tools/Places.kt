@@ -144,7 +144,7 @@ object Places {
             Prefs.carLat = s.lat.toFloat()
             Prefs.carLon = s.lon.toFloat()
             Prefs.carAt = System.currentTimeMillis()
-            return ok("Saved: the car is at ${s.name}.", "Noted, sir. The car is ${if (s.name.first().isDigit()) "here" else "on " + Words.latin(s.name.substringBefore(","))}.")
+            return ok("Saved: the car is at ${s.name}.", "Noted, sir. The car is ${if (s.name.first().isDigit()) "here" else "on " + s.name.substringBefore(",")}.")
         }
         if (Prefs.carAt == 0L) return fail("The owner has never said where he parked. Next time he can say: remember where I parked.")
         val p = "%.6f,%.6f".format(Locale.US, Prefs.carLat, Prefs.carLon)

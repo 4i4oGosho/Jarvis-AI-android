@@ -1,5 +1,6 @@
 package bg.gerdjika.jarvis.tools
 
+import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisService
@@ -73,8 +74,8 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app")),
-            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube", true)
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "navigation_app", "music_app")),
+            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday)", true)
         )
     ) { a ->
         val v = a.s("value").lowercase()
@@ -96,6 +97,14 @@ val mindTools = listOf(
             "navigation_app" -> Prefs.navApp = if (v.contains("map")) "maps" else "waze"
             "music_app" -> Prefs.musicApp = if ("spot" in v) "spotify" else if ("music" in v) "ytmusic" else if ("tube" in v) "youtube" else "auto"
             "morning_greeting" -> Prefs.morning = on
+            "speak_over_alarm" -> { Prefs.rooster = on; bg.gerdjika.jarvis.service.Rooster.arm(); return@Tool ok("Done.", if (on) "I shall speak over your alarm, sir." else "The song may have you to itself, sir.") }
+            "wake_check" -> { Prefs.wakeCheck = on; return@Tool ok("Done.", if (on) "I shall look in on you, sir." else "I shall take your word for it, sir.") }
+            "floating_orb" -> { Prefs.orb = on; JarvisService.live?.orb(); return@Tool ok("Done.", if (on) "I am at the edge of your screen, sir." else "Out of sight, sir.") }
+            "sarcasm" -> {
+                Prefs.wit = (v.filter { it.isDigit() }.toIntOrNull() ?: if (Regex("more|up|higher|\\+|on").containsMatchIn(v)) Prefs.wit + 1 else if (Regex("less|down|lower|off|no").containsMatchIn(v)) Prefs.wit - 1 else Prefs.wit).coerceIn(1, 4)
+                Voice.refresh()
+                return@Tool ok("Level ${Prefs.wit} of 4 now.", listOf("Of course, sir. Nothing but manners from now on.", "Back to my usual self, sir.", "Oh, good. I have been saving some of these, sir.", "Finally. You have no idea how long I have been biting my tongue, sir.")[Prefs.wit - 1])
+            }
         }
         ok("Done.", "Very well, sir.")
     },
@@ -111,13 +120,25 @@ val mindTools = listOf(
     Tool("end_conversation", "The owner is finished: he said thanks, goodbye, that is all, never mind.", schema(str("farewell", "Optional last words, at most five"))) { a -> ok("Ended.", a.s("farewell")) },
 )
 
+private val rousing = listOf(
+    Tool("wake_alarm", "The alarm that is ringing right now: stop it when he is up or tells you to stop, snooze it when he wants to sleep a little longer.", schema(str("action", "What to do", true, listOf("stop", "snooze")), int("minutes", "snooze: how long, default 5"))) { a ->
+        val r = bg.gerdjika.jarvis.service.Rooster
+        val w = bg.gerdjika.jarvis.brain.Wit
+        if (a.s("action") == "snooze") { if (r.snooze(a.i("minutes", 5).coerceIn(1, 60))) Out(true, "The alarm is put off.", w.later, end = true) else fail("The alarm could not be put off from here. It wants a finger on its button.") }
+        else if (Kit.heard.isNotEmpty() && !r.means(Kit.heard)) ok("Those were most likely the words of the song. The alarm goes on; say nothing.", "").also { bg.gerdjika.jarvis.core.JLog.i("rooster", "that was the song") }
+        else if (r.stop()) Out(true, "The alarm is off.", w.up, end = true) else fail("The alarm could not be stopped from here. It wants a finger on its button.")
+    },
+)
+
 object Toolbox {
-    val all: List<Tool> = PhoneTools.list + clockTools + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + netTools + mindTools
+    val all: List<Tool> = PhoneTools.list + clockTools + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + netTools + thingTools + rousing + mindTools
     private val byName = all.associateBy { it.name }
 
     fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {
+        val ringing = bg.gerdjika.jarvis.voice.Voice.over && Bus.ringing.value.isEmpty() && !bg.gerdjika.jarvis.service.Rooster.asking
         for (t in all) {
             if (only != null && t.name !in only) continue
+            if (t.name == "wake_alarm" && !ringing) continue
             val o = JSONObject().put("name", t.name).put("description", t.about)
             if (t.params.getJSONObject("properties").length() > 0) o.put("parameters", t.params)
             put(o)
@@ -133,7 +154,7 @@ object Toolbox {
 
     suspend fun run(name: String, args: JSONObject): Out {
         val t = byName[name] ?: return fail("There is no tool called $name.")
-        if (name in personal && !Prefs.openWhenLocked && Apps.locked())
+        if (name in personal && !Prefs.openWhenLocked && Apps.locked() && !(name == "send_message" && bg.gerdjika.jarvis.service.Caller.justNow(args.s("to"))))
             return fail("The phone is locked, and this touches private things. Ask the owner to unlock it and say it again. He can allow this on the lock screen in the Jarvis settings.")
         val t0 = System.currentTimeMillis()
         val r = try {
