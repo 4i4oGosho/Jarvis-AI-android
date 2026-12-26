@@ -60,6 +60,11 @@ TYPED = [
     ("пиши на Димитър в Instagram", [call("send_message", to="Dimitar", text="Утре снимаме в десет", app="instagram")]),
     ("Прати SMS на Мария", [call("send_message", to="Мария", text="Обади ми се, като можеш", app="sms")]),
     ("аларма за седем и пет", [call("set_alarm", hour=7, minute=5)]),
+    ("Ключовете са в синьото яке", [call("things", action="put", thing="ключовете", where="в синьото яке", where_english="in the blue jacket")]),
+    ("Къде са ми ключовете", [call("things", action="find", thing="ключовете ми")]),
+    ("Къде е паспортът", [call("things", action="find", thing="паспорта")]),
+    ("по-саркастичен", [call("adjust_jarvis", setting="sarcasm", value="more")]),
+    ("Покажи кълбото", [call("adjust_jarvis", setting="floating_orb", value="on")]),
     ("Колко аларми имам", [call("show_alarms", more=True)]),
     ("Колко бърз е интернетът", [call("internet_speed")]),
     ("тъмния режим", [say("Right away, sir. "), call("open_app", name="Settings", more=True)]),
@@ -136,6 +141,13 @@ def script(req):
             open(f"tape_{int(time.time() * 1000)}.aac", "wb").write(raw)
             log("TAPE", len(raw), "bytes, header", raw[:7].hex())
             return [say("Лекторът обясни еластичността на търсенето: с колко процента се променя търсеното количество, когато цената се промени с един процент. Пример: хлябът е с нееластично търсене.")]
+    clip = next((which(base64.b64decode(p["inlineData"]["data"])) for p in parts if p.get("inlineData", {}).get("mimeType") == "audio/wav"), None)
+    if clip in ("yes", "no") and "THE PHONE IS RINGING" in system:
+        log("RINGING", clip)
+        return [say("# Вдигни\n" if clip == "yes" else "# Откажи\n"), call("call_control", action="answer" if clip == "yes" else "decline")]
+    if clip in ("yes", "no") and "HIS ALARM IS RINGING" in system:
+        log("ALARM", clip, "wake_alarm offered:", any(d["name"] == "wake_alarm" for t in req.get("tools", []) for d in t.get("functionDeclarations", [])))
+        return [say("# Станах\n" if clip == "yes" else "# Още пет минути\n"), call("wake_alarm", action="stop" if clip == "yes" else "snooze")]
     if "These are rough notes" in parts[-1].get("text", ""):
         return [say("Еластичност на търсенето\n\nНакратко:\nКак търсеното количество реагира на промяна в цената и защо това решава дали поскъпването носи повече приходи.\n\nОсновни точки:\n- Еластичността сравнява процентни промени.\n- При нееластично търсене по-високата цена увеличава приходите.\n\nПонятия:\n- Нееластично търсене: количеството се променя по-слабо от цената.\n\nВъзможни въпроси на изпита:\n- Защо хлябът е с нееластично търсене? Защото няма близък заместител.")]
     look = parts[0].get("text", "")
@@ -209,6 +221,10 @@ def script(req):
     for piece, answer in TYPED:
         if piece in t:
             return answer
+    if "аларма след малко" in t:                                      # a real one, two minutes from now by the phone's own clock
+        import datetime
+        now = datetime.datetime.fromisoformat(re.search(r"ISO (\S+)", system).group(1)) + datetime.timedelta(minutes=2)
+        return [call("set_alarm", hour=now.hour, minute=now.minute)]
     if "фенер" in t:
         return [call("flashlight", on=True)]
     if "доклад" in t:

@@ -23,6 +23,8 @@ class Qa : BroadcastReceiver() {
             "key" -> Vault.put("gemini", i.getStringExtra("v").orEmpty())
             "text" -> s.text(i.getStringExtra("v").orEmpty())
             "talk" -> s.talk(false)
+            "say" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.voice.Voice.say(i.getStringExtra("v").orEmpty()) }
+            "wit" -> Prefs.wit = i.getStringExtra("v")?.toIntOrNull() ?: 2
             "stop" -> s.stopTalking()
             "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
             "calm" -> { Prefs.qaCalm = i.getStringExtra("v") == "1"; Prefs.qaFine = !Prefs.qaCalm }
