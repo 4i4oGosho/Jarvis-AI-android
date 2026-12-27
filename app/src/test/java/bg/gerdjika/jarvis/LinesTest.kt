@@ -60,6 +60,17 @@ class LinesTest {
         )) assertEquals(want, Speech.agreed(said))
     }
 
+    /** The sky and the chance of rain are two different figures. Whatever they are, he does not contradict himself. */
+    @Test fun noRainInTheMiddleOfTheRain() {
+        val codes = listOf(0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 68, 69, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99)
+        val falls = Regex("дъжд|валяв|ръмеж|сняг|сне[гж]|бур|мокро|rain|drizzle|shower|snow|sleet|storm|wet", RegexOption.IGNORE_CASE)
+        for (now in codes) for (day in codes) for (chance in listOf(0, 20, 29, 30, 45, 60, 100)) for (focus in 0..1) for (t in listOf(-6, 3, 21)) {
+            val d = Card.Day("", day, t + 4, t - 4, chance)
+            for ((dry, s) in listOf("Дъжд не се очаква." to World.сводка("Пловдив", t, now, d, focus, hour = 10), "No rain to speak of." to World.sentence("Plovdiv", t, now, d, focus)))
+                assertTrue("$now, $day, $chance%: $s", dry !in s || !falls.containsMatchIn(s.replace(dry, "")))
+        }
+    }
+
     @Test fun weatherInBulgarian() {
         fun day(code: Int, hi: Int, lo: Int, rain: Int) = Card.Day("", code, hi, lo, rain)
         assertEquals("Приятно е, сър. 21 градуса и ясно в Пловдив, ще стигне 25. Дъжд не се очаква.", World.сводка("Пловдив", 21, 0, day(0, 25, 12, 5), 0, hour = 10))

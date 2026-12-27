@@ -51,7 +51,7 @@ val mindTools = listOf(
         schema(str("action", "What", true, listOf("run", "save", "list", "delete")), str("name", "Protocol name"), str("steps", "For save: the steps in plain words, in order"))
     ) { a ->
         when (a.s("action")) {
-            "run" -> Store.findProtocol(a.s("name"))?.let { ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
+            "run" -> Store.findProtocol(a.s("name"))?.let { if (it.name == "Home" && Road.driving) Road.mark(false); ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
                 ?: fail("No such protocol. Known ones: ${Store.protocols().joinToString { it.name }}")
             "save" -> if (a.s("name").isEmpty() || a.s("steps").isEmpty()) fail("A protocol needs a name and steps.") else { Store.saveProtocol(a.s("name"), a.s("steps")); ok("Saved.", "Protocol ${if (Lines.bulgarian) a.s("name") else Words.latin(a.s("name"))} is ready, sir.") }
             "delete" -> if (Store.findProtocol(a.s("name"))?.let { Store.deleteProtocol(it.name) } == true) ok("Deleted.", "Gone, sir.") else fail("Only the owner's own protocols can be deleted.")

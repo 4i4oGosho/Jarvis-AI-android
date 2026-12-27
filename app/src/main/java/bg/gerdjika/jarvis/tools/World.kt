@@ -254,8 +254,8 @@ object World {
     val airs = listOf("Dramatic, sir.", "Snow, sir.", "Wet out there, sir.", "Foggy, sir.", "Freezing, sir.", "Rather cold, sir.", "On the cool side, sir.", "Pleasant, sir.", "Warm, sir.", "Rather hot, sir.")
     internal fun air(temp: Int, code: Int) = airs[when {
         code >= 95 -> 0
-        code in 71..77 || code in 85..86 -> 1
-        code in 51..69 || code in 80..82 -> 2
+        snows(code) -> 1
+        rains(code) -> 2
         code in 45..48 -> 3
         temp < -2 -> 4
         temp < 7 -> 5
@@ -271,36 +271,49 @@ object World {
         82 to "проливни дъждове", 85 to "снежни превалявания", 86 to "силни снеговалежи", 95 to "гръмотевична буря", 96 to "буря с градушка", 99 to "буря с едра градушка"
     )
 
+    private fun snows(code: Int) = code in 71..77 || code in 85..86
+    private fun rains(code: Int) = code in 51..69 || code in 80..82
+
+    /**
+     * What there is to say about an umbrella: one of the nine lines below. The sky and the chance of rain come from two different figures, and he
+     * must not say "light rain" and "no rain" in one breath.
+     */
+    internal fun wet(code: Int, d: Card.Day, focus: Int): Int = when {
+        focus == 0 && snows(code) -> if (d.rain < 50) 0 else 1
+        snows(d.code) -> if (d.rain < 50) 0 else 2
+        d.code >= 95 || focus == 0 && code >= 95 -> 3
+        focus == 0 && rains(code) -> if (d.rain >= 30) 4 else 6
+        d.rain >= 60 -> 4
+        d.rain >= 30 -> 5
+        rains(d.code) -> 7
+        else -> 8
+    }
+    private val umbrella = listOf(
+        "", "It is not finished yet.", "Snow is on its way.", "I would stay clear of the thunderstorms.", "You will want an umbrella.", "There is some chance of rain.", "It should not last.",
+        "A few drops at most.", "No rain to speak of."
+    )
+    private val чадър = listOf(
+        "", "Ще продължи да вали.", "Задава се сняг.", "Ще гърми, пазете се.", "Ще Ви трябва чадър.", "Има шанс за дъжд.", "Едва ли ще е за дълго.", "Най-много да прокапе.", "Дъжд не се очаква."
+    )
+
     /** The same as [sentence], for an owner who would rather hear his own language. */
     internal fun сводка(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true, hour: Int = java.time.LocalTime.now().hour): String {
         val where = if (town.isEmpty()) "" else " в $town"
-        val wet = when {
-            d.code in 71..77 || d.code in 85..86 -> if (d.rain < 50) "" else if (focus == 0 && (code in 71..77 || code in 85..86)) "Ще продължи да вали." else "Задава се сняг."
-            d.code >= 95 -> "Ще гърми, пазете се."
-            d.rain >= 60 -> "Ще Ви трябва чадър."
-            d.rain >= 30 -> "Има шанс за дъжд."
-            else -> "Дъжд не се очаква."
-        }
+        val wet = чадър[wet(code, d, focus)]
         fun deg(t: Int) = if (t < 0) "минус ${-t}" else "$t"
         val s = if (focus == 1) "Утре, сър. ${(небе[d.code] ?: "променливо").replaceFirstChar { it.uppercase() }}$where, между ${deg(d.low)} и ${deg(d.high)} градуса. $wet"
         else {
             val later = if (hour < 15 && d.high - temp >= 2) ", ще стигне ${deg(d.high)}" else if (hour >= 15 && temp - d.low >= 3) ", довечера ще падне до ${deg(d.low)}" else ""
-            val told = alone && (code in 45..48 || code in 71..77 || code in 85..86)                // "Сняг, сър." has said it already
+            val told = alone && (code in 45..48 || snows(code))                // "Сняг, сър." has said it already
             (if (alone) Lines.bg(air(temp, code)) + " " else "") + "${deg(temp).replaceFirstChar { it.uppercase() }} ${if (temp == 1 || temp == -1) "градус" else "градуса"}${if (told) "" else " и ${небе[code] ?: "променливо"}"}$where$later. $wet"
         }
         return Lines.counted(s.trim())
     }
 
     /** The answer to "what is the weather like", the way a butler would put it. */
-    private fun sentence(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true): String {
+    internal fun sentence(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true): String {
         val where = if (town.isEmpty()) "" else " in $town"
-        val wet = when {
-            d.code in 71..77 || d.code in 85..86 -> if (d.rain >= 50) "Snow is on its way." else ""
-            d.code >= 95 -> "I would stay clear of the thunderstorms."
-            d.rain >= 60 -> "You will want an umbrella."
-            d.rain >= 30 -> "There is some chance of rain."
-            else -> "No rain to speak of."
-        }
+        val wet = umbrella[wet(code, d, focus)]
         fun deg(t: Int) = if (t < 0) "minus ${-t}" else "$t"
         return if (focus == 1) "Tomorrow, sir. ${(sky[d.code] ?: "changeable").replaceFirstChar { it.uppercase() }}$where, between ${deg(d.low)} and ${deg(d.high)} degrees. $wet".trim()
         else {
