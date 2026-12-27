@@ -1,0 +1,111 @@
+pos 0 hard neg 0 val pos 29060 train h 0 test h {'plain': 8.1, 'in a room': 6.0, 'over a television': 3.6}
+4 together
+  0.3 heard {'no television': 0.868, 'television 15-28 dB lower': 0.868, '8-15 dB': 0.765, '3-8 dB': 0.64, '1-3 dB': 0.551} false per hour {'plain': 1.23, 'in a room': 5.638, 'over a television': 10.636} confusable 0.0648 
+  0.4 heard {'no television': 0.856, 'television 15-28 dB lower': 0.855, '8-15 dB': 0.75, '3-8 dB': 0.62, '1-3 dB': 0.514} false per hour {'plain': 0.984, 'in a room': 4.808, 'over a television': 8.397} confusable 0.0575 
+  0.5 heard {'no television': 0.842, 'television 15-28 dB lower': 0.844, '8-15 dB': 0.736, '3-8 dB': 0.601, '1-3 dB': 0.494} false per hour {'plain': 0.615, 'in a room': 3.648, 'over a television': 6.438} confusable 0.0505 {'coqui-bg-cv': [0.464, 0.389], 'piper-cs_CZ-jirka-medium': [0.748, 0.669], 'piper-en_GB-alan-medium': [0.946, 0.879], 'piper-en_US-libritts_r-medium': [0.966, 0.964], 'piper-pl_PL-gosia-medium': [0.973, 0.946], 'piper-ru_RU-irina-medium': [0.966, 0.959], 'piper-tr_TR-fettah-medium': [0.985, 0.942], 'piper-uk_UA-lada-x_low': [0.864, 0.839]}
+  0.6 heard {'no television': 0.829, 'television 15-28 dB lower': 0.831, '8-15 dB': 0.718, '3-8 dB': 0.566, '1-3 dB': 0.475} false per hour {'plain': 0.492, 'in a room': 3.482, 'over a television': 4.758} confusable 0.044 
+  0.7 heard {'no television': 0.815, 'television 15-28 dB lower': 0.816, '8-15 dB': 0.698, '3-8 dB': 0.538, '1-3 dB': 0.441} false per hour {'plain': 0.246, 'in a room': 2.321, 'over a television': 4.478} confusable 0.0381 {'coqui-bg-cv': [0.409, 0.335], 'piper-cs_CZ-jirka-medium': [0.681, 0.615], 'piper-en_GB-alan-medium': [0.934, 0.847], 'piper-en_US-libritts_r-medium': [0.958, 0.953], 'piper-pl_PL-gosia-medium': [0.961, 0.935], 'piper-ru_RU-irina-medium': [0.957, 0.944], 'piper-tr_TR-fettah-medium': [0.976, 0.926], 'piper-uk_UA-lada-x_low': [0.831, 0.777]}
+  0.8 heard {'no television': 0.793, 'television 15-28 dB lower': 0.792, '8-15 dB': 0.674, '3-8 dB': 0.518, '1-3 dB': 0.416} false per hour {'plain': 0.123, 'in a room': 1.658, 'over a television': 4.199} confusable 0.0315 
+  0.9 heard {'no television': 0.751, 'television 15-28 dB lower': 0.754, '8-15 dB': 0.627, '3-8 dB': 0.46, '1-3 dB': 0.385} false per hour {'plain': 0.0, 'in a room': 1.161, 'over a television': 2.519} confusable 0.0218 
+  0.95 heard {'no television': 0.703, 'television 15-28 dB lower': 0.703, '8-15 dB': 0.578, '3-8 dB': 0.402, '1-3 dB': 0.346} false per hour {'plain': 0.0, 'in a room': 0.497, 'over a television': 1.12} confusable 0.0151 
+  0.98 heard {'no television': 0.621, 'television 15-28 dB lower': 0.616, '8-15 dB': 0.482, '3-8 dB': 0.334, '1-3 dB': 0.284} false per hour {'plain': 0.0, 'in a room': 0.332, 'over a television': 1.12} confusable 0.0077 
+pos 177740 hard neg 102503 val pos 29060 train h 265.5 test h {'plain': 8.1, 'in a room': 6.0, 'over a television': 3.6}
+net 0 epoch 0 loss 0.1939 s 51
+net 0 epoch 1 loss 0.1486 s 51
+net 0 epoch 2 loss 0.1486 s 243
+net 0 epoch 3 loss 0.2003 s 51
+net 0 epoch 4 loss 0.1883 s 52
+net 0 epoch 5 loss 0.1856 s 232
+net 0 epoch 6 loss 0.1902 s 48
+net 0 epoch 7 loss 0.1868 s 50
+net 0 epoch 8 loss 0.1822 s 243
+net 0 epoch 9 loss 0.188 s 51
+net 0 epoch 10 loss 0.1824 s 50
+net 0 epoch 11 loss 0.1804 s 189
+net 0 epoch 12 loss 0.1898 s 51
+net 0 epoch 13 loss 0.1933 s 52
+net 0
+  0.3 heard {'no television': 0.863, 'television 15-28 dB lower': 0.86, '8-15 dB': 0.764, '3-8 dB': 0.636, '1-3 dB': 0.542} false per hour {'plain': 1.599, 'in a room': 8.622, 'over a television': 18.194} confusable 0.0685 
+  0.4 heard {'no television': 0.851, 'television 15-28 dB lower': 0.848, '8-15 dB': 0.747, '3-8 dB': 0.614, '1-3 dB': 0.522} false per hour {'plain': 1.476, 'in a room': 7.296, 'over a television': 16.794} confusable 0.0617 
+  0.5 heard {'no television': 0.839, 'television 15-28 dB lower': 0.834, '8-15 dB': 0.734, '3-8 dB': 0.599, '1-3 dB': 0.508} false per hour {'plain': 1.107, 'in a room': 6.135, 'over a television': 13.155} confusable 0.055 {'coqui-bg-cv': [0.488, 0.395], 'piper-cs_CZ-jirka-medium': [0.734, 0.663], 'piper-en_GB-alan-medium': [0.927, 0.86], 'piper-en_US-libritts_r-medium': [0.958, 0.955], 'piper-pl_PL-gosia-medium': [0.971, 0.938], 'piper-ru_RU-irina-medium': [0.96, 0.956], 'piper-tr_TR-fettah-medium': [0.987, 0.926], 'piper-uk_UA-lada-x_low': [0.847, 0.826]}
+  0.6 heard {'no television': 0.823, 'television 15-28 dB lower': 0.821, '8-15 dB': 0.724, '3-8 dB': 0.577, '1-3 dB': 0.503} false per hour {'plain': 0.738, 'in a room': 5.638, 'over a television': 9.797} confusable 0.0489 
+  0.7 heard {'no television': 0.81, 'television 15-28 dB lower': 0.806, '8-15 dB': 0.707, '3-8 dB': 0.549, '1-3 dB': 0.466} false per hour {'plain': 0.615, 'in a room': 4.974, 'over a television': 7.277} confusable 0.0441 {'coqui-bg-cv': [0.413, 0.345], 'piper-cs_CZ-jirka-medium': [0.693, 0.615], 'piper-en_GB-alan-medium': [0.911, 0.828], 'piper-en_US-libritts_r-medium': [0.948, 0.945], 'piper-pl_PL-gosia-medium': [0.952, 0.938], 'piper-ru_RU-irina-medium': [0.955, 0.94], 'piper-tr_TR-fettah-medium': [0.973, 0.899], 'piper-uk_UA-lada-x_low': [0.804, 0.782]}
+  0.8 heard {'no television': 0.792, 'television 15-28 dB lower': 0.785, '8-15 dB': 0.679, '3-8 dB': 0.518, '1-3 dB': 0.435} false per hour {'plain': 0.492, 'in a room': 3.648, 'over a television': 4.758} confusable 0.0367 
+  0.9 heard {'no television': 0.759, 'television 15-28 dB lower': 0.754, '8-15 dB': 0.641, '3-8 dB': 0.483, '1-3 dB': 0.404} false per hour {'plain': 0.369, 'in a room': 2.487, 'over a television': 2.799} confusable 0.0269 
+  0.95 heard {'no television': 0.715, 'television 15-28 dB lower': 0.712, '8-15 dB': 0.593, '3-8 dB': 0.437, '1-3 dB': 0.371} false per hour {'plain': 0.246, 'in a room': 1.161, 'over a television': 2.239} confusable 0.0195 
+  0.98 heard {'no television': 0.64, 'television 15-28 dB lower': 0.638, '8-15 dB': 0.516, '3-8 dB': 0.37, '1-3 dB': 0.323} false per hour {'plain': 0.0, 'in a room': 0.663, 'over a television': 1.4} confusable 0.0127 
+pos 177740 hard neg 102503 val pos 29060 train h 265.5 test h {'plain': 8.1, 'in a room': 6.0, 'over a television': 3.6}
+net 1 epoch 0 loss 0.1851 s 74
+net 1 epoch 1 loss 0.1485 s 74
+net 1 epoch 2 loss 0.1475 s 327
+net 1 epoch 3 loss 0.1991 s 87
+net 1 epoch 4 loss 0.1872 s 88
+net 1 epoch 5 loss 0.1834 s 338
+net 1 epoch 6 loss 0.1873 s 75
+net 1 epoch 7 loss 0.1823 s 74
+net 1 epoch 8 loss 0.179 s 325
+net 1 epoch 9 loss 0.1881 s 75
+net 1 epoch 10 loss 0.1821 s 74
+net 1 epoch 11 loss 0.1793 s 266
+net 1 epoch 12 loss 0.1873 s 74
+net 1 epoch 13 loss 0.1906 s 75
+net 1
+  0.3 heard {'no television': 0.856, 'television 15-28 dB lower': 0.859, '8-15 dB': 0.776, '3-8 dB': 0.636, '1-3 dB': 0.542} false per hour {'plain': 2.091, 'in a room': 9.617, 'over a television': 20.433} confusable 0.0724 
+  0.4 heard {'no television': 0.843, 'television 15-28 dB lower': 0.845, '8-15 dB': 0.759, '3-8 dB': 0.616, '1-3 dB': 0.525} false per hour {'plain': 1.722, 'in a room': 7.959, 'over a television': 17.074} confusable 0.0657 
+  0.5 heard {'no television': 0.83, 'television 15-28 dB lower': 0.832, '8-15 dB': 0.74, '3-8 dB': 0.6, '1-3 dB': 0.503} false per hour {'plain': 1.23, 'in a room': 7.296, 'over a television': 15.115} confusable 0.0591 {'coqui-bg-cv': [0.454, 0.39], 'piper-cs_CZ-jirka-medium': [0.715, 0.653], 'piper-en_GB-alan-medium': [0.911, 0.892], 'piper-en_US-libritts_r-medium': [0.963, 0.959], 'piper-pl_PL-gosia-medium': [0.969, 0.94], 'piper-ru_RU-irina-medium': [0.959, 0.95], 'piper-tr_TR-fettah-medium': [0.965, 0.936], 'piper-uk_UA-lada-x_low': [0.862, 0.832]}
+  0.6 heard {'no television': 0.819, 'television 15-28 dB lower': 0.825, '8-15 dB': 0.724, '3-8 dB': 0.586, '1-3 dB': 0.483} false per hour {'plain': 1.23, 'in a room': 4.808, 'over a television': 12.876} confusable 0.0518 
+  0.7 heard {'no television': 0.803, 'television 15-28 dB lower': 0.81, '8-15 dB': 0.708, '3-8 dB': 0.573, '1-3 dB': 0.469} false per hour {'plain': 1.23, 'in a room': 4.477, 'over a television': 9.237} confusable 0.0455 {'coqui-bg-cv': [0.398, 0.35], 'piper-cs_CZ-jirka-medium': [0.66, 0.604], 'piper-en_GB-alan-medium': [0.9, 0.854], 'piper-en_US-libritts_r-medium': [0.954, 0.952], 'piper-pl_PL-gosia-medium': [0.963, 0.931], 'piper-ru_RU-irina-medium': [0.95, 0.94], 'piper-tr_TR-fettah-medium': [0.958, 0.92], 'piper-uk_UA-lada-x_low': [0.809, 0.785]}
+  0.8 heard {'no television': 0.786, 'television 15-28 dB lower': 0.789, '8-15 dB': 0.683, '3-8 dB': 0.534, '1-3 dB': 0.435} false per hour {'plain': 0.984, 'in a room': 4.145, 'over a television': 7.557} confusable 0.0397 
+  0.9 heard {'no television': 0.751, 'television 15-28 dB lower': 0.753, '8-15 dB': 0.638, '3-8 dB': 0.497, '1-3 dB': 0.413} false per hour {'plain': 0.738, 'in a room': 2.985, 'over a television': 5.038} confusable 0.0306 
+  0.95 heard {'no television': 0.706, 'television 15-28 dB lower': 0.715, '8-15 dB': 0.592, '3-8 dB': 0.44, '1-3 dB': 0.382} false per hour {'plain': 0.369, 'in a room': 2.653, 'over a television': 3.639} confusable 0.0235 
+  0.98 heard {'no television': 0.64, 'television 15-28 dB lower': 0.641, '8-15 dB': 0.515, '3-8 dB': 0.361, '1-3 dB': 0.326} false per hour {'plain': 0.0, 'in a room': 1.492, 'over a television': 0.84} confusable 0.0137 
+pos 177740 hard neg 102503 val pos 29060 train h 265.5 test h {'plain': 8.1, 'in a room': 6.0, 'over a television': 3.6}
+net 2 epoch 0 loss 0.1928 s 45
+net 2 epoch 1 loss 0.1474 s 44
+net 2 epoch 2 loss 0.1476 s 262
+net 2 epoch 3 loss 0.1996 s 49
+net 2 epoch 4 loss 0.1893 s 50
+net 2 epoch 5 loss 0.1848 s 273
+net 2 epoch 6 loss 0.1892 s 47
+net 2 epoch 7 loss 0.1844 s 46
+net 2 epoch 8 loss 0.1813 s 253
+net 2 epoch 9 loss 0.1888 s 48
+net 2 epoch 10 loss 0.1819 s 49
+net 2 epoch 11 loss 0.1804 s 273
+net 2 epoch 12 loss 0.1889 s 48
+net 2 epoch 13 loss 0.1917 s 47
+net 2
+  0.3 heard {'no television': 0.867, 'television 15-28 dB lower': 0.864, '8-15 dB': 0.758, '3-8 dB': 0.628, '1-3 dB': 0.531} false per hour {'plain': 2.583, 'in a room': 9.949, 'over a television': 13.995} confusable 0.0771 
+  0.4 heard {'no television': 0.854, 'television 15-28 dB lower': 0.852, '8-15 dB': 0.741, '3-8 dB': 0.608, '1-3 dB': 0.52} false per hour {'plain': 1.845, 'in a room': 8.456, 'over a television': 10.916} confusable 0.0686 
+  0.5 heard {'no television': 0.842, 'television 15-28 dB lower': 0.838, '8-15 dB': 0.732, '3-8 dB': 0.591, '1-3 dB': 0.511} false per hour {'plain': 1.476, 'in a room': 7.13, 'over a television': 9.237} confusable 0.0608 {'coqui-bg-cv': [0.504, 0.423], 'piper-cs_CZ-jirka-medium': [0.754, 0.68], 'piper-en_GB-alan-medium': [0.919, 0.873], 'piper-en_US-libritts_r-medium': [0.969, 0.953], 'piper-pl_PL-gosia-medium': [0.966, 0.938], 'piper-ru_RU-irina-medium': [0.951, 0.94], 'piper-tr_TR-fettah-medium': [0.971, 0.92], 'piper-uk_UA-lada-x_low': [0.847, 0.806]}
+  0.6 heard {'no television': 0.827, 'television 15-28 dB lower': 0.829, '8-15 dB': 0.714, '3-8 dB': 0.571, '1-3 dB': 0.492} false per hour {'plain': 1.23, 'in a room': 6.467, 'over a television': 7.277} confusable 0.0537 
+  0.7 heard {'no television': 0.812, 'television 15-28 dB lower': 0.812, '8-15 dB': 0.701, '3-8 dB': 0.549, '1-3 dB': 0.458} false per hour {'plain': 0.984, 'in a room': 5.638, 'over a television': 6.998} confusable 0.047 {'coqui-bg-cv': [0.444, 0.363], 'piper-cs_CZ-jirka-medium': [0.688, 0.642], 'piper-en_GB-alan-medium': [0.915, 0.854], 'piper-en_US-libritts_r-medium': [0.958, 0.952], 'piper-pl_PL-gosia-medium': [0.956, 0.924], 'piper-ru_RU-irina-medium': [0.941, 0.921], 'piper-tr_TR-fettah-medium': [0.945, 0.891], 'piper-uk_UA-lada-x_low': [0.804, 0.769]}
+  0.8 heard {'no television': 0.788, 'television 15-28 dB lower': 0.788, '8-15 dB': 0.67, '3-8 dB': 0.513, '1-3 dB': 0.427} false per hour {'plain': 0.615, 'in a room': 4.477, 'over a television': 5.318} confusable 0.0412 
+  0.9 heard {'no television': 0.752, 'television 15-28 dB lower': 0.744, '8-15 dB': 0.625, '3-8 dB': 0.474, '1-3 dB': 0.385} false per hour {'plain': 0.123, 'in a room': 2.819, 'over a television': 3.639} confusable 0.0326 
+  0.95 heard {'no television': 0.707, 'television 15-28 dB lower': 0.697, '8-15 dB': 0.581, '3-8 dB': 0.426, '1-3 dB': 0.36} false per hour {'plain': 0.123, 'in a room': 1.99, 'over a television': 2.519} confusable 0.0252 
+  0.98 heard {'no television': 0.628, 'television 15-28 dB lower': 0.62, '8-15 dB': 0.489, '3-8 dB': 0.359, '1-3 dB': 0.287} false per hour {'plain': 0.123, 'in a room': 1.326, 'over a television': 1.959} confusable 0.0158 
+pos 177740 hard neg 102503 val pos 29060 train h 265.5 test h {'plain': 8.1, 'in a room': 6.0, 'over a television': 3.6}
+net 3 epoch 0 loss 0.1952 s 76
+net 3 epoch 1 loss 0.1503 s 77
+net 3 epoch 2 loss 0.1492 s 334
+net 3 epoch 3 loss 0.2021 s 89
+net 3 epoch 4 loss 0.1902 s 89
+net 3 epoch 5 loss 0.1859 s 346
+net 3 epoch 6 loss 0.19 s 75
+net 3 epoch 7 loss 0.1851 s 75
+net 3 epoch 8 loss 0.1832 s 333
+net 3 epoch 9 loss 0.1912 s 89
+net 3 epoch 10 loss 0.1856 s 90
+net 3 epoch 11 loss 0.1835 s 345
+net 3 epoch 12 loss 0.1918 s 77
+net 3 epoch 13 loss 0.195 s 77
+net 3
+  0.3 heard {'no television': 0.86, 'television 15-28 dB lower': 0.859, '8-15 dB': 0.766, '3-8 dB': 0.62, '1-3 dB': 0.537} false per hour {'plain': 2.829, 'in a room': 10.612, 'over a television': 16.234} confusable 0.0672 
+  0.4 heard {'no television': 0.848, 'television 15-28 dB lower': 0.849, '8-15 dB': 0.747, '3-8 dB': 0.603, '1-3 dB': 0.517} false per hour {'plain': 2.337, 'in a room': 8.456, 'over a television': 14.555} confusable 0.0597 
+  0.5 heard {'no television': 0.837, 'television 15-28 dB lower': 0.837, '8-15 dB': 0.73, '3-8 dB': 0.582, '1-3 dB': 0.494} false per hour {'plain': 1.845, 'in a room': 6.632, 'over a television': 10.636} confusable 0.0532 {'coqui-bg-cv': [0.461, 0.392], 'piper-cs_CZ-jirka-medium': [0.755, 0.644], 'piper-en_GB-alan-medium': [0.95, 0.892], 'piper-en_US-libritts_r-medium': [0.956, 0.962], 'piper-pl_PL-gosia-medium': [0.966, 0.946], 'piper-ru_RU-irina-medium': [0.958, 0.944], 'piper-tr_TR-fettah-medium': [0.978, 0.934], 'piper-uk_UA-lada-x_low': [0.851, 0.837]}
+  0.6 heard {'no television': 0.824, 'television 15-28 dB lower': 0.827, '8-15 dB': 0.716, '3-8 dB': 0.56, '1-3 dB': 0.486} false per hour {'plain': 1.23, 'in a room': 5.638, 'over a television': 8.677} confusable 0.0474 
+  0.7 heard {'no television': 0.806, 'television 15-28 dB lower': 0.809, '8-15 dB': 0.693, '3-8 dB': 0.541, '1-3 dB': 0.455} false per hour {'plain': 0.984, 'in a room': 4.808, 'over a television': 6.998} confusable 0.0409 {'coqui-bg-cv': [0.408, 0.343], 'piper-cs_CZ-jirka-medium': [0.69, 0.573], 'piper-en_GB-alan-medium': [0.927, 0.866], 'piper-en_US-libritts_r-medium': [0.946, 0.953], 'piper-pl_PL-gosia-medium': [0.952, 0.931], 'piper-ru_RU-irina-medium': [0.942, 0.926], 'piper-tr_TR-fettah-medium': [0.969, 0.923], 'piper-uk_UA-lada-x_low': [0.8, 0.785]}
+  0.8 heard {'no television': 0.784, 'television 15-28 dB lower': 0.788, '8-15 dB': 0.672, '3-8 dB': 0.517, '1-3 dB': 0.419} false per hour {'plain': 0.615, 'in a room': 3.979, 'over a television': 5.878} confusable 0.0345 
+  0.9 heard {'no television': 0.742, 'television 15-28 dB lower': 0.75, '8-15 dB': 0.624, '3-8 dB': 0.475, '1-3 dB': 0.385} false per hour {'plain': 0.246, 'in a room': 2.819, 'over a television': 4.758} confusable 0.0258 
+  0.95 heard {'no television': 0.691, 'television 15-28 dB lower': 0.694, '8-15 dB': 0.573, '3-8 dB': 0.421, '1-3 dB': 0.331} false per hour {'plain': 0.123, 'in a room': 1.492, 'over a television': 1.959} confusable 0.0179 
+  0.98 heard {'no television': 0.605, 'television 15-28 dB lower': 0.614, '8-15 dB': 0.489, '3-8 dB': 0.325, '1-3 dB': 0.275} false per hour {'plain': 0.0, 'in a room': 0.663, 'over a television': 1.12} confusable 0.0092 

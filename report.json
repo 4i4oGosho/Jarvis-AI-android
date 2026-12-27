@@ -1,0 +1,443 @@
+{
+ "0.3": {
+  "recall": {
+   "no television": 0.868,
+   "television 15-28 dB lower": 0.868,
+   "8-15 dB": 0.765,
+   "3-8 dB": 0.64,
+   "1-3 dB": 0.551
+  },
+  "fp_per_h": {
+   "plain": 1.23,
+   "in a room": 5.638,
+   "over a television": 10.636
+  },
+  "confusable": 0.0648,
+  "by": {
+   "coqui-bg-cv": [
+    0.532,
+    0.439
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.809,
+    0.735
+   ],
+   "piper-en_GB-alan-medium": [
+    0.958,
+    0.924
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.973,
+    0.972
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.976,
+    0.955
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.975,
+    0.961
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.991,
+    0.955
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.891,
+    0.865
+   ]
+  }
+ },
+ "0.4": {
+  "recall": {
+   "no television": 0.856,
+   "television 15-28 dB lower": 0.855,
+   "8-15 dB": 0.75,
+   "3-8 dB": 0.62,
+   "1-3 dB": 0.514
+  },
+  "fp_per_h": {
+   "plain": 0.984,
+   "in a room": 4.808,
+   "over a television": 8.397
+  },
+  "confusable": 0.0575,
+  "by": {
+   "coqui-bg-cv": [
+    0.506,
+    0.407
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.768,
+    0.699
+   ],
+   "piper-en_GB-alan-medium": [
+    0.95,
+    0.911
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.969,
+    0.969
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.976,
+    0.951
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.972,
+    0.959
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.991,
+    0.95
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.876,
+    0.858
+   ]
+  }
+ },
+ "0.5": {
+  "recall": {
+   "no television": 0.842,
+   "television 15-28 dB lower": 0.844,
+   "8-15 dB": 0.736,
+   "3-8 dB": 0.601,
+   "1-3 dB": 0.494
+  },
+  "fp_per_h": {
+   "plain": 0.615,
+   "in a room": 3.648,
+   "over a television": 6.438
+  },
+  "confusable": 0.0505,
+  "by": {
+   "coqui-bg-cv": [
+    0.464,
+    0.389
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.748,
+    0.669
+   ],
+   "piper-en_GB-alan-medium": [
+    0.946,
+    0.879
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.966,
+    0.964
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.973,
+    0.946
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.966,
+    0.959
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.985,
+    0.942
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.864,
+    0.839
+   ]
+  }
+ },
+ "0.6": {
+  "recall": {
+   "no television": 0.829,
+   "television 15-28 dB lower": 0.831,
+   "8-15 dB": 0.718,
+   "3-8 dB": 0.566,
+   "1-3 dB": 0.475
+  },
+  "fp_per_h": {
+   "plain": 0.492,
+   "in a room": 3.482,
+   "over a television": 4.758
+  },
+  "confusable": 0.044,
+  "by": {
+   "coqui-bg-cv": [
+    0.442,
+    0.361
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.718,
+    0.648
+   ],
+   "piper-en_GB-alan-medium": [
+    0.934,
+    0.866
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.961,
+    0.962
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.966,
+    0.944
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.96,
+    0.952
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.98,
+    0.931
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.849,
+    0.803
+   ]
+  }
+ },
+ "0.7": {
+  "recall": {
+   "no television": 0.815,
+   "television 15-28 dB lower": 0.816,
+   "8-15 dB": 0.698,
+   "3-8 dB": 0.538,
+   "1-3 dB": 0.441
+  },
+  "fp_per_h": {
+   "plain": 0.246,
+   "in a room": 2.321,
+   "over a television": 4.478
+  },
+  "confusable": 0.0381,
+  "by": {
+   "coqui-bg-cv": [
+    0.409,
+    0.335
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.681,
+    0.615
+   ],
+   "piper-en_GB-alan-medium": [
+    0.934,
+    0.847
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.958,
+    0.953
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.961,
+    0.935
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.957,
+    0.944
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.976,
+    0.926
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.831,
+    0.777
+   ]
+  }
+ },
+ "0.8": {
+  "recall": {
+   "no television": 0.793,
+   "television 15-28 dB lower": 0.792,
+   "8-15 dB": 0.674,
+   "3-8 dB": 0.518,
+   "1-3 dB": 0.416
+  },
+  "fp_per_h": {
+   "plain": 0.123,
+   "in a room": 1.658,
+   "over a television": 4.199
+  },
+  "confusable": 0.0315,
+  "by": {
+   "coqui-bg-cv": [
+    0.365,
+    0.299
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.638,
+    0.573
+   ],
+   "piper-en_GB-alan-medium": [
+    0.923,
+    0.828
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.952,
+    0.947
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.952,
+    0.924
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.945,
+    0.92
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.962,
+    0.907
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.804,
+    0.749
+   ]
+  }
+ },
+ "0.9": {
+  "recall": {
+   "no television": 0.751,
+   "television 15-28 dB lower": 0.754,
+   "8-15 dB": 0.627,
+   "3-8 dB": 0.46,
+   "1-3 dB": 0.385
+  },
+  "fp_per_h": {
+   "plain": 0.0,
+   "in a room": 1.161,
+   "over a television": 2.519
+  },
+  "confusable": 0.0218,
+  "by": {
+   "coqui-bg-cv": [
+    0.301,
+    0.252
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.555,
+    0.482
+   ],
+   "piper-en_GB-alan-medium": [
+    0.884,
+    0.783
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.929,
+    0.926
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.932,
+    0.902
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.921,
+    0.903
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.947,
+    0.862
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.729,
+    0.697
+   ]
+  }
+ },
+ "0.95": {
+  "recall": {
+   "no television": 0.703,
+   "television 15-28 dB lower": 0.703,
+   "8-15 dB": 0.578,
+   "3-8 dB": 0.402,
+   "1-3 dB": 0.346
+  },
+  "fp_per_h": {
+   "plain": 0.0,
+   "in a room": 0.497,
+   "over a television": 1.12
+  },
+  "confusable": 0.0151,
+  "by": {
+   "coqui-bg-cv": [
+    0.251,
+    0.203
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.463,
+    0.4
+   ],
+   "piper-en_GB-alan-medium": [
+    0.822,
+    0.745
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.903,
+    0.895
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.91,
+    0.879
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.896,
+    0.88
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.889,
+    0.785
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.653,
+    0.598
+   ]
+  }
+ },
+ "0.98": {
+  "recall": {
+   "no television": 0.621,
+   "television 15-28 dB lower": 0.616,
+   "8-15 dB": 0.482,
+   "3-8 dB": 0.334,
+   "1-3 dB": 0.284
+  },
+  "fp_per_h": {
+   "plain": 0.0,
+   "in a room": 0.332,
+   "over a television": 1.12
+  },
+  "confusable": 0.0077,
+  "by": {
+   "coqui-bg-cv": [
+    0.17,
+    0.132
+   ],
+   "piper-cs_CZ-jirka-medium": [
+    0.342,
+    0.28
+   ],
+   "piper-en_GB-alan-medium": [
+    0.745,
+    0.618
+   ],
+   "piper-en_US-libritts_r-medium": [
+    0.845,
+    0.831
+   ],
+   "piper-pl_PL-gosia-medium": [
+    0.861,
+    0.817
+   ],
+   "piper-ru_RU-irina-medium": [
+    0.863,
+    0.821
+   ],
+   "piper-tr_TR-fettah-medium": [
+    0.779,
+    0.668
+   ],
+   "piper-uk_UA-lada-x_low": [
+    0.484,
+    0.438
+   ]
+  }
+ }
+}
