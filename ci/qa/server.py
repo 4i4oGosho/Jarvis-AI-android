@@ -51,6 +51,7 @@ BRAIN = {
     "stop_clip": [call("media", action="pause", what="video")],
     "go_on": [call("media", action="play", what="video")],
     "sight": [say("# А това вдясно?\n"), say("A small plant, sir, and it would like some water.")],
+    "farther": [call("camera_view", action="closer")],
     "none": [say("# …\nIGNORE")],
 }
 
@@ -217,6 +218,11 @@ def script(req):
         log("EYE", size(raw), len(raw) // 1024, "KB with", "the sound" if sound else "the words", "| he knows that it is open:", "THE CAMERA IS OPEN" in system, "| old pictures:", old, "|", next((p["text"] for p in parts if "text" in p), "")[:60])
         if old:
             problems.append(f"{old} pictures from earlier are sent again")
+        if any(p.get("functionResponse", {}).get("name") == "camera_view" for p in parts):
+            log("EYE AGAIN", size(raw), "after", next(p["functionResponse"]["response"] for p in parts if "functionResponse" in p))
+            return [say("It says \"Mind the step\", sir.")]
+        if not sound and "най-отзад" in parts[0].get("text", ""):
+            return [call("camera_view", action="closer")]
         if not sound:
             return [say("A desk, sir. "), say("And on it more coffee cups than is wise.")]
     if "These are rough notes" in parts[-1].get("text", ""):

@@ -436,6 +436,8 @@ eyes() { # the camera that stays open
   waitlog "talk: listening" 25; check "goes on listening without being called" $?; sleep 0.6; shot eye_listening
   asks "А това вдясно?" sight; waitlog "eye: a look of" 12; check "the next question brings its own picture" $?; waitlog "speed: he fell silent" 25; check "and gets its answer" $?; sleep 0.5; shot eye_second; [ "$(grep -c 'EYE ' $OUT/server.log)" -ge 2 ] && ! grep -q "old pictures: [1-9]" $OUT/server.log; check "old pictures are not sent again" $?; grep "EYE " $OUT/server.log | tee -a $OUT/eyes_log.txt
 
+  asks "Какво пише най-отзад?" farther; waitlog "tool: camera_view ok" 14; check "he steps closer by himself when he cannot read it" $?; waitlog "eye: a look of" 8; waitlog "ms of speech" 15; check "and answers from the new picture" $?; grep "EYE AGAIN" $OUT/server.log | tail -1 | tee -a $OUT/eyes_log.txt | grep -q "with this"; check "which has gone along with it" $?; sleep 0.5; shot eye_closer_himself
+
   begin "words to the camera"
   asks "Приближи" none; waitlog "tool: camera_view ok" 14; check "comes closer" $?; sleep 1; shot eye_closer
   asks "Обърни камерата" none; waitlog "tool: camera_view ok" 14; check "looks the other way" $?; sleep 3; shot eye_front

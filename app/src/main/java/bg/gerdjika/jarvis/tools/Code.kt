@@ -22,7 +22,9 @@ class Code(val text: String, private val stripes: Boolean = false) {
     }
     val network get() = field("S")
     val password get() = field("P")
-    val open get() = field("T").let { it.isEmpty() || it.equals("nopass", true) }
+    val open get() = field("T").let { it.equals("nopass", true) || it.isEmpty() && password.isEmpty() }
+    /** The newest kind of lock, which the older one does not open. */
+    val sae get() = field("T").equals("SAE", true)
 
     /** The part of an address that tells whose it is. */
     val site get() = Regex("^https?://([^/?#\\s]+)", RegexOption.IGNORE_CASE).find(text)?.groupValues?.get(1)?.substringAfterLast('@')?.lowercase()?.removePrefix("www.").orEmpty()
