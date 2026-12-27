@@ -157,7 +157,7 @@ fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE, CLAP, ROLL }
+enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE, CLAP, ROLL, LIGHT, EYE, FLIP }
 
 /** Icons drawn as strokes, so they match the hairlines of the hologram. */
 @Composable
@@ -217,6 +217,18 @@ fun Icon(i: Ico, modifier: Modifier = Modifier, size: Dp = 22.dp, color: Color =
                 line(3.8f, 10.6f, 19.6f, 5.4f, 18.6f, 2.6f, 2.9f, 7.8f, 3.8f, 10.6f); line(8.2f, 6.1f, 9.8f, 8.6f); line(13f, 4.5f, 14.6f, 7f)
             }
             Ico.ROLL -> { line(5f, 6f, 19f, 6f); line(5f, 11f, 19f, 11f); line(5f, 16f, 12f, 16f); line(17.5f, 14f, 17.5f, 21f); line(14.8f, 18.4f, 17.5f, 21f, 20.2f, 18.4f) }
+            Ico.LIGHT -> { line(13.5f, 3f, 6f, 13.5f, 11.5f, 13.5f, 10.5f, 21f, 18f, 10.5f, 12.5f, 10.5f, 13.5f, 3f) }
+            Ico.EYE -> {
+                val p = Path()
+                p.moveTo(2.8f * u, 12 * u); p.quadraticTo(12 * u, 2.6f * u, 21.2f * u, 12 * u); p.quadraticTo(12 * u, 21.4f * u, 2.8f * u, 12 * u); p.close()
+                drawPath(p, color, style = st)
+                drawCircle(color, 3 * u, o(12f, 12f), style = st)
+            }
+            Ico.FLIP -> {
+                drawArc(color, 200f, 130f, false, o(4.5f, 4.5f), androidx.compose.ui.geometry.Size(15 * u, 15 * u), style = st)
+                drawArc(color, 20f, 130f, false, o(4.5f, 4.5f), androidx.compose.ui.geometry.Size(15 * u, 15 * u), style = st)
+                line(19.6f, 4.6f, 18.9f, 8.9f, 14.6f, 8.2f); line(4.4f, 19.4f, 5.1f, 15.1f, 9.4f, 15.8f)
+            }
             Ico.PLUS -> { line(12f, 5f, 12f, 19f); line(5f, 12f, 19f, 12f) }
             Ico.MINUS -> line(5f, 12f, 19f, 12f)
             Ico.UP -> line(5f, 15f, 12f, 8f, 19f, 15f)

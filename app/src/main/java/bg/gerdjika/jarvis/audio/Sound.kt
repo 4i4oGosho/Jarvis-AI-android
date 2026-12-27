@@ -15,7 +15,7 @@ object Sound {
     private const val AAC = "audio/aac"
 
     /** On the road a second of sound takes a second to send; packed it is a sixth of the size, and nobody hears the difference. At home it goes as it is. */
-    private fun narrow(): Boolean {
+    internal fun narrow(): Boolean {
         if (BuildConfig.QA) return Prefs.qaNarrow
         val cm = Kit.ctx.getSystemService(ConnectivityManager::class.java)
         return cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true

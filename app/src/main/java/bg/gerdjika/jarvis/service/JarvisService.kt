@@ -34,6 +34,7 @@ import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.R
 import bg.gerdjika.jarvis.audio.Mic
+import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.brain.Agent
 import bg.gerdjika.jarvis.brain.Draft
 import bg.gerdjika.jarvis.brain.Gemini
@@ -52,6 +53,7 @@ import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Clock
+import bg.gerdjika.jarvis.tools.Eye
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
 import bg.gerdjika.jarvis.tools.Links
@@ -72,9 +74,11 @@ import bg.gerdjika.jarvis.ui.Overlay
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -282,6 +286,7 @@ class JarvisService : Service() {
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val want = Prefs.listening && charging && !paused && hearing
         mic.onClaps = if (want && Prefs.claps != "off") ::clapped else null
+        if (want) Who.warm()
         scope.launch(Dispatchers.IO) {
             if (want) mic.hold("wake") else mic.release("wake")
             mic.wakeOn = want
@@ -352,6 +357,7 @@ class JarvisService : Service() {
             if (round == me && rec.started) {
                 JLog.i("talk", "he wants something else")
                 begin(listening = true) { m ->
+                    called = true
                     mic.hold("talk$m")
                     Bus.phase.value = Phase.LISTENING
                     val clip = rec.result.await()
@@ -388,6 +394,9 @@ class JarvisService : Service() {
             old?.cancelAndJoin()
             open(me)
             leave = false
+            called = false
+            outsider = false
+            Who.sure = false
             try {
                 run(me)
                 linger(me)
@@ -481,7 +490,11 @@ class JarvisService : Service() {
         scope.launch(Dispatchers.IO) { runCatching { World.refresh() } }
     }
 
+    /** The camera has gone, by his hand or because he went somewhere else; nobody is waiting for the next question about it any more. */
+    fun lookedAway() { if (Bus.phase.value == Phase.LISTENING && talk?.isActive == true) stopTalking() }
+
     private fun close() {
+        Eye.close()
         draft?.drop()
         draft = null
         Modes.interpreting = null
@@ -507,6 +520,7 @@ class JarvisService : Service() {
 
     private suspend fun converse(me: Int, byVoice: Boolean) {
         mic.hold("talk$me")
+        called = byVoice
         val hasKey = Vault.geminiKeys.isNotEmpty()
         if (hasKey && Prefs.liveMode && System.currentTimeMillis() > liveBroken) {
             if (liveTalk()) return
@@ -519,6 +533,7 @@ class JarvisService : Service() {
             // "Джарвис, пусни музика" in one breath: do not interrupt him with a greeting
             Bus.phase.value = Phase.LISTENING
             clip = listen(pre = 1500, wait = 520, need = 240)
+            if (clip == null && outsider) return
         }
         if (clip == null) {
             if (Prefs.askYesSir) {
@@ -536,7 +551,8 @@ class JarvisService : Service() {
     /** Question and answer in turn, until he has nothing more to say. [first] is what he has said already, if anything; [sure]: it was he who called. */
     private suspend fun chat(me: Int, first: ShortArray?, patience: Int, sure: Boolean = true) {
         var clip = first
-        var followUp = false
+        var looked = System.currentTimeMillis()
+        var followUp = first == null && Eye.live
         var wait = patience
         var again = sure
         while (round == me) {
@@ -552,11 +568,25 @@ class JarvisService : Service() {
             if (clip == null && heardText.isNullOrBlank()) return JLog.i("talk", "nothing more was said")
             val r = answer(clip, heardText, followUp, sure)
             clip = null
-            if (r != null && !r.ignored && !followUp) mic.itWasHim()
-            if (r != null && !r.ignored) Rooster.alive()
+            if (r != null && !r.ignored) {
+                val l = lastVoice
+                if (!followUp) mic.itWasHim(vouched = l != null && l.his && l.ms >= 1200)
+                known(l)
+                Rooster.alive()
+            }
+            lastVoice = null
+            Who.sure = false
             if (r != null && Modes.interpreting != null && !r.end) {             // two people are talking: a silence or a cough does not end it
                 followUp = false
                 wait = 40_000
+                continue
+            }
+            if (r != null && Eye.live && !r.end && round == me) {                // they are looking at something together, and a silence belongs to that
+                if (!r.ignored) looked = System.currentTimeMillis()
+                val left = GAZE_MS - (System.currentTimeMillis() - looked)
+                if (left < 1500) return JLog.i("talk", "he has seen enough")
+                followUp = !r.asks
+                wait = left.toInt()
                 continue
             }
             if (r != null && r.ignored && !followUp && again && round == me) {   // he has said something and a silence would look like deafness
@@ -590,14 +620,79 @@ class JarvisService : Service() {
      * that he has finished, the answer has half a second's lead. If he goes on, the early answer is thrown away.
      */
     private suspend fun listen(pre: Int, wait: Int, need: Int = 160, followUp: Boolean = false): ShortArray? {
+        val until = System.currentTimeMillis() + wait
+        var left = wait
+        while (true) {
+            outsider = false
+            val a = hear(pre, left, need, followUp)
+            val l = voice?.let { v -> if (a == null) { v.cancel(); null } else withTimeoutOrNull(1500) { v.await() } }
+            voice = null
+            lastVoice = l
+            if (a == null) return null
+            if (l == null || !called || !foreign(l, sameBreath = pre > 0)) return a
+            JLog.i("who", "somebody else is talking: $l")
+            Who.alien(l, sentence = true)
+            draft?.drop()
+            draft = null
+            lastVoice = null
+            outsider = true
+            left = (until - System.currentTimeMillis()).toInt()
+            if (pre > 0 || left < 900) return null
+        }
+    }
+
+    // ------------------------------------------------------------------ whose voice it is
+
+    /** This conversation has begun with the name, said across the room; then it matters who goes on talking. Whoever has pressed a button is holding the phone. */
+    @Volatile private var called = false
+    /** What the voice in the recording is like. It is looked at while he draws breath, so that nobody has to wait for it. */
+    @Volatile private var voice: Deferred<Who.Look?>? = null
+    @Volatile private var lastVoice: Who.Look? = null
+    /** Somebody else has been talking, and the best answer to that is none. */
+    @Volatile private var outsider = false
+
+    private fun compare(a: ShortArray, pre: Int) {
+        voice?.cancel()
+        voice = if (!Who.on || Modes.interpreting != null || Voice.over) null else scope.async(Dispatchers.Default) {
+            // what lies before the name is not his
+            val from = if (pre >= 1200 && a.size > 16_000) 5_600 else 0
+            Who.talk(if (from > 0) a.copyOfRange(from, a.size) else a, mic.still)?.also { Who.sure = it.his && it.ms >= 450 }
+        }
+    }
+
+    /** Certainly not the owner. [sameBreath]: the name is part of it, and how that has sounded is known already. */
+    private fun foreign(l: Who.Look, sameBreath: Boolean): Boolean {
+        val sure = mic.caller?.his == true
+        if (sameBreath && sure || l.ms < 750) return false
+        return l.strange((if (Road.on) .24f else if (Mic.noisy || Bus.musicWasOn && !Bus.far) .14f else 0f) + if (sure) .08f else 0f)
+    }
+
+    /** What has just been said was meant for him and made sense, so that was the owner. Next time he is known a little better. */
+    private fun known(l: Who.Look?) {
+        if (l == null || !Who.on || Mic.noisy || Road.on || Bus.musicWasOn || l.ms < 1200 || l.strange()) return
+        Who.learn(l, sentence = true)
+        if (l.his) mic.turnedAway()?.let {
+            JLog.i("who", "the one who was turned away a moment ago was he: $it")
+            Who.learn(it, sentence = false, vouched = true)
+        }
+    }
+
+    private suspend fun hear(pre: Int, wait: Int, need: Int, followUp: Boolean): ShortArray? {
         draft?.drop()
         draft = null
+        voice = null
         val rec = mic.record(
             pre, wait, END_MS, need,
-            onPause = { so -> if (Vault.geminiKeys.isNotEmpty()) draft = agent.draft(scope, so, followUp) },
+            onPause = { so ->
+                compare(so, pre)
+                if (Vault.geminiKeys.isNotEmpty()) draft = agent.draft(scope, so, followUp)
+            },
             onMore = {
                 draft?.drop()
                 draft = null
+                voice?.cancel()
+                voice = null
+                Who.sure = false
             }
         )
         // The app that he has just opened begins to play or to talk. An ear that is open for one more sentence would now hear nothing else, and
@@ -620,7 +715,7 @@ class JarvisService : Service() {
         if (a == null) {
             draft?.drop()
             draft = null
-        }
+        } else if (voice == null) compare(a, pre)
         return a
     }
 
@@ -688,7 +783,7 @@ class JarvisService : Service() {
         val r = (try { answer(null, command, false) } finally { Lock.ordered = false }) ?: return
         if (mute) JLog.i("talk", "written, not said")
         if (r.end) leave = true
-        if (!mute && (r.asks || Modes.interpreting != null) && round == me) {
+        if (!mute && (r.asks || Modes.interpreting != null || Eye.live && !r.end) && round == me) {
             JLog.i("talk", "listening for the answer")
             chat(me, null, if (r.asks) 9000 else 40_000)
         }
@@ -790,6 +885,7 @@ class JarvisService : Service() {
 
     @SuppressLint("WakelockTimeout")
     private fun lightUp() {
+        if (Eye.live) return                                             // it is lit already, and nothing goes in front of what they are looking at
         val pm = getSystemService(PowerManager::class.java)
         val dark = !pm.isInteractive
         if (dark || Apps.locked()) JLog.i("lock", "called with the phone ${Lock.state()}, screen ${if (dark) "off" else "on"}")
@@ -1175,6 +1271,7 @@ class JarvisService : Service() {
         const val SHOWN = 1
         const val SILENT = 4
         private const val END_MS = 820
+        private const val GAZE_MS = 50_000L                              // for how long the open camera waits for the next question
         private const val SORRY = "I'm afraid I didn't catch that, sir."
 
         @Volatile var live: JarvisService? = null

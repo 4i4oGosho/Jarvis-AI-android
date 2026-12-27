@@ -120,7 +120,7 @@ object Voice {
 
     /** Heard so often that they are prepared in advance and start without any delay. */
     val stock = listOf(
-        "Yes, sir?", "At your service, sir.", "Sir?", "One moment, sir.", "Done, sir.", "Cancelled, sir.", "I'm afraid I didn't catch that, sir.",
+        "Yes, sir?", "At your service, sir.", "Sir?", "One moment, sir.", "Let me see, sir.", "Done, sir.", "Cancelled, sir.", "I'm afraid I didn't catch that, sir.",
     ) + fillers
 
     /** The lines of his tools that never change. The natural voice learns them by heart when nobody needs it, one at a time. */

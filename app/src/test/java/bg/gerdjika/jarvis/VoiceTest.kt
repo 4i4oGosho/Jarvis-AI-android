@@ -1,0 +1,78 @@
+package bg.gerdjika.jarvis
+
+import bg.gerdjika.jarvis.audio.Timbre
+import bg.gerdjika.jarvis.audio.Who
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** Cutting speech out of a room, and drawing the line between him and everybody else. */
+class VoiceTest {
+    private val r = Random(7)
+    private fun room(ms: Int, loud: Int) = ShortArray(ms * 16) { (r.nextInt(-loud, loud + 1)).toShort() }
+    /** Something with the ups and downs of a word. */
+    private fun word(ms: Int, loud: Int, pitch: Int) = ShortArray(ms * 16) { i ->
+        val t = i / 16000.0
+        (loud * (.35 + .65 * abs(sin(PI * t * 5))) * (sin(2 * PI * pitch * t) + .5 * sin(4 * PI * pitch * t)) / 1.5).toInt().toShort()
+    }
+    private fun ShortArray.over(o: ShortArray, at: Int) = copyOf().also { a -> for (i in o.indices) if (at * 16 + i < a.size) a[at * 16 + i] = (a[at * 16 + i] + o[i]).toShort() }
+
+    @Test fun theWordIsCutOut() {
+        val w = Timbre.word(room(2000, 40).over(word(650, 9000, 130), 1100))
+        assertNotNull(w)
+        assertTrue("${w!!.ms} ms", w.ms in 520..760)
+        assertTrue("${w.pcm.size / 16} ms with its edges", w.pcm.size / 16 in 640..980)
+    }
+
+    @Test fun whoeverTalksBeforeItStaysOut() {
+        val film = word(1000, 1500, 210)
+        val w = Timbre.word(room(2000, 40).over(film, 60).over(word(600, 9000, 130), 1200))!!
+        assertTrue("${w.ms} ms", w.ms in 440..760)
+    }
+
+    @Test fun thereMayBeNoWord() {
+        assertNull(Timbre.word(ShortArray(300 * 16)))
+        assertNull(Timbre.word(room(2000, 40).over(word(80, 9000, 130), 1500)))                 // a knock
+    }
+
+    @Test fun pausesAreLeftOut() {
+        val x = room(5000, 40).over(word(700, 9000, 120), 300).over(word(900, 8000, 125), 2000).over(word(500, 9000, 118), 3900)
+        val t = Timbre.talk(x)!!
+        assertTrue("${t.ms} ms", t.ms in 1750..2400)
+        assertTrue("${t.pcm.size / 16} ms are left", t.pcm.size / 16 in 2100..3100)
+        assertTrue(Timbre.talk(room(9000, 40).over(word(8000, 9000, 120), 500))!!.pcm.size <= 72_000)
+    }
+
+    @Test fun fromFurtherAwayItIsStillTheSameLength() {
+        val x = word(600, 9000, 130)
+        for (k in 0..2) Timbre.away(x, k, 3).let { y -> assertEquals(x.size + 1600, y.size); assertTrue(y.maxOf { abs(it.toInt()) } in 2000..32767) }
+    }
+
+    @Test fun whatEverybodyHasInCommonIsTakenOff() {
+        val all = Timbre.unit(FloatArray(8) { 1f })
+        val zero = FloatArray(8)
+        val he = Timbre.unit(FloatArray(8) { 1f + if (it == 2) .8f else 0f })
+        val she = Timbre.unit(FloatArray(8) { 1f + if (it == 5) .8f else 0f })
+        assertTrue(Timbre.dot(he, she) > .9f)
+        assertTrue(Timbre.dot(Timbre.own(he, all, zero, 500), Timbre.own(she, all, zero, 500)) < .1f)
+        assertTrue(Timbre.dot(Timbre.own(he, zero, all, 2500), Timbre.own(she, zero, all, 2500)) < .1f)
+        assertEquals(1f, Timbre.dot(Timbre.own(he, all, zero, 500), Timbre.own(he, all, zero, 500)), 1e-4f)
+    }
+
+    /** It starts from what was true for others, rises over the strangers that are heard here, and keeps away from his own calls. */
+    @Test fun theLineBetweenHimAndTheOthers() {
+        val none = emptyList<Float>()
+        assertEquals(.30f, Who.line(none, none, .30f), 1e-4f)
+        assertTrue(Who.line(none, List(12) { .16f + it * .005f }, .30f) > .40f)                 // here strangers sound more like him than usual
+        assertTrue(Who.line(none, List(12) { .0f }, .30f) < .30f)
+        assertTrue(Who.line(List(10) { .42f }, List(12) { .20f }, .30f) <= .3201f)                // but he himself comes first
+        assertEquals(.46f, Who.line(List(10) { .85f }, none, .30f), 1e-4f)                        // never beyond a certain point
+        assertTrue(Who.line(List(10) { .30f }, List(12) { .25f }, .30f) >= .2399f)
+    }
+}

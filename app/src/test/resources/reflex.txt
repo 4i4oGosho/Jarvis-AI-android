@@ -192,3 +192,58 @@ ASKED:Пауза => nothing
 ASKED:Phonk => nothing
 ASKED:Втората => nothing
 ASKED:10 минути => nothing
+// what lies in front of him is the camera's business, the screen only when he says so
+Какво виждам в момента? => look
+Джарвис, какво виждам в момента => look
+Какво виждам => look
+Какво виждаш? => look
+Какво виждаш пред мен => look
+Кажи ми какво виждаш => look
+Я виж какво има пред мен => look
+Какво има пред мен => look
+Какво е това пред мен => look
+Какво държа в ръката си => look
+Какво държа => look
+Погледни това => look
+Виж тук => look
+Отвори си очите => look
+Включи камерата и ми кажи какво виждаш => look
+Прочети ми какво пише на етикета => look
+Виж какво пише тук => look
+Какво е това? => look
+Кажи ми какво е това => look
+Какво има тук => look
+ASKED:Какво е това? => nothing
+ASKED:Какво виждам в момента => look
+What am I looking at => look
+What do you see? => look
+What's in front of me => look
+Как изглеждам? => look at himself
+Как изглеждам днес, Джарвис => look at himself
+Какво виждаш през предната камера => look at himself
+Какво има на екрана? => look_at_screen question=Какво има на екрана aloud=true
+Какво виждаш на екрана => look_at_screen question=Какво виждаш на екрана aloud=true
+Какво пише на екрана ми => look_at_screen question=Какво пише на екрана ми aloud=true
+Погледни екрана => look_at_screen question=Погледни екрана aloud=true
+Прочети ми екрана => look_at_screen question=Прочети ми екрана aloud=true
+What's on my screen? => look_at_screen question=What's on my screen aloud=true
+Какво гледам в момента => nothing
+Какво е времето => weather day=today plain=true
+Какво е това за птица => nothing
+Виж какво време ще е утре => nothing
+Виж дали имам съобщения => nothing
+Какво става => nothing
+// whom he listens to
+Слушай само мен => adjust_jarvis setting=only_my_voice value=on
+Отговаряй само на мен => adjust_jarvis setting=only_my_voice value=on
+Не отговаряй на други хора => adjust_jarvis setting=only_my_voice value=on
+Слушай всички => adjust_jarvis setting=only_my_voice value=off
+Слушай и другите => adjust_jarvis setting=only_my_voice value=off
+Отговаряй на всички => adjust_jarvis setting=only_my_voice value=off
+Научи гласа ми => adjust_jarvis setting=only_my_voice value=learn
+Запомни ми гласа => adjust_jarvis setting=only_my_voice value=learn
+Забрави гласа ми => adjust_jarvis setting=only_my_voice value=forget
+Listen only to me => adjust_jarvis setting=only_my_voice value=on
+Learn my voice => adjust_jarvis setting=only_my_voice value=learn
+Слушай сега => nothing
+Слушай ме => nothing

@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Diary
@@ -112,7 +113,8 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         if (Prefs.listening) {
                             Row2("Само докато се зарежда", "Пести батерия. Бутонът работи винаги.", Prefs.onlyCharging) { Prefs.onlyCharging = it; JarvisService.live?.applyListening(); changed() }
                             Sensitivity()
-                            Tap("Научете го на гласа си", if (Prefs.wakeCalibrated) "Настроен е към Вас" else "Препоръчително, отнема десет секунди") { go(Page.TEACH) }
+                            OnlyHim(go, ::changed) { t, s, on, set -> Row2(t, s, on, set) }
+                            Tap("Научете го на гласа си", if (Who.taught) "Познава Ви. Може и наново, ако понякога не Ви чува." else "Препоръчително: „Джарвис“ пет пъти и едно изречение") { go(Page.TEACH) }
                         }
                         Row2("Казва „Yes, sir?“", "Ако е изключено, направо слуша.", Prefs.askYesSir) { Prefs.askYesSir = it; changed() }
                         Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
@@ -193,7 +195,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Tap("Спри Джарвис напълно", "До следващото отваряне на приложението", C.red) { ctx.stopService(Intent(ctx, JarvisService::class.java)); Prefs.listening = false; changed() }
                     }
                     Gap(16.dp)
-                    Note("Разпознаване на името: openWakeWord ембединги. Английски глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Български глас: bgmtts2 от Mony Dochev (MIT). Време: Open-Meteo, а когато откаже, MET Norway (CC BY 4.0). Списъкът с лицензи е в GitHub.")
+                    Note("Разпознаване на името: openWakeWord ембединги. Английски глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Български глас: bgmtts2 от Mony Dochev (MIT). Познаване на гласа Ви: ERes2Net от 3D-Speaker (Apache 2.0). Време: Open-Meteo, а когато откаже, MET Norway (CC BY 4.0). Списъкът с лицензи е в GitHub.")
                     Gap(30.dp)
                 }
             }
@@ -203,7 +205,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 5
+const val NEWS = 6
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -217,10 +219,18 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Само Вашият глас")
+                    Panel {
+                        Note("Научете го на гласа си и повече не се отзовава, когато телевизорът или някой друг каже „Джарвис“. А Вас чува по-добре, докато върви филм. Познава Ви самият телефон, без интернет.")
+                        OnlyHim(go, ::changed) { t, s, on, set -> Row2(t, s, on, set) }
+                        Tap("Научете го на гласа си", if (Who.taught) "Познава Ви" else "„Джарвис“ пет пъти и едно изречение") { go(Page.TEACH) }
+                    }
+                    Heading("Очите му остават отворени")
+                    Panel { Note("„Джарвис, какво виждам?“ отваря камерата и тя остава отворена. Питате направо: „а това вдясно?“, „какво пише там?“, „колко струва?“. Слуша и „приближи“, „светни“, „снимай го“, „обърни камерата“ и „затвори“. За екрана на телефона кажете „какво има на екрана“.") }
                     Heading("Български")
                     Panel {
                         Tongue(::changed)
-                        Note("Вече говори и на български, с мъжки глас, правен само за този език. Всичко останало работи по същия начин.")
+                        Note("Говори и на български, с мъжки глас, правен само за този език. Всичко останало работи по същия начин.")
                         Bulgarians(resumes, ::changed)
                     }
                     Heading("Веднага")

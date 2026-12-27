@@ -369,7 +369,12 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 if (wake?.awake == true) spoken[last] = roomVad.feed(f) > .5f && levels[last] > HUSH else { if (spoken[last]) roomVad.reset(); spoken[last] = false }
                 val need = if (System.currentTimeMillis() < Voice.deafUntil) 2f else if (speaking || Voice.isSpeaking) maxOf(0.8f, Prefs.wakeThreshold) else Prefs.wakeThreshold
                 // two frames in a row, so that a single slip does not count
-                if (maxOf(p, q) >= need && maxOf(p1, q1) >= need * 0.7f && cool == 0) {
+                val best = maxOf(p, q)
+                val asBefore = maxOf(p1, q1)
+                // a voice that is certainly his does not have to say the word quite so clearly
+                val low = if (need < 1f && Who.on) need - .08f else need
+                if (best < low) looks = 0
+                if (best >= low && asBefore >= low * 0.7f && cool == 0) {
                     val out = standsOut()
                     if (capture == null) lookRound(called = true)
                     val strict = minOf(.95f, need + .17f)
@@ -382,24 +387,44 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     val own = Prefs.hisLevel != 0f && nameLevel() >= Prefs.hisLevel - 4f            // people next to him may be just as loud as he is
                     // Both ears agree: in a car that is good enough (a wrong call in half an hour of uninterrupted talk), and so it is for a
                     // voice as near as his.
-                    val both = minOf(p, q) >= .85f && maxOf(p, q) >= .93f && maxOf(p1, q1) >= .6f
+                    val both = minOf(p, q) >= .85f && best >= .93f && asBefore >= .6f
                     // Whoever is not heard says it once more. No film says a word like his name twice in ten seconds.
                     val now = System.currentTimeMillis()
                     if (now - missedAt > 900) missedBefore = missedAt
                     val twice = now - missedBefore < 12_000 && (new(.85f) || old(.9f))
-                    val near = both && (bg.gerdjika.jarvis.tools.Road.on || own && minOf(p, q) >= .95f)
-                    if (if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)) {
+                    val road = bg.gerdjika.jarvis.tools.Road.on
+                    val near = both && (road || own && minOf(p, q) >= .95f)
+                    // Whose voice is it? Looked at up to three times, because the word may not have been finished the first time.
+                    if (looks < 3 && (Who.on)) {
+                        looks++
+                        val l = Who.word(lastMs(2000))
+                        if (l != null && (looks == 1 || look == null || l.score > look!!.score)) look = l
+                    }
+                    val l = if (looks == 0) null else look
+                    // where something else sounds as well, less of him is left in it
+                    val ease = if (road) .24f else if (tv || am.isMusicActive || bg.gerdjika.jarvis.voice.Voice.over) .15f else 0f
+                    val strange = l != null && l.strange(if (twice) maxOf(ease, .11f) else ease)
+                    val sound = if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)
+                    if (l?.his == true && (new(low) || old(need)) || sound && !strange) {
                         missedAt = 0L
                         cool = 18
                         callLevel = nameLevel()
                         callAt = System.currentTimeMillis()
-                        sure = !tv || own || out >= 10f || twice || near
-                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}${if (tv && twice) ", for the second time" else if (tv && near) ", both ears agree" else ""}")
+                        caller = l
+                        sure = !tv || own || out >= 10f || twice || near || l?.his == true
+                        l?.let { Who.note(it, true) }
+                        JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}${if (tv && twice) ", for the second time" else ""}${if (l == null) "" else ", ${if (l.his) "his voice" else "perhaps his voice"}: $l"}")
                         Bus.wakeHits.value++
-                        onWake(maxOf(p, q))
+                        onWake(best)
                     } else {
-                        if (maxOf(p, q) >= .85f) missedAt = now
-                        JLog.i("wake", "taken for ${if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
+                        if (best >= .85f) missedAt = now
+                        if (strange && sound) {
+                            if (now - strangeAt > 1500) Who.note(l!!, false)
+                            strangeAt = now
+                            turnedAway = l
+                        }
+                        if (l != null && looks == 3 && l.strange()) { looks = 4; Who.alien(l, sentence = false) }
+                        JLog.i("wake", "taken for ${if (strange && sound) "somebody else ($l)" else if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
                     }
                 }
                 q1 = q
@@ -441,12 +466,27 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var sure = true
         private set
 
-    /** The last call was followed by something sensible, so it was his voice and not an actor's. */
-    fun itWasHim() {
+    /** The last call was followed by something sensible, so it was his voice and not an actor's. [vouched]: and what followed sounded like him beyond doubt. */
+    fun itWasHim(vouched: Boolean = false) {
         if (callLevel <= SILENCE || System.currentTimeMillis() - callAt > 45_000) return
         Prefs.hisLevel = if (Prefs.hisLevel == 0f) callLevel else Prefs.hisLevel * .75f + callLevel * .25f
         callLevel = SILENCE
+        if (!noisy) caller?.let { Who.learn(it, sentence = false, vouched = vouched) }
+        caller = null
     }
+
+    /** How much the one who called sounded like him; null when nobody has looked or could tell. */
+    @Volatile var caller: Who.Look? = null
+        private set
+    private var look: Who.Look? = null
+    private var looks = 0
+    private var strangeAt = 0L
+    /** Somebody has been taken for a stranger a moment ago. Should the owner then have to press the button, it was he after all. */
+    @Volatile private var turnedAway: Who.Look? = null
+    fun turnedAway(): Who.Look? = turnedAway.takeIf { System.currentTimeMillis() - strangeAt < 25_000 }.also { turnedAway = null }
+
+    /** How loud it is in the room without him, as far as that is known. */
+    val still: Float get() = room?.takeIf { it.noisy && System.currentTimeMillis() - roomAt < 60_000 }?.db ?: SILENCE
 
     /** How much of the last half minute somebody else was talking, here or on a screen. A film falls silent now and then; it is still a film. */
     private fun talkAround(): Float {
