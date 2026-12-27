@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|tongue|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|tongue|who|eyes|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -50,7 +50,7 @@ looks() {
   restart; clear; open_app --es page TEACH; waitlog "mic: open" 20; sleep 4
   for k in 1 2 3 4 5; do qa hear jarvis1.wav; sleep 3.4; done; sleep 3; shot teach
   logs | grep "teach:" | tail -2
-  logs | grep -q "teach: peaks"; check "learns the owner's voice" $?
+  logs | grep -q "teach: peaks"; check "learns how he says the name" $?
 
   begin "the diary leaves the phone"
   restart; eyes_on; open_app --es page SETTINGS; sleep 8; clear; ui > $OUT/looks_ui.xml; B=$($A shell pidof $P)
@@ -369,6 +369,83 @@ errands() { # what is only done when it is done to the end
   quiet_now; restart; sleep 12; open_app; sleep 5; shot home_after; clear; qa text "Направи го пак"; waitlog "tool: flashlight" 20; tail -1 $OUT/requests.jsonl | grep -q "EARLIER CONVERSATIONS"; tail -3 $OUT/requests.jsonl | grep -q "Колко бърз е интернетът"; check "after a restart he still knows what they talked about" $?; quiet_now
   $A shell input tap 916 2170; sleep 3; shot talk
   clear; qa text "Забрави разговора"; waitlog "tool: forget ok" 20; quiet_now; $A shell cat /data/data/$P/files/talk.json | tee $OUT/errands_talk.txt | grep -q "^\[\]"; check "and forgets it when he is told to" $?
+}
+
+stranger() { # clip: nobody answers him
+  clear; qa hear quiet.wav; sleep 2; qa hear "$1"; waitlog "wake: taken for somebody else" 14 && ! logs | grep -q "wake: heard"; }
+owner() { clear; qa hear quiet.wav; sleep 2; qa hear "$1"; waitlog "wake: heard" 14; }
+
+who() { # whose voice it is
+  open_app; sleep 2; rights; ready calm
+
+  begin "before the lesson"
+  $A shell input keyevent 3; sleep 1; owner who_other.wav; check "answers everybody as long as he knows nobody" $?; sleep 1; qa stop; sleep 1
+
+  begin "the lesson"
+  clear; open_app --es page TEACH; sleep 4; shot teach; qa hear who_names.wav; waitlog "teach: peaks" 40; check "hears the name five times" $?; sleep 1.5; shot teach_line
+  qa hear who_line.wav; waitlog "who: that is his voice now, sentence and all" 40; check "learns the voice from five names and a sentence" $?; logs | grep "who:" | cut -c40-200 | tee -a $OUT/who_scores.txt; sleep 2.5; shot teach_done
+  qa hear who_me.wav; waitlog "wake: heard" 12; check "he can try it at once: that is he" $?; qa hear who_other.wav; waitlog "wake: taken for somebody else" 12; check "and that is not" $?; sleep 2; shot teach_tried
+  ! logs | grep -q "talk:"; check "without starting a conversation" $?
+
+  begin "whose voice"
+  $A shell input keyevent 3; sleep 2
+  owner who_me.wav; check "answers its owner" $?; waitlog "talk: listening" 14; check "and listens to him" $?; logs | grep "wake:" | cut -c40-260 | tee -a $OUT/who_scores.txt; sleep 1; qa stop; sleep 1
+  stranger who_other.wav; check "another man is not answered" $?; logs | grep "wake:" | tail -1 | cut -c40-260 | tee -a $OUT/who_scores.txt
+  stranger who_she.wav; check "nor is a woman" $?; logs | grep "wake:" | tail -1 | cut -c40-260 | tee -a $OUT/who_scores.txt
+  stranger who_other.wav; check "nor the other man when he insists" $?
+  owner who_me_asks.wav; waitlog "tool: open_app ok" 30; check "the name and a command in one breath" $?; logs | grep -E "wake:|who:|speed:" | cut -c40-260 | tee -a $OUT/who_scores.txt; quiet_now; $A shell input keyevent 3; sleep 1
+  owner who_me.wav; waitlog "talk: listening" 14; sleep 0.5; clear; qa hear who_she_asks.wav; waitlog "who: somebody else is talking" 16; check "after his call somebody else's order is not carried out" $?; sleep 3; ! logs | grep -q "tool:"; check "not by the brain either" $?; logs | grep "who:" | cut -c40-200 | tee -a $OUT/who_scores.txt; qa stop; sleep 1
+
+  begin "a film that knows his name"
+  clear; qa hear who_film.wav; sleep 14; ! logs | grep -q "wake: heard"; check "a man in the film calls in vain" $?; waitlog "wake: heard" 12; check "the owner is heard over the film" $?; logs | grep "wake:" | cut -c40-260 | tee -a $OUT/who_scores.txt; qa stop; sleep 8
+
+  begin "by word of mouth"
+  clear; qa text "Слушай всички"; waitlog "tool: adjust_jarvis ok" 15; quiet_now; owner who_other.wav; check "answers everybody when he is told to" $?; qa stop; sleep 1
+  clear; qa text "Слушай само мен"; waitlog "tool: adjust_jarvis ok" 15; quiet_now; stranger who_other.wav; check "and only him again" $?
+  clear; qa talk; waitlog "talk: listening" 14; sleep 0.5; qa hear who_she_asks.wav; waitlog "tool: open_app ok" 25; check "whoever holds the phone and presses the button is answered" $?; quiet_now; $A shell input keyevent 3; sleep 1
+
+  begin "the next day"
+  restart; sleep 14; clear; stranger who_she.wav; check "remembers his voice after a restart" $?; owner who_me.wav; check "and answers it" $?; logs | grep -E "wake:|who:" | cut -c40-260 | tee -a $OUT/who_scores.txt; qa stop; sleep 1
+  ! $A shell cat /data/data/$P/shared_prefs/vault.xml | grep -qE '"near"|"far"'; check "what he knows of the voice lies locked away" $?
+  open_app --es page SETTINGS; sleep 5; for i in 1 2; do $A shell input swipe 540 1800 540 700 500; sleep 1.5; done; shot settings; $A shell input swipe 540 1700 540 900 500; sleep 1.5; shot settings
+  open_app --es page NEWS; sleep 4; shot news; $A shell input keyevent 3; sleep 1
+  T1=$($A shell dumpsys meminfo $P | grep -m1 "TOTAL PSS" | awk '{print $3}'); echo "memory with the voice model: $T1 KB" | tee -a $OUT/who_scores.txt
+  clear; qa text "Забрави гласа ми"; waitlog "who: forgotten" 15; check "forgets it when he is told to" $?; quiet_now; owner who_other.wav; check "and then answers everybody" $?; qa stop
+}
+
+asks() { # words, what the model makes of the sound: he goes on talking, without calling anybody
+  echo "$1" > $OUT/words; echo "$2" > $OUT/brain; waitlog "talk: listening" 25; sleep 0.5; clear; qa hear yes.wav; }
+
+eyes() { # the camera that stays open
+  open_app; sleep 2; rights; ready calm; $A shell input keyevent 3; sleep 1
+
+  begin "what do I see"
+  T0=$(date +%s); clear; qa text "Какво виждам в момента?"; waitlog "talk: no need to think: he wants me to look" 6; check "knows at once that the camera is meant" $?; waitlog "eye: open after" 15; check "the camera opens" $?; waitlog "eye: a look of" 10; check "and sees something" $?
+  waitlog "ms of speech" 20; check "he says what it is" $?; echo "$(( $(date +%s) - T0 )) s until the answer" | tee -a $OUT/eyes_log.txt; sleep 0.6; shot eye; logs | grep -E "eye:|speed:" | cut -c40-200 | tee -a $OUT/eyes_log.txt
+  grep -q "EYE .* with the words | he knows that it is open: True" $OUT/server.log; check "the picture has gone along with his words" $?
+  waitlog "talk: listening" 25; check "goes on listening without being called" $?; sleep 0.6; shot eye_listening
+  asks "А това вдясно?" sight; waitlog "eye: a look of" 12; check "the next question brings its own picture" $?; waitlog "ms of speech" 20; check "and gets its answer" $?; sleep 0.5; shot eye_second; [ "$(grep -c 'EYE ' $OUT/server.log)" -ge 2 ] && ! grep -q "old pictures: [1-9]" $OUT/server.log; check "old pictures are not sent again" $?; grep "EYE " $OUT/server.log | tee -a $OUT/eyes_log.txt
+
+  begin "words to the camera"
+  asks "Приближи" none; waitlog "tool: camera_view ok" 14; check "comes closer" $?; sleep 1; shot eye_closer
+  asks "Обърни камерата" none; waitlog "tool: camera_view ok" 14; check "looks the other way" $?; sleep 3; shot eye_front
+  asks "Снимай го" none; waitlog "tool: camera_view ok" 14; check "takes a photo" $?; $A shell content query --uri content://media/external/images/media --projection _display_name | grep -q "Jarvis_"; check "and it is in the gallery" $?
+  asks "Между другото, Рени, ще ходим ли" none; sleep 8; waitlog "talk: listening" 12; check "what is said to somebody else does not end it" $?
+  asks "Затвори" none; waitlog "eye: shut" 14; check "closes when he is told to" $?; as_usual; ! front | grep -q EyeActivity; check "and is gone" $?
+
+  begin "he leaves"
+  clear; qa text "Какво е това?"; waitlog "eye: open after" 15; waitlog "talk: listening" 30; check "opens for \"what is this\" too" $?; $A shell input keyevent 3; waitlog "eye: shut" 8; check "nothing looks on when he goes somewhere else" $?; quiet_now 10; check "and nobody waits for him" $?
+  clear; qa text "Как изглеждам?"; waitlog "eye: open after" 15; check "looks at himself" $?; waitlog "talk: listening" 30; shot eye_mirror; $A shell input keyevent 4; waitlog "eye: shut" 8; check "the back button closes it" $?; quiet_now 10
+
+  begin "the screen is something else"
+  clear; qa text "Какво има на екрана?"; waitlog "tool: look_at_screen ok" 25; check "looks at the screen when he says so" $?; waitlog "ms of speech" 15; ! logs | grep -q "eye:"; check "and leaves the camera alone" $?; grep "SCREEN " $OUT/server.log | tail -1 | tee -a $OUT/eyes_log.txt; quiet_now
+
+  begin "over the lock screen"
+  lock 3; clear; qa text "Какво виждам?"; waitlog "eye: open after" 20; check "works on a locked phone" $?; waitlog "talk: listening" 30; sleep 0.5; shot eye_locked; echo "gemini" > /dev/null; asks "Затвори камерата" none; waitlog "eye: shut" 14; check "and closes there" $?; as_usual; unlock
+
+  begin "without permission"
+  $A shell pm revoke $P android.permission.CAMERA; sleep 3; open_app; sleep 9; $A shell input keyevent 3; sleep 1; eyes_on; hands_on; sleep 1; clear; qa text "Какво виждам?"; sleep 5; shot eye_asks; front | grep -qi "permission"; check "asks for the camera when it is needed for the first time" $?
+  tap_text "While using the app" 2 || tap_text "Only this time" 2; waitlog "eye: open after" 15; check "and goes on as soon as he may" $?; waitlog "ms of speech" 20; check "without being asked again" $?; quiet_now 5; qa stop
 }
 
 misheard() { # his words, and what the light model makes of the same recording
