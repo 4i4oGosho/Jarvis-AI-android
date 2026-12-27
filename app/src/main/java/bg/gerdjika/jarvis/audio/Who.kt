@@ -70,6 +70,9 @@ object Who {
     val seen = MutableStateFlow<List<Seen>>(emptyList())
     fun note(l: Look, let: Boolean) { seen.value = (listOf(Seen(l.percent, let)) + seen.value).take(6) }
 
+    /** Whom he is talking to, for the screen: how much of a hundred that is his owner. Nothing while that is not certain. */
+    val shown = MutableStateFlow<Int?>(null)
+
     private const val WORD = .30f
     private const val TALK = .40f
     private const val SURE = .16f

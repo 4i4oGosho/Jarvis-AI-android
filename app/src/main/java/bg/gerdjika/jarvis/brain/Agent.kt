@@ -594,12 +594,12 @@ class Agent {
     /** What the camera has seen goes with one question only: the next one brings its own picture, and what was said about this one stays in words. */
     private fun forgetSight(o: JSONObject) {
         val a = o.optJSONArray("parts") ?: return
-        if ((0 until a.length()).none { a.getJSONObject(it).optString("text").startsWith(SEEN) }) return
+        if ((0 until a.length()).none { a.getJSONObject(it).optString("text").startsWith(Eye.SEES) }) return
         o.put("parts", JSONArray().apply {
             var skip = false
             for (i in 0 until a.length()) {
                 val p = a.getJSONObject(i)
-                if (p.optString("text").startsWith(SEEN)) { skip = true; put(txt("(A picture from the camera went with this.)")) }
+                if (p.optString("text").startsWith(Eye.SEES)) { skip = true; put(txt("(A picture from the camera went with this.)")) }
                 else if (skip && p.has("inlineData")) skip = false
                 else put(p)
             }
@@ -774,7 +774,6 @@ class Agent {
     }
 
     companion object {
-        private const val SEEN = "(What the camera sees"
         private const val NUMBER = "(?:[0-9]{1,4}|един|една|едно|два|две|три|четири|пет|шест|седем|осем|девет|десет|единайсет|дванайсет|тринайсет|четиринайсет|петнайсет|двайсет|двадесет|трийсет|тридесет|четирийсет|четиридесет|петдесет|половина|четвърт|нещо)"
         private val sums = Regex("(^|[^а-я0-9])($NUMBER) +и +(?=$NUMBER([^а-я0-9]|$))", RegexOption.IGNORE_CASE)
         private val joiners = Regex("(^|\\s)(и|and|после|then|след това|също|also|плюс|protocol|протокол)(\\s|$)", RegexOption.IGNORE_CASE)

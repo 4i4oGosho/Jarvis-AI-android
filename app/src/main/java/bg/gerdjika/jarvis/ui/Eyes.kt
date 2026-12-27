@@ -12,6 +12,8 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Size
+import android.view.OrientationEventListener
+import android.view.Surface
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -129,6 +131,7 @@ class EyeActivity : ComponentActivity() {
     private var provider: ProcessCameraProvider? = null
     private var lens: Camera? = null
     private var shot: ImageCapture? = null
+    private var eye: ImageAnalysis? = null
     private val saving get() = intent.getBooleanExtra("save", false)
     private val front = mutableStateOf(false)
     private val zoom = mutableFloatStateOf(1f)
@@ -145,6 +148,7 @@ class EyeActivity : ComponentActivity() {
     private val seen = mutableStateOf<Code?>(null)
     @Volatile private var seenAt = 0L
     @Volatile private var readAt = 0L
+    private var turn = false
     /** The code that lies in front of it, or did a moment ago. */
     val code: Code? get() = seen.value?.takeIf { System.currentTimeMillis() - seenAt < 6000 }
     private val codes by lazy {
@@ -190,7 +194,13 @@ class EyeActivity : ComponentActivity() {
     }
 
     private suspend fun begin() {
-        val ok = runCatching { start(); settle(); true }.onFailure { JLog.w("eye", "the camera does not open", it) }.getOrDefault(false)
+        val ok = runCatching {
+            start()
+            settle()
+            for (i in 0 until 40) if (reads && frames == 0) delay(100)
+            if (reads && frames == 0) error("not a single picture; somebody else may be holding it")
+            true
+        }.onFailure { JLog.w("eye", "the camera does not open", it) }.getOrDefault(false)
         if (ok) Eye.came(this, Eye.Way.OPEN) else { Eye.came(this, Eye.Way.SHUT); finishAndRemoveTask() }
     }
 
@@ -208,7 +218,9 @@ class EyeActivity : ComponentActivity() {
         val shot = ImageCapture.Builder().setCaptureMode(if (saving) ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY else ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).setJpegQuality(92).build()
         val see = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setResolutionSelector(ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build()).build()
-        see.setAnalyzer(reader) { im -> im.use { look(it) } }
+        see.setAnalyzer(reader) { im -> im.use { i -> runCatching { look(i) }.onFailure { e -> if (frames % 60 == 1) JLog.w("eye", "a frame", e) } } }
+        eye?.clearAnalyzer()
+        eye = see
         frames = 0
         steady = 0
         cam.unbindAll()
@@ -263,8 +275,9 @@ class EyeActivity : ComponentActivity() {
         val rows = minOf(im.height, y.size / p.rowStride)
         val w = minOf(im.width, p.rowStride)
         fun look(s: LuminanceSource) = runCatching { codes.decodeWithState(BinaryBitmap(HybridBinarizer(s))) }.getOrNull().also { codes.reset() }
-        // the stripes of a barcode lie across for a sensor that lies on its side
-        val r = look(PlanarYUVLuminanceSource(y, p.rowStride, rows, 0, 0, w, rows, false)) ?: ByteArray(w * rows).let { t ->
+        // The sensor lies on its side, so the stripes of a barcode lie across for it. A square code does not care; so the two ways take turns, unless he has just asked.
+        turn = !turn
+        val r = (if (turn || want != null) look(PlanarYUVLuminanceSource(y, p.rowStride, rows, 0, 0, w, rows, false)) else null) ?: if (turn && want == null) null else ByteArray(w * rows).let { t ->
             for (r in 0 until rows) for (c in 0 until w) t[c * rows + rows - 1 - r] = y[r * p.rowStride + c]
             look(PlanarYUVLuminanceSource(t, rows, w, 0, 0, rows, w, false))
         }
@@ -375,8 +388,26 @@ class EyeActivity : ComponentActivity() {
     fun shut() = runOnUiThread { Eye.left(this); if (!isFinishing) finishAndRemoveTask() }
 
 
+    /** The screen stays upright, but he may hold the phone on its side; the picture is to be the right way up all the same. */
+    private val tilt by lazy {
+        object : OrientationEventListener(this) {
+            override fun onOrientationChanged(d: Int) {
+                if (d == ORIENTATION_UNKNOWN) return                      // it lies flat or looks down on a table
+                val r = when (d) { in 50..130 -> Surface.ROTATION_270; in 140..220 -> Surface.ROTATION_180; in 230..310 -> Surface.ROTATION_90; in 0..40, in 320..360 -> Surface.ROTATION_0; else -> return }
+                eye?.let { if (it.targetRotation != r) it.targetRotation = r }
+                shot?.let { if (it.targetRotation != r) it.targetRotation = r }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        tilt.enable()
+    }
+
     override fun onStop() {
         super.onStop()
+        tilt.disable()
         Bus.screenOpen.value = false
         taken?.complete(false)
         if (!isChangingConfigurations && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) shut()          // he has gone somewhere else; nothing looks on behind his back
@@ -384,6 +415,7 @@ class EyeActivity : ComponentActivity() {
 
     override fun onDestroy() {
         Eye.left(this)
+        eye?.clearAnalyzer()
         want?.complete(null)
         reader.shutdown()
         super.onDestroy()

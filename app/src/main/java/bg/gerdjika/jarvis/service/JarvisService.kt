@@ -504,6 +504,7 @@ class JarvisService : Service() {
 
     private fun close() {
         Eye.close()
+        Who.shown.value = null
         draft?.drop()
         draft = null
         Modes.interpreting = null
@@ -665,7 +666,7 @@ class JarvisService : Service() {
         voice = if (!Who.on || Modes.interpreting != null || Voice.over) null else scope.async(Dispatchers.Default) {
             // what lies before the name is not his
             val from = if (pre >= 1200 && a.size > 16_000) 5_600 else 0
-            Who.talk(if (from > 0) a.copyOfRange(from, a.size) else a, mic.still)?.also { Who.sure = it.his && it.ms >= 450; Who.last = it }
+            Who.talk(if (from > 0) a.copyOfRange(from, a.size) else a, mic.still)?.also { Who.sure = it.his && it.ms >= 450; Who.last = it; if (Who.sure) Who.shown.value = it.percent }
         }
     }
 

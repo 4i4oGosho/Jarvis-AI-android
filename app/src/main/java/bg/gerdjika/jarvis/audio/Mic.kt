@@ -417,6 +417,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         caller = l
                         sure = !tv || own || out >= 10f || twice || near || l?.his == true
                         l?.let { Who.note(it, true) }
+                        Who.shown.value = l?.takeIf { it.his }?.percent
                         JLog.i("wake", "heard, score ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${out.toInt()} dB above the room${if (tv) ", where somebody is talking" else ""}, at ${callLevel.toInt()} dB${if (own) ", as usual" else ""}${if (tv && twice) ", for the second time" else ""}${if (l == null) "" else ", ${if (l.his) "his voice" else "perhaps his voice"}: $l"}")
                         Bus.wakeHits.value++
                         onWake(best)
