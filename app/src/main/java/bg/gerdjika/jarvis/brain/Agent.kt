@@ -520,7 +520,7 @@ class Agent {
                     c.optString("id").takeIf { it.isNotEmpty() }?.let { fr.put("id", it) }
                     back.put(JSONObject().put("functionResponse", fr))
                 }
-                if (outs.any { (c, o) -> o.ok && c.getString("name") == "look_with_camera" }) Eye.parts()?.let { p -> gift = p; for (i in 0 until p.length()) back.put(p.getJSONObject(i)) }
+                if (outs.any { (c, o) -> o.ok && (c.getString("name") == "look_with_camera" || c.getString("name") == "camera_view" && c.optJSONObject("args")?.optString("action") in Eye.turns) }) Eye.parts()?.let { p -> gift = p; for (i in 0 until p.length()) back.put(p.getJSONObject(i)) }
                 history += JSONObject().put("role", "user").put("parts", back)
                 if (loud && known) {                                          // from here on his words will do; the sound has travelled far enough
                     user.put("parts", turn(txt(heard), gift = gift).getJSONArray("parts"))

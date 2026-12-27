@@ -35,12 +35,13 @@ object Who {
 
     /** What has been learnt about him: his name for Jarvis from near and from further away, a sentence, and what his real calls have added since. */
     internal class Person(val near: FloatArray, val far: FloatArray, val talk: FloatArray?, val start: Float = WORD) {
-        var livedWord: FloatArray? = null
-        var livedTalk: FloatArray? = null
-        val words = ArrayDeque<Float>()                                  // how much his last calls sounded like him
-        val talks = ArrayDeque<Float>()
-        val alienWords = ArrayDeque<Float>()                             // and how much those of everybody else
-        val alienTalks = ArrayDeque<Float>()
+        @Volatile var livedWord: FloatArray? = null
+        @Volatile var livedTalk: FloatArray? = null
+        // never changed, only replaced: the ear reads them at the same moment at which somebody else adds to them
+        @Volatile var words = emptyList<Float>()                         // how much his last calls sounded like him
+        @Volatile var talks = emptyList<Float>()
+        @Volatile var alienWords = emptyList<Float>()                    // and how much those of everybody else
+        @Volatile var alienTalks = emptyList<Float>()
 
         fun first(p: FloatArray) = maxOf(Timbre.dot(p, near), Timbre.dot(p, far), talk?.let { Timbre.dot(p, it) } ?: -1f)
         fun score(p: FloatArray) = maxOf(first(p), livedWord?.let { Timbre.dot(p, it) } ?: -1f, livedTalk?.let { Timbre.dot(p, it) } ?: -1f)
@@ -244,12 +245,10 @@ object Who {
         if (sentence) {
             if (l.ms < 1200) return
             h.livedTalk = mix(h.livedTalk, l.print)
-            h.talks.addLast(l.score)
-            while (h.talks.size > 40) h.talks.removeFirst()
+            h.talks = (h.talks + l.score).takeLast(40)
         } else {
             h.livedWord = mix(h.livedWord, l.print)
-            h.words.addLast(l.score)
-            while (h.words.size > 40) h.words.removeFirst()
+            h.words = (h.words + l.score).takeLast(40)
         }
         Kit.scope.launch(Dispatchers.IO) { save(h) }
     }
@@ -257,12 +256,11 @@ object Who {
     /** That was not he. What strangers sound like on this phone is worth knowing too; only the figure is kept, nothing of the voice. */
     fun alien(l: Look, sentence: Boolean) {
         val h = him() ?: return
-        val to = if (sentence) h.alienTalks else h.alienWords
-        to.addLast(l.score)
-        while (to.size > 30) to.removeFirst()
-        if (to.size % 5 == 0) Kit.scope.launch(Dispatchers.IO) { save(h) }
+        if (sentence) h.alienTalks = (h.alienTalks + l.score).takeLast(30) else h.alienWords = (h.alienWords + l.score).takeLast(30)
+        if (++aliens % 5 == 0) Kit.scope.launch(Dispatchers.IO) { save(h) }
     }
 
+    private var aliens = 0
     private val calls = ArrayDeque<Pair<Long, Look>>()
 
     /**
@@ -286,8 +284,8 @@ object Who {
     fun thatWasHe(l: List<Look>) {
         val h = him() ?: return
         h.livedWord = Timbre.mean(l.map { it.print })
-        h.words.clear()
-        h.alienWords.clear()
+        h.words = emptyList()
+        h.alienWords = emptyList()
         Kit.scope.launch(Dispatchers.IO) { save(h) }
         JLog.i("who", "that was he after all, and now it is known")
     }
@@ -321,7 +319,7 @@ object Who {
         fun put(o: JSONObject, k: String, v: FloatArray?) { if (v != null) o.put(k, ByteBuffer.allocate(v.size * 4).order(ByteOrder.LITTLE_ENDIAN).also { b -> v.forEach { b.putFloat(it) } }.array().let { Base64.encodeToString(it, Base64.NO_WRAP) }) }
         val o = JSONObject().put("v", 1).put("start", h.start.toDouble())
         put(o, "near", h.near); put(o, "far", h.far); put(o, "talk", h.talk); put(o, "word+", h.livedWord); put(o, "talk+", h.livedTalk)
-        for ((k, l) in listOf("words" to h.words, "talks" to h.talks, "words-" to h.alienWords, "talks-" to h.alienTalks)) o.put(k, JSONArray(l.toList().map { it.toDouble() }))
+        for ((k, l) in listOf("words" to h.words, "talks" to h.talks, "words-" to h.alienWords, "talks-" to h.alienTalks)) o.put(k, JSONArray(l.map { it.toDouble() }))
         if (him === h) Vault.put("voice", o.toString())
     }
 
@@ -331,7 +329,11 @@ object Who {
         return Person(get("near")!!, get("far")!!, get("talk"), o.optDouble("start", WORD.toDouble()).toFloat()).also { p ->
             p.livedWord = get("word+")
             p.livedTalk = get("talk+")
-            for ((k, l) in listOf("words" to p.words, "talks" to p.talks, "words-" to p.alienWords, "talks-" to p.alienTalks)) o.optJSONArray(k)?.let { a -> for (i in 0 until a.length()) l.addLast(a.getDouble(i).toFloat()) }
+            fun list(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getDouble(it).toFloat() } }.orEmpty()
+            p.words = list("words")
+            p.talks = list("talks")
+            p.alienWords = list("words-")
+            p.alienTalks = list("talks-")
         }
     }
 }

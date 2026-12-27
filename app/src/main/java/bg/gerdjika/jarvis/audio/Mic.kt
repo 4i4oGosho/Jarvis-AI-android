@@ -13,6 +13,7 @@ import android.os.Process
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CompletableDeferred
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -305,41 +306,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         var p1 = 0f
         var q1 = 0f
         var fails = 0
-        JLog.i("mic", "open")
-        while (ear.on) {
-            val inj = injected.poll()
-            if (inj != null) {                                       // test audio replaces the microphone
-                System.arraycopy(inj, 0, f, 0, f.size)
-                Thread.sleep(78)
-            } else {
-                if (rec == null) {
-                    rec = open()
-                    if (rec == null) {
-                        if (fails++ % 20 == 0) JLog.w("mic", "cannot open, try ${fails}")
-                        Thread.sleep(500)
-                        if (injected.isEmpty()) continue
-                    } else {
-                        echo?.close()
-                        echo = Echo(rec.audioSessionId)
-                    }
-                }
-                var got = 0
-                val r = rec
-                while (r != null && got < f.size && ear.on) {
-                    val n = r.read(f, got, f.size - got)
-                    if (n <= 0) {
-                        JLog.w("mic", "read $n, reopening")
-                        r.release()
-                        rec = null
-                        break
-                    }
-                    got += n
-                }
-                if (got < f.size) continue
-                fails = 0
-                echo?.tick(f)
-            }
-
+        var slips = 0
+        /** Everything that is done with what has just been heard. */
+        fun frame() {
             remember(f)
             if (speaking || Voice.isSpeaking) ownVoiceAt = System.currentTimeMillis()
             onClaps?.let { tell -> if (capture != null || tape != null || System.currentTimeMillis() - ownVoiceAt < 900) claps.reset() else if (claps.feed(f)) tell() }
@@ -407,7 +376,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     // where something else sounds as well, less of him is left in it
                     val din = speaking || Voice.isSpeaking || Voice.over || am.isMusicActive
                     val ease = if (road) .24f else if (din) .20f else if (tv) .15f else 0f
-                    val strange = l != null && l.strange(if (twice) ease + (if (ease == 0f) .11f else .06f) else ease)
+                    // An alarm or a call of this very phone: a voice still half asleep, a song on top of it, and nobody to be kept waiting.
+                    val strange = l != null && l.strange(if (twice) ease + (if (ease == 0f) .11f else .06f) else ease) && Bus.ringing.value.isEmpty() && !Rooster.ringing()
                     val sound = if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)
                     if (l?.his == true && (new(low) || old(need)) || sound && !strange) {
                         missedAt = 0L
@@ -440,6 +410,47 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 }
                 q1 = q
                 p1 = p
+            }
+        }
+        JLog.i("mic", "open")
+        while (ear.on) {
+            val inj = injected.poll()
+            if (inj != null) {                                       // test audio replaces the microphone
+                System.arraycopy(inj, 0, f, 0, f.size)
+                Thread.sleep(78)
+            } else {
+                if (rec == null) {
+                    rec = open()
+                    if (rec == null) {
+                        if (fails++ % 20 == 0) JLog.w("mic", "cannot open, try ${fails}")
+                        Thread.sleep(500)
+                        if (injected.isEmpty()) continue
+                    } else {
+                        echo?.close()
+                        echo = Echo(rec.audioSessionId)
+                    }
+                }
+                var got = 0
+                val r = rec
+                while (r != null && got < f.size && ear.on) {
+                    val n = r.read(f, got, f.size - got)
+                    if (n <= 0) {
+                        JLog.w("mic", "read $n, reopening")
+                        r.release()
+                        rec = null
+                        break
+                    }
+                    got += n
+                }
+                if (got < f.size) continue
+                fails = 0
+                echo?.tick(f)
+            }
+
+            try {
+                frame()
+            } catch (e: Exception) {                                     // whatever has gone wrong with these 80 ms, he goes on listening
+                if (slips++ % 100 == 0) JLog.w("mic", "a slip, the ${slips}th", e)
             }
         }
         echo?.close()

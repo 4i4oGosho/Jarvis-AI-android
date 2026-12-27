@@ -162,11 +162,12 @@ class EyeActivity : ComponentActivity() {
         front.value = intent.getBooleanExtra("front", false)
         // the screen he came from says goodbye a moment after this one has come
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { Bus.screenOpen.value = true; delay(200) } } }
-        view = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
+        // drawn into this window and not behind it, or its corners would stay square on most phones
+        view = PreviewView(this).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; scaleType = PreviewView.ScaleType.FILL_CENTER }
         setContent {
             JarvisTheme {
                 Eyes(view, saving, front.value, zoom.floatValue, torch.value, dark.value, left.intValue, blink.intValue, focus.value, seen.value,
-                    close = { leave() }, flip = { flip() }, light = { light(!torch.value) }, photo = { lifecycleScope.launch { photo() } }, open = { bg.gerdjika.jarvis.tools.Kit.scope.launch { Eye.act("open_code") } }, pinch = { zoomBy(it) }, touch = { focusOn(it) })
+                    close = { leave() }, flip = { flip() }, light = { light(!torch.value) }, photo = { lifecycleScope.launch { photo() } }, open = { bg.gerdjika.jarvis.tools.Kit.scope.launch { runCatching { Eye.act("open_code") }.onFailure { JLog.w("eye", "opening the code", it) } } }, pinch = { zoomBy(it) }, touch = { focusOn(it) })
             }
         }
         if (saving) lifecycleScope.launch {
@@ -209,7 +210,7 @@ class EyeActivity : ComponentActivity() {
         val shot = ImageCapture.Builder().setCaptureMode(if (saving) ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY else ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).setJpegQuality(92).build()
         val see = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setResolutionSelector(ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build()).build()
-        see.setAnalyzer(reader) { im -> im.use { i -> runCatching { look(i) }.onFailure { e -> if (frames % 60 == 1) JLog.w("eye", "a frame", e) } } }
+        see.setAnalyzer(reader) { im -> im.use { i -> if (eye === see) runCatching { look(i) }.onFailure { e -> if (frames % 60 == 1) JLog.w("eye", "a frame", e) } } }
         eye?.clearAnalyzer()
         eye = see
         frames = 0
@@ -289,8 +290,14 @@ class EyeActivity : ComponentActivity() {
         return ByteArrayOutputStream(200_000).also { b.compress(Bitmap.CompressFormat.JPEG, if (Eye.small) 70 else 82, it) }.toByteArray()
     }
 
+    /** The other lens, the light or a step closer: for a moment the picture is still the old one, or a blur. */
+    @Volatile private var turning = false
+    @Volatile private var changedAt = 0L
+    private fun changed() { steady = 0; changedAt = System.currentTimeMillis() }
+
     /** What lies in front of it at this moment. */
     suspend fun glance(): Eye.Glance? {
+        withTimeoutOrNull(2600) { while (turning || System.currentTimeMillis() - changedAt < 320 || reads && steady < 2 && System.currentTimeMillis() - changedAt < 1300) delay(40) }
         if (!reads) return withContext(Dispatchers.Main) { view.bitmap }?.let { m -> withContext(Dispatchers.Default) { Eye.Glance(jpeg(m, 0), false) } }
         val w = CompletableDeferred<Eye.Glance?>()
         want = w
@@ -301,7 +308,12 @@ class EyeActivity : ComponentActivity() {
         val f = !front.value
         if (provider?.hasCamera(if (f) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA) != true) return false
         front.value = f
-        lifecycleScope.launch { runCatching { start() }.onFailure { JLog.w("eye", "the other side", it) } }
+        turning = true
+        lifecycleScope.launch {
+            runCatching { start() }.onFailure { JLog.w("eye", "the other side", it) }
+            changed()
+            turning = false
+        }
         return true
     }
 
@@ -311,6 +323,7 @@ class EyeActivity : ComponentActivity() {
         l.cameraControl.enableTorch(on)
         torch.value = on
         if (on) dark.value = false
+        changed()
         return true
     }
 
@@ -318,6 +331,7 @@ class EyeActivity : ComponentActivity() {
         val z = lens?.cameraInfo?.zoomState?.value
         val x = (zoom.floatValue * k).coerceIn(z?.minZoomRatio ?: 1f, minOf(z?.maxZoomRatio ?: 1f, 12f))
         lens?.cameraControl?.setZoomRatio(x)
+        changed()
         zoom.floatValue = x
         return String.format(Locale.US, "%.1f", x)
     }
@@ -330,6 +344,7 @@ class EyeActivity : ComponentActivity() {
     }
 
     suspend fun photo(): Boolean {
+        while (turning) delay(40)
         val s = shot ?: return false
         val got = CompletableDeferred<Boolean>()
         s.takePicture(ContextCompat.getMainExecutor(this), object : ImageCapture.OnImageCapturedCallback() {
@@ -369,7 +384,6 @@ class EyeActivity : ComponentActivity() {
     }
 
     fun shut() = runOnUiThread { Eye.left(this); if (!isFinishing) finishAndRemoveTask() }
-
 
     /** The screen stays upright, but he may hold the phone on its side; the picture is to be the right way up all the same. */
     private val tilt by lazy {
