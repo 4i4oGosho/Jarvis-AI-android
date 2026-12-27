@@ -373,11 +373,12 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         if (l != null && (looks == 1 || look == null || l.score > look!!.score)) look = l
                     }
                     val l = if (looks == 0) null else look
-                    // where something else sounds as well, less of him is left in it
+                    // Where something else sounds as well, less of him is left in it. And even in a quiet room he is not quite the man of the lesson:
+                    // tried with voices as they are on another day, this halved the calls that he had to repeat.
                     val din = speaking || Voice.isSpeaking || Voice.over || am.isMusicActive
-                    val ease = if (road) .24f else if (din) .20f else if (tv) .15f else 0f
+                    val ease = if (road) .24f else if (din) .20f else if (tv) .15f else if (Who.early) .07f else .03f
                     // An alarm or a call of this very phone: a voice still half asleep, a song on top of it, and nobody to be kept waiting.
-                    val strange = l != null && l.strange(if (twice) ease + (if (ease == 0f) .11f else .06f) else ease) && Bus.ringing.value.isEmpty() && !Rooster.ringing()
+                    val strange = l != null && l.strange(if (twice) ease + (if (ease < .1f) .09f else .06f) else ease) && Bus.ringing.value.isEmpty() && !Rooster.ringing()
                     val sound = if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)
                     if (l?.his == true && (new(low) || old(need)) || sound && !strange) {
                         missedAt = 0L

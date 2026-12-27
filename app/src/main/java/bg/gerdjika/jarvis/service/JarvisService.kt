@@ -674,7 +674,7 @@ class JarvisService : Service() {
     private fun foreign(l: Who.Look, sameBreath: Boolean): Boolean {
         val sure = mic.caller?.his == true
         if (sameBreath && sure || l.ms < 750) return false
-        return l.strange((if (Road.on) .24f else if (Mic.noisy || Bus.musicWasOn && !Bus.far) .14f else 0f) + if (sure) .08f else 0f)
+        return l.strange((if (Road.on) .24f else if (Mic.noisy || Bus.musicWasOn && !Bus.far) .14f else if (Who.early) .08f else .04f) + if (sure) .07f else 0f)
     }
 
     /** What has just been said was meant for him and made sense, so that was the owner. Next time he is known a little better. */
