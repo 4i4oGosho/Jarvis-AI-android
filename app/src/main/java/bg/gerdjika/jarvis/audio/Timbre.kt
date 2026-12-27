@@ -57,7 +57,7 @@ internal object Timbre {
         // whoever was talking before it, on a screen perhaps, is not to be taken for him
         val before = if (top - 75 >= 35) l.copyOfRange(0, top - 75).sortedArray().let { it[it.size * 8 / 10] } else -90f
         val plain = bar(l, l[top])
-        val own = cut(max(plain, min(l[top] - 7f, before + LIFT)), 70)
+        val own = if (l[top] - before < 8f) null else cut(max(plain, before + LIFT), 70)
         val (a, b) = own ?: cut(plain, 45) ?: return null
         val from = max(0, a - EDGE) * STEP
         return Speech(x.copyOfRange(from, min(x.size, (b + 1 + EDGE) * STEP)), (b - a + 1) * 10, mixed = own == null)

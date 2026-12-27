@@ -102,14 +102,8 @@ import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Code
+import bg.gerdjika.jarvis.tools.CodeReader
 import bg.gerdjika.jarvis.tools.Eye
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.DecodeHintType
-import com.google.zxing.LuminanceSource
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.HybridBinarizer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -148,12 +142,9 @@ class EyeActivity : ComponentActivity() {
     private val seen = mutableStateOf<Code?>(null)
     @Volatile private var seenAt = 0L
     @Volatile private var readAt = 0L
-    private var turn = false
     /** The code that lies in front of it, or did a moment ago. */
     val code: Code? get() = seen.value?.takeIf { System.currentTimeMillis() - seenAt < 6000 }
-    private val codes by lazy {
-        MultiFormatReader().apply { setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE, BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.DATA_MATRIX))) }
-    }
+    private val codes by lazy { CodeReader() }
     @Volatile private var reads = false                                  // the pictures come by themselves; if this phone cannot do that as well, the screen is copied instead
 
     val isFront get() = front.value
@@ -272,19 +263,11 @@ class EyeActivity : ComponentActivity() {
         if (p.pixelStride != 1) return
         val b = p.buffer.duplicate().apply { rewind() }
         val y = ByteArray(minOf(b.remaining(), p.rowStride * im.height)).also { b.get(it) }
-        val rows = minOf(im.height, y.size / p.rowStride)
-        val w = minOf(im.width, p.rowStride)
-        fun look(s: LuminanceSource) = runCatching { codes.decodeWithState(BinaryBitmap(HybridBinarizer(s))) }.getOrNull().also { codes.reset() }
-        // The sensor lies on its side, so the stripes of a barcode lie across for it. A square code does not care; so the two ways take turns, unless he has just asked.
-        turn = !turn
-        val r = (if (turn || want != null) look(PlanarYUVLuminanceSource(y, p.rowStride, rows, 0, 0, w, rows, false)) else null) ?: if (turn && want == null) null else ByteArray(w * rows).let { t ->
-            for (r in 0 until rows) for (c in 0 until w) t[c * rows + rows - 1 - r] = y[r * p.rowStride + c]
-            look(PlanarYUVLuminanceSource(t, rows, w, 0, 0, rows, w, false))
-        }
-        if (r != null && !r.text.isNullOrBlank()) {
-            if (seen.value?.text != r.text.trim()) {
-                seen.value = Code(r.text.trim(), r.barcodeFormat != BarcodeFormat.QR_CODE && r.barcodeFormat != BarcodeFormat.DATA_MATRIX)
-                JLog.i("eye", "a code, ${seen.value?.kind?.name?.lowercase()}")
+        val c = codes.read(y, p.rowStride, minOf(im.width, p.rowStride), minOf(im.height, y.size / p.rowStride), both = want != null)
+        if (c != null) {
+            if (seen.value?.text != c.text) {
+                seen.value = c
+                JLog.i("eye", "a code, ${c.kind.name.lowercase()}")
                 runOnUiThread { runCatching { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK) } }
             }
             seenAt = System.currentTimeMillis()

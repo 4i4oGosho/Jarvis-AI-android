@@ -74,7 +74,7 @@ object Who {
     val shown = MutableStateFlow<Int?>(null)
 
     private const val WORD = .30f
-    private const val TALK = .40f
+    private const val TALK = .37f
     private const val SURE = .16f
     private const val FILE = "wake/who.onnx"
 

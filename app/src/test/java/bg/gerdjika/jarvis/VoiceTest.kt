@@ -37,7 +37,7 @@ class VoiceTest {
     }
 
     @Test fun aWordInTheMiddleOfAFilmComesMixed() {
-        val w = Timbre.word(room(2000, 40).over(word(1950, 7000, 180), 20))!!
+        val w = Timbre.word(room(2000, 40).over(word(1300, 7000, 180), 20).over(word(600, 8500, 130), 1340))!!
         assertTrue(w.mixed)
         assertTrue("${w.ms} ms", w.ms <= 920)
         assertTrue(!Timbre.word(room(2000, 40).over(word(650, 9000, 130), 1100))!!.mixed)
@@ -109,5 +109,30 @@ class VoiceTest {
         assertTrue(bg.gerdjika.jarvis.tools.Code("WIFI:S:Guest;T:nopass;;").open)
         assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.GOODS, bg.gerdjika.jarvis.tools.Code("3800000123456", stripes = true).kind)
         assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.TEXT, bg.gerdjika.jarvis.tools.Code("3800000123456").kind)
+    }
+
+    /** As the camera sees it: on its side, not quite evenly lit, with rows longer than the picture. */
+    private fun seen(text: String, f: com.google.zxing.BarcodeFormat, w: Int, h: Int, side: Boolean): Triple<ByteArray, Int, Int> {
+        val m = com.google.zxing.MultiFormatWriter().encode(text, f, w, h)
+        val (pw, ph) = 1280 to 960
+        val stride = 1344
+        val y = ByteArray(stride * ph) { (170 + (it % stride) / 40 + Random(it).nextInt(8)).toByte() }
+        val (cw, ch) = if (side) m.height to m.width else m.width to m.height
+        for (j in 0 until ch) for (i in 0 until cw) if (if (side) m.get(j, m.height - 1 - i) else m.get(i, j)) y[((ph - ch) / 2 + j) * stride + (pw - cw) / 2 + i] = (30 + Random(i * j).nextInt(12)).toByte()
+        return Triple(y, stride, pw)
+    }
+
+    @Test fun codesInThePicture() {
+        val r = bg.gerdjika.jarvis.tools.CodeReader()
+        for (side in listOf(false, true)) {
+            val (y, stride, w) = seen("https://www.facecafe.bg/menu", com.google.zxing.BarcodeFormat.QR_CODE, 420, 420, side)
+            assertEquals("facecafe.bg", r.read(y, stride, w, 960, both = true)?.label)
+            val (b, _, _) = seen("3800000123450", com.google.zxing.BarcodeFormat.EAN_13, 600, 260, side)
+            val c = r.read(b, stride, w, 960, both = true)
+            assertEquals("$side", "3800000123450", c?.text)
+            assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.GOODS, c?.kind)
+            assertTrue(listOf(1, 2).any { r.read(b, stride, w, 960, both = false) != null })                 // one of two looks in a row will do
+        }
+        assertNull(r.read(ByteArray(1280 * 960) { 120 }, 1280, 1280, 960, both = true))
     }
 }
