@@ -144,7 +144,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 14
+          test "$(ls qa-out/*_results.txt | wc -l)" = 15                       # the parts above and the ARM phone; whoever adds one raises this
           ! grep -H FAIL qa-out/*_results.txt
 
   release:

@@ -664,7 +664,7 @@ stage() { # the television, and the things for filming
   waittv() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do grep -qF -- "$1" $OUT/stage_tv.txt && return 0; sleep 0.4; done; return 1; }
   waittv "TV ready" 20; check "the test television is up" $?
   $A shell input keyevent 3; qa tv 10.0.2.2; clear; qa text "Пусни Back in Black на телевизора"; waittv "CODE" 40; check "finds the television and asks to be let in" $?
-  sleep 4; shot tv_code; $A shell input text AAAAAA; sleep 3; shot tv_wrong; ! grep -q "PAIRED" $OUT/stage_tv.txt; check "a wrong code is noticed" $?
+  sleep 4; shot tv_code; C=$(cat $OUT/tv_code.txt); $A shell input text "$(printf '%02X%s' $(( (0x${C:0:2} + 1) % 256 )) "${C:2}")"; sleep 3; shot tv_wrong; ! grep -q "PAIRED" $OUT/stage_tv.txt; check "a wrong code is noticed" $?
   $A shell input text "$(cat $OUT/tv_code.txt)"; waittv "PAIRED" 15; check "the code from the screen is accepted" $?; sleep 6; shot tv_remote; quiet_now
   clear; qa text "Пусни Back in Black на телевизора"; waittv "LINK https://www.youtube.com/watch?v=" 40; check "plays a video on the television" $?; sleep 1.5; shot tv_playing; quiet_now
   clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
