@@ -376,7 +376,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 val asBefore = maxOf(p1, q1)
                 // a voice that is certainly his does not have to say the word quite so clearly
                 val low = if (need < 1f && Who.on) need - .08f else need
-                if (best < low) looks = 0
+                if (best < low) { looks = 0; look = null }                       // the next word is another one, and maybe another man's
                 if (best >= low && asBefore >= low * 0.7f && cool == 0) {
                     val out = standsOut()
                     if (capture == null) lookRound(called = true)

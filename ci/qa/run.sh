@@ -399,6 +399,8 @@ who() { # whose voice it is
   begin "a film that knows his name"
   clear; qa hear who_film.wav; sleep 14; ! logs | grep -q "wake: heard"; check "a man in the film calls in vain" $?; waitlog "wake: heard" 12; check "the owner is heard over the film" $?; logs | grep "wake:" | cut -c40-260 | tee -a $OUT/who_scores.txt; qa stop; sleep 8
 
+  begin "do you know me"
+  clear; qa text "Познаваш ли ме?"; waitlog "talk: no need to think" 10; check "is asked in writing, and answers" $?; quiet_now
   begin "by word of mouth"
   clear; qa text "Слушай всички"; waitlog "tool: adjust_jarvis ok" 15; quiet_now; owner who_other.wav; check "answers everybody when he is told to" $?; qa stop; sleep 1
   clear; qa text "Слушай само мен"; waitlog "tool: adjust_jarvis ok" 15; quiet_now; stranger who_other.wav; check "and only him again" $?
@@ -410,6 +412,9 @@ who() { # whose voice it is
   open_app --es page SETTINGS; sleep 5; for i in 1 2; do $A shell input swipe 540 1800 540 700 500; sleep 1.5; done; shot settings; $A shell input swipe 540 1700 540 900 500; sleep 1.5; shot settings
   open_app --es page NEWS; sleep 4; shot news; $A shell input keyevent 3; sleep 1
   T1=$($A shell dumpsys meminfo $P | grep -m1 "TOTAL PSS" | awk '{print $3}'); echo "memory with the voice model: $T1 KB" | tee -a $OUT/who_scores.txt
+  begin "a cold"
+  for k in 1 2 3; do clear; qa hear quiet.wav; sleep 1.5; qa hear who_other.wav; waitlog "wake: taken for somebody else" 12; sleep 1.5; done; waitlog "who: the same voice for the third time" 5; check "notices that one and the same voice calls again and again" $?; shot was_it_you; notes_of | grep -q "|7004|"; check "and asks him whether it was he" $?
+  clear; $A shell am startservice -n $P/.service.JarvisService -a was_me >/dev/null; waitlog "who: that was he after all" 10; check "one tap, and he is known like this too" $?; quiet_now 12; owner who_other.wav; check "and is answered from then on" $?; logs | grep "wake:" | cut -c40-260 | tee -a $OUT/who_scores.txt; qa stop; sleep 1
   clear; qa text "Забрави гласа ми"; waitlog "who: forgotten" 15; check "forgets it when he is told to" $?; quiet_now; owner who_other.wav; check "and then answers everybody" $?; qa stop
 }
 
@@ -424,7 +429,7 @@ eyes() { # the camera that stays open
   waitlog "ms of speech" 20; check "he says what it is" $?; echo "$(( $(date +%s) - T0 )) s until the answer" | tee -a $OUT/eyes_log.txt; sleep 0.6; shot eye; logs | grep -E "eye:|speed:" | cut -c40-200 | tee -a $OUT/eyes_log.txt
   grep -q "EYE .* with the words | he knows that it is open: True" $OUT/server.log; check "the picture has gone along with his words" $?
   waitlog "talk: listening" 25; check "goes on listening without being called" $?; sleep 0.6; shot eye_listening
-  asks "А това вдясно?" sight; waitlog "eye: a look of" 12; check "the next question brings its own picture" $?; waitlog "ms of speech" 20; check "and gets its answer" $?; sleep 0.5; shot eye_second; [ "$(grep -c 'EYE ' $OUT/server.log)" -ge 2 ] && ! grep -q "old pictures: [1-9]" $OUT/server.log; check "old pictures are not sent again" $?; grep "EYE " $OUT/server.log | tee -a $OUT/eyes_log.txt
+  asks "А това вдясно?" sight; waitlog "eye: a look of" 12; check "the next question brings its own picture" $?; waitlog "speed: he fell silent" 25; check "and gets its answer" $?; sleep 0.5; shot eye_second; [ "$(grep -c 'EYE ' $OUT/server.log)" -ge 2 ] && ! grep -q "old pictures: [1-9]" $OUT/server.log; check "old pictures are not sent again" $?; grep "EYE " $OUT/server.log | tee -a $OUT/eyes_log.txt
 
   begin "words to the camera"
   asks "Приближи" none; waitlog "tool: camera_view ok" 14; check "comes closer" $?; sleep 1; shot eye_closer
@@ -448,8 +453,8 @@ eyes() { # the camera that stays open
   waitlog "eye: shut" 15; check "it goes with the conversation" $?; rm -f $OUT/live_eye; qa live 0; qa stop; sleep 2; $A shell input keyevent 3; sleep 1
 
   begin "without permission"
-  $A shell pm revoke $P android.permission.CAMERA; sleep 3; open_app; sleep 9; $A shell input keyevent 3; sleep 1; hands_on; sleep 1; eyes_on; clear; qa text "Какво виждам?"; sleep 5; shot eye_asks; front | grep -qi "permission"; check "asks for the camera when it is needed for the first time" $?
-  tap_text "While using the app" 2 || tap_text "Only this time" 2; waitlog "eye: open after" 15; check "and goes on as soon as he may" $?; waitlog "ms of speech" 20; check "without being asked again" $?; quiet_now 5; qa stop
+  $A shell pm revoke $P android.permission.CAMERA; sleep 3; open_app; sleep 9; $A shell input keyevent 3; sleep 1; clear; qa text "Какво виждам?"; sleep 5; shot eye_asks; front | grep -qi "permission"; check "asks for the camera when it is needed for the first time" $?
+  $A shell input tap 540 1225; waitlog "eye: open after" 15; check "and goes on as soon as he may" $?; waitlog "speed: he fell silent" 25; check "without being asked again" $?; quiet_now 5; qa stop
 }
 
 misheard() { # his words, and what the light model makes of the same recording

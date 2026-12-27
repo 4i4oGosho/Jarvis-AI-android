@@ -110,12 +110,9 @@ class Agent {
     private fun answering() = System.currentTimeMillis() - lastAt <= 3 * 60_000 && history.lastOrNull()?.let { it.getString("role") == "model" && textOf(it).endsWith("?") } == true
 
     /** What can be done without thinking about it. */
-    private fun simple(w: String, asked: Boolean): LocalBrain.Plan? = if (w.isBlank()) null
+    private fun simple(w: String, asked: Boolean, followUp: Boolean): LocalBrain.Plan? = if (w.isBlank()) null
         else if (Eye.live) LocalBrain.toCamera(w) ?: LocalBrain.reflex(w, music = !asked && Music.any(), free = !asked, fresh = false).takeIf { it !is LocalBrain.Plan.Look && (it as? LocalBrain.Plan.Use)?.tool !in setOf("flashlight", "phone_button") }
-        else LocalBrain.reflex(w, music = !asked && Music.any(), free = !asked, fresh = !asked && System.currentTimeMillis() - talkedAt > 25_000)
-
-    /** When the last answer was over. For a moment after it "what is this" may be about what he has just heard. */
-    @Volatile private var talkedAt = 0L
+        else LocalBrain.reflex(w, music = !asked && Music.any(), free = !asked, fresh = !asked && !followUp)                                              // "what is this", said right after an answer, is about the answer
 
     /** With a television in the room a yes may have come out of it, and only somebody who has heard it can tell. A no does no harm. */
     private val doubtful get() = Mic.noisy && !Road.on && !Who.sure
@@ -136,7 +133,7 @@ class Agent {
      * ears to tell who has said it: a film is on, and he has not called by name.
      */
     private fun inWriting(w: String, past: List<JSONObject>, gift: JSONArray?, asked: Boolean, followUp: Boolean, seen: Boolean = false): JSONObject? =
-        if (followUp && doubtful || w.isBlank() || Ears.onlyName(w) || stuck(w) != null || Bus.pending.value != null && (doubtful || consent(w) != null) || (gift == null || seen) && calm && simple(w, asked) != null) null else body(past + turn(txt(w), gift = gift))
+        if (followUp && doubtful || w.isBlank() || Ears.onlyName(w) || stuck(w) != null || Bus.pending.value != null && (doubtful || consent(w) != null) || (gift == null || seen) && calm && simple(w, asked, followUp) != null) null else body(past + turn(txt(w), gift = gift))
 
     /** A command that nobody has answered, and when that was. He does not have to say it again: "try again" will do. */
     @Volatile private var lost: Pair<String, Long>? = null
@@ -243,7 +240,7 @@ class Agent {
         val did = ArrayList<String>()                                         // for "do that again" tomorrow
         val calm = calm
         fun called() = calm && !followUp && audio != null && Ears.onlyName(words ?: heard)
-        fun plain(): LocalBrain.Plan? = consent(words ?: heard, typed = text != null) ?: if (!calm || handed != null || followUp && doubtful) null else simple(words ?: heard, asked)
+        fun plain(): LocalBrain.Plan? = consent(words ?: heard, typed = text != null) ?: if (!calm || handed != null || followUp && doubtful) null else simple(words ?: heard, asked, followUp)
         /** For whoever is asked while his words are still being written down. */
         val seen = gift
         val plainer = if (pen == null || draft != null) null else Kit.scope.async(Dispatchers.IO) { runCatching { pen.await()?.let { inWriting(it, past, seen, asked, followUp, handed == null) } }.getOrNull() }
@@ -584,7 +581,6 @@ class Agent {
         // keep the words, not the sound: the next question stays small and fast
         if (loud) user.getJSONArray("parts").let { a -> user.put("parts", JSONArray().put(txt(heard.ifBlank { "…" })).apply { for (i in 2 until a.length()) put(a.getJSONObject(i)) }) }
         for (h in history) forgetSight(h)
-        talkedAt = System.currentTimeMillis()
         while (history.size > 40) {
             history.removeAt(0)
             while (history.isNotEmpty() && !startsTurn(history[0])) history.removeAt(0)

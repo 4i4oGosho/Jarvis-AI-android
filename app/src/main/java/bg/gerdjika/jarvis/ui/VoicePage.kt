@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
@@ -79,19 +79,24 @@ fun Teach(back: () -> Unit) {
     var tries by remember { mutableIntStateOf(0) }
     var from by remember { mutableStateOf(0L) }
 
-    DisposableEffect(Unit) {
+    // a lesson lasts only as long as this page is in front of him; whoever leaves it by the home button is answered again as always
+    var here by remember { mutableStateOf(false) }
+    LifecycleStartEffect(Unit) {
         Bus.calibrating = true
+        here = true
         if (JarvisService.live?.hearing != true) JarvisService.start(ctx)
-        onDispose {
+        onStopOrDispose {
             Bus.calibrating = false
+            here = false
             JarvisService.live?.let { s -> kotlin.concurrent.thread { s.mic.stopRecording(send = false); s.mic.release("teach"); s.applyListening() } }
         }
     }
-    LaunchedEffect(Unit) {
-        while (JarvisService.live?.hearing != true) delay(100)
-        JarvisService.live?.mic?.let { m -> withContext(Dispatchers.IO) { m.hold("teach") }; m.wakeOn = true }
+    LaunchedEffect(here) {
+        while (here && JarvisService.live?.hearing != true) delay(100)
+        if (here) JarvisService.live?.mic?.let { m -> withContext(Dispatchers.IO) { m.hold("teach") }; m.wakeOn = true }
     }
-    LaunchedEffect(step, tries) {
+    LaunchedEffect(step, tries, here) {
+        if (!here) return@LaunchedEffect
         when (step) {
             Lesson.NAME -> {
                 val heard = Channel<Pair<Float, ShortArray>>(Channel.UNLIMITED)
