@@ -270,6 +270,11 @@ arm() { # a real Android on a processor of the same family as his; the emulator 
   $A shell input keyevent 3; sleep 2; clear; qa hear television.wav; sleep 14; logs | grep "wake:" | tail -3
   P1=$($A shell pidof $P); T1=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); qa hear speech.wav; sleep 30; T2=$($A shell cat /proc/$P1/stat | awk '{print $14+$15}'); echo "$(( (T2-T1)*10 )) ms of work in 30 s, a third of them speech" | tee -a $OUT/arm_speed.txt
 
+  begin "how fast he knows a voice here"
+  clear; open_app --es page TEACH; sleep 4; qa hear who_names.wav; waitlog "teach: peaks" 40; sleep 1.5; qa hear who_line.wav; waitlog "who: that is his voice now, sentence and all" 60; check "learns a voice" $?; logs | grep "who:" | cut -c40- | tee -a $OUT/arm_speed.txt
+  $A shell input keyevent 3; sleep 2; owner who_me.wav; check "answers its owner" $?; logs | grep "wake: heard" | cut -c40- | tee -a $OUT/arm_speed.txt; M=$(logs | grep "wake: heard" | tail -1 | grep -oE "weighed in [0-9]+" | grep -oE "[0-9]+"); [ "${M:-999}" -lt 200 ]; check "and knows him in less than a fifth of a second ($M ms)" $?; sleep 1; qa stop; sleep 1
+  stranger who_other.wav; check "and nobody else" $?; clear; qa text "Забрави гласа ми"; waitlog "who: forgotten" 20; quiet_now
+
   begin "how fast he speaks here"
   # with the launcher in front: this machine has no graphics chip, and the orb would be drawn by the very cores that are being measured
   qa calm 0; sleep 2; restart; open_app; sleep 4; $A shell input keyevent 3; in_log "voice: settled on" 150; check "measures the small voice" $?

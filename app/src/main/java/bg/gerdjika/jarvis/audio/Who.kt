@@ -23,14 +23,14 @@ import java.nio.ByteOrder
  */
 object Who {
     /** How much a piece of speech sounds like him and how much of that it takes. [ms]: for how long somebody has spoken in it. */
-    class Look internal constructor(val score: Float, val bar: Float, val ms: Int, internal val print: FloatArray, internal val first: Float) {
+    class Look internal constructor(val score: Float, val bar: Float, val ms: Int, internal val print: FloatArray, internal val first: Float, private val took: Long) {
         /** Clearly him: hardly one stranger in a hundred comes as near as this. */
         val his get() = score >= bar + SURE
         /** Somebody else. [ease]: how much is to be forgiven, because there is noise around him. */
         fun strange(ease: Float = 0f) = score < bar - ease
         /** For people: 100 is he himself. */
         val percent get() = ((score + .05f) / .8f * 100).toInt().coerceIn(0, 100)
-        override fun toString() = "${"%.2f".format(score)} of ${"%.2f".format(bar)} in $ms ms"
+        override fun toString() = "${"%.2f".format(score)} of ${"%.2f".format(bar)}, $ms ms of speech weighed in $took"
     }
 
     /** What has been learnt about him: his name for Jarvis from near and from further away, a sentence, and what his real calls have added since. */
@@ -144,8 +144,9 @@ object Who {
 
     private fun look(s: Timbre.Speech?): Look? {
         val h = him() ?: return null
+        val t = System.currentTimeMillis()
         val p = print(s ?: return null) ?: return null
-        return Look(h.score(p), h.bar(s.ms), s.ms, p, h.first(p))
+        return Look(h.score(p), h.bar(s.ms), s.ms, p, h.first(p), System.currentTimeMillis() - t)
     }
 
     /** The word at the end of [pcm]: who has said it? Null when nobody can tell. */
