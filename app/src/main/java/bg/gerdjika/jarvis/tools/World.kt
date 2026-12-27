@@ -129,6 +129,9 @@ object World {
     /** Until then the first source has had enough of this address. */
     @Volatile private var tired = 0L
 
+    /** For the test phone: as on a day on which the first source refuses. */
+    fun refused() { tired = System.currentTimeMillis() + 10 * 60_000; known = null }
+
     private suspend fun forecast(s: Spot): JSONObject {
         if (System.currentTimeMillis() > tired) try {
             return meteo(s)

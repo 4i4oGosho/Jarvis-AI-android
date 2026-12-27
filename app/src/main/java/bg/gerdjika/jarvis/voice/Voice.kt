@@ -419,7 +419,10 @@ object Voice {
         val text = clean(raw, kind, en)
         if (text.none { it.isLetterOrDigit() }) return null
         val key = "${if (own) voiceKey() else if (kind == "bulgarian") "b${Prefs.bgVoice}" else language}|$text"
-        cache[key]?.let { return it }
+        cache[key]?.let {
+            if (shelve && own && kind != "android" && !slot(key).exists()) scope.launch(Dispatchers.IO) { put(key, it) }          // he has said it before anybody thought of keeping it
+            return it
+        }
         if (own && kind != "android") fetch(key)?.let { if (keep) hold(key, it); return it }
         /** The phone's own voice, and when it has none for that language, whoever comes closest. */
         suspend fun phone() = droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!))

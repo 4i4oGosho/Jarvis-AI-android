@@ -2,6 +2,7 @@ package bg.gerdjika.jarvis.tools
 
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.brain.Gemini
+import bg.gerdjika.jarvis.core.JLog
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -31,6 +32,7 @@ object Norway {
             val s = Gemini.cancellable(Gemini.http.newCall(r)) { if (it.isSuccessful) it.body!!.string() else error("HTTP ${it.code}") }
             JSONObject(s).also { kept = Kept(where, now, it) }
         }
+        JLog.i("world", "the weather comes from Norway")
         return read(j, zone, Instant.ofEpochMilli(now)) { day -> Places.light(lat, lon, day, zone).let { it.sunrise to it.sunset } }
     }
 

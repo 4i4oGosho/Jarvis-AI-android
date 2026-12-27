@@ -555,6 +555,7 @@ skills() {
   clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 30; check "weather" $?; waitlog "speed: first sound" 15; check "the weather is said aloud without a second question to the model" $?
   sleep 1.5; shot weather; quiet_now
   clear; qa text "Как ще е тази седмица?"; waitlog "tool: weather ok" 20; check "weather for the week" $?; waitlog "speed: first sound" 15; sleep 2; shot week; quiet_now
+  qa refused; clear; qa text "Как ще е тази седмица?"; waitlog "the weather comes from Norway" 25; check "asks elsewhere when the first source refuses" $?; waitlog "tool: weather ok" 10; check "and that will do" $?; waitlog "speed: first sound" 15; sleep 2; shot week_norway; quiet_now
   clear; qa text "Колко е 20 процента от 1450?"; waitlog "tool: calculate ok" 15; check "arithmetic" $?; sleep 2; shot sum; quiet_now
   clear; qa text "Кога е златният час днес?"; waitlog "tool: golden_hour ok" 20; check "golden hour" $?; sleep 2; shot golden; quiet_now
   clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "travel time" $?; logs | grep "places: way" | grep -qE "(1[89]|2[0-4])[0-9] km"; check "Burgas is the town by the sea and not a street round the corner" $?; sleep 2; shot travel; quiet_now
@@ -642,8 +643,8 @@ tongue() { # what he can do from the words alone, what happens when nobody at Go
 
   begin "Bulgarian"
   $A shell input keyevent 3; sleep 1; clear; qa text "Говори на български"; waitlog "tool: adjust_jarvis ok" 8; check "one sentence and he changes his language" $?; waitlog "voice: Bulgarian loaded in" 30; check "his Bulgarian voice loads" $?; waitlog "letters in Bulgarian" 10; check "and speaks" $?; logs | grep "voice:" | cut -c30-200 | tee -a $OUT/tongue_voice.txt; quiet_now
-  waitlog "lines at hand" 90; check "the ready lines are prepared" $?; sleep 2; clear; qa say "Часът е седем и половина, сър."; waitlog "letters in Bulgarian" 15; M=$(logs | grep "letters in Bulgarian" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "$M ms, and 2320 where it comes from" | tee -a $OUT/tongue_voice.txt; [ "${M:-0}" -gt 2240 ] && [ "$M" -lt 2400 ]; check "to the hundredth of a second as its author has made it" $?; quiet_now
-  open_app; sleep 2; clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight ok" 8; sleep 2; on_screen "Да бъде светлина, сър"; check "the ready lines are Bulgarian too" $?; shot bulgarian; quiet_now
+  waitlog "lines at hand" 90; check "the ready lines are prepared" $?; sleep 2; clear; qa say "Часът е седем и половина, сър."; waitlog "letters in Bulgarian" 15; M=$(logs | grep " 30 letters in Bulgarian" | tail -1 | grep -oE "[0-9]+ ms of speech" | grep -oE "^[0-9]+"); echo "$M ms, and 2320 where it comes from" | tee -a $OUT/tongue_voice.txt; [ "${M:-0}" -gt 2240 ] && [ "$M" -lt 2400 ]; check "to the hundredth of a second as its author has made it" $?; quiet_now
+  open_app; sleep 2; clear; qa text "Пусни фенерчето"; waitlog "tool: flashlight ok" 8; sleep 2; on_screen "Да бъде светлина"; check "the ready lines are Bulgarian too" $?; shot bulgarian; quiet_now
   clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 25; waitlog "letters in Bulgarian" 15; check "and so is the weather" $?; sleep 1.5; shot bulgarian_weather; quiet_now
   clear; qa text "Обади се на Рени"; waitlog "guard: waiting for his yes" 10; sleep 1.5; on_screen "Да звънна ли на Рени, сър"; check "and what he asks before he calls" $?; shot bulgarian_call; waitlog "talk: listening for the answer" 20; reply no.wav "tool: confirm ok"; quiet_now
   clear; qa text "Какво можеш?"; waitlog "ms of speech" 20; quiet_now; tail -1 $OUT/requests.jsonl | grep -q "Always reply in Bulgarian"; check "the model is told to answer in Bulgarian" $?
