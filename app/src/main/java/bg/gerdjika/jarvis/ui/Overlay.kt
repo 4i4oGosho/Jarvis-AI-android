@@ -53,6 +53,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
@@ -154,6 +155,9 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
     val note by Bus.note.collectAsState()
     val pending by Bus.pending.collectAsState()
     val card by Bus.card.collectAsState()
+    val he by Who.shown.collectAsState()
+    var last by remember { mutableStateOf(0) }
+    he?.let { last = it }
     val tint by animateColorAsState(C.of(phase), tween(450), label = "tint")
     val orb = if (card != null) 176.dp else 248.dp                        // steps back when there is something to look at
     var since by remember { mutableStateOf(System.currentTimeMillis() - 1500) }
@@ -174,6 +178,7 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
                 }
             ) { AndroidView({ OrbView(it, opaque = false, centerY = .5f, radius = .235f) }, Modifier.fillMaxSize()) }
             Hud(note.ifEmpty { caption(phase) }, color = tint)
+            AnimatedVisibility(he != null, enter = fadeIn(), exit = fadeOut()) { Hud("Гласът е Ваш · ${last}%", Modifier.padding(top = 3.dp), C.green.copy(alpha = .75f)) }
             Gap(8.dp)
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 AnimatedVisibility(mine != null, enter = fadeIn(), exit = fadeOut()) {

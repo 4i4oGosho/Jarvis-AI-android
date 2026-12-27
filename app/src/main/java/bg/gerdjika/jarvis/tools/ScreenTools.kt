@@ -1,10 +1,9 @@
 package bg.gerdjika.jarvis.tools
 
-import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.service.JarvisAccessibility
-import bg.gerdjika.jarvis.ui.EyeActivity
+import bg.gerdjika.jarvis.core.Lines
 import kotlinx.coroutines.delay
 
 /** Eyes and fingers: other apps' screens and the camera. */
@@ -121,23 +120,12 @@ val screenTools = listOf(
         }
         if (h.performGlobalAction(g)) ok("Done.", if (a.s("action") == "screenshot") "Captured, sir." else "") else fail("Android refused that action.")
     },
-    Tool("look_at_screen", "Look at the screen as a picture and answer a question about it.", schema(str("question", "What the owner wants to know", true))) { a ->
+    Tool("look_at_screen", "Look at the screen of the phone as a picture and answer a question about it. Only for what is on the screen; what lies in front of the phone is look_with_camera.", schema(str("question", "What the owner wants to know", true))) { a ->
         hands { h ->
             val jpg = h.shot() ?: return@hands fail("The screen could not be captured; some apps forbid it.")
-            ok("What is visible: " + Gemini.quick("This is the owner's phone screen. ${a.s("question")} Answer in at most four sentences. Never repeat passwords, card numbers or one-time codes.", jpg))
+            val aloud = a.b("aloud")                                       // he has asked for just that, and nothing else depends on it
+            val said = Gemini.quick("This is the owner's phone screen. ${a.s("question")} Answer in at most ${if (aloud) "three short sentences${if (Lines.bulgarian) ", in Bulgarian" else ", in British English, whatever language he uses"}, the way a dry and polite butler would say it aloud, without lists or symbols" else "four sentences"}. Never repeat passwords, card numbers or one-time codes.", jpg)
+            ok("What is visible: $said", if (aloud) said else null)
         }
-    },
-    Tool(
-        "look_with_camera", "Look through the camera and answer a question about what is in front of the phone.",
-        schema(str("question", "What the owner wants to know", true), flag("front", "Use the selfie camera, when he shows himself or something he is holding up to the screen"))
-    ) { a ->
-        if (!Kit.may(Manifest.permission.CAMERA)) return@Tool Kit.lacks(Manifest.permission.CAMERA)
-        val jpg = EyeActivity.look(Kit.ctx, a.b("front"), save = false, countdown = 0) ?: return@Tool fail("The camera did not open.")
-        ok("Through the camera: " + Gemini.quick("This picture was just taken with the owner's phone camera. ${a.s("question")} Answer in at most four sentences. Do not identify real people by their face.", jpg))
-    },
-    Tool("take_photo", "Take a photo and save it to the gallery.", schema(flag("front", "Selfie camera"), int("countdown", "Seconds to wait first, 0-10"))) { a ->
-        if (!Kit.may(Manifest.permission.CAMERA)) return@Tool Kit.lacks(Manifest.permission.CAMERA)
-        val jpg = EyeActivity.look(Kit.ctx, a.b("front"), save = true, countdown = a.i("countdown", 0).coerceIn(0, 10))
-        if (jpg != null) ok("The photo is in the gallery, album Jarvis.", "Captured, sir. It is in your gallery.") else fail("The photo was not taken.")
     },
 )

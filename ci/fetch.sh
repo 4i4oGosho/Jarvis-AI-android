@@ -20,6 +20,15 @@ get $R/tts-models/vits-piper-en_GB-southern_english_male-medium.tar.bz2 build-ca
 # The voice for Bulgarian: bgmtts2 0.4.9 by Mony Dochev (MIT), with the dictionaries it needs; see ci/bulgarian
 get https://github.com/Bradara/bgmtts-tools/releases/download/v0.4.9/bgmtts-chrome-0.4.9.zip build-cache/bulgarian.zip 2818b8da0d07b761d74af9c035e5faee63cb8c7f11aa3f85469d94cde3581d68
 
+# Whose voice it is: ERes2Net, trained on two hundred thousand speakers by the 3D-Speaker project (Apache 2.0). What all voices have in common
+# when they say "Jarvis" and when they talk stands in assets/wake/who_mean.bin; it was measured on the recordings of Picovoice's wake word benchmark (Apache 2.0).
+get $R/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx build-cache/who.onnx 78d4730ad5a6dc1ed86914e2d76c796c6bfc6852f558dd1cbb9b16abd3c3f672
+W=app/src/main/assets/wake/who.onnx
+if [ ! -f $W ]; then
+  python3 -c 'import onnx, numpy' 2>/dev/null || pip install -q --break-system-packages onnx numpy || pip install -q onnx numpy
+  python3 ci/quarter.py build-cache/who.onnx $W
+fi
+
 mkdir -p app/libs
 cp build-cache/sherpa.aar app/libs/sherpa-onnx.aar
 zip -q -d app/libs/sherpa-onnx.aar 'jni/x86/*' 'jni/armeabi-v7a/*' '*/libonnxruntime.so' '*/libsherpa-onnx-c*-api.so'      # phones are arm64, the test emulator is x86_64

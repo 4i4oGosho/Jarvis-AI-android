@@ -75,8 +75,8 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "two_claps", "navigation_app", "music_app", "private_when_locked")),
-            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home) or off; private_when_locked on: messages, calendar, lists and photos also while the phone is locked", true)
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "two_claps", "navigation_app", "music_app", "private_when_locked", "only_my_voice")),
+            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home) or off; private_when_locked on: messages, calendar, lists and photos also while the phone is locked; only_my_voice: on (nobody but the owner is answered), off (everybody is), learn (he teaches you his voice, half a minute), forget", true)
         )
     ) { a ->
         val v = a.s("value").lowercase()
@@ -123,6 +123,16 @@ val mindTools = listOf(
                 JarvisService.live?.applyListening()
                 return@Tool ok("Done. He listens for them while the screen is dark or his own screen is open, never while music plays from the phone.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
             }
+            "only_my_voice" -> {
+                val who = bg.gerdjika.jarvis.audio.Who
+                return@Tool when {
+                    v == "forget" -> { who.forget(); ok("Forgotten. He answers everybody again.", "Your voice is forgotten, sir. I answer to everybody again.") }
+                    v == "off" || v == "no" || v == "false" -> { Prefs.onlyHim = false; who.rest(); ok("Done. He answers everybody.", "I shall listen to everybody, sir. On your own head be it.") }
+                    v != "learn" && who.taught -> { Prefs.onlyHim = true; who.warm(); ok("Done. Only the owner's voice is answered now, not the television and not other people.", "From now on I answer to nobody but you, sir.") }
+                    !Apps.start(android.content.Intent(Kit.ctx, bg.gerdjika.jarvis.ui.MainActivity::class.java).putExtra("page", "TEACH")) -> fail("The page for it did not open. It is in the settings of Jarvis: Слушане, Научете го на гласа си.")
+                    else -> Out(true, "The page on which he teaches you his voice is open: he says the name five times and reads one sentence. Then you answer nobody else.", "My name five times and one sentence, sir. The screen will guide you.", end = true)
+                }
+            }
             "wake_check" -> { Prefs.wakeCheck = on; return@Tool ok("Done.", if (on) "I shall look in on you, sir." else "I shall take your word for it, sir.") }
             "floating_orb" -> { Prefs.orb = on; JarvisService.live?.orb(); return@Tool ok("Done.", if (on) "I am at the edge of your screen, sir." else "Out of sight, sir.") }
             "sarcasm" -> {
@@ -156,14 +166,15 @@ private val rousing = listOf(
 )
 
 object Toolbox {
-    val all: List<Tool> = PhoneTools.list + clockTools + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + netTools + thingTools + rousing + mindTools
+    val all: List<Tool> = PhoneTools.list + clockTools + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + netTools + thingTools + eyeTools + rousing + mindTools
     private val byName = all.associateBy { it.name }
 
-    fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {
+    fun declarations(only: Set<String>? = null, live: Boolean = false): JSONArray = JSONArray().apply {
         val ringing = bg.gerdjika.jarvis.voice.Voice.over && Bus.ringing.value.isEmpty() && !bg.gerdjika.jarvis.service.Rooster.asking
         for (t in all) {
             if (only != null && t.name !in only) continue
             if (t.name == "wake_alarm" && !ringing) continue
+            if (!live && (t.name == "camera_view" && !Eye.live || t.name == "look_with_camera" && Eye.live)) continue
             val o = JSONObject().put("name", t.name).put("description", t.about)
             if (t.params.getJSONObject("properties").length() > 0) o.put("parameters", t.params)
             put(o)

@@ -11,6 +11,7 @@ local.properties
 __pycache__/
 /app/libs/*.aar
 /app/src/main/assets/voice/
+/app/src/main/assets/wake/who.onnx
 /lab/
 /build-cache/
 requests.jsonl

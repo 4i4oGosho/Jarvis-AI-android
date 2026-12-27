@@ -717,6 +717,18 @@ class LogicTest {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
+    /** What he says to the open camera: camera.txt. */
+    @Test fun wordsToTheCamera() {
+        val wrong = ArrayList<String>()
+        for (l in javaClass.getResourceAsStream("/camera.txt")!!.bufferedReader().readLines()) {
+            if (l.isBlank() || l.startsWith("//")) continue
+            val (said, meant) = l.split(" => ")
+            val got = (bg.gerdjika.jarvis.brain.LocalBrain.toCamera(said) as? bg.gerdjika.jarvis.brain.LocalBrain.Plan.Use)?.args?.get("action")?.toString() ?: "nothing"
+            if (got != meant) wrong += "$said: $got instead of $meant"
+        }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
     @Test fun listsInALibrary() {
         for ((label, name) in listOf(
             "Phonk, Плейлист • Георги • 57 песни" to "Phonk", "Summer Vibes 2023, Playlist • boko" to "Summer Vibes 2023", "Чалга микс, Плейлист, 120 песни" to "Чалга микс", "Лятно настроение, Георги Петров • 41 изпълнения, 57 песни" to "Лятно настроение",

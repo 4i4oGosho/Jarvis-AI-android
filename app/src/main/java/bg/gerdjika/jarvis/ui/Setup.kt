@@ -117,11 +117,11 @@ fun Setup(resumes: Int, first: Boolean, go: (Page) -> Unit, finish: () -> Unit) 
 
 @Composable
 private fun Teaching(tick: Int, open: () -> Unit) {
-    val ok = remember(tick) { Prefs.wakeCalibrated }
+    val ok = remember(tick) { bg.gerdjika.jarvis.audio.Who.taught }
     Column(Modifier.fillMaxWidth().glass(tint = if (ok) C.green else C.cyan).padding(16.dp)) {
         Head("Научете го на гласа си", ok, false)
         Gap(5.dp)
-        Text("Казвате „Джарвис“ пет пъти и той се настройва към Вас. По желание, но помага.", style = T.small, color = C.dim)
+        Text("Казвате „Джарвис“ пет пъти и прочитате едно изречение. После не се отзовава на телевизора и на други хора. По желание.", style = T.small, color = C.dim)
         Gap(12.dp)
         Pill(if (ok) "Повтори" else "Започни", onClick = open)
     }
@@ -204,86 +204,6 @@ fun KeyBox(onDone: () -> Unit = {}) {
         }
         if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (good) C.green else C.red)
         Text("Пази се криптиран в телефона и се праща само на Google. При безплатния план Google може да използва разговорите, за да подобрява услугите си.", style = T.small.copy(fontSize = 12.sp), color = C.faint)
-    }
-}
-
-/** Five spoken names set how easily he wakes up. */
-@Composable
-fun Teach(back: () -> Unit) {
-    val ctx = LocalContext.current
-    val score by Bus.wakeScore.collectAsState()
-    val peaks = remember { mutableStateListOf<Float>() }
-    var top by remember { mutableFloatStateOf(0f) }
-    var calm by remember { mutableIntStateOf(0) }
-    var up by remember { mutableStateOf(false) }
-    val done = peaks.size >= 5
-
-    DisposableEffect(Unit) {
-        Bus.calibrating = true
-        if (JarvisService.live?.hearing != true) JarvisService.start(ctx)
-        onDispose {
-            Bus.calibrating = false
-            JarvisService.live?.let { s -> kotlin.concurrent.thread { s.mic.release("teach"); s.applyListening() } }
-        }
-    }
-    LaunchedEffect(Unit) {
-        while (JarvisService.live?.hearing != true) delay(100)
-        JarvisService.live?.mic?.let { m -> withContext(Dispatchers.IO) { m.hold("teach") }; m.wakeOn = true }
-    }
-    LaunchedEffect(done) {
-        while (!done) {
-            delay(80)
-            val s = Bus.wakeScore.value
-            if (!up && s > .10f) { up = true; top = s; calm = 0 }
-            else if (up) {
-                top = maxOf(top, s)
-                calm = if (s < .06f) calm + 1 else 0
-                if (calm > 8) {
-                    up = false
-                    peaks += top
-                    top = 0f
-                }
-            }
-        }
-        val good = peaks.sortedDescending().take(4)
-        val t = (good.min() - .12f).coerceIn(.45f, .80f)
-        Prefs.wakeThreshold = t
-        Prefs.wakeCalibrated = true
-        JLog.i("teach", "peaks ${peaks.joinToString { "%.2f".format(it) }} -> threshold ${"%.2f".format(t)}")
-    }
-    Sheet {
-        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-            TopBar("Научете го на гласа си", back)
-            Column(Modifier.weight(1f).fillMaxWidth().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(if (done) "Запомних Ви, сър." else "Кажете „Джарвис“", style = T.hero.copy(fontSize = 32.sp), color = C.ink, textAlign = TextAlign.Center)
-                Gap(10.dp)
-                Text(
-                    if (done) { if (peaks.average() > .75) "Чувам Ви отлично." else "Чувам Ви, но малко трудно. Ако понякога не отговарям, говорете по-близо или повторете в тиха стая." }
-                    else "Пет пъти, с по секунда пауза. С нормален глас, все едно викате приятел.",
-                    style = T.body, color = C.dim, textAlign = TextAlign.Center
-                )
-                Gap(34.dp)
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    for (i in 0 until 5) {
-                        val v = peaks.getOrNull(i)
-                        Box(Modifier.size(46.dp).clip(CircleShape).background(if (v == null) C.glass else if (v > .5f) C.green.copy(alpha = .28f) else C.amber.copy(alpha = .28f)), contentAlignment = Alignment.Center) {
-                            if (v != null) Text("${(v * 100).toInt()}", style = T.small.copy(fontWeight = FontWeight.SemiBold), color = C.ink) else Text("${i + 1}", style = T.small, color = C.faint)
-                        }
-                    }
-                }
-                Gap(34.dp)
-                val w by animateFloatAsState(score.coerceIn(0f, 1f), label = "meter")
-                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(C.glass)) { Box(Modifier.fillMaxWidth(w).fillMaxHeight().background(Brush.horizontalGradient(listOf(C.blue, C.cyan)))) }
-                Gap(8.dp)
-                Hud("Колко прилича на „Джарвис“", color = C.faint)
-            }
-            Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (done) {
-                    Pill("Отначало", Modifier.weight(1f)) { peaks.clear() }
-                    Pill("Готово", Modifier.weight(1f), strong = true, onClick = back)
-                } else Pill("Откажи", Modifier.fillMaxWidth(), onClick = back)
-            }
-        }
     }
 }
 

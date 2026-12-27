@@ -10,8 +10,10 @@
 | [quickjs-kt wrapper](https://github.com/HarlonWang/quickjs-wrapper) with [QuickJS](https://bellard.org/quickjs/) | runs the text part of the Bulgarian voice | MIT |
 | Speech embedding and mel models from [openWakeWord](https://github.com/dscripka/openWakeWord) (originally by Google) | hearing the name | Apache-2.0 |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | telling speech from noise | MIT |
+| ERes2Net, trained on 200 000 speakers, from [3D-Speaker](https://github.com/modelscope/3D-Speaker) (`iic/speech_eres2net_base_200k_sv_zh-cn_16k-common`), as converted for sherpa-onnx | telling the owner's voice from others; stored here with 8-bit weights, see `ci/quarter.py` | Apache-2.0 |
+| [Wake word benchmark](https://github.com/Picovoice/wake-word-benchmark) by Picovoice | its recordings of "Jarvis" and "computer" are what the average in `who_mean.bin` was measured on; the recordings themselves are not included | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | runs the voices and the listening models | MIT |
-| [ZXing](https://github.com/zxing/zxing) core | QR codes | Apache-2.0 |
+| [ZXing](https://github.com/zxing/zxing) core | making and reading QR codes and barcodes | Apache-2.0 |
 | [OkHttp](https://github.com/square/okhttp), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), AndroidX, Kotlin | app plumbing | Apache-2.0 |
 | [Exo 2](https://github.com/google/fonts/tree/main/ofl/exo2), [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) | fonts | SIL OFL 1.1 |
 

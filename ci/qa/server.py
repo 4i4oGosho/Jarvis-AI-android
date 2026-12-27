@@ -29,6 +29,8 @@ SPOKEN = {
     "yes": ("Да, обади се", "CONFIRM_YES"),
     "second": ("Втората, моля", [call("call", who="Рени")]),              # the way a light model does it: the name again, without saying which
     "television": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
+    "who_me_asks": ("Джарвис, отвори настройките", [call("open_app", name="Settings", more=False)]),
+    "who_she_asks": ("Отвори настройките", [call("open_app", name="Settings", more=False)]),
 }
 # what a light model makes of a recording when it has misheard it; a file called "brain" says which one it is today
 BRAIN = {
@@ -48,7 +50,21 @@ BRAIN = {
     "yes": "CONFIRM_YES",
     "stop_clip": [call("media", action="pause", what="video")],
     "go_on": [call("media", action="play", what="video")],
+    "sight": [say("# А това вдясно?\n"), say("A small plant, sir, and it would like some water.")],
+    "none": [say("# …\nIGNORE")],
 }
+
+
+def size(jpg):
+    """Width and height of a JPEG, from its own header."""
+    i = 2
+    while i < len(jpg) - 9:
+        if jpg[i] != 0xFF:
+            return "?"
+        if jpg[i + 1] in (0xC0, 0xC1, 0xC2):
+            return f"{int.from_bytes(jpg[i + 7:i + 9], 'big')}x{int.from_bytes(jpg[i + 5:i + 7], 'big')}"
+        i += 2 + int.from_bytes(jpg[i + 2:i + 4], "big")
+    return "?"
 COMMAND_AT = {"television": (10.2, 11.25)}                        # the rest of that recording is a film
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIECES = {}
@@ -188,6 +204,21 @@ def script(req):
     if clip in ("yes", "no") and "HIS ALARM IS RINGING" in system:
         log("ALARM", clip, "wake_alarm offered:", any(d["name"] == "wake_alarm" for t in req.get("tools", []) for d in t.get("functionDeclarations", [])))
         return [say("# Станах\n" if clip == "yes" else "# Още пет минути\n"), call("wake_alarm", action="stop" if clip == "yes" else "snooze")]
+    pictures = [p for p in parts if p.get("inlineData", {}).get("mimeType") == "image/jpeg"]
+    if pictures and "the owner's phone screen" in parts[-1].get("text", ""):
+        log("SCREEN", size(base64.b64decode(pictures[0]["inlineData"]["data"])), "in Bulgarian" if "in Bulgarian" in parts[-1]["text"] else "in English", "|", re.sub(r"\s+", " ", parts[-1]["text"])[:90])
+        return [say("Your home screen, sir, as tidy as ever.")]
+    if pictures and any("(What the camera sees" in p.get("text", "") for p in parts):
+        raw = base64.b64decode(pictures[-1]["inlineData"]["data"])
+        old = sum("inlineData" in p and p["inlineData"]["mimeType"] == "image/jpeg" for m in c[:-1] for p in m["parts"])
+        open(f"seen_{H.seen:02d}.jpg", "wb").write(raw)
+        H.seen += 1
+        sound = any(p.get("inlineData", {}).get("mimeType", "").startswith("audio") for p in parts)
+        log("EYE", size(raw), len(raw) // 1024, "KB with", "the sound" if sound else "the words", "| he knows that it is open:", "THE CAMERA IS OPEN" in system, "| old pictures:", old, "|", next((p["text"] for p in parts if "text" in p), "")[:60])
+        if old:
+            problems.append(f"{old} pictures from earlier are sent again")
+        if not sound:
+            return [say("A desk, sir. "), say("And on it more coffee cups than is wise.")]
     if "These are rough notes" in parts[-1].get("text", ""):
         return [say("Еластичност на търсенето\n\nНакратко:\nКак търсеното количество реагира на промяна в цената и защо това решава дали поскъпването носи повече приходи.\n\nОсновни точки:\n- Еластичността сравнява процентни промени.\n- При нееластично търсене по-високата цена увеличава приходите.\n\nПонятия:\n- Нееластично търсене: количеството се променя по-слабо от цената.\n\nВъзможни въпроси на изпита:\n- Защо хлябът е с нееластично търсене? Защото няма близък заместител.")]
     look = parts[0].get("text", "")
@@ -342,6 +373,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
 
     hits = {}
+    seen = 0
     dark = 0
 
     def write(self, model, raw):
@@ -458,7 +490,7 @@ async def live(ws):
     REQ.write(json.dumps({"live": setup}, ensure_ascii=False) + "\n")
     assert "setup" in setup
     await ws.send(json.dumps({"setupComplete": {}}).encode())
-    chunks, voiced, asked = 0, 0, False
+    chunks, voiced, asked, seen = 0, 0, False, 0
 
     async def speak(text, sec):
         n = int(24000 * sec)
@@ -473,6 +505,13 @@ async def live(ws):
         if "clientContent" in j:
             await speak("Yes, sir?", 0.8)
         elif "realtimeInput" in j:
+            if "video" in j["realtimeInput"]:
+                seen += 1
+                log("LIVE EYE", seen, size(base64.b64decode(j["realtimeInput"]["video"]["data"])))
+                if seen == 3:
+                    await speak("A desk, sir.", 0.8)
+                    await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f3", "name": "end_conversation", "args": {}}]}}).encode())
+                continue
             chunks += 1
             d = base64.b64decode(j["realtimeInput"]["audio"]["data"])
             v = struct.unpack("<%dh" % (len(d) // 2), d)
@@ -481,10 +520,13 @@ async def live(ws):
             if voiced > 6 and not asked:
                 asked = True
                 log("LIVE heard speech after", chunks, "chunks")
-                await ws.send(json.dumps({"serverContent": {"inputTranscription": {"text": "Какво е състоянието?"}}}).encode())
-                await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f1", "name": "device_status", "args": {}}]}}).encode())
+                eye = os.path.exists("live_eye")                       # today he wants it to look at something
+                await ws.send(json.dumps({"serverContent": {"inputTranscription": {"text": "Какво виждаш?" if eye else "Какво е състоянието?"}}}).encode())
+                await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f1", "name": "look_with_camera" if eye else "device_status", "args": {}}]}}).encode())
         elif "toolResponse" in j:
             log("LIVE tool answer", json.dumps(j)[:160])
+            if j["toolResponse"]["functionResponses"][0]["name"] == "look_with_camera":
+                continue
             await speak("All systems are operational, sir.", 1.2)
             await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f2", "name": "end_conversation", "args": {}}]}}).encode()) if j["toolResponse"]["functionResponses"][0]["name"] == "device_status" else None
 
