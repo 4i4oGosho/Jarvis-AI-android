@@ -490,7 +490,7 @@ async def live(ws):
     REQ.write(json.dumps({"live": setup}, ensure_ascii=False) + "\n")
     assert "setup" in setup
     await ws.send(json.dumps({"setupComplete": {}}).encode())
-    chunks, voiced, asked = 0, 0, False
+    chunks, voiced, asked, seen = 0, 0, False, 0
 
     async def speak(text, sec):
         n = int(24000 * sec)
@@ -505,6 +505,13 @@ async def live(ws):
         if "clientContent" in j:
             await speak("Yes, sir?", 0.8)
         elif "realtimeInput" in j:
+            if "video" in j["realtimeInput"]:
+                seen += 1
+                log("LIVE EYE", seen, size(base64.b64decode(j["realtimeInput"]["video"]["data"])))
+                if seen == 3:
+                    await speak("A desk, sir.", 0.8)
+                    await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f3", "name": "end_conversation", "args": {}}]}}).encode())
+                continue
             chunks += 1
             d = base64.b64decode(j["realtimeInput"]["audio"]["data"])
             v = struct.unpack("<%dh" % (len(d) // 2), d)
@@ -513,10 +520,13 @@ async def live(ws):
             if voiced > 6 and not asked:
                 asked = True
                 log("LIVE heard speech after", chunks, "chunks")
-                await ws.send(json.dumps({"serverContent": {"inputTranscription": {"text": "Какво е състоянието?"}}}).encode())
-                await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f1", "name": "device_status", "args": {}}]}}).encode())
+                eye = os.path.exists("live_eye")                       # today he wants it to look at something
+                await ws.send(json.dumps({"serverContent": {"inputTranscription": {"text": "Какво виждаш?" if eye else "Какво е състоянието?"}}}).encode())
+                await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f1", "name": "look_with_camera" if eye else "device_status", "args": {}}]}}).encode())
         elif "toolResponse" in j:
             log("LIVE tool answer", json.dumps(j)[:160])
+            if j["toolResponse"]["functionResponses"][0]["name"] == "look_with_camera":
+                continue
             await speak("All systems are operational, sir.", 1.2)
             await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "f2", "name": "end_conversation", "args": {}}]}}).encode()) if j["toolResponse"]["functionResponses"][0]["name"] == "device_status" else None
 

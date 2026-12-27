@@ -169,12 +169,12 @@ object Toolbox {
     val all: List<Tool> = PhoneTools.list + clockTools + worldTools + placeTools + agendaTools + triggerTools + screenTools + handyTools + tvTools + radioTools + stageTools + recorderTools + modeTools + healthTools + netTools + thingTools + eyeTools + rousing + mindTools
     private val byName = all.associateBy { it.name }
 
-    fun declarations(only: Set<String>? = null): JSONArray = JSONArray().apply {
+    fun declarations(only: Set<String>? = null, live: Boolean = false): JSONArray = JSONArray().apply {
         val ringing = bg.gerdjika.jarvis.voice.Voice.over && Bus.ringing.value.isEmpty() && !bg.gerdjika.jarvis.service.Rooster.asking
         for (t in all) {
             if (only != null && t.name !in only) continue
             if (t.name == "wake_alarm" && !ringing) continue
-            if (t.name == "camera_view" && !Eye.live || t.name == "look_with_camera" && Eye.live) continue
+            if (!live && (t.name == "camera_view" && !Eye.live || t.name == "look_with_camera" && Eye.live)) continue
             val o = JSONObject().put("name", t.name).put("description", t.about)
             if (t.params.getJSONObject("properties").length() > 0) o.put("parameters", t.params)
             put(o)

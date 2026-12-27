@@ -493,6 +493,7 @@ class JarvisService : Service() {
         if (Prefs.vibrateOnWake) buzz()
         // everything that can be made ready while he is still speaking
         Voice.stir()
+        Eye.warm()
         scope.launch(Dispatchers.IO) { Gemini.warm() }
         scope.launch(Dispatchers.IO) { runCatching { bg.gerdjika.jarvis.brain.Familiar.words() } }
         scope.launch(Dispatchers.IO) { runCatching { World.refresh() } }

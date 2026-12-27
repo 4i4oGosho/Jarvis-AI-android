@@ -78,6 +78,16 @@ class VoiceTest {
         assertTrue(Who.line(List(10) { .30f }, List(12) { .25f }, .30f) >= .2399f)
     }
 
+    /** Whoever always sounds the same is told from others more strictly than somebody whose takes differ. */
+    @Test fun theLessonDrawsTheFirstLine() {
+        fun voice(own: Float, seed: Int) = Random(seed).let { q -> Timbre.unit(FloatArray(64) { i -> (if (i < 32) 1f else 0f) * own + (q.nextFloat() - .5f) }) }
+        val even = Who.first(List(5) { voice(1f, it) }, List(5) { k -> List(3) { voice(1f, 10 + k * 3 + it) } })
+        val uneven = Who.first(List(5) { voice(.18f, it) }, List(5) { k -> List(3) { voice(.18f, 10 + k * 3 + it) } })
+        assertEquals(.42f, even, 1e-4f)
+        assertTrue("$uneven", uneven in .27f..<.42f)
+        assertEquals(.30f, Who.first(List(2) { voice(1f, it) }, List(2) { emptyList() }), 1e-4f)
+    }
+
     /** What stands in a code on a wall, and what of it the brain may know. */
     @Test fun codes() {
         val link = bg.gerdjika.jarvis.tools.Code("https://www.facecafe.bg/menu?t=4")

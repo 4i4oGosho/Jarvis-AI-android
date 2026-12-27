@@ -34,7 +34,7 @@ object Who {
     }
 
     /** What has been learnt about him: his name for Jarvis from near and from further away, a sentence, and what his real calls have added since. */
-    internal class Person(val near: FloatArray, val far: FloatArray, val talk: FloatArray?) {
+    internal class Person(val near: FloatArray, val far: FloatArray, val talk: FloatArray?, val start: Float = WORD) {
         var livedWord: FloatArray? = null
         var livedTalk: FloatArray? = null
         val words = ArrayDeque<Float>()                                  // how much his last calls sounded like him
@@ -47,7 +47,7 @@ object Who {
 
         fun bar(ms: Int): Float {
             val t = ((ms - 900) / 900f).coerceIn(0f, 1f)
-            return line(words, alienWords, WORD) * (1 - t) + line(talks, alienTalks, TALK) * t
+            return line(words, alienWords, start) * (1 - t) + line(talks, alienTalks, start + TALK - WORD) * t
         }
     }
 
@@ -199,7 +199,9 @@ object Who {
         JLog.i("who", "learnt from ${good.size} of ${names.size}, alike ${"%.2f".format(mean)}")
         if (!lesson.ok) return lesson
         fun around(s: Timbre.Speech, n: Int) = (0..2).mapNotNull { k -> print(Timbre.Speech(Timbre.away(s.pcm, k, n), s.ms)) }
-        val far = good.flatMapIndexed { i, (s, _) -> around(s, i) }
+        val away = good.mapIndexed { i, (s, _) -> around(s, i) }
+        val far = away.flatten()
+        val start = first(all, away)
         val said = sentence?.let { Timbre.talk(it) }?.takeIf { it.ms >= 1200 }
         val own = said?.let { print(it) }
         if (own != null) Timbre.dot(own, Timbre.mean(all)).let { a ->
@@ -207,12 +209,27 @@ object Who {
             if (a < .12f) return Lesson(good.size, mean, apart = true)    // two people, or something else was heard in the place of the names
         }
         val talked = own?.let { listOf(it) + around(said, 77) }
-        val h = Person(Timbre.mean(all), Timbre.mean(far.ifEmpty { all }), talked?.let { Timbre.mean(it) })
+        val h = Person(Timbre.mean(all), Timbre.mean(far.ifEmpty { all }), talked?.let { Timbre.mean(it) }, start)
         him = h
         read = true
         save(h)
-        JLog.i("who", "that is his voice now${if (h.talk != null) ", sentence and all" else ""}, after ${System.currentTimeMillis() - t} ms")
+        JLog.i("who", "that is his voice now${if (h.talk != null) ", sentence and all" else ""}, the line at ${"%.2f".format(start)}, after ${System.currentTimeMillis() - t} ms")
         return lesson
+    }
+
+    /**
+     * The lesson itself says where the line belongs to begin with: each take, as it would sound from across the room, is judged by what was
+     * learnt from the others. With fifty people, two thirds of the strangers whom one line for everybody had let in stayed out this way.
+     */
+    internal fun first(near: List<FloatArray>, away: List<List<FloatArray>>): Float {
+        val s = ArrayList<Float>()
+        for (i in near.indices) {
+            val a = Timbre.mean(near.filterIndexed { j, _ -> j != i })
+            val b = away.filterIndexed { j, _ -> j != i }.flatten().takeIf { it.isNotEmpty() }?.let { Timbre.mean(it) } ?: a
+            for (v in away[i]) s += maxOf(Timbre.dot(v, a), Timbre.dot(v, b))
+        }
+        if (s.size < 6) return WORD
+        return (s.sorted()[s.size / 5] - .24f).coerceIn(.27f, .42f)
     }
 
     /** What he has said has turned out to be meant for him, so it was his voice: with every call it is known a little better. */
@@ -298,7 +315,7 @@ object Who {
     @Synchronized
     private fun save(h: Person) {
         fun put(o: JSONObject, k: String, v: FloatArray?) { if (v != null) o.put(k, ByteBuffer.allocate(v.size * 4).order(ByteOrder.LITTLE_ENDIAN).also { b -> v.forEach { b.putFloat(it) } }.array().let { Base64.encodeToString(it, Base64.NO_WRAP) }) }
-        val o = JSONObject().put("v", 1)
+        val o = JSONObject().put("v", 1).put("start", h.start.toDouble())
         put(o, "near", h.near); put(o, "far", h.far); put(o, "talk", h.talk); put(o, "word+", h.livedWord); put(o, "talk+", h.livedTalk)
         for ((k, l) in listOf("words" to h.words, "talks" to h.talks, "words-" to h.alienWords, "talks-" to h.alienTalks)) o.put(k, JSONArray(l.toList().map { it.toDouble() }))
         if (him === h) Vault.put("voice", o.toString())
@@ -307,7 +324,7 @@ object Who {
     private fun open(s: String): Person {
         val o = JSONObject(s)
         fun get(k: String): FloatArray? = o.optString(k).takeIf { it.isNotEmpty() }?.let { ByteBuffer.wrap(Base64.decode(it, Base64.NO_WRAP)).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().let { b -> FloatArray(b.remaining()).also { a -> b.get(a) } } }
-        return Person(get("near")!!, get("far")!!, get("talk")).also { p ->
+        return Person(get("near")!!, get("far")!!, get("talk"), o.optDouble("start", WORD.toDouble()).toFloat()).also { p ->
             p.livedWord = get("word+")
             p.livedTalk = get("talk+")
             for ((k, l) in listOf("words" to p.words, "talks" to p.talks, "words-" to p.alienWords, "talks-" to p.alienTalks)) o.optJSONArray(k)?.let { a -> for (i in 0 until a.length()) l.addLast(a.getDouble(i).toFloat()) }

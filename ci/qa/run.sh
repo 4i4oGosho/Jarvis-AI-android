@@ -443,6 +443,10 @@ eyes() { # the camera that stays open
   begin "over the lock screen"
   lock 3; clear; qa text "Какво виждам?"; waitlog "eye: open after" 20; check "works on a locked phone" $?; waitlog "talk: listening" 30; sleep 0.5; shot eye_locked; echo "gemini" > /dev/null; asks "Затвори камерата" none; waitlog "eye: shut" 14; check "and closes there" $?; as_usual; unlock
 
+  begin "in a live conversation"
+  touch $OUT/live_eye; open_app; sleep 2; clear; qa live 1; qa talk; waitlog "live: ready" 12; sleep 4; qa hear open_settings.wav; waitlog "eye: open after" 25; check "a live conversation opens it too" $?; sleep 6; [ "$(grep -c 'LIVE EYE' $OUT/server.log)" -ge 3 ]; check "and sees through it all the time" $?; grep "LIVE EYE" $OUT/server.log | head -4 | tee -a $OUT/eyes_log.txt
+  waitlog "eye: shut" 15; check "it goes with the conversation" $?; rm -f $OUT/live_eye; qa live 0; qa stop; sleep 2; $A shell input keyevent 3; sleep 1
+
   begin "without permission"
   $A shell pm revoke $P android.permission.CAMERA; sleep 3; open_app; sleep 9; $A shell input keyevent 3; sleep 1; hands_on; sleep 1; eyes_on; clear; qa text "Какво виждам?"; sleep 5; shot eye_asks; front | grep -qi "permission"; check "asks for the camera when it is needed for the first time" $?
   tap_text "While using the app" 2 || tap_text "Only this time" 2; waitlog "eye: open after" 15; check "and goes on as soon as he may" $?; waitlog "ms of speech" 20; check "without being asked again" $?; quiet_now 5; qa stop

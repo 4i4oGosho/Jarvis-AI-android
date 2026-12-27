@@ -282,8 +282,8 @@ class EyeActivity : ComponentActivity() {
     private suspend fun settle() {
         val t = System.currentTimeMillis()
         if (!reads) return delay(1300)
-        while (System.currentTimeMillis() - t < 2600 && (frames < 6 || steady < 3 && System.currentTimeMillis() - t < 1300)) delay(40)
-        delay(120)
+        while (System.currentTimeMillis() - t < 2600 && (frames < 5 || steady < 2 && System.currentTimeMillis() - t < 1300)) delay(40)
+        delay(80)
     }
 
     private fun jpeg(m: Bitmap, turned: Int): ByteArray {

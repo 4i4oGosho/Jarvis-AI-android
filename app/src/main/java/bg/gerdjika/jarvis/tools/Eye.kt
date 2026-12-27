@@ -8,6 +8,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.ui.EyeActivity
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -66,6 +67,17 @@ object Eye {
             .put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", Base64.encodeToString(g.jpg, Base64.NO_WRAP))))
     }
 
+    /** The same for a conversation in real time, where the pictures follow each other without a word. */
+    suspend fun jpeg(): String? = here?.let { a -> withTimeoutOrNull(1500) { a.glance() } }?.let { Base64.encodeToString(it.jpg, Base64.NO_WRAP) }
+
+    /** The camera takes a moment to find itself the first time; that can be done while he is still speaking. */
+    fun warm() {
+        if (warmed || !Kit.may(Manifest.permission.CAMERA)) return
+        warmed = true
+        Kit.scope.launch(Dispatchers.Main) { runCatching { androidx.camera.lifecycle.ProcessCameraProvider.getInstance(Kit.ctx) }.onFailure { JLog.w("eye", "warming up", it) } }
+    }
+    private var warmed = false
+
     class Glance(val jpg: ByteArray, val dark: Boolean)
 
     /** What he can ask of the camera itself while it is open. */
@@ -117,7 +129,7 @@ internal val eyeTools = listOf(
         schema(flag("front", "The selfie camera, when it is about himself"))
     ) { a ->
         when (Eye.open(a.b("front"))) {
-            Eye.Way.OPEN -> ok("The camera is open; what it sees is attached. Answer his question from it.")
+            Eye.Way.OPEN -> ok("The camera is open, and what it sees comes with this. Answer his question from it.")
             Eye.Way.DENIED -> Out(false, "He has not allowed the camera. He can do it in the Jarvis setup screen.", BLIND)
             Eye.Way.SHUT -> Out(false, "The camera did not open.", "The camera would not open, sir. Another app may be holding it.")
         }

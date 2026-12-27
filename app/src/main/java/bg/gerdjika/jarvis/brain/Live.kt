@@ -10,11 +10,13 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
+import bg.gerdjika.jarvis.tools.Eye
 import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Toolbox
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -76,7 +78,7 @@ class Live(private val mic: Mic) {
                 delay(1000)
                 if (player.playing) lastSound = System.currentTimeMillis()
                 val idle = System.currentTimeMillis() - lastSound
-                if (ending && !player.playing || idle > IDLE_MS && Bus.pending.value == null || idle > 60_000) close(null)
+                if (ending && !player.playing || idle > IDLE_MS && Bus.pending.value == null && !Eye.live || idle > 60_000) close(null)
             }
         }
         JLog.i("live", "connecting to $model")
@@ -96,7 +98,7 @@ class Live(private val mic: Mic) {
                 )
             )
         )
-        s.put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Toolbox.declarations())))
+        s.put("tools", JSONArray().put(JSONObject().put("functionDeclarations", Toolbox.declarations(live = true))))
         s.put("inputAudioTranscription", JSONObject()).put("outputAudioTranscription", JSONObject())
         s.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection", JSONObject().put("silenceDurationMs", 700).put("prefixPaddingMs", 200)))
         s.put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
@@ -181,11 +183,26 @@ class Live(private val mic: Mic) {
             if (o.ok) did += name + (c.optJSONObject("args")?.toString()?.take(140) ?: "")
             // with a song playing an open ear would only hear the singer
             if (name == "end_conversation" || o.end && c.optJSONObject("args")?.optBoolean("more") != true) ending = true
+            if (name == "look_with_camera" && o.ok) watch()
             out.put(JSONObject().put("id", c.optString("id")).put("name", name).put("response", JSONObject().put(if (o.ok) "result" else "error", o.data)))
         }
         Bus.note.value = ""
         lastSound = System.currentTimeMillis()
         ws?.send(JSONObject().put("toolResponse", JSONObject().put("functionResponses", out)).toString())
+    }
+
+    private var watching: Job? = null
+
+    /** While the camera is open, what it sees goes along with the sound, about once a second. */
+    private suspend fun watch() {
+        look()
+        if (watching?.isActive == true) return
+        watching = scope.launch { while (Eye.live && !finished.isCompleted) { delay(1100); look() } }
+    }
+
+    private suspend fun look() {
+        val g = Eye.jpeg() ?: return
+        ws?.send("{\"realtimeInput\":{\"video\":{\"mimeType\":\"image/jpeg\",\"data\":\"$g\"}}}")
     }
 
     /** The owner said the name while it was talking. */
