@@ -247,3 +247,13 @@ Listen only to me => adjust_jarvis setting=only_my_voice value=on
 Learn my voice => adjust_jarvis setting=only_my_voice value=learn
 Слушай сега => nothing
 Слушай ме => nothing
+Сканирай този QR код => look
+Сканирай кода => look
+Прочети баркода => look
+Познаваш ли ме? => known
+Познаваш ли гласа ми => known
+Знаеш ли кой съм => known
+Кой говори с теб => known
+Кой съм аз => known
+Do you know who I am? => known
+Кой е президент => nothing

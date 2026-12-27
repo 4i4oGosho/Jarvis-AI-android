@@ -42,6 +42,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +81,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,13 +91,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.tools.Code
 import bg.gerdjika.jarvis.tools.Eye
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -128,6 +142,14 @@ class EyeActivity : ComponentActivity() {
     @Volatile private var frames = 0
     @Volatile private var luma = 128f
     @Volatile private var steady = 0
+    private val seen = mutableStateOf<Code?>(null)
+    @Volatile private var seenAt = 0L
+    @Volatile private var readAt = 0L
+    /** The code that lies in front of it, or did a moment ago. */
+    val code: Code? get() = seen.value?.takeIf { System.currentTimeMillis() - seenAt < 6000 }
+    private val codes by lazy {
+        MultiFormatReader().apply { setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE, BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.DATA_MATRIX))) }
+    }
     @Volatile private var reads = false                                  // the pictures come by themselves; if this phone cannot do that as well, the screen is copied instead
 
     val isFront get() = front.value
@@ -143,11 +165,13 @@ class EyeActivity : ComponentActivity() {
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         front.value = intent.getBooleanExtra("front", false)
+        // the screen he came from says goodbye a moment after this one has come
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { Bus.screenOpen.value = true; delay(200) } } }
         view = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
         setContent {
             JarvisTheme {
-                Eyes(view, saving, front.value, zoom.floatValue, torch.value, dark.value, left.intValue, blink.intValue, focus.value,
-                    close = { leave() }, flip = { flip() }, light = { light(!torch.value) }, photo = { lifecycleScope.launch { photo() } }, pinch = { zoomBy(it) }, touch = { focusOn(it) })
+                Eyes(view, saving, front.value, zoom.floatValue, torch.value, dark.value, left.intValue, blink.intValue, focus.value, seen.value,
+                    close = { leave() }, flip = { flip() }, light = { light(!torch.value) }, photo = { lifecycleScope.launch { photo() } }, open = { bg.gerdjika.jarvis.tools.Kit.scope.launch { Eye.act("open_code") } }, pinch = { zoomBy(it) }, touch = { focusOn(it) })
             }
         }
         if (saving) lifecycleScope.launch {
@@ -219,6 +243,8 @@ class EyeActivity : ComponentActivity() {
             val d = l < 26f && !torch.value
             if (d != dark.value && steady > 2) dark.value = d
         }
+        val now = System.currentTimeMillis()
+        if (!saving && (want != null || now - readAt > 330)) { readAt = now; read(im) }
         want?.let { w ->
             want = null
             w.complete(runCatching {
@@ -226,6 +252,30 @@ class EyeActivity : ComponentActivity() {
                 Eye.Glance(jpeg(m, im.imageInfo.rotationDegrees), luma < 26f)
             }.onFailure { JLog.w("eye", "frame", it) }.getOrNull())
         }
+    }
+
+    /** QR codes and barcodes are read right here, without asking anybody. */
+    private fun read(im: ImageProxy) {
+        val p = im.planes[0]
+        if (p.pixelStride != 1) return
+        val b = p.buffer.duplicate().apply { rewind() }
+        val y = ByteArray(minOf(b.remaining(), p.rowStride * im.height)).also { b.get(it) }
+        val rows = minOf(im.height, y.size / p.rowStride)
+        val w = minOf(im.width, p.rowStride)
+        fun look(s: LuminanceSource) = runCatching { codes.decodeWithState(BinaryBitmap(HybridBinarizer(s))) }.getOrNull().also { codes.reset() }
+        // the stripes of a barcode lie across for a sensor that lies on its side
+        val r = look(PlanarYUVLuminanceSource(y, p.rowStride, rows, 0, 0, w, rows, false)) ?: ByteArray(w * rows).let { t ->
+            for (r in 0 until rows) for (c in 0 until w) t[c * rows + rows - 1 - r] = y[r * p.rowStride + c]
+            look(PlanarYUVLuminanceSource(t, rows, w, 0, 0, rows, w, false))
+        }
+        if (r != null && !r.text.isNullOrBlank()) {
+            if (seen.value?.text != r.text.trim()) {
+                seen.value = Code(r.text.trim(), r.barcodeFormat != BarcodeFormat.QR_CODE && r.barcodeFormat != BarcodeFormat.DATA_MATRIX)
+                JLog.i("eye", "a code, ${seen.value?.kind?.name?.lowercase()}")
+                runOnUiThread { runCatching { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK) } }
+            }
+            seenAt = System.currentTimeMillis()
+        } else if (seen.value != null && System.currentTimeMillis() - seenAt > 6000) seen.value = null
     }
 
     /** Light and sharpness find themselves within the first moment. */
@@ -324,10 +374,6 @@ class EyeActivity : ComponentActivity() {
 
     fun shut() = runOnUiThread { Eye.left(this); if (!isFinishing) finishAndRemoveTask() }
 
-    override fun onStart() {
-        super.onStart()
-        lifecycleScope.launch { while (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { Bus.screenOpen.value = true; delay(250) } }          // the screen he came from says goodbye a moment later
-    }
 
     override fun onStop() {
         super.onStop()
@@ -364,8 +410,8 @@ class EyeActivity : ComponentActivity() {
 
 @Composable
 private fun Eyes(
-    view: PreviewView, saving: Boolean, front: Boolean, zoom: Float, torch: Boolean, dark: Boolean, left: Int, blink: Int, focus: Offset?,
-    close: () -> Unit, flip: () -> Unit, light: () -> Unit, photo: () -> Unit, pinch: (Float) -> Unit, touch: (Offset) -> Unit
+    view: PreviewView, saving: Boolean, front: Boolean, zoom: Float, torch: Boolean, dark: Boolean, left: Int, blink: Int, focus: Offset?, code: Code?,
+    close: () -> Unit, flip: () -> Unit, light: () -> Unit, photo: () -> Unit, open: () -> Unit, pinch: (Float) -> Unit, touch: (Offset) -> Unit
 ) {
     val phase by Bus.phase.collectAsState()
     val lines by Bus.lines.collectAsState()
@@ -399,7 +445,13 @@ private fun Eyes(
         ) {
             AndroidView({ view }, Modifier.fillMaxSize())
             Glass(phase, tint, focus)
-            if (dark && !torch) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).glass(RoundedCornerShape(50), tint = C.amber).padding(horizontal = 16.dp, vertical = 8.dp)) { Text("Тъмно е. Кажете „светни“.", style = T.small, color = C.ink) }
+            if (code != null) Row(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp, start = 26.dp, end = 26.dp).glass(RoundedCornerShape(50), strength = 1.4f)
+                    .clickable(enabled = code.kind == Code.Kind.LINK || code.kind == Code.Kind.WIFI) { open() }.padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(code.label, Modifier.weight(1f, fill = false), style = T.body.copy(fontSize = 15.sp), color = C.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (code.kind == Code.Kind.LINK || code.kind == Code.Kind.WIFI) { GapW(12.dp); Hud(if (code.kind == Code.Kind.LINK) "Отвори" else "Свържи се", color = C.cyan) }
+            } else if (dark && !torch) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).glass(RoundedCornerShape(50), tint = C.amber).padding(horizontal = 16.dp, vertical = 8.dp)) { Text("Тъмно е. Кажете „светни“.", style = T.small, color = C.ink) }
             if (left > 0) Text("$left", Modifier.align(Alignment.Center), color = C.ink, style = T.hero.copy(fontSize = 96.sp))
             if (flash > 0f) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = flash.coerceIn(0f, 1f))))
         }
@@ -421,7 +473,8 @@ private fun Eyes(
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 46.dp).padding(top = 12.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Round(Ico.LIGHT, if (torch) "Изгаси" else "Светни", size = 52.dp, tint = if (torch) C.amber else C.dim, onClick = light)
-            Box(Modifier.size(70.dp).border(2.dp, C.cyan.copy(alpha = .55f), CircleShape).padding(7.dp)) { Round(Ico.EYE, "Снимка", size = 56.dp, tint = C.cyan, onClick = photo) }
+            Box(Modifier.size(70.dp).border(2.dp, C.cyan.copy(alpha = .55f), CircleShape).padding(8.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFF4FCFF), Color(0xFFB9E9FA))))
+                .clickable(role = Role.Button, onClickLabel = "Снимка", onClick = photo).semantics { contentDescription = "Снимка" })
             Round(Ico.FLIP, "Другата камера", size = 52.dp, tint = C.dim, onClick = flip)
         }
       }
@@ -466,11 +519,11 @@ private fun Glass(phase: Phase, tint: Color, focus: Offset?) {
 
 /** Whoever is speaking, as five strokes. */
 @Composable
-private fun Pulse(tint: Color) {
+internal fun Pulse(tint: Color, wide: androidx.compose.ui.unit.Dp = 34.dp, high: androidx.compose.ui.unit.Dp = 16.dp) {
     var t by remember { mutableStateOf(0L) }
     var v by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { while (true) if (Prefs.qaCalm) { delay(400); v = Bus.level } else withFrameMillis { t = it; v += (Bus.level - v) * .3f } }
-    Box(Modifier.size(34.dp, 16.dp).drawBehind {
+    Box(Modifier.size(wide, high).drawBehind {
         for (k in 0..4) {
             val x = size.width * (k + .5f) / 5
             val h = size.height * (.12f + .84f * v * (.55f + .45f * abs(sin(t / 90f + k * 1.3f)))) / 2

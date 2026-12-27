@@ -165,6 +165,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var liveSink: ((ShortArray) -> Unit)? = null
     /** A lecture or a meeting being recorded, for as long as it takes. */
     @Volatile var tape: ((ShortArray) -> Unit)? = null
+    /** Told when somebody whom he does not know calls and calls. */
+    @Volatile var onStranger: ((List<Who.Look>) -> Unit)? = null
     /** Told of two claps, if they are to mean anything. */
     @Volatile var onClaps: (() -> Unit)? = null
     private val claps = Claps()
@@ -364,6 +366,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 }
                 val q = wake?.calm ?: 0f
                 Bus.wakeScore.value = maxOf(p, q)
+                lesson?.let { attempt(maxOf(p, q), it) }
                 if (cool > 0) cool--
                 val last = at(0)
                 if (wake?.awake == true) spoken[last] = roomVad.feed(f) > .5f && levels[last] > HUSH else { if (spoken[last]) roomVad.reset(); spoken[last] = false }
@@ -402,7 +405,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     }
                     val l = if (looks == 0) null else look
                     // where something else sounds as well, less of him is left in it
-                    val ease = if (road) .24f else if (tv || am.isMusicActive || bg.gerdjika.jarvis.voice.Voice.over) .15f else 0f
+                    val din = speaking || Voice.isSpeaking || Voice.over || am.isMusicActive
+                    val ease = if (road) .24f else if (din) .20f else if (tv) .15f else 0f
                     val strange = l != null && l.strange(if (twice) maxOf(ease, .11f) else ease)
                     val sound = if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)
                     if (l?.his == true && (new(low) || old(need)) || sound && !strange) {
@@ -419,12 +423,18 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     } else {
                         if (best >= .85f) missedAt = now
                         if (strange && sound) {
-                            if (now - strangeAt > 1500) Who.note(l!!, false)
+                            if (now - strangeAt > 1500) {
+                                Who.note(l!!, false)
+                                if (!tv && !din && !road) Who.insists(l)?.let { onStranger?.invoke(it) }
+                            }
                             strangeAt = now
                             turnedAway = l
                         }
-                        if (l != null && looks == 3 && l.strange()) { looks = 4; Who.alien(l, sentence = false) }
-                        JLog.i("wake", "taken for ${if (strange && sound) "somebody else ($l)" else if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
+                        if (l != null && looks == 3 && l.strange() && !din && !road) { looks = 4; Who.alien(l, sentence = false) }
+                        val why = if (strange && sound) 1 else if (tv) 2 else 3
+                        if (why != whyLast || now - whyAt > 700) JLog.i("wake", "taken for ${if (strange && sound) "somebody else ($l)" else if (tv) "the television" else "another word"}: ${"%.2f".format(p)} and ${"%.2f".format(q)}, ${"%.1f".format(out)} dB above the rest of it")
+                        whyLast = why
+                        whyAt = now
                     }
                 }
                 q1 = q
@@ -481,9 +491,32 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     private var look: Who.Look? = null
     private var looks = 0
     private var strangeAt = 0L
+    private var whyLast = 0
+    private var whyAt = 0L
     /** Somebody has been taken for a stranger a moment ago. Should the owner then have to press the button, it was he after all. */
     @Volatile private var turnedAway: Who.Look? = null
     fun turnedAway(): Who.Look? = turnedAway.takeIf { System.currentTimeMillis() - strangeAt < 25_000 }.also { turnedAway = null }
+
+    /** Told of every attempt at the name while he is being taught: how clear it was, and what it sounded like. */
+    @Volatile var lesson: ((Float, ShortArray) -> Unit)? = null
+    private val tries = ArrayList<Float>()
+    private var hushed = 0
+
+    /** The word lies just before the moment at which it is recognised, however long the page takes to notice. */
+    private fun attempt(s: Float, tell: (Float, ShortArray) -> Unit) {
+        if (tries.isEmpty() && s <= .10f) return
+        tries += s
+        hushed = if (s < .06f) hushed + 1 else 0
+        if (hushed < 8 && tries.size < 28) return
+        val top = tries.max()
+        val ago = tries.size - 1 - tries.indexOfFirst { it >= top * .9f }
+        tries.clear()
+        hushed = 0
+        tell(top, back(maxOf(0, ago - 2) * 80, 1700))
+    }
+
+    /** What was heard for [ms] until [ago] ms ago. */
+    private fun back(ago: Int, ms: Int): ShortArray = lastMs(minOf(4000, ago + ms)).let { it.copyOf(maxOf(0, it.size - ago * 16)) }
 
     /** How loud it is in the room without him, as far as that is known. */
     val still: Float get() = room?.takeIf { it.noisy && System.currentTimeMillis() - roomAt < 60_000 }?.db ?: SILENCE

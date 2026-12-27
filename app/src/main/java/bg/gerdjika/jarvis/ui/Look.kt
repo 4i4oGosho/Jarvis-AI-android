@@ -157,7 +157,7 @@ fun Switch(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE, CLAP, ROLL, LIGHT, EYE, FLIP }
+enum class Ico { MIC, STOP, KEYS, GEAR, BACK, CHECK, WARN, CLOSE, LIST, SEND, CHEVRON, PLAY, COPY, TRASH, LINK, NOTE, SPARK, TV, POWER, HOUSE, PLUS, MINUS, UP, DOWN, RETURN, MUTE, CLAP, ROLL, LIGHT, FLIP }
 
 /** Icons drawn as strokes, so they match the hairlines of the hologram. */
 @Composable
@@ -218,12 +218,6 @@ fun Icon(i: Ico, modifier: Modifier = Modifier, size: Dp = 22.dp, color: Color =
             }
             Ico.ROLL -> { line(5f, 6f, 19f, 6f); line(5f, 11f, 19f, 11f); line(5f, 16f, 12f, 16f); line(17.5f, 14f, 17.5f, 21f); line(14.8f, 18.4f, 17.5f, 21f, 20.2f, 18.4f) }
             Ico.LIGHT -> { line(13.5f, 3f, 6f, 13.5f, 11.5f, 13.5f, 10.5f, 21f, 18f, 10.5f, 12.5f, 10.5f, 13.5f, 3f) }
-            Ico.EYE -> {
-                val p = Path()
-                p.moveTo(2.8f * u, 12 * u); p.quadraticTo(12 * u, 2.6f * u, 21.2f * u, 12 * u); p.quadraticTo(12 * u, 21.4f * u, 2.8f * u, 12 * u); p.close()
-                drawPath(p, color, style = st)
-                drawCircle(color, 3 * u, o(12f, 12f), style = st)
-            }
             Ico.FLIP -> {
                 drawArc(color, 200f, 130f, false, o(4.5f, 4.5f), androidx.compose.ui.geometry.Size(15 * u, 15 * u), style = st)
                 drawArc(color, 20f, 130f, false, o(4.5f, 4.5f), androidx.compose.ui.geometry.Size(15 * u, 15 * u), style = st)

@@ -54,6 +54,7 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
@@ -93,24 +94,16 @@ fun Teach(back: () -> Unit) {
     LaunchedEffect(step, tries) {
         when (step) {
             Lesson.NAME -> {
-                var top = 0f
-                var calm = 0
-                var up = false
-                while (peaks.size < 5) {
-                    delay(80)
-                    val s = Bus.wakeScore.value
-                    if (!up && s > .10f) { up = true; top = s; calm = 0 }
-                    else if (up) {
-                        top = maxOf(top, s)
-                        calm = if (s < .06f) calm + 1 else 0
-                        if (calm > 8) {
-                            up = false
-                            if (top > .25f) JarvisService.live?.mic?.let { m -> takes += m.lastMs(2700).let { a -> a.copyOf(a.size - 8000) } }          // the word lies well before the silence that has shown its end
-                            peaks += top
-                            top = 0f
-                        }
+                val heard = Channel<Pair<Float, ShortArray>>(Channel.UNLIMITED)
+                while (JarvisService.live?.mic == null) delay(100)
+                JarvisService.live?.mic?.lesson = { score, sound -> heard.trySend(score to sound) }
+                try {
+                    while (peaks.size < 5) {
+                        val (top, sound) = heard.receive()
+                        if (top > .25f) takes += sound
+                        peaks += top
                     }
-                }
+                } finally { JarvisService.live?.mic?.lesson = null }
                 val good = peaks.sortedDescending().take(4)
                 val t = (good.min() - .12f).coerceIn(.45f, .80f)
                 Prefs.wakeThreshold = t
@@ -131,7 +124,7 @@ fun Teach(back: () -> Unit) {
                     from = System.currentTimeMillis()
                     step = Lesson.DONE
                 } else {
-                    hint = if (l == null || l.good >= 3) "Петте пъти звучат твърде различно. Опитайте в тиха стая, на една ръка разстояние, с обикновения си глас." else "Чух Ви само ${l.good} пъти. Опитайте по-близо до телефона."
+                    hint = if (l?.apart == true) "Името и изречението звучат като двама различни души. Нека ги каже един и същ човек, в тиха стая." else if (l == null || l.good >= 3) "Петте пъти звучат твърде различно. Опитайте в тиха стая, на една ръка разстояние, с обикновения си глас." else "Чух Ви само ${l.good} пъти. Опитайте по-близо до телефона."
                     step = Lesson.AGAIN
                 }
             }
@@ -177,6 +170,7 @@ fun Teach(back: () -> Unit) {
                         }
                     }
                 }
+                if (step == Lesson.SENTENCE) { Gap(30.dp); Pulse(C.cyan, 90.dp, 34.dp) }
                 if (step == Lesson.NAME) {
                     Gap(34.dp)
                     val w by animateFloatAsState(score.coerceIn(0f, 1f), label = "meter")

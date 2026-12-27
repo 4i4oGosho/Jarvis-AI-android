@@ -38,6 +38,7 @@ internal object Timbre {
         for (i in near until l.size) if (l[i] > l[top]) top = i
         // whoever was talking before it, on a screen perhaps, is not to be taken for him
         val before = if (top - 75 >= 35) l.copyOfRange(0, top - 75).sortedArray().let { it[it.size * 8 / 10] } else -90f
+        if (l[top] < l.sortedArray()[l.size / 10] + 10f) return null      // the room, and nothing that stands out of it
         val bar = max(bar(l, l[top]), min(l[top] - 7f, before + LIFT))
         fun walk(d: Int): Int {                                          // a "в" or a "с" may be quiet for a moment
             var at = top
@@ -60,6 +61,7 @@ internal object Timbre {
         val l = levels(x)
         if (l.size < 40) return null
         val top = l.sortedArray().let { it[it.size - 1 - it.size / 50] }
+        if (top < l.sortedArray()[l.size / 10] + 8f) return null
         val bar = max(bar(l, top), min(top - 8f, room + 4f))
         val on = BooleanArray(l.size) { l[it] >= bar }
         val keep = BooleanArray(l.size)

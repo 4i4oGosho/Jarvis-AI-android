@@ -444,7 +444,7 @@ eyes() { # the camera that stays open
   lock 3; clear; qa text "Какво виждам?"; waitlog "eye: open after" 20; check "works on a locked phone" $?; waitlog "talk: listening" 30; sleep 0.5; shot eye_locked; echo "gemini" > /dev/null; asks "Затвори камерата" none; waitlog "eye: shut" 14; check "and closes there" $?; as_usual; unlock
 
   begin "without permission"
-  $A shell pm revoke $P android.permission.CAMERA; sleep 3; open_app; sleep 9; $A shell input keyevent 3; sleep 1; eyes_on; hands_on; sleep 1; clear; qa text "Какво виждам?"; sleep 5; shot eye_asks; front | grep -qi "permission"; check "asks for the camera when it is needed for the first time" $?
+  $A shell pm revoke $P android.permission.CAMERA; sleep 3; open_app; sleep 9; $A shell input keyevent 3; sleep 1; hands_on; sleep 1; eyes_on; clear; qa text "Какво виждам?"; sleep 5; shot eye_asks; front | grep -qi "permission"; check "asks for the camera when it is needed for the first time" $?
   tap_text "While using the app" 2 || tap_text "Only this time" 2; waitlog "eye: open after" 15; check "and goes on as soon as he may" $?; waitlog "ms of speech" 20; check "without being asked again" $?; quiet_now 5; qa stop
 }
 

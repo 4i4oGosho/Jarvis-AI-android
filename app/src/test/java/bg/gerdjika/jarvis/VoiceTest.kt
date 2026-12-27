@@ -39,6 +39,8 @@ class VoiceTest {
     @Test fun thereMayBeNoWord() {
         assertNull(Timbre.word(ShortArray(300 * 16)))
         assertNull(Timbre.word(room(2000, 40).over(word(80, 9000, 130), 1500)))                 // a knock
+        assertNull(Timbre.word(room(2000, 40)))                                                 // an empty room is nobody's voice
+        assertNull(Timbre.talk(room(3000, 40)))
     }
 
     @Test fun pausesAreLeftOut() {
@@ -74,5 +76,21 @@ class VoiceTest {
         assertTrue(Who.line(List(10) { .42f }, List(12) { .20f }, .30f) <= .3201f)                // but he himself comes first
         assertEquals(.46f, Who.line(List(10) { .85f }, none, .30f), 1e-4f)                        // never beyond a certain point
         assertTrue(Who.line(List(10) { .30f }, List(12) { .25f }, .30f) >= .2399f)
+    }
+
+    /** What stands in a code on a wall, and what of it the brain may know. */
+    @Test fun codes() {
+        val link = bg.gerdjika.jarvis.tools.Code("https://www.facecafe.bg/menu?t=4")
+        assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.LINK, link.kind)
+        assertEquals("facecafe.bg", link.label)
+        assertEquals("good.bg@evil.com".substringAfter('@'), bg.gerdjika.jarvis.tools.Code("https://good.bg@evil.com/x").site)            // whose it really is
+        val net = bg.gerdjika.jarvis.tools.Code("WIFI:T:WPA;S:Face \\; Cafe;P:se\\:cret\\\\1;H:false;;")
+        assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.WIFI, net.kind)
+        assertEquals("Face ; Cafe", net.network)
+        assertEquals("se:cret\\1", net.password)
+        assertTrue(!net.open && "secret" !in net.told && "se:cret" !in net.told && "se:cret" !in net.label)
+        assertTrue(bg.gerdjika.jarvis.tools.Code("WIFI:S:Guest;T:nopass;;").open)
+        assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.GOODS, bg.gerdjika.jarvis.tools.Code("3800000123456", stripes = true).kind)
+        assertEquals(bg.gerdjika.jarvis.tools.Code.Kind.TEXT, bg.gerdjika.jarvis.tools.Code("3800000123456").kind)
     }
 }

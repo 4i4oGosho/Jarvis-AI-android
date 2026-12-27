@@ -199,6 +199,7 @@ class JarvisService : Service() {
         super.onCreate()
         foreground()
         mic = Mic(this) { onWake() }
+        mic.onStranger = ::wasItYou
         overlay = Overlay(this)
         bubble = Bubble(this)
         Caller.restore()                                                 // should he have fallen over while a call was coming in
@@ -240,6 +241,12 @@ class JarvisService : Service() {
             TEXT -> i.getStringExtra("text")?.let { text(it, i.getBooleanExtra("mute", false)) }
             PAUSE -> pause(60)
             TAPE_OFF -> Recorder.stop()
+            WAS_ME, NOT_ME -> {
+                getSystemService(NotificationManager::class.java).cancel(7004)
+                val l = strangers
+                strangers = null
+                if (i.action == WAS_ME && l != null) { Who.thatWasHe(l); interject("Forgive me, sir. I shall know you next time.", "Простете, сър", always = true) }
+            }
             RADIO_OFF -> Radio.stop()
             HANDED -> handed()
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
@@ -397,6 +404,7 @@ class JarvisService : Service() {
             called = false
             outsider = false
             Who.sure = false
+            Who.last = null
             try {
                 run(me)
                 linger(me)
@@ -581,7 +589,7 @@ class JarvisService : Service() {
                 wait = 40_000
                 continue
             }
-            if (r != null && Eye.live && !r.end && round == me) {                // they are looking at something together, and a silence belongs to that
+            if (r != null && Eye.live && (!r.end || r.ignored) && round == me) {                // they are looking at something together, and a silence belongs to that
                 if (!r.ignored) looked = System.currentTimeMillis()
                 val left = GAZE_MS - (System.currentTimeMillis() - looked)
                 if (left < 1500) return JLog.i("talk", "he has seen enough")
@@ -656,7 +664,7 @@ class JarvisService : Service() {
         voice = if (!Who.on || Modes.interpreting != null || Voice.over) null else scope.async(Dispatchers.Default) {
             // what lies before the name is not his
             val from = if (pre >= 1200 && a.size > 16_000) 5_600 else 0
-            Who.talk(if (from > 0) a.copyOfRange(from, a.size) else a, mic.still)?.also { Who.sure = it.his && it.ms >= 450 }
+            Who.talk(if (from > 0) a.copyOfRange(from, a.size) else a, mic.still)?.also { Who.sure = it.his && it.ms >= 450; Who.last = it }
         }
     }
 
@@ -675,6 +683,22 @@ class JarvisService : Service() {
             JLog.i("who", "the one who was turned away a moment ago was he: $it")
             Who.learn(it, sentence = false, vouched = true)
         }
+    }
+
+    @Volatile private var strangers: List<Who.Look>? = null
+
+    /** Somebody has called three times in vain. If it was he, with a cold perhaps, one tap is enough and he is known like this too. */
+    private fun wasItYou(l: List<Who.Look>) {
+        JLog.i("who", "the same voice for the third time: is it he?")
+        strangers = l
+        fun act(what: String, id: Int) = PendingIntent.getForegroundService(this, id, Intent(this, JarvisService::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val text = "Три пъти чух „Джарвис“ с глас, който не познавам. Ако сте Вие, например с настинка, запомням и него."
+        val me = NotificationCompat.Action.Builder(0, "Аз бях", act(WAS_ME, 31)).setAuthenticationRequired(true).build()
+        getSystemService(NotificationManager::class.java).notify(
+            7004, NotificationCompat.Builder(this, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle("Вие ли ме викахте, сър?").setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setTimeoutAfter(5 * 60_000).setPriority(NotificationCompat.PRIORITY_HIGH)
+                .addAction(me).addAction(0, "Не бях аз", act(NOT_ME, 32)).build()
+        )
     }
 
     private suspend fun hear(pre: Int, wait: Int, need: Int, followUp: Boolean): ShortArray? {
@@ -1265,6 +1289,8 @@ class JarvisService : Service() {
         const val RESUME = "resume"
         const val REMIND = "remind"
         const val ROUSE = "rouse"
+        const val WAS_ME = "was_me"
+        const val NOT_ME = "not_me"
         const val VIGIL = "vigil"
 
         /** Android wants a notification for as long as he listens. The one with nothing to say has a number and a channel of its own, so that it alone can be hidden. */

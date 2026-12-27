@@ -156,11 +156,26 @@ object Who {
 
     /** The words that are being answered at this moment are certainly his, whatever else is talking in the room. */
     @Volatile var sure = false
+    /** What the last thing said to him sounded like; null when it was written. */
+    @Volatile var last: Look? = null
+
+    /** "Do you know who I am?" */
+    fun verdict(): String {
+        val l = last
+        return when {
+            !taught -> "Not yet, sir. Teach me your voice, and I shall never mistake you for anybody else."
+            !Prefs.onlyHim -> "I listen to everybody at the moment, sir. Say \"only me\", and I shall look closer."
+            l == null -> "In writing everybody sounds the same, sir."
+            l.his -> "${l.percent} percent you, sir. The rest is the microphone."
+            l.strange() -> "I do not believe that we have been introduced."
+            else -> "You sound almost like yourself, sir. Have you caught a cold?"
+        }
+    }
 
     // ------------------------------------------------------------------ learning
 
-    /** What has come of a lesson: how many of the takes were of use and how much they sound alike. */
-    class Lesson(val good: Int, val alike: Float) { val ok get() = good >= 3 && alike >= .30f }
+    /** What has come of a lesson: how many of the takes were of use, how much they sound alike, and whether the sentence sounds like somebody else. */
+    class Lesson(val good: Int, val alike: Float, val apart: Boolean = false) { val ok get() = good >= 3 && alike >= .30f && !apart }
 
     /**
      * He has said the name a few times and perhaps read a sentence. Each take is also heard as it would sound from across the room,
@@ -186,7 +201,12 @@ object Who {
         fun around(s: Timbre.Speech, n: Int) = (0..2).mapNotNull { k -> print(Timbre.Speech(Timbre.away(s.pcm, k, n), s.ms)) }
         val far = good.flatMapIndexed { i, (s, _) -> around(s, i) }
         val said = sentence?.let { Timbre.talk(it) }?.takeIf { it.ms >= 1200 }
-        val talked = said?.let { s -> print(s)?.takeIf { Timbre.dot(it, Timbre.mean(all)) > .12f }?.let { listOf(it) + around(s, 77) } }
+        val own = said?.let { print(it) }
+        if (own != null) Timbre.dot(own, Timbre.mean(all)).let { a ->
+            JLog.i("who", "the sentence is ${"%.2f".format(a)} like the names")
+            if (a < .12f) return Lesson(good.size, mean, apart = true)    // two people, or something else was heard in the place of the names
+        }
+        val talked = own?.let { listOf(it) + around(said, 77) }
         val h = Person(Timbre.mean(all), Timbre.mean(far.ifEmpty { all }), talked?.let { Timbre.mean(it) })
         him = h
         read = true
@@ -220,6 +240,35 @@ object Who {
         to.addLast(l.score)
         while (to.size > 30) to.removeFirst()
         if (to.size % 5 == 0) Kit.scope.launch(Dispatchers.IO) { save(h) }
+    }
+
+    private val calls = ArrayDeque<Pair<Long, Look>>()
+
+    /**
+     * Somebody has been turned away. Three times within a good minute, and always the same voice: nobody on a screen does that. Then it is
+     * either a guest or the owner with a cold, and only the owner can tell.
+     */
+    @Synchronized
+    fun insists(l: Look): List<Look>? {
+        val now = System.currentTimeMillis()
+        calls.addLast(now to l)
+        while (now - calls.first().first > 75_000) calls.removeFirst()
+        if (calls.size < 3) return null
+        val all = calls.map { it.second }
+        val same = Timbre.mean(all.map { it.print })
+        if (all.any { Timbre.dot(it.print, same) < .5f }) return null
+        calls.clear()
+        return all
+    }
+
+    /** He says that it was he. So that is what he sounds like today, and he is known by it from now on. */
+    fun thatWasHe(l: List<Look>) {
+        val h = him() ?: return
+        h.livedWord = Timbre.mean(l.map { it.print })
+        h.words.clear()
+        h.alienWords.clear()
+        Kit.scope.launch(Dispatchers.IO) { save(h) }
+        JLog.i("who", "that was he after all, and now it is known")
     }
 
     private fun mix(old: FloatArray?, p: FloatArray) = if (old == null) p else Timbre.unit(FloatArray(p.size) { old[it] * .88f + p[it] * .12f })

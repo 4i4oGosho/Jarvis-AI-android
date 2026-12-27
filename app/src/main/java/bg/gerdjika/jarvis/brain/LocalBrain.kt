@@ -34,6 +34,8 @@ object LocalBrain {
         object Weather : Plan() { override fun toString() = "weather" }
         /** What lies in front of him is the camera's business; [front]: he himself. */
         class Look(val front: Boolean) : Plan() { override fun toString() = if (front) "look at himself" else "look" }
+        /** "Do you know who I am?" */
+        object Known : Plan() { override fun toString() = "known" }
         object Lost : Plan() { override fun toString() = "lost" }
     }
 
@@ -224,7 +226,7 @@ object LocalBrain {
     /** "What do I see" is a question about the world. The screen is meant only when he says so. */
     private val sight = listOf(
         "(а |и |е |я )?${TELL}(какво|що)( е това,? което)?( точно)? (виждам|виждаш|виждаме)( ли)?( ($NOW))*", "${TELL}какво (има|стои|се намира|е|лежи|е това) (пред мен|пред нас|пред телефона|пред камерата|(в|на) (ръката|ръцете|дланта) ми|на масата( пред мен)?)( ($NOW))*",
-        "какво (държа|показвам|соча)( ти| ви)?( ($NOW|в ръката си|в ръцете си|с пръст))*", "(погледни|гледай|виж)( ми)?( малко)?( ($NOW|това|насам|през камерата|какво държа|какво има тук))+", "(отвори|включи|пусни|използвай)( си)?( ги)? очите( си)?",
+        "какво (държа|показвам|соча)( ти| ви)?( ($NOW|в ръката си|в ръцете си|с пръст))*", "(сканирай|прочети|разчети)( ми)?( (този|тоя|това|един|qr|кю ар|бар|на стената|на масата))* ?(код(а|ът)?|баркод(а|ът)?|qr|кюар)( ($NOW))*", "scan (this|the|a)?( qr| bar)? ?code|scan (this|it)", "(погледни|гледай|виж)( ми)?( малко)?( ($NOW|това|насам|през камерата|какво държа|какво има тук))+", "(отвори|включи|пусни|използвай)( си)?( ги)? очите( си)?",
         "(прочети|виж|кажи)( ми)? какво пише (($NOW)|(на|в|върху|по) (листа|листчето|етикета|кутията|табелата|бележката|менюто|опаковката|бутилката|страницата|книгата|касовата бележка|писмото|вратата|знака))( ($NOW))*",
         "(включи|пусни|отвори|използвай) камерата и (ми )?(кажи|виж|погледни|опиши)( ми)?( какво)?( (виждаш|виждам|има|е това|гледаш))?( ($NOW))*",
         "what (am i|are you|are we) (seeing|looking at)( (right )?now| here)?", "what (do|can) (i|you|we) see( (right )?now| here| in front of (me|you|us))?", "what(\\'s| is) (in front of (me|us)|in my hand|this in front of me|this in my hand)", "(open|use) your eyes", "(take a )?look (at this|around|through the camera)"
@@ -259,6 +261,7 @@ object LocalBrain {
             has("(изключи|спри|загаси|изгаси|угаси|махни)( ми)? (светкавицата|светлината|фенерчето|фенера|лампата|я)|light off|turn off the light") -> act("light_off")
             has("((още|малко|хайде)\\s+)*(приближи|увеличи|зумни|зуум|зум|по-?\\s?близо|zoom( in)?|closer)( (го|я|се|още|малко|повече|това|картината|образа))*") -> act("closer")
             has("((още|малко|хайде)\\s+)*(отдалечи|намали|по-?\\s?(далече?|надалече?)|zoom out|further)( (го|я|се|още|малко|повече|картината|образа))*") -> act("further")
+            has("(отвори|пусни|зареди|последвай)( ми)? (го|я|линка|линкът|връзката|адреса|сайта|кода|страницата|менюто)|(свържи|закачи) (се|ме)( с| към| в)?( мрежата| wi-?fi| уай ?фая?| нета| интернета)?|open (it|the link|the code|the site)|connect( to it| me)?") -> act("open_code")
             has("(снимай|щракни|запази|запомни|направи( ми)?( една)? снимка|(take|make) a (photo|picture)|capture)( (го|я|това|тук|сега|ми|снимката|на това|it|this))*") -> act("photo")
             else -> null
         }
@@ -273,6 +276,11 @@ object LocalBrain {
     private val tongue = rx("^(говори|отговаряй|отговори|премини|мини|минавай|превключи)( ми)?( вече| сега)?( на)? (български|английски)( език)?$|^(speak|switch to|answer in) (english|bulgarian)$")
     private val tidy = rx("^(изчисти|изтрий|махни|прибери|разчисти)( ми)?( всички(те)?)? (известия(та)?|нотификации(те)?)( ми)?$")
     private val lasting = rx("^(изключи|спри|край на|излез от|махни|стига)( от)?( режим(а|ът)?)?( за| на)? (фокус(а|ът)?|преводача?|превода|превеждане(то)?)$")
+
+    private val known = rx(
+        "^(а )?(ти )?(познаваш|познаеш|разпознаваш|познали|позна) ли (ме|гласа ми|ме по гласа|кой съм)( вече| сега| по гласа)?$|^(знаеш|познаваш|можеш ли да познаеш|кажи( ми)?|познай) (ли )?(кой|коя) (съм|говори|ти говори)( аз| с теб| сега)?$|" +
+            "^кой (съм аз|съм|говори|ти говори)( сега| с теб)?$|^do you (know|recogni[sz]e) (me|my voice|who i am)$|^who am i$"
+    )
 
     /** Whom he is to listen to. */
     private val mine = rx(
@@ -292,6 +300,7 @@ object LocalBrain {
         if (!free && (closing.matches(l) || loose.matches(l))) return null
         tongue.find(l)?.let { return use("adjust_jarvis", "setting" to "language", "value" to if (rx("българ|bulgar").containsMatchIn(l)) "bg" else "en") }
         if (closing.matches(l)) return Plan.Say("Always a pleasure, sir.")
+        if (known.matches(l)) return Plan.Known
         if (mine.matches(l)) return use("adjust_jarvis", "setting" to "only_my_voice", "value" to if (rx("забрав|forget").containsMatchIn(l)) "forget" else if (rx("науч|запомн|разуч|learn").containsMatchIn(l)) "learn" else if (rx("всич|друг|всек|гост|every|other").containsMatchIn(l) && !rx("^(не|don)").containsMatchIn(l)) "off" else "on")
         if (tidy.matches(l)) return use("clear_notifications")
         if (lasting.matches(l)) return use("mode", "which" to if ("фокус" in l) "focus" else "interpreter", "on" to false)
@@ -306,6 +315,7 @@ object LocalBrain {
     /** The line for what needs no tool. */
     internal fun tell(p: Plan, now: LocalDateTime = LocalDateTime.now()): String = when (p) {
         is Plan.Say -> Lines.his(p.line)
+        Plan.Known -> Lines.his(bg.gerdjika.jarvis.audio.Who.verdict())
         Plan.Clock -> if (Lines.bulgarian) "Часът е ${bg.gerdjika.jarvis.service.Herald.час(now.toLocalTime())}, сър." else "It is ${now.format(DateTimeFormatter.ofPattern("h:mm a", Locale.UK))}, sir."
         Plan.Day -> if (Lines.bulgarian) "Днес е ${now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("bg", "BG")))}, сър." else "It is ${now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH))}, sir."
         Plan.Battery -> PhoneTools.battery().let {
@@ -500,7 +510,7 @@ object LocalBrain {
         return when (val p = (if (asked) reflex(t, music = bg.gerdjika.jarvis.tools.Music.any()) else null) ?: plan(t, Tv.paired, at = at)) {
             is Plan.Use -> tool(p.tool, args(p.args)).let { if (p.quiet) Answer("") else it }
             is Plan.Say -> Answer(tell(p), asks = p.asks, end = !p.asks)
-            Plan.Clock, Plan.Day, Plan.Battery -> Answer(tell(p))
+            Plan.Clock, Plan.Day, Plan.Battery, Plan.Known -> Answer(tell(p))
             Plan.Weather -> weather()
             is Plan.Look -> Answer(Lines.his("I see nothing without my connection to Gemini, sir."), lost = true)
             Plan.Lost -> Answer(Lines.his("That is beyond me without my connection to Gemini, sir."), lost = true)
