@@ -418,7 +418,7 @@ who() { # whose voice it is
   open_app --es page NEWS; sleep 4; shot news; $A shell input keyevent 3; sleep 1
   T1=$($A shell dumpsys meminfo $P | grep -m1 "TOTAL PSS" | awk '{print $3}'); echo "memory with the voice model: $T1 KB" | tee -a $OUT/who_scores.txt
   begin "a cold"
-  for k in 1 2 3; do clear; qa hear quiet.wav; sleep 1.5; qa hear who_other.wav; waitlog "wake: taken for somebody else" 12; sleep 1.5; done; waitlog "who: the same voice for the third time" 5; check "notices that one and the same voice calls again and again" $?; shot was_it_you; notes_of | grep -q "|7004|"; check "and asks him whether it was he" $?
+  clear; for k in 1 2 3; do qa hear quiet.wav; sleep 1.5; qa hear who_other.wav; sleep 6; done; waitlog "who: the same voice for the third time" 5; check "notices that one and the same voice calls again and again" $?; shot was_it_you; notes_of | grep -q "|7004|"; check "and asks him whether it was he" $?
   clear; $A shell am startservice -n $P/.service.JarvisService -a was_me >/dev/null; waitlog "who: that was he after all" 10; check "one tap, and he is known like this too" $?; quiet_now 12; owner who_other.wav; check "and is answered from then on" $?; logs | grep "wake:" | cut -c40-260 | tee -a $OUT/who_scores.txt; qa stop; sleep 1
   clear; qa text "Забрави гласа ми"; waitlog "who: forgotten" 15; check "forgets it when he is told to" $?; quiet_now; owner who_other.wav; check "and then answers everybody" $?; qa stop
 }

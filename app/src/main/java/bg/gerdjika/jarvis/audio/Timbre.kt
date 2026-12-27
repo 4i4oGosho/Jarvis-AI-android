@@ -14,7 +14,7 @@ import kotlin.random.Random
  */
 internal object Timbre {
     /** Only the speech, and for how long somebody really speaks in it. */
-    class Speech(val pcm: ShortArray, val ms: Int)
+    class Speech(val pcm: ShortArray, val ms: Int, val mixed: Boolean = false)
 
     private const val STEP = 160                                         // 10 ms
     private const val LIFT = 3f
@@ -29,31 +29,38 @@ internal object Timbre {
     /** Below this it is no longer his voice: a good deal quieter than the loudest moment, or not above the room any more. */
     private fun bar(l: FloatArray, top: Float): Float = min(top - 8f, max(top - 25f, l.sortedArray()[l.size / 10] + 5f))
 
-    /** The word that has just been said, cut out of the last second or two. */
+    /**
+     * The word that has just been said, cut out of the last second or two. When it does not stand out of what was being said before, it comes
+     * [Speech.mixed] with that: less to go by, but still something.
+     */
     fun word(x: ShortArray): Speech? {
         val l = levels(x)
         if (l.size < 40) return null
         val near = max(0, l.size - 125)
         var top = near
         for (i in near until l.size) if (l[i] > l[top]) top = i
+        if (l[top] < l.sortedArray()[l.size / 10] + 10f) return null      // the room, and nothing that stands out of it
+        fun cut(bar: Float, most: Int): Pair<Int, Int>? {
+            fun walk(d: Int): Int {                                      // a "в" or a "с" may be quiet for a moment
+                var at = top
+                var i = top
+                while (i in l.indices && (i - at) * d <= 13) {
+                    if (l[i] >= bar) at = i
+                    i += d
+                }
+                return at
+            }
+            val a = max(walk(-1), top - most)
+            val b = min(walk(1), top + most)
+            return if (b - a < 22) null else a to b
+        }
         // whoever was talking before it, on a screen perhaps, is not to be taken for him
         val before = if (top - 75 >= 35) l.copyOfRange(0, top - 75).sortedArray().let { it[it.size * 8 / 10] } else -90f
-        if (l[top] < l.sortedArray()[l.size / 10] + 10f) return null      // the room, and nothing that stands out of it
-        val bar = max(bar(l, l[top]), min(l[top] - 7f, before + LIFT))
-        fun walk(d: Int): Int {                                          // a "в" or a "с" may be quiet for a moment
-            var at = top
-            var i = top
-            while (i in l.indices && (i - at) * d <= 13) {
-                if (l[i] >= bar) at = i
-                i += d
-            }
-            return at
-        }
-        val a = max(walk(-1), top - 70)
-        val b = min(walk(1), top + 70)
-        if (b - a < 22) return null
+        val plain = bar(l, l[top])
+        val own = cut(max(plain, min(l[top] - 7f, before + LIFT)), 70)
+        val (a, b) = own ?: cut(plain, 45) ?: return null
         val from = max(0, a - EDGE) * STEP
-        return Speech(x.copyOfRange(from, min(x.size, (b + 1 + EDGE) * STEP)), (b - a + 1) * 10)
+        return Speech(x.copyOfRange(from, min(x.size, (b + 1 + EDGE) * STEP)), (b - a + 1) * 10, mixed = own == null)
     }
 
     /** Everything that is said in it, without the pauses. [room]: how loud it is there anyway, in decibels. */

@@ -23,14 +23,14 @@ import java.nio.ByteOrder
  */
 object Who {
     /** How much a piece of speech sounds like him and how much of that it takes. [ms]: for how long somebody has spoken in it. */
-    class Look internal constructor(val score: Float, val bar: Float, val ms: Int, internal val print: FloatArray, internal val first: Float, private val took: Long) {
+    class Look internal constructor(val score: Float, val bar: Float, val ms: Int, internal val print: FloatArray, internal val first: Float, private val took: Long, val mixed: Boolean = false) {
         /** Clearly him: hardly one stranger in a hundred comes as near as this. */
         val his get() = score >= bar + SURE
         /** Somebody else. [ease]: how much is to be forgiven, because there is noise around him. */
         fun strange(ease: Float = 0f) = score < bar - ease
         /** For people: 100 is he himself. */
         val percent get() = ((score + .05f) / .8f * 100).toInt().coerceIn(0, 100)
-        override fun toString() = "${"%.2f".format(score)} of ${"%.2f".format(bar)}, $ms ms of speech weighed in $took"
+        override fun toString() = "${"%.2f".format(score)} of ${"%.2f".format(bar)}, $ms ms of speech${if (mixed) " among others" else ""} weighed in $took"
     }
 
     /** What has been learnt about him: his name for Jarvis from near and from further away, a sentence, and what his real calls have added since. */
@@ -146,7 +146,7 @@ object Who {
         val h = him() ?: return null
         val t = System.currentTimeMillis()
         val p = print(s ?: return null) ?: return null
-        return Look(h.score(p), h.bar(s.ms), s.ms, p, h.first(p), System.currentTimeMillis() - t)
+        return Look(h.score(p), h.bar(s.ms), s.ms, p, h.first(p), System.currentTimeMillis() - t, s.mixed)
     }
 
     /** The word at the end of [pcm]: who has said it? Null when nobody can tell. */
@@ -187,7 +187,7 @@ object Who {
      */
     fun teach(names: List<ShortArray>, sentence: ShortArray?): Lesson {
         val t = System.currentTimeMillis()
-        val cut = names.mapNotNull { Timbre.word(it) }
+        val cut = names.mapNotNull { Timbre.word(it) }.filter { !it.mixed }
         val prints = cut.mapNotNull { s -> print(s)?.let { s to it } }
         if (prints.size < 3) return Lesson(prints.size, 0f)
         fun alike(p: FloatArray, all: List<FloatArray>) = all.filter { it !== p }.let { Timbre.dot(p, Timbre.mean(it)) }
@@ -240,7 +240,7 @@ object Who {
     fun learn(l: Look, sentence: Boolean, vouched: Boolean = false) {
         val h = him() ?: return
         // only what the lesson itself vouches for, or what comes with a long sentence that was his beyond doubt; or he would drift away to whoever talks most
-        if (l.first < l.bar + if (vouched) -.22f else .04f) return
+        if (l.mixed || l.first < l.bar + if (vouched) -.22f else .04f) return
         if (sentence) {
             if (l.ms < 1200) return
             h.livedTalk = mix(h.livedTalk, l.print)

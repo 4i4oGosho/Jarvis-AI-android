@@ -398,7 +398,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     val road = bg.gerdjika.jarvis.tools.Road.on
                     val near = both && (road || own && minOf(p, q) >= .95f)
                     // Whose voice is it? Looked at up to three times, because the word may not have been finished the first time.
-                    if (looks < 3 && (Who.on)) {
+                    if (looks < 3 && Who.on) {
                         looks++
                         val l = Who.word(lastMs(2000))
                         if (l != null && (looks == 1 || look == null || l.score > look!!.score)) look = l
@@ -407,7 +407,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     // where something else sounds as well, less of him is left in it
                     val din = speaking || Voice.isSpeaking || Voice.over || am.isMusicActive
                     val ease = if (road) .24f else if (din) .20f else if (tv) .15f else 0f
-                    val strange = l != null && l.strange(if (twice) maxOf(ease, .11f) else ease)
+                    val strange = l != null && l.strange(if (twice) ease + (if (ease == 0f) .11f else .06f) else ease)
                     val sound = if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)
                     if (l?.his == true && (new(low) || old(need)) || sound && !strange) {
                         missedAt = 0L
@@ -426,7 +426,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         if (strange && sound) {
                             if (now - strangeAt > 1500) {
                                 Who.note(l!!, false)
-                                if (!tv && !din && !road) Who.insists(l)?.let { onStranger?.invoke(it) }
+                                if (talkAround() < .3f && !din && !road) Who.insists(l)?.let { onStranger?.invoke(it) }
                             }
                             strangeAt = now
                             turnedAway = l

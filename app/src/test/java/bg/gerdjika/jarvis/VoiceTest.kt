@@ -36,6 +36,13 @@ class VoiceTest {
         assertTrue("${w.ms} ms", w.ms in 440..760)
     }
 
+    @Test fun aWordInTheMiddleOfAFilmComesMixed() {
+        val w = Timbre.word(room(2000, 40).over(word(1950, 7000, 180), 20))!!
+        assertTrue(w.mixed)
+        assertTrue("${w.ms} ms", w.ms <= 920)
+        assertTrue(!Timbre.word(room(2000, 40).over(word(650, 9000, 130), 1100))!!.mixed)
+    }
+
     @Test fun thereMayBeNoWord() {
         assertNull(Timbre.word(ShortArray(300 * 16)))
         assertNull(Timbre.word(room(2000, 40).over(word(80, 9000, 130), 1500)))                 // a knock
