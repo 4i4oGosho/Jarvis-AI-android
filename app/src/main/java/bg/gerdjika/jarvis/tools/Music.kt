@@ -19,6 +19,7 @@ import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisAccessibility
@@ -370,9 +371,9 @@ object Music {
         if (own != null) return own
         return when (kind) {
             "video" -> "Here it is, sir."
-            "playlist" -> "$n, sir."
+            "playlist" -> Lines.named(n)
             "album" -> "The album $n by $a, sir."
-            else -> if (a.isEmpty()) "$n, sir." else listOf("$n by $a, sir.", "$n, $a. Coming right up, sir.", "$n by $a. A fine choice, sir.").random()
+            else -> if (a.isEmpty()) Lines.named(n) else listOf("$n by $a, sir.", "$n, $a. Coming right up, sir.", "$n by $a. A fine choice, sir.").random()
         }
     }
 
@@ -568,7 +569,7 @@ object Music {
         val few = l.take(3)
         return Out(
             true, "NOT PLAYED: ${if (said.isEmpty()) "he has not said which playlist" else if (several != null) "\"$said\" may be any of these" else "none of his playlists is called \"$said\""}. He has: ${l.take(30).joinToString()}. He has just been asked which one. When he answers, call play_music with kind=my_playlist and exactly that name.",
-            (if (said.isEmpty() || several != null) "Which one, sir: " else "I have no list by that name, sir. ") + (if (few.size == 1) (if (said.isEmpty()) "${few[0]}?" else "Did you mean ${few[0]}?") else (if (said.isEmpty() || several != null) "" else "Is it ") + "${few.dropLast(1).joinToString(", ")} or ${few.last()}?")
+            (if (said.isEmpty() || several != null) "Which playlist, sir: " else "I have no list by that name, sir. ") + (if (few.size == 1) (if (said.isEmpty()) "${few[0]}?" else "Did you mean ${few[0]}?") else (if (said.isEmpty() || several != null) "" else "Is it ") + "${few.dropLast(1).joinToString(", ")} or ${few.last()}?")
         )
     }
 
@@ -592,7 +593,7 @@ object Music {
 
         val link = Links.find(name)?.takeIf { only == null || it.app == only }
         Bus.card.value = Card.Tune(name, "Вашият плейлист", "", names[link?.app ?: places.firstOrNull()] ?: "")
-        val told = (list != null || link != null) && Kit.tell("${name.take(60)}, sir.")
+        val told = (list != null || link != null) && Kit.tell(Lines.named(name.take(60)))
         fun played(p: String, called: String = name): Out { Prefs.lastList = called; missing = "" to 0L; return done(p, "his playlist $called", told) }
         if (link != null && Apps.has(link.app)) {
             if (Lock.up) wake(link.app)

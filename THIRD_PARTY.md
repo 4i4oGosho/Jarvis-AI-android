@@ -6,6 +6,8 @@
 | [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (inside sherpa-onnx) | English pronunciation; its English data is rebuilt here with the Bulgarian sounds added, see `ci/espeak/` | GPL-3.0 |
 | Piper voice `en_GB-southern_english_male` | the bundled voices | trained on [OpenSLR 83](https://www.openslr.org/83/), CC BY-SA 4.0 |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | optional voice, downloaded on request | Apache-2.0 |
+| [bgmtts](https://huggingface.co/monydochev/bgmtts) by Mony Dochev, through [bgmtts-tools](https://github.com/Bradara/bgmtts-tools) 0.4.9 | the Bulgarian voices, with their stress model and text part, see `ci/bulgarian/`; its author asks that they are not used to impersonate real people | MIT |
+| [quickjs-kt wrapper](https://github.com/HarlonWang/quickjs-wrapper) with [QuickJS](https://bellard.org/quickjs/) | runs the text part of the Bulgarian voice | MIT |
 | Speech embedding and mel models from [openWakeWord](https://github.com/dscripka/openWakeWord) (originally by Google) | hearing the name | Apache-2.0 |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | telling speech from noise | MIT |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | runs the voices and the listening models | MIT |
@@ -21,7 +23,7 @@ The wake word classifier was trained by the scripts in `wakeword/` on synthetic 
 [Speech Commands](https://arxiv.org/abs/1804.03209) (CC BY 4.0), [MUSAN](https://www.openslr.org/17/) and
 [RIRS_NOISES](https://www.openslr.org/28/) (Apache-2.0) as everything that is *not* the name.
 
-Online services: Google Gemini (with the owner's key), Open-Meteo, radio-browser.info, Google News RSS, Wikipedia, DuckDuckGo, open.er-api.com, YouTube's own
+Online services: Google Gemini (with the owner's key), Open-Meteo, the [Norwegian Meteorological Institute](https://api.met.no/) when Open-Meteo refuses (its forecast is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and is only translated into other units and words here), radio-browser.info, Google News RSS, Wikipedia, DuckDuckGo, open.er-api.com, YouTube's own
 search (only to find the recording that is then opened in the official app), [Photon](https://photon.komoot.io) and [OSRM](https://project-osrm.org)
 with map data © OpenStreetMap contributors, ODbL.
 

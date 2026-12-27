@@ -12,6 +12,7 @@ import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import kotlinx.coroutines.Dispatchers
@@ -117,7 +118,7 @@ object World {
 
     private val sky = mapOf(
         0 to "clear", 1 to "mostly clear", 2 to "partly cloudy", 3 to "overcast", 45 to "fog", 48 to "freezing fog", 51 to "light drizzle", 53 to "drizzle", 55 to "heavy drizzle",
-        56 to "freezing drizzle", 57 to "freezing drizzle", 61 to "light rain", 63 to "rain", 65 to "heavy rain", 66 to "freezing rain", 67 to "freezing rain", 71 to "light snow",
+        56 to "freezing drizzle", 57 to "freezing drizzle", 61 to "light rain", 63 to "rain", 65 to "heavy rain", 66 to "freezing rain", 67 to "freezing rain", 68 to "light sleet", 69 to "sleet", 71 to "light snow",
         73 to "snow", 75 to "heavy snow", 77 to "snow grains", 80 to "light showers", 81 to "showers", 82 to "violent showers", 85 to "snow showers", 86 to "heavy snow showers",
         95 to "thunderstorm", 96 to "thunderstorm with hail", 99 to "thunderstorm with heavy hail"
     )
@@ -125,7 +126,22 @@ object World {
     private class Known(val spot: Spot, val json: JSONObject, val at: Long)
     @Volatile private var known: Known? = null
 
-    private suspend fun forecast(s: Spot): JSONObject = JSONObject(
+    /** Until then the first source has had enough of this address. */
+    @Volatile private var tired = 0L
+
+    private suspend fun forecast(s: Spot): JSONObject {
+        if (System.currentTimeMillis() > tired) try {
+            return meteo(s)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            JLog.i("world", "Open-Meteo: ${e.message}, asking in Norway")
+            tired = System.currentTimeMillis() + if (e is java.io.IOException) 60_000 else 10 * 60_000
+        }
+        return Norway.forecast(s.lat, s.lon)
+    }
+
+    private suspend fun meteo(s: Spot): JSONObject = JSONObject(
         get(
             "https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&timezone=auto&forecast_days=7" +
                 "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,is_day" +
@@ -204,7 +220,7 @@ object World {
             focus != 1 && c.optInt("is_day", 1) == 0, c.getDouble("wind_speed_10m").roundToInt(), c.getInt("relative_humidity_2m"), hours, days, focus
         )
         if (plain && focus >= 0) {
-            val line = sentence(s.town, temp, code, days[focus], focus)
+            val line = if (Lines.bulgarian) сводка(s.label.takeIf { Lines.cyrillic(it) }.orEmpty(), temp, code, days[focus], focus) else sentence(s.town, temp, code, days[focus], focus)
             if (Kit.tell(line)) return ok("$out\nALREADY SAID ALOUD: \"$line\" Do not repeat it.", "")
         }
         return ok(out.toString())
@@ -217,7 +233,10 @@ object World {
         val c = k.json.getJSONObject("current")
         val d = k.json.getJSONObject("daily")
         fun n(a: String) = d.getJSONArray(a).optDouble(0).let { if (it.isNaN()) 0 else it.roundToInt() }
-        return sentence(k.spot.town, c.getDouble("temperature_2m").roundToInt(), c.getInt("weather_code"), Card.Day("", d.getJSONArray("weather_code").optInt(0), n("temperature_2m_max"), n("temperature_2m_min"), d.getJSONArray("precipitation_probability_max").optInt(0)), 0, alone = false)
+        val day = Card.Day("", d.getJSONArray("weather_code").optInt(0), n("temperature_2m_max"), n("temperature_2m_min"), d.getJSONArray("precipitation_probability_max").optInt(0))
+        val temp = c.getDouble("temperature_2m").roundToInt()
+        val code = c.getInt("weather_code")
+        return if (Lines.bulgarian) сводка(k.spot.label.takeIf { Lines.cyrillic(it) }.orEmpty(), temp, code, day, 0, alone = false) else sentence(k.spot.town, temp, code, day, 0, alone = false)
     }
 
     /** How much of the sky is covered at that hour, if the forecast reaches so far. */
@@ -233,7 +252,7 @@ object World {
     internal fun air(temp: Int, code: Int) = airs[when {
         code >= 95 -> 0
         code in 71..77 || code in 85..86 -> 1
-        code in 51..67 || code in 80..82 -> 2
+        code in 51..69 || code in 80..82 -> 2
         code in 45..48 -> 3
         temp < -2 -> 4
         temp < 7 -> 5
@@ -242,6 +261,32 @@ object World {
         temp < 32 -> 8
         else -> 9
     }]
+
+    private val небе = mapOf(
+        0 to "ясно", 1 to "почти ясно", 2 to "разкъсана облачност", 3 to "облачно", 45 to "мъгла", 48 to "ледена мъгла", 51 to "лек ръмеж", 53 to "ръмеж", 55 to "силен ръмеж", 56 to "леден ръмеж", 57 to "леден ръмеж",
+        61 to "слаб дъжд", 63 to "дъжд", 65 to "силен дъжд", 66 to "леден дъжд", 67 to "леден дъжд", 68 to "слаб дъжд със сняг", 69 to "дъжд със сняг", 71 to "слаб сняг", 73 to "сняг", 75 to "обилен сняг", 77 to "суграшица", 80 to "слаби превалявания", 81 to "превалявания",
+        82 to "проливни дъждове", 85 to "снежни превалявания", 86 to "силни снеговалежи", 95 to "гръмотевична буря", 96 to "буря с градушка", 99 to "буря с едра градушка"
+    )
+
+    /** The same as [sentence], for an owner who would rather hear his own language. */
+    internal fun сводка(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true, hour: Int = java.time.LocalTime.now().hour): String {
+        val where = if (town.isEmpty()) "" else " в $town"
+        val wet = when {
+            d.code in 71..77 || d.code in 85..86 -> if (d.rain < 50) "" else if (focus == 0 && (code in 71..77 || code in 85..86)) "Ще продължи да вали." else "Задава се сняг."
+            d.code >= 95 -> "Ще гърми, пазете се."
+            d.rain >= 60 -> "Ще Ви трябва чадър."
+            d.rain >= 30 -> "Има шанс за дъжд."
+            else -> "Дъжд не се очаква."
+        }
+        fun deg(t: Int) = if (t < 0) "минус ${-t}" else "$t"
+        val s = if (focus == 1) "Утре, сър. ${(небе[d.code] ?: "променливо").replaceFirstChar { it.uppercase() }}$where, между ${deg(d.low)} и ${deg(d.high)} градуса. $wet"
+        else {
+            val later = if (hour < 15 && d.high - temp >= 2) ", ще стигне ${deg(d.high)}" else if (hour >= 15 && temp - d.low >= 3) ", довечера ще падне до ${deg(d.low)}" else ""
+            val told = alone && (code in 45..48 || code in 71..77 || code in 85..86)                // "Сняг, сър." has said it already
+            (if (alone) Lines.bg(air(temp, code)) + " " else "") + "${deg(temp).replaceFirstChar { it.uppercase() }} ${if (temp == 1 || temp == -1) "градус" else "градуса"}${if (told) "" else " и ${небе[code] ?: "променливо"}"}$where$later. $wet"
+        }
+        return Lines.counted(s.trim())
+    }
 
     /** The answer to "what is the weather like", the way a butler would put it. */
     private fun sentence(town: String, temp: Int, code: Int, d: Card.Day, focus: Int, alone: Boolean = true): String {

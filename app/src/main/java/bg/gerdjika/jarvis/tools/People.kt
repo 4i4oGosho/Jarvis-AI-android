@@ -7,6 +7,7 @@ import bg.gerdjika.jarvis.brain.Ears
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisService
@@ -67,6 +68,12 @@ object People {
             if (n == p.name) p else Person(n, p.number, p.starred, p.primary)
         }.distinctBy { it.name + it.number.filter { d -> d.isDigit() }.takeLast(9) }
     }
+
+    /** One person and no other, by a name that leaves nothing to guess. */
+    fun surely(who: String): Boolean = runCatching {
+        val l = find(who).distinctBy { it.name }
+        l.size == 1 && (Words.score(who, l[0].name) > .95 || family.values.any { v -> v.split(' ').any { Words.norm(it) == Words.norm(who) } })
+    }.getOrDefault(false)
 
     // ------------------------------------------------------------------ which of them
 
@@ -174,8 +181,8 @@ object People {
                 }
             }
         })
-        val plain = names.map { it.filter { c -> c.isLetterOrDigit() || c in " .-'" }.trim().ifEmpty { "one without a name" } }
-        val said = plain.mapIndexed { i, n -> if (plain.count { it.equals(n, true) } < 2) n else "$n ending in ${l.first { it.name == names[i] }.number.filter { d -> d.isDigit() }.takeLast(2)}" }.take(4)
+        val plain = names.map { it.filter { c -> c.isLetterOrDigit() || c in " .-'" }.trim().ifEmpty { Lines.either("one without a name", "някой без име") } }
+        val said = plain.mapIndexed { i, n -> if (plain.count { it.equals(n, true) } < 2) n else "$n ${Lines.either("ending in", "на")} ${l.first { it.name == names[i] }.number.filter { d -> d.isDigit() }.takeLast(2)}" }.take(4)
         return ok(
             "NOT DONE YET, several contacts match: ${names.mapIndexed { i, n -> "${i + 1} $n" }.joinToString()}. He sees this list and has just been asked which one. When he answers, call this again with pick = the number of the one he means.",
             "Which one, sir: ${said.dropLast(1).joinToString(", ")} or ${said.last()}?"

@@ -17,6 +17,9 @@ get $R/v1.13.8/sherpa-onnx-1.13.8.aar build-cache/sherpa.aar 633c24321e06b1fe79f
 # long for the same sentence. ci/slim.py halves this one without changing what it computes.
 get $R/tts-models/vits-piper-en_GB-southern_english_male-medium.tar.bz2 build-cache/voice-full.tar.bz2 f5525a6fd9a2fc0ab930ea70da6e3bcf207922a9f701acb0324ba2f59e4ca9ba
 
+# The voice for Bulgarian: bgmtts2 0.4.9 by Mony Dochev (MIT), with the dictionaries it needs; see ci/bulgarian
+get https://github.com/Bradara/bgmtts-tools/releases/download/v0.4.9/bgmtts-chrome-0.4.9.zip build-cache/bulgarian.zip 2818b8da0d07b761d74af9c035e5faee63cb8c7f11aa3f85469d94cde3581d68
+
 mkdir -p app/libs
 cp build-cache/sherpa.aar app/libs/sherpa-onnx.aar
 zip -q -d app/libs/sherpa-onnx.aar 'jni/x86/*' 'jni/armeabi-v7a/*' '*/libonnxruntime.so' '*/libsherpa-onnx-c*-api.so'      # phones are arm64, the test emulator is x86_64
@@ -37,4 +40,10 @@ if [ ! -f $V/en_GB.onnx ]; then
 fi
 # eSpeak NG's own data with a few more sounds in it, so that Bulgarian names can be said the Bulgarian way; see ci/espeak
 cp ci/espeak/{en_dict,phontab,phonindex,phondata} $V/espeak-ng-data/
+if [ ! -f $V/bulgarian/en_bg.tsv ]; then
+  mkdir -p $V/bulgarian
+  unzip -qoj build-cache/bulgarian.zip assets/{text.fp16.onnx,decoder.mix.onnx,stress_small.onnx,voices.json,symbols.json,vocab.txt,num_stress.json,acronyms.json,en_bg.tsv.gz} -d $V/bulgarian
+  gunzip -f $V/bulgarian/en_bg.tsv.gz
+fi
+cp ci/bulgarian/{frontend.js,LICENSE} $V/bulgarian/
 du -sh $V app/libs

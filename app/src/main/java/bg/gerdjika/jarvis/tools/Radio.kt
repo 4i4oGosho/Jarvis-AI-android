@@ -20,6 +20,7 @@ import bg.gerdjika.jarvis.R
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisService
@@ -219,13 +220,13 @@ object Radio {
     suspend fun run(action: String, q: String): Out {
         when (action) {
             "stop" -> return if (now == null) ok("The radio was not on.", "The radio is not on, sir.") else { stop(); ok("The radio is off.", "") }
-            "next" -> return next()?.let { show(it); Out(true, "Now on: ${it.name}.", "${it.name.take(40)}, sir.", end = true) } ?: fail("There is no other station in this list.")
+            "next" -> return next()?.let { show(it); Out(true, "Now on: ${it.name}.", Lines.named(it.name.take(40)), end = true) } ?: fail("There is no other station in this list.")
         }
         val l = find(q)
         if (l.isEmpty()) return fail(if (q.isBlank()) "The list of stations did not load; there may be no network." else "No station called \"$q\" was found that this phone can play.")
         found = l
         show(l[0])
-        val told = Kit.tell("${l[0].name.take(40)}, sir.")
+        val told = Kit.tell(Lines.named(l[0].name.take(40)))
         for (s in l.take(4)) {
             if (start(s)) {
                 if (s !== l[0]) show(s)

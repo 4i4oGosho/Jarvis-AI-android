@@ -12,6 +12,7 @@ import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.core.Words
@@ -208,7 +209,7 @@ object Recorder {
         Kit.ctx.getSystemService(NotificationManager::class.java).notify(
             21, NotificationCompat.Builder(Kit.ctx, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle(title).setContentText(text).setContentIntent(open).setAutoCancel(true).build()
         )
-        JarvisService.live?.interject(if (Prefs.replyLanguage == "bg") title else spoken, title)
+        JarvisService.live?.interject(Lines.his(spoken), title)
     }
 
     /** Whatever was left unfinished by a dead battery, a missing network or a spent limit. */

@@ -172,7 +172,7 @@ class LogicTest {
     }
 
     @Test fun timeIsToldLikeAPersonWould() {
-        fun c(h: Int, m: Int) = bg.gerdjika.jarvis.service.Herald.clock(java.time.LocalTime.of(h, m))
+        fun c(h: Int, m: Int) = bg.gerdjika.jarvis.service.Herald.hour(java.time.LocalTime.of(h, m))
         assertEquals("seven o'clock", c(7, 0))
         assertEquals("half past eight", c(8, 30))
         assertEquals("a quarter to one", c(12, 45))
@@ -289,6 +289,16 @@ class LogicTest {
         assertEquals(false, Guard.consent("Не, недей"))
         assertEquals(true, Guard.consent("yes please"))
         assertNull(Guard.consent("колко е часът"))
+        fun plainly(vararg said: String, call: Boolean?, want: Boolean?) = said.forEach { assertEquals("$it, asked about ${if (call == null) "something else" else if (call) "a call" else "a message"}", want, Guard.plainly(it, call)) }
+        for (c in listOf(true, false, null)) {
+            plainly("Да", "Да.", "Давай", "Добре", "Да, моля", "Yes, please", "Разбира се", "Да, да, да", "Може", "Да, сър", call = c, want = true)
+            plainly("Не", "Не, недей", "Недей", "Откажи", "Не, благодаря", "Няма нужда", "No", "Не сега", "Остави", call = c, want = false)
+            plainly("Да, но му кажи, че закъснявам", "Не, изпрати го на Мария", "Да, не", "Добре, но по-късно", "Колко е часът", "Да видим", "Обади се на Димитър", "", "Може би", "Дали да", call = c, want = null)
+        }
+        plainly("Да, обади се", "Звънни му", "Обади ѝ се", call = true, want = true)
+        plainly("Да, изпрати го", "Ок, прати го", "Изпрати го.", "Да, изпрати съобщението", call = false, want = true)
+        plainly("Звъни му", "Да, обади му се", "Не го изпращай", call = false, want = null)
+        plainly("Прати му съобщение", "Да, изпрати му", "Не се обаждай", call = true, want = null)
     }
 
     @Test fun momentsInTime() {
@@ -697,10 +707,11 @@ class LogicTest {
     /** Things that are done at once, whatever the model makes of them: reflex.txt. */
     @Test fun whatNeedsNoThinking() {
         val wrong = ArrayList<String>()
+        val nick = mapOf("инстаграм" to "Instagram", "ютуб" to "YouTube", "спотифай" to "Spotify", "уейз" to "Waze", "capcut" to "CapCut", "youtube music" to "YouTube Music", "spotify" to "Spotify")
         for (l in javaClass.getResourceAsStream("/reflex.txt")!!.bufferedReader().readLines()) {
             if (l.isBlank() || l.startsWith("//")) continue
             val (said, meant) = l.split(" => ")
-            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.removePrefix("QUIET:"), !said.startsWith("QUIET:")) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
+            val got = bg.gerdjika.jarvis.brain.LocalBrain.reflex(said.substringAfter("QUIET:").substringAfter("ASKED:"), !said.startsWith("QUIET:") && !said.startsWith("ASKED:"), { nick[it.lowercase()] }, { it == "Рени" }, free = !said.startsWith("ASKED:")) { x -> if (Words.score(x, "Phonk") > .71) "Phonk" else null }?.toString() ?: "nothing"
             if (got != meant) wrong += "$said: $got instead of $meant"
         }
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
@@ -741,6 +752,79 @@ class LogicTest {
         assertEquals("the car is gone", true, over(60, 12, had = true, has = false))
         assertEquals("the map has been closed", true, over(60, 25))
         assertEquals("forgotten since yesterday", true, over(700, 0, front = true))
+    }
+
+    /** The other weather service says the same things in other words, and in another time zone. */
+    @Test fun theWeatherFromNorway() {
+        val start = java.time.Instant.parse("2026-12-27T08:00:00Z")
+        fun o(vararg p: Pair<String, Any>) = org.json.JSONObject(p.toMap())
+        fun next(symbol: String, rain: Double?) = o("summary" to o("symbol_code" to symbol), "details" to (if (rain == null) o("precipitation_amount" to 0.0) else o("precipitation_amount" to 0.0, "probability_of_precipitation" to rain)))
+        val a = org.json.JSONArray()
+        fun put(h: Int, temp: Double, symbol: String, rain: Double?, hourly: Boolean, last: Boolean = false) {
+            val d = o("instant" to o("details" to o("air_temperature" to temp, "relative_humidity" to 80.0, "wind_speed" to 5.0, "cloud_area_fraction" to 40.0)))
+            if (!last) { if (hourly) d.put("next_1_hours", next(symbol, null)); d.put("next_6_hours", next(symbol, rain)) }
+            a.put(o("time" to start.plusSeconds(h * 3600L).toString(), "data" to d))
+        }
+        // Sunday from ten in the morning, two degrees and fair, warmer until three; on Monday it rains; then only every six hours, with snow on Wednesday
+        for (h in 0 until 54) put(h, if (h < 5) 2.0 + h else if (h < 14) 5.0 - h * .3 else 3.0, if (h < 14) "fair_day" else if (h in 20..30) "heavyrain" else "cloudy", if (h in 20..30) 88.6 else 4.0, true)
+        for (h in 58 until 220 step 6) put(h, -3.5, if (h in 60..80) "snow" else "clearsky_night", 60.0, false)
+        put(220, -9.0, "", null, false, last = true)
+        val zone = java.time.ZoneId.of("Europe/Sofia")
+        val j = bg.gerdjika.jarvis.tools.Norway.read(o("properties" to o("timeseries" to a)), zone, start.plusSeconds(3600 + 1500)) { it.atTime(7, 50) to it.atTime(17, 0) }
+        val c = j.getJSONObject("current")
+        assertEquals("the hour that has begun, by his clock", "2026-12-27T11:00", c.getString("time"))
+        assertEquals(3.0, c.getDouble("temperature_2m"), .01)
+        assertEquals("kilometres an hour", 18.0, c.getDouble("wind_speed_10m"), .01)
+        assertTrue("wind makes it colder", c.getDouble("apparent_temperature") < 1.5)
+        assertEquals(1, c.getInt("is_day"))
+        assertEquals("fair", 1, c.getInt("weather_code"))
+        val h = j.getJSONObject("hourly")
+        assertEquals("only real hours", 54, h.getJSONArray("time").length())
+        assertEquals("2026-12-28T06:00", h.getJSONArray("time").getString(20))
+        assertEquals("the chance of the next six hours will do", 88, h.getJSONArray("precipitation_probability").getInt(20))
+        val d = j.getJSONObject("daily")
+        assertEquals(7, d.getJSONArray("time").length())
+        assertEquals("[2026-12-27, 2026-12-28, 2026-12-29]", (0..2).map { d.getJSONArray("time").getString(it) }.toString())
+        assertEquals("Sunday: fair", 1, d.getJSONArray("weather_code").getInt(0))
+        assertEquals("Monday: heavy rain", 65, d.getJSONArray("weather_code").getInt(1))
+        assertEquals("Wednesday: snow", 73, d.getJSONArray("weather_code").getInt(3))
+        assertEquals(6.0, d.getJSONArray("temperature_2m_max").getDouble(0), .01)
+        assertEquals("2026-12-27T07:50", d.getJSONArray("sunrise").getString(0))
+        for ((s, n) in listOf("clearsky_night" to 0, "partlycloudy_day" to 2, "cloudy" to 3, "fog" to 45, "lightrain" to 61, "rainshowers_day" to 81, "lightsleet" to 68, "heavysnow" to 75, "snowshowers_night" to 85, "lightssnowshowersandthunder_day" to 95))
+            assertEquals(s, n, bg.gerdjika.jarvis.tools.Norway.code(s))
+    }
+
+    /** Two claps, and not one, not three, not applause, not a knock on the door. */
+    @Test fun twoClaps() {
+        val r = java.util.Random(7)
+        fun room(vararg what: Triple<Double, Int, Boolean>): Boolean {
+            val x = DoubleArray(16_000 * 4) { r.nextGaussian() * 12 }
+            for ((at, peak, clap) in what) {
+                var was = 0.0
+                for (i in 0 until 3200) {
+                    val t = i / 16_000.0
+                    val hiss = r.nextGaussian() * (Math.exp(-t / .005) + .08 * Math.exp(-t / .05))
+                    val v = if (clap) hiss - was else 2.4 * Math.sin(2 * Math.PI * 170 * t) * Math.exp(-t / .02)          // a knock is a thud, a clap hisses
+                    was = hiss * .7
+                    x[(at * 16_000).toInt() + i] += v * peak / 2.6
+                }
+            }
+            val c = bg.gerdjika.jarvis.audio.Claps()
+            var n = 0
+            for (k in 0 until x.size / 1280) if (c.feed(ShortArray(1280) { x[k * 1280 + it].coerceIn(-32768.0, 32767.0).toInt().toShort() })) n++
+            assertTrue("told more than once", n < 2)
+            return n == 1
+        }
+        fun clap(at: Double, peak: Int = 15_000) = Triple(at, peak, true)
+        fun knock(at: Double) = Triple(at, 15_000, false)
+        assertTrue("two claps", (1..12).count { room(clap(1.1), clap(1.5 + it * .01, 12_000)) } >= 11)
+        assertFalse("one", room(clap(1.1)))
+        assertFalse("three", room(clap(1.0), clap(1.4), clap(1.8)))
+        assertFalse("applause", room(*(0 until 14).map { clap(.4 + it * .21) }.toTypedArray()))
+        assertFalse("too quick, a tap on the glass", room(clap(1.1), clap(1.22)))
+        assertFalse("far apart", room(clap(.8), clap(2.0)))
+        assertFalse("a knock on the door", room(knock(1.1), knock(1.5)))
+        assertFalse("keys on a keyboard", room(clap(1.1, 700), clap(1.5, 700)))
     }
 
     /** With a film on the television and a song on the phone it matters which of them is wound. */

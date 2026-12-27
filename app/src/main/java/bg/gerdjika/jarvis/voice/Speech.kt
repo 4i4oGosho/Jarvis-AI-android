@@ -24,6 +24,41 @@ object Speech {
         return s.replace(Regex("\\s+"), " ").trim()
     }
 
+    // ---- one and two are the only figures that care what they count
+
+    private val figure = Regex("(?<![\\p{L}\\d.,:/№-])(\\d{1,6}) (\\p{L}+)(?: (\\p{L}+))?")
+    private val months = setOf("януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември")
+    private val his = setOf("час", "часа", "дни", "ден", "дена", "пъти", "път", "лев", "лева", "евроцента")
+    private val her = setOf("песен", "вечер", "сутрин", "нощ", "част", "реч", "пролет", "есен", "помощ")
+    private val its = setOf("неща", "места", "писма", "деца", "села", "числа", "вина", "лица", "тела", "видеа")
+    private val small = setOf("или", "без", "към", "при", "над", "под", "след", "преди", "през", "още", "пак", "сър", "дали", "нали", "ли", "и", "до", "на", "за", "от", "в", "с")
+
+    /** 'm', 'f' or 'n' for what [n] things called [w] are, or null when that cannot be told. */
+    private fun gender(w: String, n: Int): Char? = when {
+        w in his -> 'm'
+        w in her || w.endsWith("ост") -> 'f'
+        w in its || w.endsWith("ета") || n > 1 && w.endsWith("ия") -> 'n'
+        w.endsWith("а") || w.endsWith("я") -> if (n == 1) 'f' else 'm'                    // "една минута", but "две" and more of "часа" and "процента"
+        w.endsWith("и") -> 'f'
+        w.last() in "оеу" -> 'n'
+        w.last() in "ьъюй" || w.last() in 'а'..'я' -> if (n == 1) 'm' else null
+        else -> null
+    }
+
+    /** "21 градуса" is "двайсет и един", "2 минути" are "две": what reads the figures does not know what they stand for. */
+    internal fun agreed(s: String): String = figure.replace(s) { m ->
+        val n = m.groupValues[1].toInt()
+        val w = m.groupValues[2].lowercase()
+        val rest = m.value.substring(m.groupValues[1].length)
+        val last = if (n % 100 == 11 || n % 100 == 12) 0 else n % 10
+        if (w == "души" && n in 2..6) return@replace listOf("двама", "трима", "четирима", "петима", "шестима")[n - 2] + rest
+        if (last !in 1..2 || w in months || n > 100 && n % 100 > 20) return@replace m.value
+        if (w in small) return@replace if (n < 3 && w in setOf("без", "и")) (if (n == 1) "един" else "два") + rest else m.value        // the clock: "един без десет"
+        // "2 нови клипа": what comes after the adjective knows better
+        val g = (if (w.endsWith("и") && w !in his && m.groupValues[3].let { it.endsWith("а") && it.lowercase() !in its && !it.endsWith("ета") }) 'm' else gender(w, n)) ?: return@replace m.value
+        (if (n > 2) "${n - last} и " else "") + (if (last == 2) (if (g == 'm') "два" else "две") else if (g == 'm') "един" else if (g == 'f') "една" else "едно") + rest
+    }
+
     class Part(val text: String, val bulgarian: Boolean)
 
     private val run = Regex("[А-Яа-яѝ][А-Яа-яѝ'’-]*(?:[\\s,;:.!?…()–—-]+(?:[А-Яа-яѝ][А-Яа-яѝ'’-]*|\\d+(?:[:.,]\\d+)*(?=[\\s,.:;!?]+[А-Яа-я])))*[.!?…]*")

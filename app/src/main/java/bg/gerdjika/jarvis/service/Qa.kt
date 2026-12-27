@@ -24,6 +24,7 @@ class Qa : BroadcastReceiver() {
             "text" -> s.text(i.getStringExtra("v").orEmpty())
             "talk" -> s.talk(false)
             "say" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.voice.Voice.say(i.getStringExtra("v").orEmpty()) }
+            "tongue" -> { Prefs.replyLanguage = i.getStringExtra("v").orEmpty(); bg.gerdjika.jarvis.voice.Voice.refresh() }
             "wit" -> Prefs.wit = i.getStringExtra("v")?.toIntOrNull() ?: 2
             "stop" -> s.stopTalking()
             "live" -> Prefs.liveMode = i.getStringExtra("v") == "1"
@@ -46,6 +47,7 @@ class Qa : BroadcastReceiver() {
             "private" -> Prefs.openWhenLocked = i.getStringExtra("v") == "1"
             "narrow" -> Prefs.qaNarrow = i.getStringExtra("v") == "1"
             "drive" -> bg.gerdjika.jarvis.tools.Road.mark(i.getStringExtra("v") == "1")
+            "claps" -> { Prefs.claps = i.getStringExtra("v") ?: "off"; s.applyListening() }
             "arrived" -> bg.gerdjika.jarvis.tools.Road.longAgo()
             "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
             "hear" -> {

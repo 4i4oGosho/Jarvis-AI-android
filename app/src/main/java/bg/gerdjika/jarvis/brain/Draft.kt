@@ -11,21 +11,23 @@ import org.json.JSONObject
  * An answer begun before it is certain that the owner has finished speaking. When he has, it is half a second ahead;
  * when he goes on, it is thrown away unread. Nothing is said or done while it is only a draft. [written] are his words, from
  * somebody who does nothing but write them down. The question is put together here and not by whoever holds the microphone.
+ * [inWriting] turns those words into the same question without the sound, or into null when nobody has to think about them.
  */
-class Draft(scope: CoroutineScope, prepare: () -> Order) {
+class Draft(scope: CoroutineScope, prepare: () -> Order, inWriting: (String) -> JSONObject?) {
     /** [names] is null when nobody has to write anything down. */
     class Order(val body: JSONObject, val sound: JSONObject, val names: List<String>?)
 
     private val words = Channel<String>(Channel.UNLIMITED)
     private val order: Deferred<Order> = scope.async(Dispatchers.IO) { prepare() }
+    val written: Deferred<String?> = scope.async(Dispatchers.IO) { runCatching { order.await() }.getOrNull()?.let { o -> o.names?.let { Gemini.write(o.sound, it) } } }
+    private val plainer: Deferred<JSONObject?> = scope.async(Dispatchers.IO) { runCatching { written.await()?.let(inWriting) }.getOrNull() }
     private val reply: Deferred<Gemini.Reply> = scope.async(Dispatchers.IO) {
         try {
-            Gemini.ask(order.await().body, rush = true) { words.trySend(it) }
+            Gemini.ask(order.await().body, rush = true, plainer = plainer) { words.trySend(it) }
         } finally {
             words.close()
         }
     }
-    val written: Deferred<String?> = scope.async(Dispatchers.IO) { runCatching { order.await() }.getOrNull()?.let { o -> o.names?.let { Gemini.write(o.sound, it) } } }
 
     /** The recording it answers. */
     suspend fun sound(): JSONObject = order.await().sound
@@ -41,6 +43,7 @@ class Draft(scope: CoroutineScope, prepare: () -> Order) {
 
     fun drop() {
         reply.cancel()
+        plainer.cancel()
         written.cancel()
         order.cancel()
     }

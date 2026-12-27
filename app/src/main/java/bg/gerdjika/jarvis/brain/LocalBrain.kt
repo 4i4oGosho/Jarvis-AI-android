@@ -1,7 +1,9 @@
 package bg.gerdjika.jarvis.brain
 
 import bg.gerdjika.jarvis.core.Bus
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Kit
 import bg.gerdjika.jarvis.tools.Out
@@ -123,14 +125,20 @@ object LocalBrain {
     private val backWords = set("върни върнеш назад преди обратно back go before")
     private val counts = mapOf("две" to 2, "два" to 2, "три" to 3, "четири" to 4, "пет" to 5, "шест" to 6, "седем" to 7, "осем" to 8, "девет" to 9, "десет" to 10, "two" to 2, "three" to 3, "four" to 4, "five" to 5)
 
+    private val every by lazy { (nextWords + previousWords + songWords + thisWords + skipWords + putWords + little + backWords + counts.keys + "махни") }
+    private val long by lazy { every.filter { it.length > 4 } }
+
+    /** Whoever writes down what he says may be out by a letter: "следващта", "песена". */
+    private fun mend(w: String) = if (w.length < 5 || w in every || w.any { it.isDigit() }) w else long.map { it to Words.score(w, it) }.maxByOrNull { it.second }?.takeIf { it.second > .86 }?.first ?: w
+
     /** "Следващата", "дай друга песен", "превърти две песни", "песента след тази": one press of a button, whatever words he finds for it. */
     private fun skip(l: String): Plan? {
         // "the next one from the playlist" is still the next one
-        val w = l.replace(rx("^не(,| (тази|тая|тоя|този|това))\\s*,?\\s*"), "").replace(rx("\\s(от|в|на|from|in|on)\\s+(моя |тоя |този |същия |my |the )?(плейлист(а|ът)?|списъка|листата|опашката|албума|playlist|queue|spotify|спотифай|youtube music|ютуб мюзик)(?![\\p{L}])"), " ").split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }
+        val w = l.replace(rx("^не(,| (тази|тая|тоя|този|това))\\s*,?\\s*"), "").replace(rx("\\s(от|в|на|from|in|on)\\s+(моя |тоя |този |същия |my |the )?(плейлист(а|ът)?|списъка|листата|опашката|албума|playlist|queue|spotify|спотифай|youtube music|ютуб мюзик)(?![\\p{L}])"), " ").split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }.map { mend(it) }
         if (w.isEmpty() || w.size > 9 || "нататък" in w && w.any { it.startsWith("продълж") } || "малко" in w && w.none { it in songWords || it in nextWords }) return null
         fun any(s: Set<String>) = w.any { it in s }
         val n = w.firstNotNullOfOrNull { counts[it] ?: it.toIntOrNull()?.takeIf { x -> x in 2..20 } } ?: 1
-        if (w.any { it !in nextWords && it !in previousWords && it !in songWords && it !in thisWords && it !in skipWords && it !in putWords && it !in little && it !in backWords && it !in counts && it != "махни" && it.toIntOrNull() == null }) return null
+        if (w.any { it !in every && it.toIntOrNull() == null }) return null
         if (if (n > 1) w.none { it in songWords } else w.any { x -> x.any { it.isDigit() } }) return null            // thirty what? seconds, most likely
         val times = if (n > 1) listOf("times" to n) else emptyList()
         fun go(a: String) = Plan.Use("media", (listOf("action" to a) + times).toMap(), quiet = true)
@@ -186,15 +194,87 @@ object LocalBrain {
         return polite.replace(t, "").trim()
     }
 
+    // ------------------------------------------------------------------ whole sentences that can only mean one thing
+
+    private const val LIGHT = "фенерчето|фенера|фенер|прожектора|(the )?(flashlight|torch)"
+    private const val WIRE = "wi-?\\s?fi|уай-?\\s?фая?|вай-?\\s?фая?|безжичн(ия|ата)( интернет| мрежа)?|bluetooth|блутуу?[тд]а?|мобилните данни|самолетен режим|самолетния режим|mobile data|airplane mode"
+    private const val NUM = "(\\d{1,3}|[а-я]+(\\s+и\\s+[а-я]+)?)"
+    private val certain = listOf(
+        "(пусни|включи|светни|запали|спри|изключи|изгаси|загаси|угаси|turn on|turn off)( ми)? ($LIGHT)",
+        "колко е час(а|ът)?( сега| в момента)?|what time is it( now)?|what(\\'s| is) the time",
+        "кой ден (е|сме)( днес)?|коя дата (сме|е)( днес)?|каква дата (сме|е)( днес)?|what day is it( today)?|what(\\'s| is) the date( today)?",
+        "(колко|как) (ми )?е батерията( ми)?|колко (процента )?батерия (имам|имаме|ми остава|остава|ми е останала|има)|батерията|how much battery (do i have|is left)",
+        "((малко|още) )?(усили|намали|увеличи|надуй)( ми)?( малко| още)? (звука|звук)( малко| още| на телефона)?|(изключи|спри|махни|заглуши|включи) звука( на телефона)?|(усили|намали|увеличи)( звука)? (на|до) $NUM( процента?| ?%)?|звука? на $NUM( процента?| ?%)?",
+        "(намали|увеличи|усили)( ми)?( малко| още)? яркостта( малко| още)?|яркост(та)?( на)? $NUM( процента?| ?%)?|(намали|увеличи|усили|сложи) яркостта (на|до) $NUM( процента?| ?%)?",
+        "(включи |сложи |пусни |мини на )?((телефона|го) на )?(тих режим|безшумен режим|режим без звук|на вибрация|режим вибрация)",
+        "(включи |пусни )?(режим )?[„\"]?не ме безпокой(те)?[“\"]?", "(включи|изключи|спри|пусни|активирай|turn on|turn off)( ми)? ($WIRE)",
+        "(отиди |върни се |излез )?(на |в |към )?(началния екран|начален екран|начало)|home|go home", "назад|върни се( назад)?|back|go back",
+        "(направи )?(ми )?(снимка на екрана|скрийншот|screenshot)|take a screenshot", "(заключи|lock)( (телефона|екрана|the phone|the screen))?",
+        "(спри|изключи|изгаси)( ми)? радиото|(пусни|включи)( ми)? радио( [\\p{L}\\d]+){0,3}", "(пусни|включи)( ми)? радиото",
+        "(запомни|научи)( ми| всички| моите)? плейлистите( ми)?", "(вдигни|приеми)( телефона| обаждането)?|(затвори|прекъсни|край на) (телефона|разговора|обаждането)",
+        "(къде си|къде е телефонът( ми)?|намери (ми )?телефона( ми)?)"
+    ).map { rx("^($it)$") }
+
+    private val spanWords by lazy { numbers.keys + set("и половина половин половинка минута минути минутка минутки мин секунда секунди сек час часа часове за от на an a half minute minutes second seconds hour hours and for of") }
+    private fun onlySpan(s: String) = s.split(' ').filter { it.isNotEmpty() }.let { w -> w.isNotEmpty() && w.all { it.toIntOrNull() != null || it in spanWords } } && span(s) != null
+    private val timing = rx("^((сложи|пусни|нагласи|направи|настрой|засечи|отброй|set)( ми)? )?((един |a )?(таймер|timer)|(засечи|отброй)( ми)?)( )(.+)$")
+    private val closing = rx("^(много )?(благодаря( ти| ви)?( много)?|мерси( много)?)$|^(това (е|беше|е всичко|беше всичко)|чао|довиждане|нищо( друго)?|нямам? (нищо )?друго|няма нужда|стига толкова|остави|забрави|откажи се)$|^(thanks|thank you|goodbye|that(\\'s| is) all|never ?mind|nothing)$")
+    private val sky = rx("^(какво|как) (е|ще е|ще бъде) времето( навън| днес| сега| утре| в момента)?$|^(колко градуса е|каква е температурата)( навън| днес| сега| в момента)*$|^what(\\'s| is) the weather( like)?( today| tomorrow| now)?$")
+    private val opening = rx("^(?:отвори|стартирай|влез в|open|launch|start)\\s+(?:ми\\s+|the\\s+)?(?:(?:приложението|програмата|app)\\s+)?(.+?)(?:\\s+(?:приложението|app))?$")
+    private val tongue = rx("^(говори|отговаряй|отговори|премини|мини|минавай|превключи)( ми)?( вече| сега)?( на)? (български|английски)( език)?$|^(speak|switch to|answer in) (english|bulgarian)$")
+    private val tidy = rx("^(изчисти|изтрий|махни|прибери|разчисти)( ми)?( всички(те)?)? (известия(та)?|нотификации(те)?)( ми)?$")
+    private val lasting = rx("^(изключи|спри|край на|излез от|махни|стига)( от)?( режим(а|ът)?)?( за| на)? (фокус(а|ът)?|преводача?|превода|превеждане(то)?)$")
+
+    /** After a question these may just as well be the answer to it. */
+    private val loose = rx("^(назад|върни се( назад)?|back|go back|home|начало|батерията|(вдигни|приеми)( .*)?|(затвори|прекъсни|край на) .*|заключи|lock)$")
+
+    /**
+     * [app]: the name of an installed app when exactly one can be meant; [person]: somebody whom he can call without having to ask who that is.
+     * [free]: nothing has been asked that this could be the answer to.
+     */
+    private fun quick(t: String, l: String, app: (String) -> String?, person: (String) -> Boolean, free: Boolean): Plan? {
+        if (!free && (closing.matches(l) || loose.matches(l))) return null
+        tongue.find(l)?.let { return use("adjust_jarvis", "setting" to "language", "value" to if (rx("българ|bulgar").containsMatchIn(l)) "bg" else "en") }
+        if (closing.matches(l)) return Plan.Say("Always a pleasure, sir.")
+        if (tidy.matches(l)) return use("clear_notifications")
+        if (lasting.matches(l)) return use("mode", "which" to if ("фокус" in l) "focus" else "interpreter", "on" to false)
+        if (sky.matches(l)) return use("weather", "day" to if (rx("утре|tomorrow").containsMatchIn(l)) "tomorrow" else "today", "plain" to true)
+        timing.find(l)?.let { m -> m.groupValues.last().let { s -> if (onlySpan(s)) return use("set_timer", "seconds" to span(s)!!) } }
+        opening.find(t)?.let { m -> app(m.groupValues[1].trim())?.let { return use("open_app", "name" to it, "more" to false) } }
+        if (rx("^(обади се|звънни)( на)? ").containsMatchIn(l)) (phone(t) as? Plan.Use)?.let { p -> if (person(p.args["who"].toString())) return p }
+        if (certain.none { it.matches(l) }) return null
+        return plan(t).takeIf { it !is Plan.Lost && it !is Plan.Say }
+    }
+
+    /** The line for what needs no tool. */
+    internal fun tell(p: Plan, now: LocalDateTime = LocalDateTime.now()): String = when (p) {
+        is Plan.Say -> Lines.his(p.line)
+        Plan.Clock -> if (Lines.bulgarian) "Часът е ${bg.gerdjika.jarvis.service.Herald.час(now.toLocalTime())}, сър." else "It is ${now.format(DateTimeFormatter.ofPattern("h:mm a", Locale.UK))}, sir."
+        Plan.Day -> if (Lines.bulgarian) "Днес е ${now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("bg", "BG")))}, сър." else "It is ${now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH))}, sir."
+        Plan.Battery -> PhoneTools.battery().let {
+            Lines.counted(Lines.either("The battery is at ${it.first} percent${if (it.second) " and charging" else ""}, sir.", "Батерията е на ${it.first} процента${if (it.second) " и се зарежда" else ""}, сър."))
+        }
+        else -> ""
+    }
+
+    /** When what he wanted before has come to nothing for want of an answer: "пробвай пак". */
+    internal fun again(said: String) = rx("^((хайде|айде|давай|е|ами|я) )?((пробвай|опитай|направи го|кажи го|хайде|try|do it)( го| it)? )?(пак|отново|още веднъж|още един път|again|once more)$|^(пробвай|опитай|повтори)$").matches(clean(said).lowercase())
+
     /**
      * Things that one says in two or three words and that leave no room for doubt. Whatever the model makes of them, they are done as he has said
      * them: the next song is one press of a button and no reason to go through his library. [music]: there is something they can be about.
+     * [free]: he has not been asked anything. As an answer "back" or "nothing" may mean something else; "open Spotify" may not.
      */
-    internal fun reflex(said: String, music: Boolean, kept: (String) -> String? = { bg.gerdjika.jarvis.tools.Music.kept(it)?.name }): Plan.Use? {
+    internal fun reflex(
+        said: String, music: Boolean, app: (String) -> String? = { bg.gerdjika.jarvis.tools.Apps.surely(it) }, person: (String) -> Boolean = { People.surely(it) }, free: Boolean = true,
+        kept: (String) -> String? = { bg.gerdjika.jarvis.tools.Music.kept(it)?.name }
+    ): Plan? {
         val t = clean(said)
         val l = t.lowercase().replace(reason, "")
         if (l.isEmpty() || l.length > 80 || several.containsMatchIn(l)) return null
         Ears.driving(t)?.let { on -> return if (on && bg.gerdjika.jarvis.tools.Store.ownDriving()) null else use("mode", "which" to "driving", "on" to on) }
+        // while music is playing a number of percent would only talk over it; there the same words are done in silence, further down
+        if (!(music && (louder.matches(l) || exactly.matches(l)))) quick(t, l, app, person, free)?.let { return it }
         if (elsewhere.containsMatchIn(l)) return null
         if (Ears.listIn(t).let { it.isNotEmpty() } && rx("^(\\S+\\s+){0,5}?(пусни|пускай|включи|дай|искам|сложи|play|put on)|^(моят|моя|моята)?\\s*плейлист").containsMatchIn(l)) kept(Ears.listIn(t))?.let { return use("play_music", "query" to it, "kind" to "my_playlist", "app" to "auto", "more" to false) }
         if (!music) return null
@@ -338,7 +418,7 @@ object LocalBrain {
     private fun said(o: Out): Answer {
         val p = Bus.pending.value
         if (p != null && o.data.startsWith("NOT DONE")) return Answer(p.question, asks = true, end = false)
-        val line = o.speak?.takeIf { it.isNotBlank() } ?: plain(o.data)
+        val line = o.speak?.takeIf { it.isNotBlank() } ?: if (Lines.bulgarian) Lines.his(if (o.ok) "Done, sir." else "That did not work, sir.") else plain(o.data)
         return Answer(line, asks = line.endsWith("?"), end = !line.endsWith("?"))
     }
 
@@ -350,27 +430,27 @@ object LocalBrain {
         Kit.heard = t
         Bus.pending.value?.let { p ->
             when (Guard.consent(t)) {
-                true -> return tool("confirm", args(mapOf("id" to p.id, "approve" to true))).let { Answer(if (it.say.length < 60) it.say else "Done, sir.") }
+                true -> return tool("confirm", args(mapOf("id" to p.id, "approve" to true))).let { Answer(if (it.say.length < 60) it.say else Lines.his("Done, sir.")) }
                 false -> return tool("confirm", args(mapOf("id" to p.id, "approve" to false)))
                 null -> Unit
             }
         }
         if (t.isNotEmpty() && Bus.pending.value == null) People.reply(t)?.let { return said(it) }
         val at = if (Bus.ringing.value.isNotEmpty()) "call" else if (bg.gerdjika.jarvis.service.Rooster.asking) "" else if (bg.gerdjika.jarvis.voice.Voice.over) "alarm" else ""
-        return when (val p = plan(t, Tv.paired, at = at)) {
+        val asked = at.isEmpty() && t.isNotEmpty() && !bg.gerdjika.jarvis.service.Rooster.asking
+        return when (val p = (if (asked) reflex(t, music = bg.gerdjika.jarvis.tools.Music.any()) else null) ?: plan(t, Tv.paired, at = at)) {
             is Plan.Use -> tool(p.tool, args(p.args)).let { if (p.quiet) Answer("") else it }
-            is Plan.Say -> Answer(p.line, asks = p.asks, end = !p.asks)
-            Plan.Clock -> Answer("It is ${LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a", Locale.UK))}, sir.")
-            Plan.Day -> Answer("It is ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH))}, sir.")
-            Plan.Battery -> PhoneTools.battery().let { Answer("The battery is at ${it.first} percent${if (it.second) " and charging" else ""}, sir.") }
+            is Plan.Say -> Answer(tell(p), asks = p.asks, end = !p.asks)
+            Plan.Clock, Plan.Day, Plan.Battery -> Answer(tell(p))
             Plan.Weather -> weather()
-            Plan.Lost -> Answer(if (Prefs.replyLanguage == "bg") "Това не мога без връзка с Gemini, сър." else "That is beyond me without my connection to Gemini, sir.", lost = true)
+            Plan.Lost -> Answer(Lines.his("That is beyond me without my connection to Gemini, sir."), lost = true)
         }
     }
 
     private suspend fun weather(): Answer {
         val o = Toolbox.run("weather", args(mapOf("day" to "today", "plain" to false)))
-        if (!o.ok) return Answer("I cannot get the weather, sir. ${plain(o.data)}")
+        if (!o.ok) return Answer(Lines.his("I cannot get the weather, sir. ${plain(o.data)}"))
+        if (Lines.bulgarian) return Answer(bg.gerdjika.jarvis.tools.World.brief() ?: Lines.his("That did not work, sir."))
         val j = JSONObject(o.data)
         val n = j.getJSONObject("now")
         val d = j.getJSONArray("days").getJSONObject(0)

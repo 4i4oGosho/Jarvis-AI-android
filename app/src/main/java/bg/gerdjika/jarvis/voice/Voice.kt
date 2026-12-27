@@ -14,6 +14,7 @@ import bg.gerdjika.jarvis.audio.Mic
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Road
@@ -59,6 +60,8 @@ object Voice {
         Actor(5, "Томас", "най-отчетлив", 0.93f),
     )
     val premium = listOf(Actor(9, "Джордж", "естествен, топъл", 0.98f), Actor(10, "Люис", "естествен, много дълбок", 0.98f))
+    /** The two men of the Bulgarian voice, by the names its author has given them. */
+    val bulgarians = listOf(Triple("man", "Симеон", "естествен, най-нисък"), Triple("man2", "Симеон 2", "естествен, малко по-жив"))
 
     /** Work nobody has asked for just now, on a silenced phone: his answers are only shown. */
     @Volatile var hushed = false
@@ -69,9 +72,12 @@ object Voice {
     private val studio = Executors.newSingleThreadExecutor { r -> Thread(r, "jarvis-voice") }.asCoroutineDispatcher()
     private var tts: OfflineTts? = null
     private var loaded = ""
+    private var home: Bulgarian? = null
+    @Volatile private var homeless = false                                // it did not load on this phone
+    @Volatile private var strain = 0.3f
+    @Volatile private var ease = 0.15f
     /** How long one second of speech takes to prepare; well below 1 on any recent phone. */
-    @Volatile var effort = 0.3f
-        private set
+    val effort get() = if (wanted() == "bulgarian") ease else strain
     /** From the first written words of the last answer to the first sound, for the settings page and the log. */
     @Volatile var lastGap = 0L
         private set
@@ -142,8 +148,11 @@ object Voice {
 
     private fun english() = Prefs.replyLanguage != "bg"
 
+    /** The voice made for Bulgarian, as long as he has not chosen the one of the phone. */
+    private fun atHome() = Prefs.bgVoice != "android" && !homeless
+
     private fun wanted(): String = when {
-        !english() -> "android"
+        !english() -> if (atHome()) "bulgarian" else "android"
         Prefs.voiceEngine == "premium" && hasPremium() -> "premium"
         Prefs.voiceEngine == "android" -> "android"
         else -> "local"
@@ -152,6 +161,7 @@ object Voice {
     private fun voiceKey() = when (wanted()) {
         "premium" -> "p${Prefs.premiumId}"
         "local" -> "l${Prefs.voiceId}"
+        "bulgarian" -> "b${Prefs.bgVoice}"
         else -> "a${Prefs.replyLanguage}"
     } + "/${Prefs.voiceSpeed}/${Prefs.hologram}"
 
@@ -159,14 +169,14 @@ object Voice {
         delay(250)                                                       // the first picture on the screen goes first
         runCatching {
             Bus.voiceReady.value = false
-            synth("Yes, sir?", shelve = true)
+            synth(Lines.his("Yes, sir?"), shelve = true)
             Bus.voiceReady.value = true
             Bus.voiceError.value = ""
-            val ready = stock + Wit.greetings() + Wit.acks()
+            val ready = (stock.map { Lines.his(it) } + Wit.greetings() + Wit.acks() + Wit.waits()).distinct()
             for (s in ready) synth(s, shelve = true)
-            JLog.i("voice", "${ready.size + 1} lines at hand${if (tts == null) ", all of them from the shelf" else ""}")
+            JLog.i("voice", "${ready.size + 1} lines at hand${if (if (wanted() == "bulgarian") home == null else tts == null) ", all of them from the shelf" else ""}")
             if (Bus.screenOpen.value) stir()                              // somebody is looking at him already
-            scope.launch { runCatching { if (english()) speaks("bg") } }               // so that the first Bulgarian sentence does not have to wait for it
+            scope.launch { runCatching { if (!atHome()) speaks("bg") } }                 // so that the first Bulgarian sentence does not have to wait for it
             tune()
             learn()
         }.onFailure {
@@ -180,7 +190,7 @@ object Voice {
 
     /** Raised when the same letters begin to sound different: what has been prepared before is then worth nothing. */
     private const val SOUNDS = 1
-    private const val SHELF = 260
+    private const val SHELF = 360                                        // both languages, so that changing over does not mean learning everything again
 
     private fun shelf() = File(ctx.filesDir, "said")
     private fun slot(key: String) = File(shelf(), MessageDigest.getInstance("SHA-1").digest("$SOUNDS|$key".toByteArray()).joinToString("") { "%02x".format(it) }.take(24))
@@ -209,7 +219,9 @@ object Voice {
     }.onFailure { JLog.w("voice", "shelf", it) }
 
     /** Only what says nothing about anybody is written down: a number of percent, the name of an app. */
-    private val plain = Regex("^(\\d{1,3} percent|Opening [A-Za-z0-9 .+&-]{2,30}), sir\\.$")
+    private val plain = Regex("^(\\d{1,3} (percent|процента)|(Opening|Отварям) [A-Za-z0-9 .+&-]{2,30}), (sir|сър)\\.$")
+
+    private fun clean(raw: String, kind: String, en: Boolean = kind != "bulgarian") = if (kind == "bulgarian") Speech.agreed(Speech.clean(raw, false)) else Speech.clean(raw, en, names = kind != "android")
 
     /** The way an answer is cut before it is spoken. */
     private fun pieces(line: String): List<String> {
@@ -219,11 +231,12 @@ object Voice {
     }
 
     private suspend fun learn() {
-        if (wanted() != "premium" || !english()) return                      // the small voice is quick enough as it is
+        val kind = wanted()
+        if (kind != "premium" && kind != "bulgarian") return                 // the small voice is quick enough as it is
         val key = voiceKey()
         var n = 0
-        for (s in byHeart.flatMap { pieces(it) }.distinct()) {
-            if (slot("$key|${Speech.clean(s, true, names = true)}").exists()) continue
+        for (s in byHeart.flatMap { pieces(Lines.his(it)) }.distinct()) {
+            if (slot("$key|${clean(s, kind)}").exists()) continue
             while (Bus.panel.value || isSpeaking || PhoneTools.battery().let { it.first < 35 && !it.second }) delay(4000)
             if (voiceKey() != key) return
             synth(s, shelve = true, keep = false)
@@ -248,11 +261,11 @@ object Voice {
     /** For how long he would be silent before this line, in milliseconds. */
     fun cost(line: String): Int {
         val kind = wanted()
-        if (kind == "android" || !english()) return 0
+        if (kind == "android") return 0
         val s = pieces(line).firstOrNull() ?: return 0
-        val text = Speech.clean(s, true, names = true)
+        val text = clean(s, kind)
         val key = "${voiceKey()}|$text"
-        return if (cache.containsKey(key) || slot(key).exists()) 0 else (effort * MS_PER_LETTER * text.length).toInt() + if (tts == null) 1000 else 0
+        return if (cache.containsKey(key) || slot(key).exists()) 0 else (effort * MS_PER_LETTER * text.length).toInt() + if (kind == "bulgarian") (if (home == null) 1500 else 60) else if (tts == null) 1000 else 0
     }
 
     /** With a voice that takes its time, the first sentence should be a short one. */
@@ -348,7 +361,8 @@ object Voice {
     private suspend fun tune() {
         val kind = wanted()
         if (kind == "android") return
-        effort = Prefs.sp.getFloat("effort_$kind", effort)
+        if (kind == "bulgarian") { ease = Prefs.sp.getFloat("effort_$kind", ease); return }
+        strain = Prefs.sp.getFloat("effort_$kind", strain)
         if (Prefs.sp.getInt("tuned_$kind", 0) == TUNED || BuildConfig.QA && Prefs.qaCalm) return
         delay(5000)
         val cores = Runtime.getRuntime().availableProcessors()
@@ -373,7 +387,7 @@ object Voice {
         }
         while (Bus.panel.value || isSpeaking) delay(700)
         withContext(studio) { engine(kind, best) }
-        effort = quickest.toFloat()
+        strain = quickest.toFloat()
         Prefs.sp.edit().putInt("threads_$kind", best).putFloat("effort_$kind", effort).putInt("tuned_$kind", TUNED).apply()
         JLog.i("voice", "settled on $best threads")
         // it would leave him silent for seconds before every answer; but whoever takes it back after having been told knows what he wants
@@ -391,7 +405,7 @@ object Voice {
         if (idling) scope.launch { rank(Process.THREAD_PRIORITY_URGENT_DISPLAY) }          // what he is learning at the moment has to be out of the way soon
         if (!Bus.voiceReady.value || isSpeaking || wanted() == "android" || System.currentTimeMillis() - lastWork < 20_000) return
         lastWork = System.currentTimeMillis()
-        scope.launch { runCatching { neural(wanted(), "Very well then.", quiet = true) } }
+        scope.launch { runCatching { if (wanted() == "bulgarian") native("Много добре.", quiet = true) else neural(wanted(), "Very well then.", quiet = true) } }
     }
     @Volatile private var lastWork = 0L
     @Volatile private var idling = false
@@ -401,16 +415,25 @@ object Voice {
     private suspend fun synth(raw: String, language: String? = null, shelve: Boolean = false, keep: Boolean = true, long: Boolean = false): Pcm? {
         val own = language.isNullOrEmpty() || language == Prefs.replyLanguage
         val en = if (own) english() else language == "en"
-        val kind = if (own) wanted() else if (en) "local" else "android"
-        val text = Speech.clean(raw, en, names = kind != "android")
+        val kind = if (own) wanted() else if (en) "local" else if (language == "bg" && atHome()) "bulgarian" else "android"
+        val text = clean(raw, kind, en)
         if (text.none { it.isLetterOrDigit() }) return null
-        val key = "${if (own) voiceKey() else language}|$text"
-        cache[key]?.let { return it }
+        val key = "${if (own) voiceKey() else if (kind == "bulgarian") "b${Prefs.bgVoice}" else language}|$text"
+        cache[key]?.let {
+            if (shelve && own && kind != "android" && !slot(key).exists()) scope.launch(Dispatchers.IO) { put(key, it) }          // he has said it before anybody thought of keeping it
+            return it
+        }
         if (own && kind != "android") fetch(key)?.let { if (keep) hold(key, it); return it }
-        val pcm = if (kind == "android") droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!)) ?: (if (en) neural("local", text) else if (language == "bg" && english()) neural(wanted().takeIf { it != "android" } ?: "local", Speech.clean(raw, true, names = true)) else null)
-        else neural(kind, text, calm = !keep)
+        /** The phone's own voice, and when it has none for that language, whoever comes closest. */
+        suspend fun phone() = droid(text, if (en) Locale.UK else if (own) Locale("bg", "BG") else Locale.forLanguageTag(language!!))
+            ?: if (en) neural("local", text) else if (language == "bg" && english()) neural(wanted().takeIf { it != "android" } ?: "local", Speech.clean(raw, true, names = true)) else null
+        val pcm = when (kind) {
+            "bulgarian" -> native(text, calm = !keep) ?: phone()
+            "android" -> phone()
+            else -> neural(kind, text, calm = !keep)
+        }
         if (pcm != null && keep && (long || text.length < 60)) hold(key, pcm)
-        if (pcm != null && own && kind != "android" && (shelve || kind == "premium" && plain.matches(raw.trim()))) scope.launch(Dispatchers.IO) { put(key, pcm) }
+        if (pcm != null && own && kind != "android" && (shelve || kind in listOf("premium", "bulgarian") && plain.matches(raw.trim()))) scope.launch(Dispatchers.IO) { put(key, pcm) }
         return pcm
     }
 
@@ -433,7 +456,7 @@ object Voice {
         if (g.samples.isEmpty()) return@withContext null
         val ms = g.samples.size * 1000L / g.sampleRate
         val took = System.currentTimeMillis() - t0
-        if (ms > 900 && !calm) effort = effort * .7f + took.toFloat() / ms * .3f
+        if (ms > 900 && !calm) strain = strain * .7f + took.toFloat() / ms * .3f
         lastWork = System.currentTimeMillis()
         val p = Pcm(Hologram.apply(g.samples, g.sampleRate, Prefs.hologram), g.sampleRate)
         if (!quiet) JLog.i("voice", "${text.length} letters, $ms ms of speech in $took ms and ${System.currentTimeMillis() - t0 - took} ms of polish")
@@ -441,17 +464,47 @@ object Voice {
         p
     }
 
-    /** The large voice takes several hundred megabytes. After a while of silence they go back to the phone; it returns while he is being spoken to. */
+    /** The same for the Bulgarian voice, which has an engine of its own. Null when this phone cannot run it; then its own voice has to do. */
+    private suspend fun native(text: String, quiet: Boolean = false, calm: Boolean = false): Pcm? = withContext(studio) {
+        if (homeless) return@withContext null
+        val b = home ?: runCatching { Bulgarian.load(ctx, (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)) }
+            .onFailure { homeless = true; JLog.w("voice", "the Bulgarian voice does not load, the one of the phone has to do", it) }.getOrNull()?.also { home = it; rank(Process.THREAD_PRIORITY_URGENT_DISPLAY) } ?: return@withContext null
+        if (calm) { idling = true; rank(Process.THREAD_PRIORITY_BACKGROUND) }
+        val t0 = System.currentTimeMillis()
+        val s = try {
+            b.say(text, Prefs.bgVoice.takeIf { v -> bulgarians.any { it.first == v } } ?: "man", Prefs.voiceSpeed)
+        } finally {
+            if (calm) { idling = false; rank(Process.THREAD_PRIORITY_URGENT_DISPLAY) }
+        }
+        rest()
+        if (s.pcm.isEmpty()) return@withContext null
+        val ms = s.pcm.size * 1000L / Bulgarian.RATE
+        val took = System.currentTimeMillis() - t0
+        if (ms > 900 && !calm) { ease = ease * .7f + took.toFloat() / ms * .3f; Prefs.sp.edit().putFloat("effort_bulgarian", ease).apply() }
+        lastWork = System.currentTimeMillis()
+        val p = Pcm(Hologram.apply(s.pcm, Bulgarian.RATE, Prefs.hologram), Bulgarian.RATE)
+        if (!quiet) JLog.i("voice", "${text.length} letters in Bulgarian, $ms ms of speech in $took ms and ${System.currentTimeMillis() - t0 - took} ms of polish")
+        p
+    }
+
+    /** The large voices take a few hundred megabytes. After a while of silence they go back to the phone; they return while he is being spoken to. */
     private fun rest() {
         resting?.cancel()
         resting = scope.launch {
             do delay(5 * 60_000L) while (Bus.panel.value || isSpeaking)
             withContext(studio) {
-                if (loaded != "premium" || isSpeaking) return@withContext
-                tts?.release()
-                tts = null
-                loaded = ""
-                JLog.i("voice", "the large voice rests")
+                if (isSpeaking) return@withContext
+                if (loaded == "premium") {
+                    tts?.release()
+                    tts = null
+                    loaded = ""
+                    JLog.i("voice", "the large voice rests")
+                }
+                home?.let {
+                    it.close()
+                    home = null
+                    JLog.i("voice", "the Bulgarian voice rests")
+                }
             }
         }
     }
@@ -487,7 +540,7 @@ object Voice {
     fun lookAgain(language: String) { mute.remove(language) }
 
     /** Whether the phone itself can speak that language; the answer may take a moment the first time. */
-    suspend fun speaks(language: String): Boolean = language == "en" || tongue(Locale.forLanguageTag(language)) != null
+    suspend fun speaks(language: String): Boolean = language == "en" || language == "bg" && atHome() || tongue(Locale.forLanguageTag(language)) != null
 
     private suspend fun droid(text: String, loc: Locale): Pcm? {
         val en = loc.language == "en"
@@ -573,8 +626,14 @@ object Voice {
             if (buf.isNotBlank()) return
             push(s)
             limit = after(s)
-            led = s.contains("sir")
+            led = s.contains("sir") || s.contains("сър")
         }
+
+        /** He has asked after his answer already, and has been told that it is on its way. */
+        @Volatile var comforted = false
+        @Volatile internal var skip = false
+        /** What is only being said to pass the time stops in the middle of the word; the real answer is still to come. */
+        fun hush() { if (written == 0L && isSpeaking) skip = true }
 
         @Synchronized
         fun end() {
@@ -594,13 +653,24 @@ object Voice {
 
         private fun push(s: String) {
             saidAnything = true
-            if (language != null || !english()) { pieces.trySend(Piece(s, language)); return }
+            if (language != null) return send(Piece(s, language))
+            if (!english()) return send(Piece(s, if (Lines.foreign(s)) "en" else null))
             val (parts, open) = Speech.tongues(s, quoting)
             quoting = open
-            for (p in parts) pieces.trySend(Piece(p.text, if (p.bulgarian) "bg" else null))
+            for (p in parts) send(Piece(p.text, if (p.bulgarian) "bg" else null))
         }
 
+        /** How many pieces he has not come to yet. */
+        internal val owed = java.util.concurrent.atomic.AtomicInteger()
+        private fun send(p: Piece) { if (pieces.trySend(p).isSuccess) owed.incrementAndGet() }
+
         suspend fun await() = finished.await()
+
+        /** Until everything that there is to say so far has been heard, but no longer than [ms]: for the song that comes after his words. */
+        suspend fun caughtUp(ms: Long) {
+            feed("\n")
+            withTimeoutOrNull(ms) { while (alive && !finished.isCompleted && (owed.get() > 0 || isSpeaking)) delay(40) }
+        }
         val alive get() = gen == generation
     }
 
@@ -631,7 +701,7 @@ object Voice {
     /** Says one thing and returns when it has been heard to the end (or interrupted). */
     suspend fun say(text: String) {
         val s = open()
-        s.feed(text)
+        s.feed(Lines.his(text))
         s.end()
         s.await()
     }
@@ -652,6 +722,8 @@ object Voice {
         .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)          // otherwise media goes through the deep, slow buffer
         .setTransferMode(AudioTrack.MODE_STREAM).build().also { if (over && gain < 1f) it.setVolume(gain) }
 
+    private val ownName = Regex("jarvis|джарвис", RegexOption.IGNORE_CASE)
+
     private suspend fun play(st: Stream, gen: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)
         val ready = Channel<Pair<Pcm, Boolean>>(4)
@@ -659,19 +731,46 @@ object Voice {
             try {
                 for (p in st.pieces) {
                     if (gen != generation) break
-                    if (hushed) continue
-                    val a = runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
-                    if (a != null) ready.send(a to p.text.contains("jarvis", true))
+                    val a = if (hushed) null else runCatching { synth(p.text, p.language) }.onFailure { if (it is CancellationException) throw it; JLog.w("voice", "synth", it) }.getOrNull()
+                    if (a != null) ready.send(a to ownName.containsMatchIn(p.text)) else st.owed.decrementAndGet()
                 }
             } finally {
                 ready.close()
             }
         }
-        var rate = if (wanted() == "premium") 24_000 else 22_050
+        var rate = if (wanted() in listOf("premium", "bulgarian")) 24_000 else 22_050
         var track: AudioTrack? = runCatching { speaker(rate) }.getOrNull()      // opened while the first words are still being prepared
         var written = 0L
+        /** Breaks off what is being heard. The next piece begins as if nothing had been said. */
+        fun breakOff() {
+            st.skip = false
+            track?.runCatching { pause(); flush() }
+            written = 0L
+            isSpeaking = false
+            Bus.level = 0f
+        }
+        /** The next piece. If it is not there by the time the last one has been heard, he is silent until it comes, and everybody may know it. */
+        suspend fun following(): Pair<Pcm, Boolean>? {
+            var over = 0L
+            while (gen == generation) {
+                val r = ready.tryReceive()
+                r.getOrNull()?.let { return it }
+                if (r.isClosed) return null
+                if (st.skip) breakOff()
+                val t = track
+                if (isSpeaking && t != null && (t.playbackHeadPosition.toLong() and 0xffffffffL) >= written - 32) {
+                    if (over == 0L) over = System.currentTimeMillis()
+                    Bus.level = 0f
+                    if (System.currentTimeMillis() - over > 300) isSpeaking = false              // not between two sentences
+                }
+                if (!isSpeaking || t == null) return ready.receiveCatching().getOrNull()
+                delay(15)
+            }
+            return null
+        }
         try {
-            for ((pcm, own) in ready) {
+            while (true) {
+                val (pcm, own) = following() ?: break
                 if (gen != generation) break
                 if (own) deafUntil = System.currentTimeMillis() + pcm.data.size * 1000L / pcm.rate + 1500
                 if (track == null || rate != pcm.rate) {
@@ -685,11 +784,11 @@ object Voice {
                     if (!isSpeaking && over) am.requestAudioFocus(overFocus)
                     else if (!isSpeaking && !Bus.far && am.isMusicActive) am.requestAudioFocus(focus)          // with nothing to be heard here there is nobody to ask
                     track.play()
-                    isSpeaking = true
                 }
+                isSpeaking = true
                 val chunk = rate / 40
                 var i = 0
-                while (i < pcm.data.size && gen == generation) {
+                while (i < pcm.data.size && gen == generation && !st.skip) {
                     val n = minOf(chunk, pcm.data.size - i)
                     val w = track.write(pcm.data, i, n)
                     if (w <= 0) break
@@ -698,13 +797,15 @@ object Voice {
                     i += w
                     written += w
                 }
+                st.owed.decrementAndGet()
+                if (st.skip) breakOff()
                 if (st.written > 0 && st.heard > 0 && lastGapOf != gen) {
                     lastGapOf = gen
                     lastGap = maxOf(0, st.heard - st.written)
                     JLog.i("speed", "first sound $lastGap ms after the first words")
                 }
             }
-            track?.let { if (written > 0) drain(it, written, gen) }
+            track?.let { if (written > 0 && isSpeaking) drain(it, written, gen) }
         } finally {
             maker.cancel()
             track?.runCatching { pause(); flush(); release() }

@@ -53,6 +53,7 @@ object Prefs {
     var voiceEngine by str("local")          // local | premium | android
     var voiceId by int(7)                    // speaker inside the bundled British voice
     var premiumId by int(9)
+    var bgVoice by str("man")                // man | man2 | android: who speaks Bulgarian
     var voiceSpeed by flt(1.0f)
     var hologram by bool(true)
     var replyLanguage by str("en")           // en | bg
@@ -69,6 +70,7 @@ object Prefs {
     var announceCalls by bool(true)
     var announceMessages by bool(false)
     var homeTown by str("")
+    var claps by str("off")                  // what two claps mean: off | call | home
     var openWhenLocked by bool(false)        // private things even while the phone is locked
     var clockBehind by bool(false)           // the clock of this phone has been seen to take an alarm behind the lock screen
     var lastMusicApp by str("")              // the package that really played last

@@ -165,6 +165,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var liveSink: ((ShortArray) -> Unit)? = null
     /** A lecture or a meeting being recorded, for as long as it takes. */
     @Volatile var tape: ((ShortArray) -> Unit)? = null
+    /** Told of two claps, if they are to mean anything. */
+    @Volatile var onClaps: (() -> Unit)? = null
+    private val claps = Claps()
     /** While Jarvis talks the bar is higher, so that his own voice cannot call him. */
     @Volatile var speaking = false
     @Volatile var silenced = false
@@ -337,6 +340,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
 
             remember(f)
             if (speaking || Voice.isSpeaking) ownVoiceAt = System.currentTimeMillis()
+            onClaps?.let { tell -> if (capture != null || tape != null || System.currentTimeMillis() - ownVoiceAt < 900) claps.reset() else if (claps.feed(f)) tell() }
             val c = capture
             if (c != null) {
                 Bus.level = loud(f)

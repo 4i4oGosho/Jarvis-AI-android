@@ -8,6 +8,7 @@ import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisAccessibility
@@ -38,9 +39,10 @@ object Health {
         val ctx = Kit.ctx
         val rows = ArrayList<Card.Row>()
         val ill = ArrayList<String>()                                    // for the report aloud, in English
+        val aloud = ArrayList<String>()                                  // and in Bulgarian, where the card has the words already
         fun row(name: String, how: String, bad: String? = null) {
             rows += Card.Row(name, how)
-            if (bad != null) ill += bad
+            if (bad != null) { ill += bad; aloud += "$name: ${how.replaceFirstChar { it.lowercase() }}" }
         }
 
         val news = async { withTimeoutOrNull(6000) { Updates.check(ctx, force = true) } }
@@ -64,7 +66,7 @@ object Health {
             "Глас", if (!Bus.voiceReady.value) "Още се зарежда" else if (Voice.lastGap > 0) "Първи звук след ${secs(Voice.lastGap)}" else "$work мс работа за секунда реч",
             if (!Bus.voiceReady.value) "my voice is still loading" else if (Voice.effort > .75f) "this phone is slow at preparing my voice" else null
         )
-        if (Prefs.replyLanguage == "en") withTimeoutOrNull(4000) { Voice.speaks("bg") }?.let { row("Български глас", if (it) "Има, за съобщенията" else "Няма. Изтегля се от Настройки → Глас") }
+        withTimeoutOrNull(4000) { Voice.speaks("bg") }?.let { row("Български глас", if (!it) "Няма. Изтегля се от Настройки → Глас" else if (Prefs.bgVoice == "android") "Този на телефона" else Voice.bulgarians.firstOrNull { b -> b.first == Prefs.bgVoice }?.second ?: "Симеон") }
         val ear = JarvisService.live
         row(
             "Слух", if (ear?.hearing != true) "Android не дава микрофона. Отворете Jarvis" else if (!Prefs.listening) "Само с бутона" else if (ear.mic.wakeOn) "Чака „Джарвис“" else "На пауза",
@@ -94,12 +96,13 @@ object Health {
 
         Bus.card.value = Card.Rows("Самопроверка", rows)
         JLog.i("health", "ill: ${ill.joinToString("; ").ifEmpty { "nothing" }}; voice $work ms/s, gap ${Voice.lastGap}; ${PhoneTools.status().take(400)}")
-        val line = when (ill.size) {
+        val line = if (Lines.bulgarian && ill.isNotEmpty()) (if (ill.size == 1) "Едно нещо иска вниманието Ви, сър. " else "${ill.size} неща искат вниманието Ви, сър. ") + aloud.take(3).joinToString(". ") + "."
+        else when (ill.size) {
             0 -> "All systems are operational, sir."
             1 -> "One thing needs your attention, sir: ${ill[0]}."
             else -> "${ill.size} things need your attention, sir: ${ill.take(3).let { l -> l.dropLast(1).joinToString(", ") + " and " + l.last() }}."
         }
-        ok(rows.joinToString("\n") { "${it.lead}: ${it.text}" }, if (Kit.tell(line)) "" else line)
+        ok(rows.joinToString("\n") { "${it.lead}: ${it.text}" }, if (Kit.tell(line, line.takeIf { ill.isNotEmpty() })) "" else line)
     }
 }
 

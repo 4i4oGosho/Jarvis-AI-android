@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.service.JarvisAccessibility
@@ -21,19 +22,19 @@ import java.util.Locale
 
 /** States that last longer than one command: interpreting for a guest, working in peace, driving. */
 object Modes {
-    class Language(val code: String, val name: String)
+    class Language(val code: String, val name: String, val own: String)
 
     /** Set while Jarvis stands between his owner and somebody who speaks another language. */
     @Volatile var interpreting: Language? = null
 
     private val languages = listOf(
-        Language("en", "English"), Language("de", "German"), Language("it", "Italian"), Language("es", "Spanish"), Language("fr", "French"), Language("ro", "Romanian"), Language("ru", "Russian"),
-        Language("el", "Greek"), Language("tr", "Turkish"), Language("sr", "Serbian"), Language("mk", "Macedonian"), Language("pl", "Polish"), Language("cs", "Czech"), Language("uk", "Ukrainian"),
-        Language("nl", "Dutch"), Language("pt", "Portuguese"), Language("hu", "Hungarian"), Language("sv", "Swedish"), Language("da", "Danish"), Language("fi", "Finnish"), Language("ar", "Arabic"),
-        Language("he", "Hebrew"), Language("zh", "Chinese"), Language("ja", "Japanese"), Language("ko", "Korean"), Language("hi", "Hindi")
+        Language("en", "English", "английски"), Language("de", "German", "немски"), Language("it", "Italian", "италиански"), Language("es", "Spanish", "испански"), Language("fr", "French", "френски"), Language("ro", "Romanian", "румънски"), Language("ru", "Russian", "руски"),
+        Language("el", "Greek", "гръцки"), Language("tr", "Turkish", "турски"), Language("sr", "Serbian", "сръбски"), Language("mk", "Macedonian", "македонски"), Language("pl", "Polish", "полски"), Language("cs", "Czech", "чешки"), Language("uk", "Ukrainian", "украински"),
+        Language("nl", "Dutch", "нидерландски"), Language("pt", "Portuguese", "португалски"), Language("hu", "Hungarian", "унгарски"), Language("sv", "Swedish", "шведски"), Language("da", "Danish", "датски"), Language("fi", "Finnish", "фински"), Language("ar", "Arabic", "арабски"),
+        Language("he", "Hebrew", "иврит"), Language("zh", "Chinese", "китайски"), Language("ja", "Japanese", "японски"), Language("ko", "Korean", "корейски"), Language("hi", "Hindi", "хинди")
     )
 
-    fun language(s: String) = languages.firstOrNull { it.code.equals(s, true) } ?: Words.best(s, languages, .8) { listOf(it.name) }.firstOrNull()?.first
+    fun language(s: String) = languages.firstOrNull { it.code.equals(s, true) } ?: Words.best(s, languages, .8) { listOf(it.name, it.own) }.firstOrNull()?.first
 
     suspend fun interpret(to: String): Out {
         val l = language(to.ifEmpty { "en" }) ?: return fail("Jarvis does not know the language \"$to\". Ask which one.")
@@ -41,7 +42,8 @@ object Modes {
         val voices = listOf(l.code, "bg").filter { !Voice.speaks(it) }
         JLog.i("modes", "interpreting ${l.code}${if (voices.isEmpty()) "" else ", the phone has no voice for $voices"}")
         val note = if (voices.isEmpty()) "" else " The phone has no voice for ${voices.joinToString { if (it == "bg") "Bulgarian" else l.name }}, so those translations will only be written on the screen."
-        return ok("Interpreting between Bulgarian and ${l.name}.$note", "I shall interpret between Bulgarian and ${l.name}, sir. Please, go ahead.$note")
+        val mute = if (voices.isEmpty()) "" else " За ${voices.joinToString(" и ") { if (it == "bg") "български" else l.own }} телефонът няма глас, затова тези преводи ще са само на екрана."
+        return ok("Interpreting between Bulgarian and ${l.name}.$note", if (Lines.bulgarian) "Превеждам между български и ${l.own}, сър. Заповядайте.$mute" else "I shall interpret between Bulgarian and ${l.name}, sir. Please, go ahead.$note")
     }
 
     // ------------------------------------------------------------------ working in peace

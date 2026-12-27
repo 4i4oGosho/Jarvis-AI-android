@@ -4,6 +4,7 @@ import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.core.Words
 import org.json.JSONArray
@@ -75,7 +76,7 @@ object Things {
         val (en, bg) = day(t.at)
         Bus.card.value = Card.Figure(t.name.replaceFirstChar { it.uppercase() }, t.where, "Казахте ми $bg")
         val place = t.english.ifEmpty { t.where }
-        val line = if (Prefs.replyLanguage == "bg") "${t.where.replaceFirstChar { it.uppercase() }}, сър. Казахте ми $bg."
+        val line = if (Lines.bulgarian) "${t.where.replaceFirstChar { it.uppercase() }}, сър. " + Wit.line("Казахте ми $bg.", "Казахте ми $bg, а ето ни пак тук.", "Казахте ми $bg. Аз слушах. Един от нас слушаше.")
         else "${place.replaceFirstChar { it.uppercase() }}, sir. " + Wit.line("You told me $en.", "You told me $en, and yet here we are.", "As established $en.", "You told me $en. I was listening; one of us was.")
         return ok("${t.name}: $place. He said so $en.", line)
     }
