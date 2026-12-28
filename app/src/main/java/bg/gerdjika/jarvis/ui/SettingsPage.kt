@@ -379,7 +379,7 @@ private fun Thinker(changed: () -> Unit) {
     val n = Prefs.claudeAsked
     if (n >= 5) {
         val each = Claude.spent / n
-        Note("$n въпроса, средно по ${Claude.price(each)}." + if (each > 0 && !Claude.capped) " Остават за още около ${((Prefs.claudeCap - Claude.spent) / each).toInt().let { if (it > 100) it / 100 * 100 else it }}." else "")
+        Note("$n въпроса, средно ${if (each < .0005) "под 0,001 €" else "по ${Claude.price(each)}"}." + if (each > 0 && !Claude.capped) " Остават за още около ${((Prefs.claudeCap - Claude.spent) / each).toInt().let { if (it > 100) it / 100 * 100 else it }}." else "")
     }
     Choice("Спира сам при", listOf("2", "5", "10", "20").map { it to "$it €" }, "${Prefs.claudeCap}") { Prefs.claudeCap = it.toInt(); changed() }
     if (Prefs.claude && !Claude.ready && !Claude.capped) Pill("Опитай пак", tint = C.amber) { Claude.forgive(); changed() }
