@@ -80,6 +80,11 @@ object Lock {
         if (!up) return true
         val t0 = System.currentTimeMillis()
         val firm = firm
+        // the brain sometimes tries another way of doing the same thing; whoever has not come within half a minute is not there for that one either
+        if (firm && !byHand && t0 - alone < 6000) {
+            JLog.i("lock", "still nobody there")
+            return false
+        }
         JLog.i("lock", if (firm) "waiting for his finger" else "it is not really locked, moving it aside")
         if (firm && !byHand) {
             val line = plea(private)
@@ -106,8 +111,11 @@ object Lock {
         val ok = !up
         JLog.i("lock", if (ok) "open after ${System.currentTimeMillis() - t0} ms" else if (answer == false) "he has waved it away" else "nobody has unlocked it")
         if (ok) delay(350)                                                     // it still has to slide out of the way
+        else alone = System.currentTimeMillis()
         return ok
     }
+
+    @Volatile private var alone = 0L
 
     /** For work that has begun already and cannot go on behind the lock screen. */
     suspend fun need() {

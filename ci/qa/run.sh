@@ -163,7 +163,7 @@ ear() {
   $A shell input keyevent 223; sleep 3; clear; qa hear claps.wav; waitlog "claps: two, and he comes" 12; check "two claps call him when the screen is dark" $?; waitlog "talk: listening" 14; check "and he listens" $?; sleep 1; shot claps; qa stop; sleep 1
   $A shell input keyevent 223; sleep 3; clear; qa hear speech.wav; sleep 24; ! logs | grep -q "claps: two"; check "speech is not applause" $?
   clear; qa hear rattle.wav; waitlog "claps: two of something, but not hands" 12; check "what a hole in the road does to the things in a car is not" $?; sleep 1; ! logs | grep -q "claps: two, and he comes"; check "and he stays where he is" $?
-  ( for _ in $(seq 1 60); do $A emu sensor set acceleration 0.9:9.2:1.1; $A emu sensor set acceleration -0.7:10.3:-0.9; done >/dev/null 2>&1 ) & SHAKE=$!
+  ( for _ in $(seq 1 900); do $A emu sensor set acceleration 0.9:9.2:1.1; $A emu sensor set acceleration -0.7:10.3:-0.9; done >/dev/null 2>&1 ) & SHAKE=$!
   sleep 1; clear; qa hear claps.wav; waitlog "claps: two, but the phone does not lie still" 12; check "nor does he come while the phone is shaken about" $?; logs | grep "claps:" | cut -c40-160 | tee -a $OUT/ear_claps.txt
   kill $SHAKE 2>/dev/null; wait $SHAKE 2>/dev/null; $A emu sensor set acceleration 0:9.81:0 >/dev/null; sleep 2
   $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; clear; qa claps home; $A shell input keyevent 223; sleep 3; qa hear claps.wav; waitlog "claps: two, and he comes" 12; waitlog "tool: play_music" 40; check "and he welcomes him home with music" $?; sleep 2; shot home; qa stop; qa claps off; sleep 1; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
@@ -427,7 +427,7 @@ who() { # whose voice it is
   clear; qa text "Забрави гласа ми"; waitlog "who: forgotten" 15; check "forgets it when he is told to" $?; quiet_now; owner who_other.wav; check "and then answers everybody" $?; qa stop
 
   begin "a lesson in the car"
-  clear; open_app --es page TEACH; sleep 4; qa hear who_names_car.wav; waitlog "teach: peaks" 45; check "hears the name five times on the road as well" $?; sleep 1.5; shot car_line
+  eyes_on; clear; open_app --es page TEACH; sleep 4; qa hear who_names_car.wav; waitlog "teach: peaks" 45; check "hears the name five times on the road as well" $?; sleep 1.5; shot car_line
   qa hear who_line_car.wav; waitlog "who: that is his voice now, sentence and all" 40; check "and learns the voice there" $?; logs | grep -E "teach:|who:" | cut -c40-200 | tee -a $OUT/who_scores.txt; sleep 2.5; shot car_done
   on_screen "макар че тук е шумно"; check "saying that it would do better in a quiet place" $?
   $A shell input keyevent 3; sleep 2; owner who_me.wav; check "at home he is known by it" $?; logs | grep "wake:" | tail -1 | cut -c40-260 | tee -a $OUT/who_scores.txt; sleep 1; qa stop; sleep 1
@@ -823,7 +823,7 @@ seen_by() { # words seconds: until they are on the screen, however long this slo
   local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do on_screen "$1" && return 0; sleep 0.7; done; echo "never on the screen: $1"; return 1; }
 
 off() { # the red button at the end of the settings
-  open_app; sleep 2; rights; ready; stubs; eyes_on; $A shell input keyevent 3; sleep 2
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 2
   begin "the red button"
   came; check "he is at work" $?; [ "$(ears)" -ge 1 ]; check "and his ear is open ($(ears))" $?
   clear; qa text "Напомни ми след четири минути да пия вода"; waitlog "tool: set_reminder ok" 20; check "a reminder is set" $?; quiet_now

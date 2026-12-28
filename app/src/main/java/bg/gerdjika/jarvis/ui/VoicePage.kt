@@ -113,7 +113,8 @@ fun Teach(back: () -> Unit) {
                         val n = if (top > .25f) { heardIt++; withContext(Dispatchers.Default) { runCatching { Timbre.name(sound) }.getOrNull() } } else null
                         JLog.i("teach", "${"%.2f".format(top)}: ${if (top <= .25f) "not the name" else if (n == null) "the name, but it drowns in the noise" else "the name, ${n.ms} ms, ${n.over.toInt()} dB above the rest${if (n.mixed) ", among other sounds" else ""}"}")
                         if (n != null) { names += n; peaks += top; hint = "" }
-                        else hint = if (top <= .25f) "Това не прозвуча като „Джарвис“. Още веднъж." else "Чух Ви, но тук е шумно и гласът Ви се губи. Още веднъж, по-близо до телефона."
+                        else if (top > .25f) hint = "Чух Ви, но тук е шумно и гласът Ви се губи. Още веднъж, по-близо до телефона."
+                        else if (names.isEmpty()) hint = "Това не прозвуча като „Джарвис“. Още веднъж."        // later it is more likely the radio
                     }
                 } finally { JarvisService.live?.mic?.lesson = null }
                 loud = names.isNotEmpty() && names.map { it.over }.sorted()[names.size / 2] < Timbre.CALM
@@ -123,7 +124,8 @@ fun Teach(back: () -> Unit) {
                     return@LaunchedEffect
                 }
                 val good = peaks.sortedDescending().take(4)
-                val t = (good.min() - .12f).coerceIn(.45f, .80f)
+                // what is hard to hear on the road is easy to hear at home: a lesson in the noise does not make him any more credulous there
+                val t = (good.min() - .12f).coerceIn(.45f, .80f).let { if (loud) maxOf(it, Prefs.wakeThreshold) else it }
                 Prefs.wakeThreshold = t
                 Prefs.wakeCalibrated = true
                 JLog.i("teach", "peaks ${peaks.joinToString { "%.2f".format(it) }} -> threshold ${"%.2f".format(t)}")
@@ -132,18 +134,17 @@ fun Teach(back: () -> Unit) {
                 step = Lesson.SENTENCE
             }
             Lesson.SENTENCE -> {
-                var best: ShortArray? = null
-                var most = 0
+                var said = ShortArray(0)
                 var times = 0
                 while (sentence == null) {
                     val m = JarvisService.live?.mic ?: run { delay(200); return@run null } ?: continue
-                    val rec = m.record(300, 60_000, 1300, 500, open = true)
+                    val rec = m.record(300, 60_000, if (loud) 2000 else 1300, 500, open = true)
                     val a = try { rec.result.await() } finally { if (!rec.result.isCompleted) rec.cancel() } ?: continue
-                    val ms = withContext(Dispatchers.Default) { runCatching { Timbre.sentence(a)?.ms }.getOrNull() ?: 0 }
-                    JLog.i("teach", "the sentence: ${a.size / 16} ms, $ms of them speech")
-                    if (ms > most) { most = ms; best = a }
-                    // nobody is made to read it for ever: the second time a good part of it will do, and the third time it goes on without it
-                    if (ms >= Timbre.SENTENCE || ++times >= 2 && most >= 1200 || times >= 3) { sentence = best ?: ShortArray(0); step = Lesson.WORK }
+                    said += a                                            // on the road he is easily taken to have finished in the middle; then the rest counts as well
+                    val ms = withContext(Dispatchers.Default) { runCatching { Timbre.sentence(said)?.ms }.getOrNull() ?: 0 }
+                    JLog.i("teach", "the sentence: ${a.size / 16} ms, so far $ms ms of speech")
+                    // nobody is made to read it for ever: after the third time whatever is there has to do, or else it goes on without it
+                    if (ms >= Timbre.SENTENCE || ++times >= 3) { sentence = said; step = Lesson.WORK }
                     else hint = "Чух само част от него. Прочетете го още веднъж, до края."
                 }
             }

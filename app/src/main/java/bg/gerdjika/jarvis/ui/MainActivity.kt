@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(b)
-        Voice.prepare()
+        if (!Prefs.off) Voice.prepare()                                  // somebody who has been sent away need not clear his throat
         show()
     }
 

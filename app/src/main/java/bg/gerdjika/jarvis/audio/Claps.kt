@@ -11,7 +11,7 @@ import kotlin.math.sin
  * gone after a tenth of a second; a door, a cough, a plate or a word is different in at least one of these. Then comes the pattern: two of a
  * kind, a quarter to two thirds of a second apart, with quiet before and after them. Applause and music do not have that. What decides in the
  * end is a closer look at both: which parts of the sound they are made of, and how fast each of them fades. In nearly three hours of doors,
- * steps, keys, dogs and fireworks nineteen pairs had the pattern, and none of them had the hands.
+ * steps, keys, dogs and fireworks forty-two pairs had the pattern, and none of them had the hands.
  *
  * [first]: told at once of anything that could be the first of the two.
  */
@@ -123,7 +123,7 @@ class Claps(private val first: () -> Unit = {}) {
         val hiss = db(d / s)
         var quiet = 0f
         for (j in k + 10 until k + 25) quiet = minOf(quiet, db((power(e(j)) + power(e(j + 1)) + power(e(j + 2)) + power(e(j + 3))) / 4) - peak)
-        val clap = hiss > -8.5f && quiet < -8f
+        val clap = hiss > -12f && quiet < -5f
         if (clap) first()
         knocks.addLast(Knock(k, peak, hiss, clap))
         while (knocks.size > 3) knocks.removeFirst()
@@ -131,14 +131,14 @@ class Claps(private val first: () -> Unit = {}) {
     }
 
     private fun pair(a: Knock, b: Knock, before: Knock?): Boolean {
-        if (!a.clap || !b.clap || b.at - a.at !in 50..170 || abs(a.peak - b.peak) > 9 || abs(a.hiss - b.hiss) > 4.5f) return false
+        if (!a.clap || !b.clap || b.at - a.at !in 50..170 || abs(a.peak - b.peak) > 12 || abs(a.hiss - b.hiss) > 7f) return false
         if (before != null && a.at - before.at < 175) return false
         val was = sorted(maxOf(0, a.at - 150, n - KEEP + 1), a.at - 2)
         if (was.isNotEmpty() && was[((was.size - 1) * .9f).toInt()] > a.peak - 18) return false
         val between = sorted(a.at + 30, b.at - 2)
-        if (between.isNotEmpty() && between[between.size / 2] > a.peak - 12) return false
+        if (between.isNotEmpty() && between[between.size / 2] > a.peak - 9) return false
         val then = sorted(b.at + 45, b.at + AFTER)
-        return then[((then.size - 1) * .8f).toInt()] <= b.peak - 15
+        return then[((then.size - 1) * .8f).toInt()] <= b.peak - 12
     }
 
     companion object {
@@ -149,16 +149,16 @@ class Claps(private val first: () -> Unit = {}) {
         private const val FLOOR = -38f                                       // about 75 dB: a clap within a few steps, never a keyboard
         private const val NEAR = 512                                         // 32 ms
         private val FADE = DoubleArray(NEAR) { if (it < NEAR / 2) 1.0 else .5 - .5 * cos(2 * PI * it / (NEAR - 1)) }
-        const val SURE = 1.5f
+        const val SURE = 2f
         private const val LEAST = -1f
         private val PARTS = intArrayOf(0, 250, 400, 630, 1000, 1500, 2000, 2600, 3400, 4500, 6000, 8000)
-        private const val BIAS = 6.905f
-        /** Learnt from a thousand claps of thirteen recordings, in rooms of every size, and from two and a half thousand other knocks. */
+        private const val BIAS = 6.932f
+        /** Learnt from the claps of thirteen recordings, in rooms of every size, and from three and a half thousand other knocks. */
         private val HAND = floatArrayOf(
-            -0.0999f, -0.0036f, 0.0327f, 0.1688f, 0.0641f, 0.0922f, 0.2071f, -0.0427f, -0.0443f, 0.0032f, -0.0678f,
-            -0.0732f, 0.0016f, -0.0221f, 0.0129f, -0.0033f, 0.0495f, 0.0562f, -0.0429f, 0.0004f, 0.0710f, -0.0040f,
-            -0.0256f, -0.0102f, 0.0580f, -0.0357f, -0.0093f, 0.0253f, 0.0986f, -0.0463f, -0.0220f, 0.0451f, 0.0144f,
-            -0.0037f, -0.0253f, -0.0131f, -0.0216f, -0.0221f, -0.0330f, -0.0291f, 0.0178f, -0.0453f, -0.0171f, -0.0581f
+            -0.1450f, -0.0125f, 0.0045f, 0.2066f, 0.0449f, 0.1297f, 0.2845f, -0.0807f, -0.0277f, 0.0158f, -0.0850f,
+            -0.0858f, 0.0029f, -0.0150f, 0.0384f, -0.0224f, 0.0463f, 0.0430f, -0.0623f, -0.0122f, 0.1018f, -0.0184f,
+            -0.0272f, 0.0236f, 0.0509f, -0.0262f, 0.0037f, 0.0420f, 0.1348f, -0.0449f, -0.0750f, 0.0577f, -0.0404f,
+            -0.0178f, -0.0452f, -0.0092f, -0.0137f, -0.0329f, -0.0735f, -0.0148f, 0.0107f, -0.0295f, -0.0329f, -0.0485f
         )
     }
 }
