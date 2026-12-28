@@ -55,6 +55,7 @@ object JLog {
     /** API keys never reach the log, even inside an error message or a URL. */
     private fun clean(s: String): String =
         s.replace(Regex("AIza[0-9A-Za-z_\\-]{10,}"), "AIza***")
+            .replace(Regex("sk-ant-[0-9A-Za-z_\\-]{6,}"), "sk-ant-***")
             .replace(Regex("AQ\\.[0-9A-Za-z_\\-]{10,}"), "AQ.***")
             .replace(Regex("(?i)(key=)[^&\\s\"]+"), "$1***")
 

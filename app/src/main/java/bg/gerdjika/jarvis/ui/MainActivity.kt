@@ -266,7 +266,7 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
                         Prefs.fellAt = 0
                         fell = false
                         scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
-                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: познавам гласа Ви, а камерата остава отворена, докато питате", "Виж", C.cyan) { go(Page.NEWS) } else Unit
+                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: черен бар горе на екрана и Claude за мозък", "Виж", C.cyan) { go(Page.NEWS) } else Unit
             }
 
             Gap(10.dp)
@@ -426,7 +426,7 @@ private fun Composer(hint: String, onClose: () -> Unit, send: (String) -> Unit) 
         f.requestFocus()
         JLog.i("page", "the writing field is open")
         Voice.stir()
-        kotlinx.coroutines.withContext(Dispatchers.IO) { bg.gerdjika.jarvis.brain.Gemini.warm() }
+        kotlinx.coroutines.withContext(Dispatchers.IO) { bg.gerdjika.jarvis.brain.Mind.warm() }
     }
     BackHandler { onClose() }
     fun go() {

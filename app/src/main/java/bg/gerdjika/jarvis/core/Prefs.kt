@@ -63,6 +63,14 @@ object Prefs {
 
     // brain
     var recognizer by str("gemini")          // gemini | google
+    var claude by bool(true)                 // Claude thinks, as soon as he has a key; off: only the free Gemini
+    var claudeCap by int(5)                  // so many euro and not a cent more
+    var claudeSpent by long(0L)              // in billionths of a dollar, since the book was begun
+    var claudeAsked by int(0)                // and for so many questions
+    var claudeRest by long(0L)               // he is not asked before this moment
+    var claudeWhy by str("")                 // what only the owner can put right: key | money | model
+    var euroPerDollar by flt(.934f)
+    var euroAt by long(0L)                   // when that was looked up
     var liveMode by bool(false)              // real-time conversation instead of question - answer
     var liveVoice by str("Charon")
     var ownerName by str("")
@@ -87,6 +95,7 @@ object Prefs {
     var vigil by long(0L)                    // since when that is in question, 0 when it is not
     var vigilStep by int(0)
     var rings by str("")                     // when that alarm was to go off, the last few times
+    var island by bool(true)                 // above other apps he is a black bar at the top; off: the large orb at the bottom
     var orb by bool(true)                    // the small orb above the other apps
     var orbX by flt(1f)                      // which edge, 0 left, 1 right
     var orbY by flt(.58f)                    // and how far down

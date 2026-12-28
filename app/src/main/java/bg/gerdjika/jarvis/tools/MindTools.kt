@@ -75,8 +75,8 @@ val mindTools = listOf(
     Tool(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
-            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "yes_sir", "hide_notification", "pause_listening", "two_claps", "navigation_app", "music_app", "private_when_locked", "only_my_voice")),
-            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home) or off; private_when_locked on: messages, calendar, lists and photos also while the phone is locked; only_my_voice: on (nobody but the owner is answered), off (everybody is), learn (he teaches you his voice, half a minute), forget", true)
+            str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "black_bar", "brain", "yes_sir", "hide_notification", "pause_listening", "two_claps", "navigation_app", "music_app", "private_when_locked", "only_my_voice")),
+            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); black_bar: on (above other apps you are a black bar at the top of the screen), off (a large orb at the bottom); brain: claude (Claude Haiku thinks, with his own key, for a fifth of a cent a command) or gemini (free); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home) or off; private_when_locked on: messages, calendar, lists and photos also while the phone is locked; only_my_voice: on (nobody but the owner is answered), off (everybody is), learn (he teaches you his voice, half a minute), forget", true)
         )
     ) { a ->
         val v = a.s("value").lowercase()
@@ -135,6 +135,15 @@ val mindTools = listOf(
             }
             "wake_check" -> { Prefs.wakeCheck = on; return@Tool ok("Done.", if (on) "I shall look in on you, sir." else "I shall take your word for it, sir.") }
             "floating_orb" -> { Prefs.orb = on; JarvisService.live?.orb(); return@Tool ok("Done.", if (on) "I am at the edge of your screen, sir." else "Out of sight, sir.") }
+            "black_bar" -> { Prefs.island = on; return@Tool ok("Done. It is seen from the next conversation on.", if (on) "At the top of your screen from now on, sir." else "The large orb it is, sir.") }
+            "brain" -> {
+                val c = bg.gerdjika.jarvis.brain.Claude
+                if (Regex("gem|goog|free|безпл|off").containsMatchIn(v)) { Prefs.claude = false; return@Tool ok("Done. From the next question on Gemini thinks, for nothing.", "Gemini it is, sir. It works for nothing, and now and then it shows.") }
+                if (!c.hasKey) return@Tool fail("There is no key for Claude yet. He puts it in himself: Jarvis, Настройки, Мозък. It must never be said aloud or written in the conversation.")
+                Prefs.claude = true
+                c.forgive()
+                return@Tool ok("Done. From the next question on Claude thinks. So far ${c.price(c.spent)} of ${Prefs.claudeCap} € have been spent.", "Claude it is, sir. A fifth of a cent for a thought.")
+            }
             "sarcasm" -> {
                 Prefs.wit = (v.filter { it.isDigit() }.toIntOrNull() ?: if (Regex("more|up|higher|\\+|on").containsMatchIn(v)) Prefs.wit + 1 else if (Regex("less|down|lower|off|no").containsMatchIn(v)) Prefs.wit - 1 else Prefs.wit).coerceIn(1, 4)
                 Voice.refresh()

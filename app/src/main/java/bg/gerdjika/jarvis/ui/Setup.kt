@@ -50,10 +50,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bg.gerdjika.jarvis.brain.Claude
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
@@ -159,32 +159,35 @@ private fun Card(s: Step, ok: Boolean, act: () -> Unit) {
     }
 }
 
-/** Paste, check, done. The key is encrypted on the phone and sent only to Google. */
+/**
+ * Paste, check, done. [looks]: what is wrong with it at first sight; [test]: what those who have given it say about it, null when all is well. Only a key
+ * that works is kept, encrypted, on this phone.
+ */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun KeyBox(onDone: () -> Unit = {}) {
+private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (String) -> String?, keep: (String) -> Unit, foot: String, onDone: () -> Unit, more: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var k by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("") }
-    var good by remember { mutableStateOf(Vault.geminiKeys.isNotEmpty()) }
+    var good by remember { mutableStateOf(has) }
     var busy by remember { mutableStateOf(false) }
+    val hidden = remember { PasswordVisualTransformation() }              // from the first letter on: a field that changes its face half-way swallows what is being typed at that moment
     fun save(v: String) {
-        val keys = v.split('\n', ',', ' ').map { it.trim() }.filter { it.length > 15 }
-        if (keys.isEmpty()) {
-            msg = "Това не прилича на ключ. Копирайте го целия от Google AI Studio."
+        looks(v)?.let {
+            msg = it
             good = false
             return
         }
         busy = true
         msg = "Проверявам ключа"
         scope.launch {
-            val e = Gemini.check(keys.first())
+            val e = test(v)
             busy = false
             good = e == null
             msg = e ?: "Ключът работи."
             if (e == null) {
-                Vault.put("gemini", keys.joinToString("\n"))
+                keep(v)
                 k = ""
                 onDone()
             }
@@ -192,19 +195,56 @@ fun KeyBox(onDone: () -> Unit = {}) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x33000000)).padding(horizontal = 16.dp, vertical = 14.dp)) {
-            if (k.isEmpty()) Text(if (good) "Ключът е записан" else "Поставете ключа тук", style = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp), color = C.faint)
             BasicTextField(
                 k, { k = it }, Modifier.fillMaxWidth(), textStyle = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp, color = C.ink), cursorBrush = SolidColor(C.cyan), maxLines = 3,
-                visualTransformation = if (k.length > 12) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-            )
+                visualTransformation = hidden, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            ) { field ->                                                  // the hint belongs to the field: beside it, it would not exist for a screen reader
+                Box {
+                    if (k.isEmpty()) Text(if (good) "Ключът е записан" else "Поставете ключа тук", style = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp), color = C.faint)
+                    field()
+                }
+            }
         }
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (k.isBlank()) Pill("Постави", strong = !good, enabled = !busy) { clipboard(ctx).let { k = it; save(it) } } else Pill("Провери", strong = true, enabled = !busy) { save(k) }
-            Pill("Вземи безплатен ключ") { Apps.view("https://aistudio.google.com/apikey") }
+            more()
         }
         if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (good) C.green else C.red)
-        Text("Пази се криптиран в телефона и се праща само на Google. При безплатния план Google може да използва разговорите, за да подобрява услугите си.", style = T.small.copy(fontSize = 12.sp), color = C.faint)
+        Text(foot, style = T.small.copy(fontSize = 12.sp), color = C.faint)
     }
+}
+
+/** Letters, figures and signs of the kind that keys are made of; a page address in Cyrillic would not even get through the wire. */
+private fun plain(k: String) = k.all { it.code in 33..126 }
+private fun keysIn(v: String) = v.split('\n', ',', ' ').map { it.trim() }.filter { it.length > 15 && plain(it) }
+
+@Composable
+fun KeyBox(onDone: () -> Unit = {}) = KeyField(
+    Vault.geminiKeys.isNotEmpty(),
+    looks = { v -> if (keysIn(v).isEmpty()) "Това не прилича на ключ. Копирайте го целия от Google AI Studio." else if (keysIn(v).first().startsWith("sk-ant-")) "Това е ключ за Claude. Мястото му е в Настройки → Мозък, горе." else null },
+    test = { Gemini.check(keysIn(it).first()) },
+    keep = { Vault.put("gemini", keysIn(it).joinToString("\n")) },
+    foot = "Пази се криптиран в телефона и се праща само на Google. При безплатния план Google може да използва разговорите, за да подобрява услугите си.",
+    onDone = onDone
+) { Pill("Вземи безплатен ключ") { Apps.view("https://aistudio.google.com/apikey") } }
+
+/** The key for Claude. Behind this one there is money. */
+@Composable
+fun ClaudeBox(onDone: () -> Unit = {}) = KeyField(
+    Claude.hasKey,
+    looks = { v ->
+        val k = v.trim()
+        if (k.startsWith("sk-ant-admin")) "Това е администраторски ключ. Трябва обикновен, от „Create key“."
+        else if (!k.startsWith("sk-ant-") || k.length < 40 || !plain(k)) "Това не прилича на ключ за Claude. Започва с „sk-ant-“ и се вижда само веднъж, когато го създадете."
+        else null
+    },
+    test = { Claude.check(it.trim()) },
+    keep = { Vault.put("claude", it.trim()); Prefs.claude = true },
+    foot = "Пази се криптиран в телефона и се праща само на Anthropic. На страницата „Зареди“ оставете автоматичното зареждане (auto-reload) изключено: тогава няма как да се похарчи повече, отколкото сте внесли.",
+    onDone = onDone
+) {
+    Pill("Вземи ключ") { Apps.view("https://platform.claude.com/keys/api-keys") }
+    Pill("Зареди") { Apps.view("https://platform.claude.com/spending/billing") }
 }
 
 @Composable

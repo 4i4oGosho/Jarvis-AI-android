@@ -27,6 +27,7 @@ object Bus {
     val voiceReady = MutableStateFlow(false)
     val voiceError = MutableStateFlow("")
     val mini = MutableStateFlow(false)              // Jarvis is touching the screen: keep out of the way
+    val shy = MutableStateFlow(false)               // the screen is having its picture taken, and he does not belong in it
     val ringing = MutableStateFlow("")              // who is calling right now
     val screenOpen = MutableStateFlow(false)        // our own activity is in front, no overlay needed
     val front = MutableStateFlow("")                // the app he is looking at

@@ -470,6 +470,7 @@ object LocalBrain {
             has("^(заключи|lock)( (телефона|екрана|the phone|the screen))?$") -> use("phone_button", "action" to "lock_screen", quiet = true)
             has("^(отключи|unlock)( (телефона|екрана|the phone|the screen))?$") -> use("phone_button", "action" to "unlock")
             has("(скрий|махни|покажи|върни|пусни) (ми )?(кълбото|топката|орба|orb)|(hide|show) the orb") -> use("adjust_jarvis", "setting" to "floating_orb", "value" to if (has("скрий|махни|hide")) "off" else "on")
+            has("(скрий|махни|покажи|върни|пусни|включи|изключи) (ми )?(черния|горния) бар|(hide|show) the (black )?bar") -> use("adjust_jarvis", "setting" to "black_bar", "value" to if (has("скрий|махни|изключи|hide")) "off" else "on")
             has("^(запомни|научи|прочети|виж)( (ми|какви|кои|всички|моите))*.*плейлисти") -> use("play_music", "query" to "", "kind" to "names_only", "app" to "auto")
             thing(t) != null -> thing(t)!!
             tune(t) != null -> tune(t)!!

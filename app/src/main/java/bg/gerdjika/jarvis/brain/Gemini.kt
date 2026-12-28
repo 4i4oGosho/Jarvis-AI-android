@@ -55,7 +55,7 @@ object Gemini {
     class Reply(val content: JSONObject, val text: String, val calls: List<JSONObject>, val finish: String, val model: String)
 
     /** Our own note on every answer: which model gave it. It never leaves the phone. */
-    private const val BY = "_by"
+    const val BY = "_by"
 
     // -------------------------------------------------------------- which model
 
@@ -364,9 +364,12 @@ object Gemini {
         // Every model signs its own thoughts and does not accept another's signature; for those there is an agreed word instead.
         req.optJSONArray("contents")?.let { c ->
             for (i in 0 until c.length()) {
-                val from = c.getJSONObject(i).remove(BY)?.toString() ?: continue
+                val from = c.getJSONObject(i).remove(BY)?.toString()
                 val ps = c.getJSONObject(i).optJSONArray("parts") ?: continue
-                if (from != model) for (n in 0 until ps.length()) ps.getJSONObject(n).let { if (it.has("thoughtSignature")) it.put("thoughtSignature", "skip_thought_signature_validator") }
+                for (n in 0 until ps.length()) ps.getJSONObject(n).let { p ->
+                    if (from != null && from != model && p.has("thoughtSignature")) p.put("thoughtSignature", Dialect.UNSIGNED)
+                    for (k in listOf("functionCall", "functionResponse")) p.optJSONObject(k)?.let { if (it.optString("id").startsWith("toolu_")) it.remove("id") }          // Claude's numbers mean nothing here
+                }
             }
         }
         val think = effort != null && version(model) >= 3.0

@@ -13,6 +13,19 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+/** One face of the bar, held still for its picture: the phase, his words, the answer, the note, how loud. */
+private fun pose(v: List<String>) {
+    fun at(n: Int) = v.getOrElse(n) { "" }.trim()
+    if (at(0) == "off") { Bus.panel.value = false; Bus.level = 0f; Bus.note.value = ""; Bus.phase.value = bg.gerdjika.jarvis.core.Phase.IDLE; return }
+    Bus.note.value = at(3)
+    Bus.level = at(4).toFloatOrNull() ?: 0f
+    Bus.phase.value = bg.gerdjika.jarvis.core.Phase.valueOf(at(0))
+    Bus.panel.value = true
+    Bus.settle()
+    if (at(1).isNotEmpty()) Bus.say(true, at(1))
+    if (at(2).isNotEmpty()) Bus.say(false, at(2))
+}
+
 /** Test levers for the emulator. Registered only in QA builds; the published app never contains a way in. */
 @OptIn(DelicateCoroutinesApi::class)
 class Qa : BroadcastReceiver() {
@@ -21,6 +34,10 @@ class Qa : BroadcastReceiver() {
         when (i.getStringExtra("do")) {
             "base" -> Prefs.qaBase = i.getStringExtra("v").orEmpty()
             "key" -> Vault.put("gemini", i.getStringExtra("v").orEmpty())
+            "claude" -> { Vault.put("claude", i.getStringExtra("v").orEmpty()); Prefs.claude = true; bg.gerdjika.jarvis.brain.Claude.forgive() }
+            "book" -> Prefs.claudeSpent = i.getStringExtra("v")?.toLongOrNull() ?: 0L
+            "island" -> Prefs.island = i.getStringExtra("v") == "1"
+            "bar" -> pose(i.getStringExtra("v").orEmpty().split('|'))
             "text" -> s.text(i.getStringExtra("v").orEmpty())
             "talk" -> s.talk(false)
             "say" -> kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.voice.Voice.say(i.getStringExtra("v").orEmpty()) }

@@ -423,16 +423,20 @@ object World {
         return if (l.isEmpty()) "" else "News headlines:\n" + l.joinToString("\n")
     }
 
+    /** So much of [t] for one [f]. */
+    suspend fun rate(f: String, t: String): Double {
+        val fixed = mapOf("EUR" to 1.0, "BGN" to 1.95583)
+        if (f in fixed && t in fixed) return fixed[t]!! / fixed[f]!!
+        val base = if (f == "BGN") "EUR" else f
+        val j = JSONObject(get("https://open.er-api.com/v6/latest/$base")).getJSONObject("rates")
+        val target = if (t == "BGN") j.getDouble("EUR") * 1.95583 else j.getDouble(t)
+        return if (f == "BGN") target / 1.95583 else target
+    }
+
     suspend fun convert(amount: Double, from: String, to: String): Out {
         val f = from.uppercase().take(3)
         val t = to.uppercase().take(3)
-        val fixed = mapOf("EUR" to 1.0, "BGN" to 1.95583)
-        val rate = if (f in fixed && t in fixed) fixed[t]!! / fixed[f]!! else runCatching {
-            val base = if (f == "BGN") "EUR" else f
-            val j = JSONObject(get("https://open.er-api.com/v6/latest/$base")).getJSONObject("rates")
-            val target = if (t == "BGN") j.getDouble("EUR") * 1.95583 else j.getDouble(t)
-            if (f == "BGN") target / 1.95583 else target
-        }.getOrElse { return fail("The exchange rate service did not answer, or it does not know $f or $t.") }
+        val rate = runCatching { rate(f, t) }.getOrElse { return fail("The exchange rate service did not answer, or it does not know $f or $t.") }
         return ok("%.2f %s = %.2f %s (rate %.5f)".format(Locale.US, amount, f, amount * rate, t, rate))
     }
 

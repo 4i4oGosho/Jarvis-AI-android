@@ -37,10 +37,12 @@ import bg.gerdjika.jarvis.audio.Mic
 import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.brain.Agent
 import bg.gerdjika.jarvis.brain.Draft
+import bg.gerdjika.jarvis.brain.Claude
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.brain.GoogleEar
 import bg.gerdjika.jarvis.brain.Live
 import bg.gerdjika.jarvis.brain.LocalBrain
+import bg.gerdjika.jarvis.brain.Mind
 import bg.gerdjika.jarvis.brain.Past
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
@@ -70,6 +72,7 @@ import bg.gerdjika.jarvis.tools.World
 import bg.gerdjika.jarvis.ui.AssistActivity
 import bg.gerdjika.jarvis.ui.Bubble
 import bg.gerdjika.jarvis.ui.MainActivity
+import bg.gerdjika.jarvis.ui.Island
 import bg.gerdjika.jarvis.ui.Overlay
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CancellationException
@@ -101,6 +104,7 @@ class JarvisService : Service() {
     lateinit var mic: Mic
         private set
     private lateinit var overlay: Overlay
+    private lateinit var island: Island
     private lateinit var bubble: Bubble
     private val agent = Agent()
     private var talk: Job? = null
@@ -153,8 +157,8 @@ class JarvisService : Service() {
     /** In the small hours somebody may be asleep beside him: what nobody has asked for is shown and not said. */
     private fun late() = LocalTime.now().hour.let { it >= 23 || it < 7 }
 
-    private fun hint(title: String, text: String) = getSystemService(NotificationManager::class.java).notify(
-        7002, NotificationCompat.Builder(this, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle(title).setContentText(text)
+    fun hint(title: String, text: String, id: Int = 7002) = getSystemService(NotificationManager::class.java).notify(
+        id, NotificationCompat.Builder(this, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
     )
 
@@ -201,6 +205,7 @@ class JarvisService : Service() {
         mic = Mic(this) { onWake() }
         mic.onStranger = ::wasItYou
         overlay = Overlay(this)
+        island = Island(this)
         bubble = Bubble(this)
         Caller.restore()                                                 // should he have fallen over while a call was coming in
         Voice.prepare()
@@ -215,21 +220,24 @@ class JarvisService : Service() {
         runCatching { Triggers.arm(this) }.onFailure { JLog.w("when", "arm", it) }
         if (BuildConfig.QA) ContextCompat.registerReceiver(this, Qa(), IntentFilter("bg.gerdjika.jarvis.QA"), ContextCompat.RECEIVER_EXPORTED)
         scope.launch(Dispatchers.Main) {
-            // the floating panel is only for when none of our own screens is in front
-            combine(Bus.panel, Bus.screenOpen) { p, s -> p && !s }.distinctUntilChanged().collectLatest { float ->
-                if (float) {
-                    delay(140)
-                    if (!Apps.locked()) overlay.show()
-                } else overlay.hide()
+            // The floating panel is only for when none of our own screens is in front. A call and an alarm have buttons of their own at the top
+            // of the screen, and nothing goes in front of those.
+            combine(Bus.panel, Bus.screenOpen, Bus.ringing) { p, s, r -> if (!p || s) 0 else if (Prefs.island && r.isEmpty() && !Voice.over) 1 else 2 }.distinctUntilChanged().collectLatest { how ->
+                if (how != 2) overlay.hide()
+                if (how != 1) island.hide(now = how == 2 || Bus.screenOpen.value)
+                if (how == 0) return@collectLatest
+                delay(if (how == 1) 30 else 140)
+                if (!Apps.locked()) { if (how == 1) island.show() else overlay.show() }
             }
         }
-        scope.launch(Dispatchers.Main) { Bus.mini.collectLatest { overlay.mini(it) } }
+        scope.launch(Dispatchers.Main) { Bus.mini.collectLatest { overlay.mini(it); island.mini(it) } }
         scope.launch(Dispatchers.Main) {
             combine(orbs, Bus.panel, Bus.screenOpen, Bus.inApp, Bus.front) { _, p, s, m, f -> Prefs.orb && Prefs.setupSeen && !p && !s && !m && !Guard.isPrivate(f) }.distinctUntilChanged().collectLatest { on ->
                 if (on) { delay(350); bubble.show() } else bubble.hide()
             }
         }
         scope.launch(Dispatchers.IO) { runCatching { Gemini.refreshModels() } }
+        scope.launch(Dispatchers.IO) { runCatching { Claude.refreshRate() } }
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
@@ -448,7 +456,8 @@ class JarvisService : Service() {
         if (c is Card.Ask) Caller.restore()
         Bus.phase.value = if (mic.wakeOn) Phase.IDLE else Phase.OFF
         val until = System.currentTimeMillis() + ms
-        while (round == me && Bus.card.value === c && System.currentTimeMillis() < until) delay(200)
+        val there = Bus.inApp.value                                      // whoever opens the app now has seen it, and wants to look at something else
+        while (round == me && Bus.card.value === c && System.currentTimeMillis() < until && (there || !Bus.inApp.value)) delay(200)
     }
 
     /** The button while he talks or listens: be quiet, or send what has been said so far. */
@@ -503,7 +512,7 @@ class JarvisService : Service() {
         // everything that can be made ready while he is still speaking
         Voice.stir()
         Eye.warm()
-        scope.launch(Dispatchers.IO) { Gemini.warm() }
+        scope.launch(Dispatchers.IO) { Mind.warm() }
         scope.launch(Dispatchers.IO) { runCatching { bg.gerdjika.jarvis.brain.Familiar.words() } }
         scope.launch(Dispatchers.IO) { runCatching { World.refresh() } }
     }
@@ -851,8 +860,8 @@ class JarvisService : Service() {
             }
         }
         return try {
-            val r = if (Vault.geminiKeys.isEmpty()) local(text.orEmpty(), v) else try {
-                if (text != null && Gemini.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v, text) }
+            val r = if (Mind.none) local(text.orEmpty(), v) else try {
+                if (text != null && Mind.resting()) LocalBrain.handle(text).let { if (!it.lost) return finish(it, v, text) }
                 agent.handle(clip, text, v, followUp, early, sure)
             } catch (e: CancellationException) {
                 throw e
@@ -1282,6 +1291,7 @@ class JarvisService : Service() {
         if (Build.VERSION.SDK_INT >= 31) (phoneEar as? TelephonyCallback)?.let { runCatching { getSystemService(TelephonyManager::class.java).unregisterTelephonyCallback(it) } }
         runCatching { Triggers.disarm(this) }
         overlay.hide()
+        island.hide(now = true)
         session?.close(null)
         Voice.stop()
         val m = mic

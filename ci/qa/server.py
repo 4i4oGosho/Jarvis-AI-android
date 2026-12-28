@@ -1,9 +1,11 @@
-"""Stand-in for Gemini during the emulator test. Speaks the same protocol, follows a script, checks every request."""
-import asyncio, base64, json, math, os, re, struct, threading, time, wave
+"""Stand-in for Gemini and for Claude during the emulator test. Speaks their protocols, follows a script, checks every request."""
+import asyncio, base64, hashlib, json, math, os, re, struct, threading, time, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LOG = open("server.log", "a", buffering=1)
 REQ = open("requests.jsonl", "a", buffering=1)
+ASKED = open("claude.jsonl", "a", buffering=1)                       # what Claude has been asked; it has a grammar of its own, see claude_types.py
+CLAUDE_KEY = "sk-ant-api03-TEST-0123456789abcdefghijklmnopqrstuvwxyz"
 problems = []
 
 
@@ -112,6 +114,8 @@ TYPED = [
     ("Отвори камерата", [call("open_app", name="Camera", more=False)]),
     ("Включи Bluetooth", [call("switch_setting", what="bluetooth", on=True)]),
     ("Изключи Bluetooth", [call("switch_setting", what="bluetooth", on=False)]),
+    ("Мисли с Gemini", [call("adjust_jarvis", setting="brain", value="gemini")]),
+    ("Мисли с Claude", [call("adjust_jarvis", setting="brain", value="claude")]),
     ("Личните неща и на заключен", [call("adjust_jarvis", setting="private_when_locked", value="on")]),
     ("Ключовете са в синьото яке", [call("things", action="put", thing="ключовете", where="в синьото яке", where_english="in the blue jacket")]),
     ("Къде са ми ключовете", [call("things", action="find", thing="ключовете ми")]),
@@ -207,6 +211,7 @@ def script(req):
         return [say("# Станах\n" if clip == "yes" else "# Още пет минути\n"), call("wake_alarm", action="stop" if clip == "yes" else "snooze")]
     pictures = [p for p in parts if p.get("inlineData", {}).get("mimeType") == "image/jpeg"]
     if pictures and "the owner's phone screen" in parts[-1].get("text", ""):
+        open(f"screen_{int(time.time())}.jpg", "wb").write(base64.b64decode(pictures[0]["inlineData"]["data"]))
         log("SCREEN", size(base64.b64decode(pictures[0]["inlineData"]["data"])), "in Bulgarian" if "in Bulgarian" in parts[-1]["text"] else "in English", "|", re.sub(r"\s+", " ", parts[-1]["text"])[:90])
         return [say("Your home screen, sir, as tidy as ever.")]
     if pictures and any("(What the camera sees" in p.get("text", "") for p in parts):
@@ -232,7 +237,8 @@ def script(req):
         log("LOOK BACK", re.search(r'asked for this: "(.*?)"', look).group(1), "| the screen came along:", "On the screen now" in look)
         if "тъмния режим" in look and H.dark < 2:                     # it had stopped at the door
             H.dark += 1
-            return [call("scroll", direction="down")] if H.dark == 1 else [call("tap", target="Display")]
+            m = re.search(r"button: (Accessibility|Display|Security|Location)", look)          # whatever has remained on the screen after that
+            return [call("scroll", direction="down")] if H.dark == 1 else [call("tap", target=m.group(1) if m else "Display")]
         if "мрежата" in look and "Влез" in look or H.dark:
             return [say("DONE")]
         return [say("DONE.")]
@@ -348,6 +354,70 @@ def script(req):
     return [say("I can open your apps, manage your calls and messages, and keep an eye on the weather. "), say("What shall we begin with, sir?")]
 
 
+def improper(r):
+    """What the real one refuses with a 400, as far as it can be seen from outside."""
+    l = []
+    extra = set(r) - {"model", "max_tokens", "messages", "system", "tools", "stream", "output_config", "thinking"}
+    if extra:
+        l.append(f"unknown fields {sorted(extra)}")
+    if r.get("model") != "claude-haiku-5-5":
+        l.append(f"model {r.get('model')}")
+    if r.get("output_config", {}).get("effort") not in ("low", "medium", "high"):
+        l.append("effort")
+    m = r["messages"]
+    if not m or m[0]["role"] != "user" or m[-1]["role"] != "user":
+        l.append("he has to begin and to end")
+    open_ids = []
+    for i, t in enumerate(m):
+        b = t["content"] if isinstance(t["content"], list) else [{"type": "text", "text": t["content"]}]
+        if i and m[i - 1]["role"] == t["role"]:
+            l.append("two turns of the same one")
+        if not b:
+            l.append("an empty turn")
+        got = [x["tool_use_id"] for x in b if x["type"] == "tool_result"]
+        if [x["type"] == "tool_result" for x in b[:len(got)]] != [True] * len(got):
+            l.append("results have to come first")
+        if sorted(got) != sorted(open_ids):
+            l.append(f"commands {open_ids} and results {got}")
+        open_ids = [x["id"] for x in b if x["type"] == "tool_use"]
+        for x in b:
+            if x["type"] == "text" and not x["text"].strip():
+                l.append("an empty text")
+            if x["type"] == "tool_use" and (t["role"] != "assistant" or not re.fullmatch(r"[a-zA-Z0-9_-]+", x["id"]) or not isinstance(x["input"], dict)):
+                l.append("a strange command")
+            if x["type"] == "image" and (t["role"] != "user" or x["source"]["media_type"] not in ("image/jpeg", "image/png")):
+                l.append("a strange picture")
+    if json.dumps(r).count('"cache_control"') > 4:
+        l.append("more than four marks")
+    for t in r.get("tools", []):
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", t["name"]) or t["input_schema"].get("type") != "object" or re.search(r'"type": "[A-Z]+"', json.dumps(t["input_schema"])):
+            l.append(f"tool {t['name']}")
+    if "# and his exact words" in json.dumps(r.get("system", ""), ensure_ascii=False):
+        l.append("he is asked for a line that he cannot write")
+    return l
+
+
+def as_gemini(r):
+    """The same question the other way round, so that both of them can follow one script."""
+    names, contents = {}, []
+    for t in r["messages"]:
+        parts = []
+        for x in (t["content"] if isinstance(t["content"], list) else [{"type": "text", "text": t["content"]}]):
+            if x["type"] == "text":
+                parts.append({"text": x["text"]})
+            elif x["type"] == "tool_use":
+                names[x["id"]] = x["name"]
+                parts.append({"functionCall": {"name": x["name"], "args": x["input"]}, "thoughtSignature": "c2ln"})
+            elif x["type"] == "tool_result":
+                parts.append({"functionResponse": {"name": names.get(x["tool_use_id"], "?"), "response": {"error" if x.get("is_error") else "result": x["content"]}}})
+            elif x["type"] == "image":
+                parts.append({"inlineData": {"mimeType": x["source"]["media_type"], "data": x["source"]["data"]}})
+        contents.append({"role": "model" if t["role"] == "assistant" else "user", "parts": parts})
+    how = r.get("system", "")
+    return {"contents": contents, "systemInstruction": {"parts": [{"text": how if isinstance(how, str) else "\n".join(x["text"] for x in how)}]},
+            "tools": [{"functionDeclarations": [{"name": t["name"]} for t in r.get("tools", [])]}]}
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -408,8 +478,104 @@ class H(BaseHTTPRequestHandler):
         time.sleep(0.15)
         return self.reply(200, {"candidates": [{"content": {"role": "model", "parts": [{"text": words}] if words else []}, "finishReason": "STOP", "index": 0}], "modelVersion": model})
 
+    known = {}                                                           # what Claude still knows by heart, and since when
+    numbers = 0
+
+    def claude(self, raw):
+        r = json.loads(raw)
+        slim = json.loads(raw)
+        for t in slim["messages"]:
+            for x in t["content"] if isinstance(t["content"], list) else []:
+                if x["type"] == "image":
+                    x["source"]["data"] = "AAAA"
+        ASKED.write(json.dumps(slim, ensure_ascii=False) + "\n")
+
+        def no(code, kind, message, **more):
+            log("CLAUDE", code, kind)
+            return self.reply(code, {"type": "error", "error": {"type": kind, "message": message, **more}, "request_id": "req_test"})
+        how = open("claude").read().split() if os.path.exists("claude") else []
+        if self.headers.get("anthropic-version") != "2026-10-21":
+            log("PROBLEM claude: version", self.headers.get("anthropic-version"))
+        if self.headers.get("x-api-key") != CLAUDE_KEY or "key" in how:
+            return no(401, "authentication_error", "invalid x-api-key")
+        wrong = improper(r)
+        if wrong:
+            log("PROBLEM claude:", "; ".join(wrong))
+            return no(400, "invalid_request_error", "; ".join(wrong))
+        if "broke" in how:
+            return no(400, "invalid_request_error", "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.")
+        if "busy" in how:
+            return no(529, "overloaded_error", "Overloaded")
+        # what stands before the last mark is remembered for five minutes, and is cheaper the second time
+        head = json.dumps([r.get("tools"), [x for x in r["system"] if "cache_control" in x] if isinstance(r.get("system"), list) else None, r["output_config"]], ensure_ascii=False)
+        marked = '"cache_control"' in head
+        k = hashlib.sha1(head.encode()).hexdigest()
+        knew = marked and time.time() - H.known.get(k, 0) < 300
+        if marked:
+            H.known[k] = time.time()
+        long = int(len(head) / 3.6) if marked else 0
+        pictures = sum(x["type"] == "image" for t in r["messages"] for x in (t["content"] if isinstance(t["content"], list) else []))
+        fresh = int((len(raw) - len(head)) / 3.6) if not pictures else 1500
+        last = r["messages"][-1]["content"]
+        words = last if isinstance(last, str) else " ".join(x.get("text", "") or f"[{x['type']}]" for x in last)
+        log("CLAUDE", r["output_config"]["effort"], "turns", len(r["messages"]), "tools", len(r.get("tools", [])), "bytes", len(raw), "knew" if knew else "new", *(["with a picture"] if pictures else []), "|", re.sub(r"\s+", " ", words)[:90])
+        if "slow" in how:
+            time.sleep(float(how[how.index("slow") + 1]))
+        parts = [say("ready")] if "single word: ready" in words else script(as_gemini(r))
+        try:
+            self.claude_says(parts, fresh, 0 if knew else long, long if knew else 0, "half" in how)
+        except (BrokenPipeError, ConnectionResetError):
+            log("CLAUDE HUNG UP")
+            self.close_connection = True
+
+    def claude_says(self, parts, fresh, stored, knew, half=False):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+        def ev(kind, **d):
+            self.wfile.write(f"event: {kind}\ndata: {json.dumps({'type': kind, **d}, ensure_ascii=False)}\n\n".encode())
+            self.wfile.flush()
+        out = 0
+        ev("message_start", message={"id": "msg_test", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [], "stop_reason": None, "stop_sequence": None,
+                                      "usage": {"input_tokens": fresh, "cache_creation_input_tokens": stored, "cache_read_input_tokens": knew, "output_tokens": 1}})
+        # it may think for a moment, and nobody here is to hear anything of that
+        ev("content_block_start", index=0, content_block={"type": "thinking", "thinking": "", "signature": ""})
+        ev("content_block_delta", index=0, delta={"type": "signature_delta", "signature": "EqQBCgIYAhIM"})
+        ev("content_block_stop", index=0)
+        ev("ping")
+        calls = 0
+        for i, p in enumerate(parts, 1):
+            if "text" in p:
+                ev("content_block_start", index=i, content_block={"type": "text", "text": ""})
+                t = p["text"]
+                for a in range(0, len(t), 9):
+                    ev("content_block_delta", index=i, delta={"type": "text_delta", "text": t[a:a + 9]})
+                    time.sleep(0.03)
+                out += len(t) // 3
+            else:
+                f = p["functionCall"]
+                H.numbers += 1
+                calls += 1
+                ev("content_block_start", index=i, content_block={"type": "tool_use", "id": f"toolu_test{H.numbers:04d}", "name": f["name"], "input": {}})
+                j = json.dumps(f["args"], ensure_ascii=False)
+                ev("content_block_delta", index=i, delta={"type": "input_json_delta", "partial_json": ""})
+                for a in range(0, len(j), 11):
+                    ev("content_block_delta", index=i, delta={"type": "input_json_delta", "partial_json": j[a:a + 11]})
+                out += 30 + len(j) // 3
+            if half:                                                      # the line breaks in the middle of a sentence
+                self.close_connection = True
+                return
+            ev("content_block_stop", index=i)
+        ev("message_delta", delta={"stop_reason": "tool_use" if calls else "end_turn", "stop_sequence": None}, usage={"output_tokens": out})
+        ev("message_stop")
+        self.close_connection = True
+
     def do_POST(self):
         raw = self.rfile.read(int(self.headers["Content-Length"]))
+        if self.path == "/v1/messages":
+            return self.claude(raw)
         m = re.match(r"/v1beta/models/([^:]*transcribe[^:]*):generateContent$", self.path)
         if m:
             return self.write(m.group(1), raw)
@@ -447,11 +613,13 @@ class H(BaseHTTPRequestHandler):
         if os.path.exists("busy") and model in open("busy").read().split():      # the way it looks on the evening when the whole world asks the same model
             log("BUSY", model)
             return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})
-        if os.path.exists("slow"):                                      # "<model> <seconds>": today everybody wants that one
-            who, sec = open("slow").read().split()                      # one model, several with a comma between them, or "all"
-            if who == "all" or model in who.split(","):
-                log("SLOW", model)
-                time.sleep(float(sec))
+        if os.path.exists("slow"):                                      # "<model> <seconds>", as often as one likes: today everybody wants that one
+            how = open("slow").read().split()
+            for who, sec in zip(how[::2], how[1::2]):                   # one model, several with a comma between them, or "all"
+                if who == "all" or model in who.split(","):
+                    log("SLOW", model)
+                    time.sleep(float(sec))
+                    break
         odd = open("odd").read().split() if os.path.exists("odd") else []
         if odd:                                                         # one answer that nobody can use, of the given kind
             open("odd", "w").write(" ".join(odd[1:]))

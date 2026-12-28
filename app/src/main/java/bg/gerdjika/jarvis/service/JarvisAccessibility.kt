@@ -63,6 +63,17 @@ class JarvisAccessibility : AccessibilityService() {
         return top?.root?.packageName?.toString() ?: rootInActiveWindow?.packageName?.toString() ?: front
     }
 
+    /** How far down a notification reaches that has just dropped in from the top, in points of the screen. 0 when there is none; the strip with the clock ends at [clock]. */
+    fun banner(clock: Int): Int {
+        if (Build.VERSION.SDK_INT >= 33) clearCache()                // otherwise he is told what stood there a while ago
+        val high = resources.displayMetrics.heightPixels
+        val b = Rect()
+        return runCatching { windows }.getOrDefault(emptyList()).filter { it.type == AccessibilityWindowInfo.TYPE_SYSTEM }.maxOfOrNull {
+            it.getBoundsInScreen(b)
+            if (b.top <= clock * 2 && b.bottom > clock * 3 / 2 && b.bottom < high * 2 / 5) b.bottom else 0         // anything longer is the whole shade
+        } ?: 0
+    }
+
     private fun roots(): List<AccessibilityNodeInfo> {
         if (Build.VERSION.SDK_INT >= 33) clearCache()                // Android hands out the picture it has kept, and in it the list that was on the screen a moment ago
         val w = runCatching { windows }.getOrDefault(emptyList())
@@ -341,6 +352,17 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     suspend fun shot(maxSide: Int = 1280): ByteArray? {
+        val alone = bg.gerdjika.jarvis.core.Bus.shy
+        alone.value = true
+        return try {
+            delay(70)                                                     // a few frames, until the bar is out of the picture
+            picture(maxSide)
+        } finally {
+            alone.value = false
+        }
+    }
+
+    private suspend fun picture(maxSide: Int): ByteArray? {
         val got = CompletableDeferred<ByteArray?>()
         takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(r: ScreenshotResult) {

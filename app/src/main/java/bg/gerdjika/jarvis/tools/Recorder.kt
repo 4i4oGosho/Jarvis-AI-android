@@ -9,6 +9,7 @@ import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.R
 import bg.gerdjika.jarvis.audio.Aac
 import bg.gerdjika.jarvis.brain.Gemini
+import bg.gerdjika.jarvis.brain.Mind
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.JLog
@@ -183,14 +184,14 @@ object Recorder {
         }
         val kind = m.optString("kind")
         val text = runCatching {
-            Gemini.quick(
+            Mind.quick(
                 "These are rough notes of a recorded $kind titled \"${m.optString("title")}\". Turn them into finished notes the owner will be glad to have, in the language of the notes. " +
                     "Plain text without markdown signs. First line: a short concrete title. Then an empty line and the sections, each with its name on a line of its own followed by a colon: " +
                     when (kind) {
                         "meeting" -> "Накратко (2-3 sentences), Решения, Задачи (who, what, by when), Отворени въпроси, Подробности."
                         "memo" -> "Накратко, and then the thought itself, cleaned of hesitations and repetitions but in his own words; if it holds tasks, a section Задачи."
                         else -> "Накратко (3-4 sentences), Основни точки, Понятия (term: meaning), Примери, Възможни въпроси на изпита (5 questions with short answers)."
-                    } + " Translate the section names if the notes are not in Bulgarian. Begin items with \"- \". Leave out sections that would be empty. Add nothing that is not in the notes.\n\n$raw", smart = true
+                    } + " Translate the section names if the notes are not in Bulgarian. Begin items with \"- \". Leave out sections that would be empty. Add nothing that is not in the notes.\n\n$raw", smart = true, calm = true
             )
         }.getOrElse {
             JLog.w("tape", "final notes", it)

@@ -2,6 +2,7 @@ package bg.gerdjika.jarvis.tools
 
 import android.accessibilityservice.AccessibilityService
 import bg.gerdjika.jarvis.brain.Gemini
+import bg.gerdjika.jarvis.brain.Mind
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.core.Lines
 import kotlinx.coroutines.delay
@@ -124,7 +125,7 @@ val screenTools = listOf(
         hands { h ->
             val jpg = h.shot() ?: return@hands fail("The screen could not be captured; some apps forbid it.")
             val aloud = a.b("aloud")                                       // he has asked for just that, and nothing else depends on it
-            val said = Gemini.quick("This is the owner's phone screen. ${a.s("question")} Answer in at most ${if (aloud) "three short sentences${if (Lines.bulgarian) ", in Bulgarian" else ", in British English, whatever language he uses"}, the way a dry and polite butler would say it aloud, without lists or symbols" else "four sentences"}. Never repeat passwords, card numbers or one-time codes.", jpg)
+            val said = Mind.quick("This is the owner's phone screen. ${a.s("question")} Answer in at most ${if (aloud) "three short sentences${if (Lines.bulgarian) ", in Bulgarian" else ", in British English, whatever language he uses"}, the way a dry and polite butler would say it aloud, without lists or symbols" else "four sentences"}. Never repeat passwords, card numbers or one-time codes.", jpg)
             ok("What is visible: $said", if (aloud) said else null)
         }
     },
