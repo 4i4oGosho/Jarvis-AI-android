@@ -109,9 +109,7 @@ import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -204,12 +202,11 @@ class Island(private val ctx: Context) {
         }.isSuccess
     }
 
-    /** The bar sits at the top in the middle whatever the size of the window, so that nothing jumps when that changes. */
+    /** Folded, the window is no higher than it has to be: every point of it is painted anew with every step of the light. The bar sits at the top in the middle whatever its size, so nothing jumps. */
     private fun fit(l: WindowManager.LayoutParams, wide: Boolean, w: WindowManager) {
         val b = w.currentWindowMetrics.bounds
-        val all = loose || wide
-        l.width = if (all) WindowManager.LayoutParams.MATCH_PARENT else min((TIGHT * d).toInt(), b.width())
-        l.height = if (all) min((660 * d).toInt(), b.height() * 9 / 10) else high + (140 * d).toInt()
+        l.width = if (loose || wide) WindowManager.LayoutParams.MATCH_PARENT else min((TIGHT * d).toInt(), b.width())
+        l.height = if (wide) min((660 * d).toInt(), b.height() * 9 / 10) else high + (130 * d).toInt()
     }
 
     private fun later(ms: Long, what: () -> Unit) {
@@ -294,12 +291,14 @@ class Island(private val ctx: Context) {
         val wide = up && !done && !mini && (open || (sight != null || pending != null) && !folded)
         val fold by rememberUpdatedState<() -> Unit> { open = false; folded = true }
 
-        if (!loose) LaunchedEffect(wide) {                                  // the window makes room before the bar unfolds, and shrinks after it has folded
+        LaunchedEffect(wide) {                                             // the window makes room before the bar unfolds, and shrinks after it has folded
             if (!wide) delay(450)
-            val v = view
-            val l = place
-            val w = wm
-            if (v != null && l != null && w != null) { fit(l, wide, w); runCatching { w.updateViewLayout(v, l) } }
+            val v = view ?: return@LaunchedEffect
+            val l = place ?: return@LaunchedEffect
+            val w = wm ?: return@LaunchedEffect
+            val was = l.width to l.height
+            fit(l, wide, w)
+            if (was != l.width to l.height) runCatching { w.updateViewLayout(v, l) }
         }
 
         val tint by animateColorAsState(if (done) C.green else C.of(phase), tween(320), label = "tint")
@@ -563,49 +562,56 @@ private fun DrawScope.outline(r: Float, inset: Float) {
     rim.way.addRoundRect(RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius((r - inset).coerceAtLeast(0f))))
 }
 
+/** A light that runs along the edge with a tail behind it. The tail is laid down in layers, the longest first, so that it fades without a seam. */
+private fun DrawScope.comet(at: Float, tail: Float, colour: Color, wide: Float) {
+    val len = rim.measure.length
+    if (len < 1f) return
+    val n = 11
+    val head = (at % 1f) * len
+    val brush = Stroke(wide, cap = StrokeCap.Round)
+    for (i in n downTo 1) {
+        val from = head - len * tail * i / n
+        rim.piece.reset()
+        if (from < 0) {
+            rim.measure.getSegment(len + from, len, rim.piece, true)
+            if (head > 0) rim.measure.getSegment(0f, head, rim.piece, true)
+        } else rim.measure.getSegment(from, head, rim.piece, true)
+        drawPath(rim.piece, colour.copy(alpha = colour.alpha * .20f), style = brush)
+    }
+}
+
 /** While he listens or thinks a light runs along the edge; while he speaks the whole edge is alight and goes with his voice. */
 private fun DrawScope.light(phase: Phase, done: Boolean, tint: Color, s: Float, r: Float) {
     if (size.width < 8 || size.height < 8) return
-    if (done || phase == Phase.ERROR) {
-        outline(r, .8.dp.toPx())
-        drawPath(rim.way, tint.copy(alpha = .55f), style = Stroke(1.4.dp.toPx()))
-    } else if (phase == Phase.SPEAKING) {
-        val v = min(1f, Bus.level * 1.5f)
-        val thick = (1.6f + 1.8f * v).dp.toPx()
-        outline(r, thick / 2)
-        val x = cos(s * 1.9f) * size.width / 2
-        val y = sin(s * 1.9f) * size.height / 2
-        val shine = Brush.linearGradient(
-            0f to C.cyan, .28f to C.blue.copy(alpha = .30f), .52f to Color(0xFFDDF6FF), .76f to C.blue.copy(alpha = .30f), 1f to C.cyan, start = Offset(center.x - x, center.y - y), end = Offset(center.x + x + 1f, center.y + y + 1f)
-        )
-        drawPath(rim.way, shine, alpha = .45f + .55f * v, style = Stroke(thick))
-    } else if (phase == Phase.LISTENING || phase == Phase.THINKING) {
-        val e = .9.dp.toPx()
-        outline(r, e)
-        rim.measure.setPath(rim.way, true)
-        val len = rim.measure.length
-        if (len < 1f) return
-        val n = 14
-        val step = len * .36f / n
-        val head = (s * (if (phase == Phase.THINKING) .55f else .30f) % 1f) * len
-        for (i in 0 until n) {
-            val b = head - i * step
-            val a = b - step - 1f
-            rim.piece.reset()
-            if (a < 0 && b > 0) {
-                rim.measure.getSegment(len + a, len, rim.piece, true)
-                rim.measure.getSegment(0f, b, rim.piece, true)
-            } else rim.measure.getSegment(if (a < 0) len + a else a, if (b <= 0) len + b else b, rim.piece, true)
-            val k = 1f - i / n.toFloat()
-            drawPath(rim.piece, tint.copy(alpha = k * k), style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round))
+    when {
+        done || phase == Phase.ERROR -> {
+            outline(r, .8.dp.toPx())
+            drawPath(rim.way, tint.copy(alpha = .6f), style = Stroke(1.5.dp.toPx()))
+        }
+        phase == Phase.SPEAKING -> {
+            val v = min(1f, Bus.level * 1.5f)
+            val wide = (1.7f + 1.5f * v).dp.toPx()
+            outline(r, wide / 2)
+            drawPath(rim.way, tint.copy(alpha = .38f + .42f * v), style = Stroke(wide))
+            rim.measure.setPath(rim.way, true)
+            val white = Color(0xFFE4F8FF).copy(alpha = .55f + .45f * v)
+            comet(s * .26f, .26f, white, wide)
+            comet(s * .26f + .5f, .26f, white, wide)
+        }
+        phase == Phase.LISTENING || phase == Phase.THINKING -> {
+            outline(r, .9.dp.toPx())
+            rim.measure.setPath(rim.way, true)
+            comet(s * if (phase == Phase.THINKING) .5f else .28f, .42f, tint, 1.8.dp.toPx())
         }
     }
 }
 
-/** What falls from it onto the page beneath. */
+private val halo = floatArrayOf(1.5f, 3f, 5f, 7.5f, 10.5f, 14f)
+
+/** What falls from it onto the page beneath: a breath of its own colour, and a little more of it with every loud word. */
 private fun DrawScope.glow(phase: Phase, tint: Color, s: Float, r: Float) {
     if (size.width < 8 || size.height < 8) return
     val v = if (phase == Phase.SPEAKING || phase == Phase.LISTENING) min(1f, Bus.level * 1.4f) else .12f * sin(s * 2.4f)
     outline(r, 0f)
-    for ((wide, a) in listOf(3f to .16f, 7f to .09f, 12f to .05f)) drawPath(rim.way, tint.copy(alpha = a * (.6f + v)), style = Stroke((wide * (1f + .5f * v)).dp.toPx() * 2))
+    for (d in halo) drawPath(rim.way, tint.copy(alpha = .042f * (.75f + v)), style = Stroke((d * (1f + .35f * v)).dp.toPx() * 2))
 }

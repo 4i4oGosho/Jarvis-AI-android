@@ -1,7 +1,7 @@
 # Shared by every part of the virtual phone test.
 P=bg.gerdjika.jarvis
 OUT=qa-out; mkdir -p $OUT
-A=adb
+A="timeout 150 adb"                                                   # a phone that has died does not hang up, it just never answers
 N=0
 FAIL=0
 KEY=TEST-KEY-0123456789abcdef
@@ -14,7 +14,12 @@ waitlog() { # text seconds
   local end=$(( $(date +%s) + $2 ))
   while [ $(date +%s) -le $end ]; do if logs | grep -qF -- "$1"; then return 0; fi; sleep 0.4; done; return 1; }
 check() { # name result
-  if [ "$2" = 0 ]; then echo "PASS  $1" | tee -a $OUT/results.txt; else echo "FAIL  $1" | tee -a $OUT/results.txt; FAIL=$((FAIL+1)); logs | tail -12 | cut -c1-240 | sed 's/^/      /' | tee -a $OUT/fails.txt; fi; }
+  if [ "$2" = 0 ]; then echo "PASS  $1" | tee -a $OUT/results.txt; else echo "FAIL  $1" | tee -a $OUT/results.txt; FAIL=$((FAIL+1)); logs | tail -12 | cut -c1-240 | sed 's/^/      /' | tee -a $OUT/fails.txt; still_there; fi; }
+DEAD=0
+still_there() { # when the virtual phone itself has fallen over there is nothing left to wait for
+  [ $DEAD = 1 ] && return 0
+  local n; for n in 1 2 3; do [ "$(timeout 20 adb get-state 2>/dev/null | tr -d '\r')" = device ] && return 0; sleep 4; done
+  DEAD=1; echo "FAIL  the virtual phone itself has died" | tee -a $OUT/results.txt; FAIL=$((FAIL+1)); finish; exit 1; }
 EYES=bg.gerdjika.stub.film/bg.gerdjika.stub.Eyes
 eyes_on() { # a stand-in that tells what is on the screen
   $A shell pm path bg.gerdjika.stub.film >/dev/null 2>&1 || $A install -r -g out/stub-film.apk >/dev/null
@@ -42,7 +47,7 @@ server() {
   pip install -q websockets 2>/dev/null || pip install -q --break-system-packages websockets
   ( cd $OUT && exec python3 ../ci/qa/server.py > server.out 2>&1 < /dev/null ) & SERVER=$!
 }
-record() { $A logcat -v threadtime -b main,system,crash >> $OUT/logcat.txt 2>/dev/null < /dev/null & RECORDER=$!; }
+record() { adb logcat -v threadtime -b main,system,crash >> $OUT/logcat.txt 2>/dev/null < /dev/null & RECORDER=$!; }
 
 settle() { # a phone that has just been switched on is busy with itself for a while; nobody's first start should be measured then
   local n calm=0; for _ in $(seq 1 ${1:-45}); do

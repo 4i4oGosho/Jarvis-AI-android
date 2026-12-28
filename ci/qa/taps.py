@@ -136,17 +136,33 @@ def front():
     return m.group(1) if m else '?'
 
 
-def last_ones(page, names):
-    """What takes things away, when everything else has been pressed: each is looked for from the top of the page."""
+def look_for(name):
+    """From where we are to the end of the page."""
+    before = None
+    for _ in range(30):
+        items = screen()[0]
+        hit = [i for i in items if key(i[0]) == key(name)]
+        if hit or before == [i[0] for i in items]:
+            return hit
+        before = [i[0] for i in items]
+        down()
+    return []
+
+
+def last_ones(page, names, doors):
+    """What takes things away, when everything else has been pressed: each is looked for from the top of the page, or behind the door where it was found."""
     global total
     for name in names:
         go(page)
-        for _ in range(30):
-            hit = [i for i in screen()[0] if key(i[0]) == key(name)]
-            if hit:
-                break
-            down()
-        else:
+        hit = look_for(name)
+        door = doors.get(key(name))
+        if not hit and door:                                       # a note has to be opened before it can be thrown away
+            go(page)
+            for n, x, y in look_for(door)[:1]:
+                sh(f'input tap {x} {y}')
+                time.sleep(2)
+                hit = look_for(name)
+        if not hit:
             say(f'  !!    not found again: {name[:70]}')
             unseen.append((page, name))
             continue
@@ -159,7 +175,12 @@ def last_ones(page, names):
         say(f'  {"FELL" if f else "ok  "}  {name[:90]}')
         for line in f[:14]:
             say('        ' + line[:200])
-        back = [i for i in screen()[0] if i[0].startswith('Джарвис е спрян')]
+        back = []
+        for _ in range(8 if name.startswith('Спри Джарвис') else 1):          # this phone takes its time to draw it
+            back = [i for i in screen()[0] if i[0].startswith('Джарвис е спрян')]
+            if back:
+                break
+            time.sleep(1)
         if name.startswith('Спри Джарвис'):
             say(f'  {"ok  " if back else "!!  "}  and it says so')
             if not back:
@@ -172,6 +193,7 @@ def last_ones(page, names):
 def crawl(page, budget):
     global total
     t0, seen, later, deep, still = time.time(), set(), [], 0, 0
+    doors, last = {}, None                                       # behind what each thing has been found for the first time
     adb('logcat', '-b', 'crash', '-c')
     go(page)
     here = front()
@@ -181,6 +203,8 @@ def crawl(page, budget):
     items, words = screen()
     done = False
     while time.time() - t0 < budget:
+        for i in items:
+            doors.setdefault(key(i[0]), last)
         todo = [i for i in items if key(i[0]) not in seen]
         if not todo:
             before = [i[0] for i in items]
@@ -202,6 +226,7 @@ def crawl(page, budget):
             continue
         before = picture()
         sh(f'input tap {x} {y}')
+        last = name
         total += 1
         time.sleep(1.3)
         if before and before == picture():
@@ -243,7 +268,7 @@ def crawl(page, budget):
     if not done and not page in ('PANEL', 'ASSIST'):
         say(f'  !!    the time was up before the end of the page')
         unseen.append((page, 'the end of the page'))
-    last_ones(page, later)
+    last_ones(page, later, doors)
     say(f'  : {time.time() - t0:.0f} s')
 
 

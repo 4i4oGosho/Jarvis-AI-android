@@ -210,7 +210,9 @@ private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (St
     }
 }
 
-private fun keysIn(v: String) = v.split('\n', ',', ' ').map { it.trim() }.filter { it.length > 15 }
+/** Letters, figures and signs of the kind that keys are made of; a page address in Cyrillic would not even get through the wire. */
+private fun plain(k: String) = k.all { it.code in 33..126 }
+private fun keysIn(v: String) = v.split('\n', ',', ' ').map { it.trim() }.filter { it.length > 15 && plain(it) }
 
 @Composable
 fun KeyBox(onDone: () -> Unit = {}) = KeyField(
@@ -229,7 +231,7 @@ fun ClaudeBox(onDone: () -> Unit = {}) = KeyField(
     looks = { v ->
         val k = v.trim()
         if (k.startsWith("sk-ant-admin")) "Това е администраторски ключ. Трябва обикновен, от „Create key“."
-        else if (!k.startsWith("sk-ant-") || k.length < 40 || k.any { it.isWhitespace() }) "Това не прилича на ключ за Claude. Започва с „sk-ant-“ и се вижда само веднъж, когато го създадете."
+        else if (!k.startsWith("sk-ant-") || k.length < 40 || !plain(k)) "Това не прилича на ключ за Claude. Започва с „sk-ant-“ и се вижда само веднъж, когато го създадете."
         else null
     },
     test = { Claude.check(it.trim()) },

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|press|tongue|who|eyes|off|island|claude|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|guide|press|tongue|who|eyes|off|island|claude|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -805,13 +805,19 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 GUIDE:1400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:300 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+}
+
+guide() { # every line of the page that says what he can do; touching it is the same as saying it
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  begin "everything that he can do"
+  python3 ci/qa/taps.py $OUT/guide.txt GUIDE:2700 NOTES:240; check "every line can be pressed, to the very last" $?
 }
 
 press() { # everything on the settings page, to the very last: it is by far the longest one
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
   begin "everything on the settings page"
-  python3 ci/qa/taps.py $OUT/press.txt SETTINGS:2700; check "every setting can be pressed, to the very last" $?
+  python3 ci/qa/taps.py $OUT/press.txt SETTINGS:3000; check "every setting can be pressed, to the very last" $?
 }
 
 alive() { $A shell dumpsys activity services $P | grep -q "ServiceRecord.*JarvisService"; }
@@ -867,7 +873,7 @@ island() { # the black bar at the top of the screen
   open_app; sleep 2; rights; ready calm; eyes_on; qa calm 0
   begin "every face of it"
   $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5
-  face listening "LISTENING||||0.7"; bar_there; check "the bar has a window" $?; $A shell dumpsys window windows | tr -d '\r' | grep -A 6 "Jarvis bar" | head -14 > $OUT/island_window.txt; grep -q "ACCESSIBILITY_OVERLAY" $OUT/island_window.txt; check "it belongs to his hands, and Android trusts it" $?
+  face listening "LISTENING||||0.7"; bar_there; check "the bar has a window" $?; $A shell dumpsys window windows | tr -d '\r' | grep -A 6 "Jarvis bar" | head -14 > $OUT/island_window.txt; grep -q "ty=2032\|ACCESSIBILITY_OVERLAY" $OUT/island_window.txt; check "it belongs to his hands, and Android trusts it" $?
   P1=$(where "Слушам Ви"); echo "at ${P1:-nowhere}"; [ -n "$P1" ] && [ "${P1#* }" -lt 330 ]; check "it stands right under the camera ($P1)" $?
   face heard "THINKING|Какво ще е времето утре в Пловдив?|||0" 0.9; on_screen "Какво ще е времето утре"; check "shows what it has heard" $?
   face working "THINKING|||Проверявам времето|0"; on_screen "Проверявам времето"; check "and what it is doing" $?
@@ -916,11 +922,11 @@ island() { # the black bar at the top of the screen
   tap_text "Слушам Ви" 1; sleep 1.4; shot tight_unfolded; on_screen "Отвори Джарвис"; check "and unfolds" $?; tap_text "Спри" 1; waitlog "island: sent away" 4; check "and can be stopped" $?; sleep 2; ! bar_there; check "and goes" $?
 }
 
-asked() { grep -c "^CLAUDE $1" $OUT/server.log || true; }
+claudes() { grep -c "^CLAUDE $1" $OUT/server.log || true; }
 googled() { grep -c "^POST gemini" $OUT/server.log || true; }
 
 claude() { # Claude for a mind: a key of his own, what he costs, and who stands in for him
-  local K=sk-ant-api03-TEST-0123456789abcdefghijklmnopqrstuvwxyz N G T0
+  local K=sk-ant-api03-TEST-0123456789abcdefghijklmnopqrstuvwxyz M G T0          # N counts the pictures
   open_app; sleep 2; rights; ready calm; eyes_on
   begin "the key"
   open_app --es page SETTINGS; sleep 6; shot no_key; on_screen "Claude Haiku 5.5"; check "there is a place for it in the settings" $?
@@ -930,11 +936,11 @@ claude() { # Claude for a mind: a key of his own, what he costs, and who stands 
 
   begin "he thinks"
   $A shell input keyevent 3; sleep 2; G=$(googled); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "does what Claude says" $?; quiet_now; logs | grep "claude:" | cut -c40-220 | tee -a $OUT/claude_log.txt
-  [ "$(asked low)" -ge 1 ]; check "Claude has been asked, and not to think too hard" $?; [ "$(googled)" = "$G" ]; check "and nobody else" $?
+  [ "$(claudes low)" -ge 1 ]; check "Claude has been asked, and not to think too hard" $?; [ "$(googled)" = "$G" ]; check "and nobody else" $?
   clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; quiet_now; logs | grep "claude:" | cut -c40-220 | tee -a $OUT/claude_log.txt | grep -q "knew [1-9]"; check "the second time he knows the rules by heart" $?
   G=$(googled); echo "Светни ми, че нищо не виждам" > $OUT/words; clear; qa talk; waitlog "talk: listening" 20; sleep 0.4; T0=$(date +%s%N); qa hear yes.wav; waitlog "tool: flashlight ok" 20; check "a spoken command as well" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after the sound" | tee -a $OUT/claude_log.txt
   grep -q "^CLAUDE .*Светни ми, че нищо" $OUT/server.log; check "he is given the words" $?; [ "$(googled)" = "$G" ]; check "and Gemini only its ears" $?; quiet_now; rm -f $OUT/words; logs | grep -E "claude:|speed:|mind:" | cut -c40-220 | tee -a $OUT/claude_log.txt
-  $A shell am force-stop com.android.settings; clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on for several steps" $?; waitlog "looked again: it is finished" 30; check "until it is finished" $?; quiet_now; [ "$(asked medium)" -ge 1 ]; check "and thinks harder when it takes several" $?; shot steps
+  $A shell am force-stop com.android.settings; clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on for several steps" $?; waitlog "looked again: it is finished" 30; check "until it is finished" $?; quiet_now; [ "$(claudes medium)" -ge 1 ]; check "and thinks harder when it takes several" $?; shot steps
   $A shell input keyevent 3; sleep 1; clear; qa text "Какво има на екрана?"; waitlog "tool: look_at_screen ok" 25; check "looks at a picture" $?; quiet_now; grep -q "^CLAUDE .*with a picture" $OUT/server.log; check "that has gone to Claude" $?
 
   begin "who stands in for him"
@@ -945,17 +951,17 @@ claude() { # Claude for a mind: a key of his own, what he costs, and who stands 
 
   begin "no money"
   echo broke > $OUT/claude; clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; check "Gemini works for nothing" $?; quiet_now; sleep 1; $A shell dumpsys notification --noredact | grep -q "Парите за Claude свършиха"; check "he is told once" $?; $A shell cmd statusbar expand-notifications; sleep 2; shot no_money; $A shell cmd statusbar collapse; sleep 1
-  N=$(asked ""); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; quiet_now; [ "$(asked "")" = "$N" ]; check "and Claude is not asked in vain" $?; rm -f $OUT/claude
+  M=$(claudes ""); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; quiet_now; [ "$(claudes "")" = "$M" ]; check "and Claude is not asked in vain" $?; rm -f $OUT/claude
   open_app --es page SETTINGS; sleep 5; on_screen "Парите при Anthropic са свършили"; check "the settings say why" $?; shot no_money_page; tap_text "Опитай пак" 3; sleep 1.5; on_screen "Отговаря Claude Haiku 5.5"; check "and give him another chance" $?
 
   begin "the limit"
   $A shell input keyevent 3; sleep 1; qa book 5352900000; clear; qa text "Стига толкова светлина"; waitlog "the limit of 5 euro is reached" 20; check "he stops at five euro" $?; quiet_now
-  N=$(asked ""); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "Gemini goes on" $?; quiet_now; [ "$(asked "")" = "$N" ]; check "and not a cent more is spent" $?
+  M=$(claudes ""); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "Gemini goes on" $?; quiet_now; [ "$(claudes "")" = "$M" ]; check "and not a cent more is spent" $?
   open_app --es page SETTINGS; sleep 5; on_screen "Таванът от 5 € е достигнат"; check "the settings say so" $?; shot limit; tap_text "10 €" 3; sleep 1.5; on_screen "Отговаря Claude Haiku 5.5"; check "a higher one brings him back" $?; shot limit_ten; tap_text "Започни сметката отначало" 3; sleep 1.5; on_screen "Похарчени 0,00 €"; check "and the book can be begun anew" $?
 
   begin "one without the other"
   $A shell input keyevent 3; sleep 1; qa key ""; sleep 0.5; clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "Claude alone will do" $?; quiet_now; qa key $KEY
-  clear; qa text "Мисли с Gemini"; waitlog "tool: adjust_jarvis ok" 20; check "a word is enough to change it" $?; quiet_now; N=$(asked ""); clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; quiet_now; [ "$(asked "")" = "$N" ]; check "then Claude is left in peace" $?
+  clear; qa text "Мисли с Gemini"; waitlog "tool: adjust_jarvis ok" 20; check "a word is enough to change it" $?; quiet_now; M=$(claudes ""); clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; quiet_now; [ "$(claudes "")" = "$M" ]; check "then Claude is left in peace" $?
   clear; qa text "Мисли с Claude"; waitlog "tool: adjust_jarvis ok" 20; quiet_now; clear; qa text "Светни ми малко"; waitlog "claude:" 20; check "and back again" $?; quiet_now
   clear; qa text "Провери се"; waitlog "health: ill" 40; check "he examines both of them" $?; sleep 2; shot health; quiet_now 30
   open_app --es page NEWS; sleep 5; shot news
