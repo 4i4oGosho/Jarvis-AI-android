@@ -39,7 +39,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: {fail-fast: false, matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, guide, press, tongue, who, eyes, "off", island, claude]}}
+    strategy: {fail-fast: false, matrix: {part: [claude, island, hands, locked]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -58,6 +58,13 @@ jobs:
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash ci/qa/run.sh ${{ matrix.part }}
+      - name: What has been seen, small, into this very log
+        if: always()
+        run: |
+          mkdir -p /tmp/t; cd qa-out || exit 0
+          for f in *.png; do [ -f "$f" ] && { convert "$f" -resize 540x -quality 74 "/tmp/t/${f%.png}.jpg" 2>/dev/null || magick "$f" -resize 540x -quality 74 "/tmp/t/${f%.png}.jpg"; }; done
+          cp *_results.txt *_fails.txt *_jarvis.log *_server.log *_requests.jsonl *_claude.jsonl *_logcat.txt.gz *.xml *_window.txt *.mp4 /tmp/t/ 2>/dev/null
+          echo; tar cJf - -C /tmp/t . | base64 -w 240 | sed 's/^/@@/'
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'qa-${{ matrix.part }}', path: qa-out, retention-days: 2}

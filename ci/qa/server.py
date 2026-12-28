@@ -237,7 +237,8 @@ def script(req):
         log("LOOK BACK", re.search(r'asked for this: "(.*?)"', look).group(1), "| the screen came along:", "On the screen now" in look)
         if "тъмния режим" in look and H.dark < 2:                     # it had stopped at the door
             H.dark += 1
-            return [call("scroll", direction="down")] if H.dark == 1 else [call("tap", target="Display")]
+            m = re.search(r"button: (Accessibility|Display|Security|Location)", look)          # whatever has remained on the screen after that
+            return [call("scroll", direction="down")] if H.dark == 1 else [call("tap", target=m.group(1) if m else "Display")]
         if "мрежата" in look and "Влез" in look or H.dark:
             return [say("DONE")]
         return [say("DONE.")]

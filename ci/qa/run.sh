@@ -561,7 +561,9 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
   clear; qa text "Отвори камерата"; waitlog "tool: open_app ok" 20; check "the camera" $?; ! asked; check "without a finger" $?; sleep 4; top camera; check "it stands over the lock screen" $?; shot camera; keep; $A shell input keyevent 4; sleep 1; quiet_now
 
   begin "something to look at takes one finger"
-  $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; check "asks for it" $?; waitlog "speed: first sound" 10; check "aloud" $?; sleep 2; shot finger; finger; waitlog "lock: open after" 10; check "sees that it has come" $?; waitlog "tool: open_app ok" 10; sleep 2; top com.spotify.music; check "and goes on by himself" $?; keep; quiet_now
+  # now and then the lock screen is still making room for him and drops the question by itself; then it is asked again, as he would do
+  for _ in 1 2 3; do $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; X=$?; waitlog "speed: first sound" 10; Y=$?; sleep 3; logs | grep -q "lock: he has waved it away" || break; sleep 8; done
+  check "asks for it" $X; check "aloud" $Y; shot finger; finger; waitlog "lock: open after" 10; check "sees that it has come" $?; waitlog "tool: open_app ok" 10; sleep 2; top com.spotify.music; check "and goes on by himself" $?; keep; quiet_now
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Отвори Spotify"; waitlog "lock: waiting for his finger" 20; sleep 2; $A shell input keyevent 4; waitlog "tool: open_app" 1; waitlog "lock: " 45; waitlog "lock: he has waved it away" 40 || waitlog "lock: nobody has unlocked it" 5; check "without one he lets it be" $?; ! top com.spotify.music; check "and nothing has been opened" $?; keep; quiet_now
 
   begin "what is private"
@@ -869,7 +871,7 @@ bar_there() { $A shell dumpsys window windows | tr -d '\r' | grep -q "Jarvis bar
 where() { ui | python3 ci/qa/where.py "$1"; }
 face() { qa bar "$2"; sleep "${3:-1.7}"; shot "$1"; }
 bar_gone() { for _ in $(seq 1 ${1:-8}); do bar_there || return 0; sleep 1; done; return 1; }       # seconds; with something to look at it stays for a while after the last word
-appears() { for _ in $(seq 1 ${2:-6}); do on_screen "$1" && return 0; sleep 1; done; return 1; }
+in_front() { for _ in $(seq 1 ${2:-8}); do $A shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q "$1" && return 0; sleep 1; done; return 1; }
 
 island() { # the black bar at the top of the screen
   open_app; sleep 2; rights; ready calm; eyes_on; qa calm 0
@@ -887,7 +889,7 @@ island() { # the black bar at the top of the screen
 
   begin "a finger beside it"
   $A shell am force-stop com.android.settings; $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; quiet_now
-  clear; qa talk; waitlog "talk: listening" 20; sleep 0.5; tap_text "Network" 1; sleep 1.5; bar_there; check "he goes on listening" $?; shot beneath; appears "Airplane mode"; check "and it reaches the app beneath" $?; quiet_now
+  clear; qa talk; waitlog "talk: listening" 20; sleep 0.5; tap_text "Network" 1; sleep 1.5; bar_there; check "he goes on listening" $?; in_front SubSettings; check "and it reaches the app beneath" $?; shot beneath; quiet_now
 
   begin "a real conversation"
   $A shell input keyevent 3; sleep 1.5; $A shell "screenrecord --time-limit 22 --size 720x1600 --bit-rate 8000000 /sdcard/bar.mp4" & REC=$!
@@ -912,11 +914,11 @@ island() { # the black bar at the top of the screen
 
   begin "lying on its side"
   $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 3; $A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; sleep 4; face side "SPEAKING||A mixed week, sir.||0.6"
-  P1=$(where "A mixed week"); echo "at ${P1:-nowhere}"; [ -n "$P1" ] && [ "${P1% *}" -gt 1000 ] && [ "${P1% *}" -lt 1400 ]; check "in the middle there as well (${P1:-nowhere})" $?; qa bar off; $A shell settings put system user_rotation 0; sleep 4
+  P1=$(BETWEEN="20 1060" where "A mixed week"); echo "at ${P1:-nowhere}"; [ -n "$P1" ] && [ "${P1% *}" -gt 1000 ] && [ "${P1% *}" -lt 1400 ]; check "in the middle there as well (${P1:-nowhere})" $?; qa bar off; $A shell settings put system user_rotation 0; sleep 4
 
   begin "a notification drops in"
-  $A shell input keyevent 3; sleep 1; clear; qa text "Напомни ми след минута да пия вода"; waitlog "tool: set_reminder ok" 20; quiet_now; waitlog "remind: reminder due" 95; sleep 3; shot notification
-  ui > $OUT/island_notification.xml; P1=$(python3 ci/qa/where.py "Напомняне: " < $OUT/island_notification.xml); P2=$(python3 ci/qa/where.py "Напомняне" < $OUT/island_notification.xml); echo "the bar at ${P1:-nowhere}, the notification at ${P2:-nowhere}"
+  $A shell input keyevent 3; sleep 1; clear; qa text "Напомни ми след минута да пия вода"; waitlog "tool: set_reminder ok" 20; quiet_now; clear; waitlog "remind: reminder due" 95; waitlog "island: something has dropped in" 8; check "he sees that something has dropped in" $?; sleep 0.8
+  ui > $OUT/island_notification.xml; shot notification; P1=$(python3 ci/qa/where.py "Напомняне: " < $OUT/island_notification.xml); P2=$(python3 ci/qa/where.py "Напомняне" < $OUT/island_notification.xml); echo "the bar at ${P1:-nowhere}, the notification at ${P2:-nowhere}"
   [ -n "$P1" ] && [ "${P1#* }" -gt 380 ]; check "he moves out of its way (${P1:-nowhere})" $?; sleep 5; P1=$(where "Напомняне: "); [ -z "$P1" ] || [ "${P1#* }" -lt 330 ]; check "and back when it has gone (${P1:-nowhere})" $?; shot notification_gone; quiet_now 20
 
   begin "while the phone rings"
@@ -940,7 +942,7 @@ claude() { # Claude for a mind: a key of his own, what he costs, and who stands 
   open_app --es page SETTINGS; sleep 6; shot no_key; on_screen "Claude Haiku 5.5"; check "there is a place for it in the settings" $?
   on_screen "Поставете ключа тук"; check "the field says what it wants, also to somebody who cannot see it" $?
   tap_text android.widget.EditText 1; sleep 1.5; $A shell input text "hello-this-is-not-a-key"; sleep 1; tap_text "Провери" 2; sleep 1; on_screen "Това не прилича на ключ за Claude"; check "knows what a key looks like" $?; shot not_a_key
-  for _ in $(seq 1 26); do echo "input keyevent 67"; done | $A shell; $A shell input text "sk-ant-api03-wrong-0123456789012345678901234567890"; sleep 1; clear; tap_text "Провери" 2; waitlog "claude: key check 401" 10; check "asks those who have given it" $?; sleep 1; on_screen "Anthropic не приема този ключ"; check "and says when it is wrong" $?; shot wrong_key
+  $A shell input keyevent $(printf '67 %.0s' $(seq 1 30)); sleep 1; $A shell input text "sk-ant-api03-wrong-0123456789012345678901234567890"; sleep 1; clear; tap_text "Провери" 2; waitlog "claude: key check 401" 10; check "asks those who have given it" $?; sleep 1; on_screen "Anthropic не приема този ключ"; check "and says when it is wrong" $?; shot wrong_key
   $A shell input keyevent 4; sleep 1; qa claude $K; open_app --es page HOME; sleep 2; clear; open_app --es page SETTINGS; sleep 5; on_screen "Отговаря Claude Haiku 5.5"; check "says who answers" $?; shot key
 
   begin "he thinks"

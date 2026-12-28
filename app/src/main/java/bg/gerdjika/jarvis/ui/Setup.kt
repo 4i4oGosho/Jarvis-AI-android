@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -173,6 +172,7 @@ private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (St
     var msg by remember { mutableStateOf("") }
     var good by remember { mutableStateOf(has) }
     var busy by remember { mutableStateOf(false) }
+    val hidden = remember { PasswordVisualTransformation() }              // from the first letter on: a field that changes its face half-way swallows what is being typed at that moment
     fun save(v: String) {
         looks(v)?.let {
             msg = it
@@ -197,7 +197,7 @@ private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (St
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x33000000)).padding(horizontal = 16.dp, vertical = 14.dp)) {
             BasicTextField(
                 k, { k = it }, Modifier.fillMaxWidth(), textStyle = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp, color = C.ink), cursorBrush = SolidColor(C.cyan), maxLines = 3,
-                visualTransformation = if (k.length > 12) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                visualTransformation = hidden, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             ) { field ->                                                  // the hint belongs to the field: beside it, it would not exist for a screen reader
                 Box {
                     if (k.isEmpty()) Text(if (good) "Ключът е записан" else "Поставете ключа тук", style = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp), color = C.faint)
