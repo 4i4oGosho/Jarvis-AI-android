@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|press|tongue|who|eyes|off|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|press|tongue|who|eyes|off|island|claude|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -857,6 +857,112 @@ S
   # the phone starts his other parts again at once, and they would write over it: so it is changed under their feet, and they are stopped before they notice
   for _ in 1 2 3; do $A shell am force-stop $P; $A shell sh /data/local/tmp/old.sh; $A shell am force-stop $P; sleep 3; $A shell cat /data/data/$P/shared_prefs/jarvis.xml | grep -q 'name="off" value="true"' && break; done
   eyes_on; open_app --es page HOME; seen_by "Джарвис е спрян" 25; ! alive; check "whoever had pressed it finds him stopped" $?; on_screen "Джарвис е спрян"; check "and is told so" $?; tap_text "Пусни го" 1; came; check "one touch, and he is there" $?; sleep 3; clear; qa ping; sleep 1; logs | grep "qa: ping" | grep -q "phase=IDLE"; check "listening for his name" $?
+}
+
+bar_there() { $A shell dumpsys window windows | tr -d '\r' | grep -q "Jarvis bar"; }          # its window, whatever is in it
+where() { ui | python3 ci/qa/where.py "$1"; }
+face() { qa bar "$2"; sleep "${3:-1.7}"; shot "$1"; }
+
+island() { # the black bar at the top of the screen
+  open_app; sleep 2; rights; ready calm; eyes_on; qa calm 0
+  begin "every face of it"
+  $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5
+  face listening "LISTENING||||0.7"; bar_there; check "the bar has a window" $?; $A shell dumpsys window windows | tr -d '\r' | grep -A 6 "Jarvis bar" | head -14 > $OUT/island_window.txt; grep -q "ACCESSIBILITY_OVERLAY" $OUT/island_window.txt; check "it belongs to his hands, and Android trusts it" $?
+  P1=$(where "Слушам Ви"); echo "at ${P1:-nowhere}"; [ -n "$P1" ] && [ "${P1#* }" -lt 330 ]; check "it stands right under the camera ($P1)" $?
+  face heard "THINKING|Какво ще е времето утре в Пловдив?|||0" 0.9; on_screen "Какво ще е времето утре"; check "shows what it has heard" $?
+  face working "THINKING|||Проверявам времето|0"; on_screen "Проверявам времето"; check "and what it is doing" $?
+  face speaking "SPEAKING||Rain tomorrow, sir. I would take an umbrella, and low expectations.||0.8"; on_screen "Rain tomorrow, sir"; check "and what it answers" $?
+  face after "LISTENING||||0.1"; on_screen "Rain tomorrow, sir"; check "which stays while it waits for the next word" $?
+  qa bar off; sleep 0.8; shot tick; sleep 3.2; ! bar_there; check "and then it goes back into the camera" $?; shot gone
+  face trouble "ERROR||Няма интернет. Основните команди работят и без него.||0"; qa bar off; sleep 2.5; ! bar_there; check "after trouble too" $?
+  $A shell cmd uimode night yes >/dev/null; sleep 3; face dark "LISTENING||||0.5"; qa bar off; $A shell cmd uimode night no >/dev/null; sleep 4
+
+  begin "a finger beside it"
+  $A shell am force-stop com.android.settings; $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; quiet_now
+  clear; qa talk; waitlog "talk: listening" 20; sleep 0.5; tap_text "Network" 1; sleep 1.5; bar_there; check "he goes on listening" $?; on_screen "Airplane mode"; check "and it reaches the app beneath" $?; shot beneath; quiet_now
+
+  begin "a real conversation"
+  $A shell input keyevent 3; sleep 1.5; $A shell "screenrecord --time-limit 22 --size 720x1600 --bit-rate 8000000 /sdcard/bar.mp4" & REC=$!
+  sleep 1.5; clear; qa talk; waitlog "talk: listening" 20; sleep 0.4; qa hear one_breath.wav; waitlog "tool: weather ok" 25; check "hears him" $?; waitlog "ms of speech" 20; sleep 1; shot real_card; quiet_now 30; sleep 3.6; ! bar_there; check "and is gone when all is said" $?
+  wait $REC; $A pull /sdcard/bar.mp4 $OUT/island_bar.mp4 >/dev/null 2>&1; ls -la $OUT/island_bar.mp4 | tee -a $OUT/island_window.txt; qa calm 1
+
+  begin "a finger"
+  $A shell input keyevent 3; sleep 2; clear; qa talk; waitlog "talk: listening" 20; sleep 0.6; tap_text "Слушам Ви" 1; sleep 1.2; shot unfolded; on_screen "Отвори Джарвис"; check "a touch unfolds it" $?
+  tap_text "Спри" 1; sleep 0.5; waitlog "island: sent away" 4; check "one button stops him" $?; sleep 1.5; ! bar_there; check "without a tick" $?; quiet_now
+  clear; qa talk; waitlog "talk: listening" 20; sleep 0.6; S=$(where "Слушам Ви"); $A shell input swipe $S ${S% *} 40 160; waitlog "island: sent away" 4; check "a push upwards sends it away" $?; quiet_now
+  face long "SPEAKING|Разкажи ми за „Черният бар“|There was once a bar, sir, black as a winter night over Пловдив, and it sat right under the camera. It said little, and what it said was true. When it had nothing more to say it went back where it came from.||0.5"
+  tap_text "There was once" 1; sleep 1.3; shot unfolded_long; tap_text "Джарвис" 1; sleep 1.2; ! on_screen "Отвори Джарвис"; check "and a touch on its head folds it again" $?; shot folded; qa bar off; sleep 3
+
+  begin "when he has to be asked"
+  person "Мария Иванова" 0888123456; $A shell input keyevent 3; sleep 1
+  clear; qa text "Обади се на Мария"; waitlog "guard: waiting for his yes" 25; sleep 1.6; shot question; on_screen "Да, давай"; check "the question unfolds by itself" $?
+  tap_text "Не" 1; waitlog "guard: he says no with a finger" 6; check "and a finger answers it" $?; quiet_now; sleep 2
+
+  begin "something to look at"
+  clear; qa text "Какво е времето?"; waitlog "tool: weather ok" 30; sleep 2; shot weather; quiet_now 30; sleep 2
+  clear; qa text "Какво има на екрана?"; waitlog "tool: look_at_screen ok" 25; check "looks at the screen" $?; quiet_now 30; ls $OUT/screen_*.jpg >/dev/null 2>&1; check "and there is a picture of what he has seen" $?
+
+  begin "lying on its side"
+  $A shell settings put system accelerometer_rotation 0; $A shell settings put system user_rotation 1; sleep 4; face side "SPEAKING||A mixed week, sir.||0.6"; qa bar off; $A shell settings put system user_rotation 0; sleep 4
+
+  begin "while the phone rings"
+  $A emu gsm call 0888123456 >/dev/null; waitlog "talk: listening" 40; sleep 1; ! bar_there; check "a call is not covered by it" $?; shot call; $A emu gsm cancel 0888123456 >/dev/null; sleep 3; quiet_now 20
+
+  begin "the old way"
+  $A shell input keyevent 3; sleep 1; qa island 0; face orb "LISTENING||||0.5" 4; ! bar_there; check "whoever likes the large orb better can have it" $?; qa bar off; sleep 2; qa island 1
+
+  begin "without hands"
+  $A shell settings put secure enabled_accessibility_services $EYES; sleep 3; clear; qa talk; waitlog "talk: listening" 20; sleep 1; bar_there; check "it is there all the same" $?; $A shell dumpsys window windows | tr -d '\r' | grep -A 6 "Jarvis bar" | head -8 | tee -a $OUT/island_window.txt | grep -q "APPLICATION_OVERLAY"; check "as an ordinary floating window" $?; shot tight
+  tap_text "Слушам Ви" 1; sleep 1.4; shot tight_unfolded; on_screen "Отвори Джарвис"; check "and unfolds" $?; tap_text "Спри" 1; waitlog "island: sent away" 4; check "and can be stopped" $?; sleep 2; ! bar_there; check "and goes" $?
+}
+
+asked() { grep -c "^CLAUDE $1" $OUT/server.log || true; }
+googled() { grep -c "^POST gemini" $OUT/server.log || true; }
+
+claude() { # Claude for a mind: a key of his own, what he costs, and who stands in for him
+  local K=sk-ant-api03-TEST-0123456789abcdefghijklmnopqrstuvwxyz N G T0
+  open_app; sleep 2; rights; ready calm; eyes_on
+  begin "the key"
+  open_app --es page SETTINGS; sleep 6; shot no_key; on_screen "Claude Haiku 5.5"; check "there is a place for it in the settings" $?
+  tap_text "Поставете ключа тук" 3; sleep 1.5; $A shell input text "hello-this-is-not-a-key"; sleep 1; tap_text "Провери" 2; sleep 1; on_screen "Това не прилича на ключ за Claude"; check "knows what a key looks like" $?
+  for _ in $(seq 1 26); do echo "input keyevent 67"; done | $A shell; $A shell input text "sk-ant-api03-wrong-0123456789012345678901234567890"; sleep 1; clear; tap_text "Провери" 2; waitlog "claude: key check 401" 10; check "asks those who have given it" $?; sleep 1; on_screen "Anthropic не приема този ключ"; check "and says when it is wrong" $?; shot wrong_key
+  $A shell input keyevent 4; sleep 1; qa claude $K; open_app --es page HOME; sleep 2; clear; open_app --es page SETTINGS; sleep 5; on_screen "Отговаря Claude Haiku 5.5"; check "says who answers" $?; shot key
+
+  begin "he thinks"
+  $A shell input keyevent 3; sleep 2; G=$(googled); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "does what Claude says" $?; quiet_now; logs | grep "claude:" | cut -c40-220 | tee -a $OUT/claude_log.txt
+  [ "$(asked low)" -ge 1 ]; check "Claude has been asked, and not to think too hard" $?; [ "$(googled)" = "$G" ]; check "and nobody else" $?
+  clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; quiet_now; logs | grep "claude:" | cut -c40-220 | tee -a $OUT/claude_log.txt | grep -q "knew [1-9]"; check "the second time he knows the rules by heart" $?
+  G=$(googled); echo "Светни ми, че нищо не виждам" > $OUT/words; clear; qa talk; waitlog "talk: listening" 20; sleep 0.4; T0=$(date +%s%N); qa hear yes.wav; waitlog "tool: flashlight ok" 20; check "a spoken command as well" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms after the sound" | tee -a $OUT/claude_log.txt
+  grep -q "^CLAUDE .*Светни ми, че нищо" $OUT/server.log; check "he is given the words" $?; [ "$(googled)" = "$G" ]; check "and Gemini only its ears" $?; quiet_now; rm -f $OUT/words; logs | grep -E "claude:|speed:|mind:" | cut -c40-220 | tee -a $OUT/claude_log.txt
+  $A shell am force-stop com.android.settings; clear; qa text "Влез в настройките за мрежата"; waitlog "tool: tap ok" 40; check "goes on for several steps" $?; waitlog "looked again: it is finished" 30; check "until it is finished" $?; quiet_now; [ "$(asked medium)" -ge 1 ]; check "and thinks harder when it takes several" $?; shot steps
+  $A shell input keyevent 3; sleep 1; clear; qa text "Какво има на екрана?"; waitlog "tool: look_at_screen ok" 25; check "looks at a picture" $?; quiet_now; grep -q "^CLAUDE .*with a picture" $OUT/server.log; check "that has gone to Claude" $?
+
+  begin "who stands in for him"
+  echo busy > $OUT/claude; clear; T0=$(date +%s%N); qa text "Светни ми малко"; waitlog "tool: flashlight ok" 15; check "he is overrun, and Gemini does it" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with Claude overrun" | tee -a $OUT/claude_log.txt; logs | grep "mind:" | cut -c40-220 | tee -a $OUT/claude_log.txt | grep -q "no use"; check "without a word about it" $?; quiet_now; rm -f $OUT/claude; sleep 9
+  echo "slow 9" > $OUT/claude; clear; T0=$(date +%s%N); qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 15; check "he is slow, and Gemini does it" $?; echo "$(( ($(date +%s%N)-T0)/1000000 )) ms with Claude asleep" | tee -a $OUT/claude_log.txt; logs | grep "mind:" | cut -c40-220 | tee -a $OUT/claude_log.txt | grep -q "keeps him waiting"; check "after a moment of patience" $?; quiet_now; rm -f $OUT/claude; sleep 7
+  echo half > $OUT/claude; clear; qa text "Какво можеш?"; waitlog "agent: failed" 15; check "a line that breaks in the middle is noticed" $?; quiet_now 30; rm -f $OUT/claude
+  clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "and forgotten the next time" $?; logs | grep -q "claude:"; check "he is asked again" $?; quiet_now
+
+  begin "no money"
+  echo broke > $OUT/claude; clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; check "Gemini works for nothing" $?; quiet_now; sleep 1; $A shell dumpsys notification --noredact | grep -q "Парите за Claude свършиха"; check "he is told once" $?; $A shell cmd statusbar expand-notifications; sleep 2; shot no_money; $A shell cmd statusbar collapse; sleep 1
+  N=$(asked ""); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; quiet_now; [ "$(asked "")" = "$N" ]; check "and Claude is not asked in vain" $?; rm -f $OUT/claude
+  open_app --es page SETTINGS; sleep 5; on_screen "Парите при Anthropic са свършили"; check "the settings say why" $?; shot no_money_page; tap_text "Опитай пак" 3; sleep 1.5; on_screen "Отговаря Claude Haiku 5.5"; check "and give him another chance" $?
+
+  begin "the limit"
+  $A shell input keyevent 3; sleep 1; qa book 5352900000; clear; qa text "Стига толкова светлина"; waitlog "the limit of 5 euro is reached" 20; check "he stops at five euro" $?; quiet_now
+  N=$(asked ""); clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "Gemini goes on" $?; quiet_now; [ "$(asked "")" = "$N" ]; check "and not a cent more is spent" $?
+  open_app --es page SETTINGS; sleep 5; on_screen "Таванът от 5 € е достигнат"; check "the settings say so" $?; shot limit; tap_text "10 €" 3; sleep 1.5; on_screen "Отговаря Claude Haiku 5.5"; check "a higher one brings him back" $?; shot limit_ten; tap_text "Започни сметката отначало" 3; sleep 1.5; on_screen "Похарчени 0,00 €"; check "and the book can be begun anew" $?
+
+  begin "one without the other"
+  $A shell input keyevent 3; sleep 1; qa key ""; sleep 0.5; clear; qa text "Светни ми малко"; waitlog "tool: flashlight ok" 20; check "Claude alone will do" $?; quiet_now; qa key $KEY
+  clear; qa text "Мисли с Gemini"; waitlog "tool: adjust_jarvis ok" 20; check "a word is enough to change it" $?; quiet_now; N=$(asked ""); clear; qa text "Стига толкова светлина"; waitlog "tool: flashlight ok" 20; quiet_now; [ "$(asked "")" = "$N" ]; check "then Claude is left in peace" $?
+  clear; qa text "Мисли с Claude"; waitlog "tool: adjust_jarvis ok" 20; quiet_now; clear; qa text "Светни ми малко"; waitlog "claude:" 20; check "and back again" $?; quiet_now
+  clear; qa text "Провери се"; waitlog "health: ill" 40; check "he examines both of them" $?; sleep 2; shot health; quiet_now 30
+  open_app --es page NEWS; sleep 5; shot news
+
+  begin "nothing that he would have refused"
+  ! grep "PROBLEM" $OUT/server.log; check "both understand each other's history" $?
+  $A shell cat /data/data/$P/files/jarvis.log > $OUT/claude_diary.txt; ! grep -q "sk-ant-api" $OUT/claude_diary.txt; check "and the key is not in the diary" $?; grep -c "claude: .*€" $OUT/claude_diary.txt; $A shell cat /data/data/$P/shared_prefs/vault.xml | grep -q "sk-ant"; [ $? = 1 ]; check "nor lies about in the clear" $?
 }
 
 $PART

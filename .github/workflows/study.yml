@@ -39,7 +39,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: {fail-fast: false, matrix: {part: [looks, hands]}}
+    strategy: {fail-fast: false, matrix: {part: [island, claude]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -71,6 +71,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: 'qa-*', path: qa-out, merge-multiple: true}
       - run: cat qa-out/*_requests.jsonl > /tmp/all.jsonl && python3 ci/qa/validate.py /tmp/all.jsonl | tee qa-out/schema.txt || true
+      - run: (pip install -q anthropic pydantic 2>/dev/null || pip install -q --break-system-packages anthropic pydantic) && ls qa-out/*_claude.jsonl && python3 ci/qa/claude_types.py qa-out/*_claude.jsonl | tee -a qa-out/schema.txt || true
       - run: |
           cd qa-out && git init -q -b study-results
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"

@@ -132,6 +132,7 @@ finish() {
   kill $SERVER $RECORDER $GEO 2>/dev/null; sleep 1
   mv $OUT/logcat.txt $OUT/${PART}_logcat.txt; grep -E " Jarvis  :|FATAL|AndroidRuntime|DEBUG   :|ANR in" $OUT/${PART}_logcat.txt > $OUT/${PART}_app.txt; gzip -f $OUT/${PART}_logcat.txt
   mv $OUT/server.log $OUT/${PART}_server.log 2>/dev/null; mv $OUT/requests.jsonl $OUT/${PART}_requests.jsonl 2>/dev/null; rm -f $OUT/clip_*.wav
+  [ -s $OUT/claude.jsonl ] && mv $OUT/claude.jsonl $OUT/${PART}_claude.jsonl || rm -f $OUT/claude.jsonl; for f in $OUT/screen_*.jpg; do [ -e "$f" ] && mv "$f" "$OUT/${PART}_${f##*/}"; done
   local c=$(( $(grep -cE "FATAL EXCEPTION|Fatal signal" $OUT/${PART}_app.txt) - $(grep -c "AndroidRuntime.*QA CRASH" $OUT/${PART}_app.txt) ))      # one part falls over on purpose
   [ "$c" = 0 ]; check "no crash in the whole part ($c)" $?
   ! grep -q "ANR in $P" $OUT/${PART}_app.txt; check "never froze" $?

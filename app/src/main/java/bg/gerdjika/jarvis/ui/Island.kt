@@ -243,6 +243,7 @@ class Island(private val ctx: Context) {
     }
 
     private fun dismiss() {
+        JLog.i("island", "sent away")
         sent = true
         JarvisService.live?.stopTalking()
     }

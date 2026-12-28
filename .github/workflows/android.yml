@@ -82,7 +82,7 @@ jobs:
     timeout-minutes: 65
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, press, tongue, who, eyes, "off"]}
+      matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, press, tongue, who, eyes, "off", island, claude]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -136,6 +136,10 @@ jobs:
           cat qa-out/*_requests.jsonl > /tmp/all.jsonl || true
           python3 ci/qa/validate.py /tmp/all.jsonl | tee qa-out/schema.txt
           cat qa-out/*_results.txt | tee -a $GITHUB_STEP_SUMMARY
+      - name: Check the questions to Claude against Anthropic's own library
+        run: |
+          pip install -q anthropic pydantic 2>/dev/null || pip install -q --break-system-packages anthropic pydantic
+          python3 ci/qa/claude_types.py qa-out/*_claude.jsonl | tee -a qa-out/schema.txt
       - name: Keep the pictures and logs on the qa-results branch
         run: |
           cd qa-out && git init -q -b qa-results
@@ -144,8 +148,9 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 19                       # the parts above and the ARM phone; whoever adds one raises this
+          test "$(ls qa-out/*_results.txt | wc -l)" = 21                       # the parts above and the ARM phone; whoever adds one raises this
           ! grep -H FAIL qa-out/*_results.txt
+          grep "questions to Claude checked" qa-out/schema.txt && ! grep "CLAUDE SCHEMA PROBLEM" qa-out/schema.txt
 
   release:
     name: Publish the app
