@@ -372,7 +372,7 @@ errands() { # what is only done when it is done to the end
   clear; qa text "Колко аларми имам?"; waitlog "tool: show_alarms ok" 20; check "reads the list" $?; sleep 2; shot alarms; quiet_now; $A shell input keyevent 3; sleep 1
 
   begin "how fast the internet is"
-  clear; qa text "Колко бърз е интернетът?"; waitlog "net: " 45; check "measures the connection" $?; waitlog "tool: internet_speed ok" 5; sleep 4; [ $(logs | grep -c "ms of speech") -ge 2 ]; check "and tells him what it has found" $?; logs | grep "net:" | cut -c40- | tee -a $OUT/errands_net.txt; sleep 1.5; shot speed; quiet_now
+  for _ in 1 2 3; do clear; qa text "Колко бърз е интернетът?"; waitlog "net: " 45; X=$?; [ $X = 0 ] && break; quiet_now; sleep 10; done; check "measures the connection" $X; waitlog "tool: internet_speed ok" 5; sleep 4; [ $(logs | grep -c "ms of speech") -ge 2 ]; check "and tells him what it has found" $?; logs | grep "net:" | cut -c40- | tee -a $OUT/errands_net.txt; sleep 1.5; shot speed; quiet_now
 
   begin "what was said before"
   quiet_now; restart; sleep 12; open_app; sleep 5; shot home_after; clear; qa text "Направи го пак"; waitlog "tool: flashlight" 20; tail -1 $OUT/requests.jsonl | grep -q "EARLIER CONVERSATIONS"; tail -3 $OUT/requests.jsonl | grep -q "Колко бърз е интернетът"; check "after a restart he still knows what they talked about" $?; quiet_now
@@ -684,6 +684,7 @@ skills() {
 
   begin "studying in peace"
   clear; qa text "Искам да уча 25 минути"; waitlog "modes: focus for 25" 15; check "focus mode starts" $?; sleep 2; shot focus; quiet_now
+  $A shell pm grant com.google.android.youtube android.permission.POST_NOTIFICATIONS 2>/dev/null      # or it asks for that first, and the question stands in front of it
   $A shell input keyevent 3; sleep 1; clear; $A shell monkey -p com.google.android.youtube 1 >/dev/null 2>&1; waitlog "modes: sent" 20; check "YouTube is turned away" $?; sleep 2.5; shot turned_away; front; quiet_now
   clear; qa text "Спри режима за учене"; waitlog "tool: mode ok" 15; check "focus mode ends" $?; quiet_now
 

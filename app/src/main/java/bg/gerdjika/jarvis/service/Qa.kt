@@ -17,6 +17,7 @@ import java.nio.ByteOrder
 private fun pose(v: List<String>) {
     fun at(n: Int) = v.getOrElse(n) { "" }.trim()
     if (at(0) == "off") { Bus.panel.value = false; Bus.level = 0f; Bus.note.value = ""; Bus.phase.value = bg.gerdjika.jarvis.core.Phase.IDLE; return }
+    Bus.card.value = null                                                // what was to be seen the last time is not part of this one
     Bus.note.value = at(3)
     Bus.level = at(4).toFloatOrNull() ?: 0f
     Bus.phase.value = bg.gerdjika.jarvis.core.Phase.valueOf(at(0))
