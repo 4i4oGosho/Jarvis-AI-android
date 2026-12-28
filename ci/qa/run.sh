@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|tongue|who|eyes|off|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|press|tongue|who|eyes|off|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -162,6 +162,10 @@ ear() {
   $A shell input keyevent 3; sleep 2; clear; qa claps call; qa hear claps.wav; waitlog "claps: two, but not for him" 12; check "claps mean nothing while the phone is in use" $?
   $A shell input keyevent 223; sleep 3; clear; qa hear claps.wav; waitlog "claps: two, and he comes" 12; check "two claps call him when the screen is dark" $?; waitlog "talk: listening" 14; check "and he listens" $?; sleep 1; shot claps; qa stop; sleep 1
   $A shell input keyevent 223; sleep 3; clear; qa hear speech.wav; sleep 24; ! logs | grep -q "claps: two"; check "speech is not applause" $?
+  clear; qa hear rattle.wav; waitlog "claps: two of something, but not hands" 12; check "what a hole in the road does to the things in a car is not" $?; sleep 1; ! logs | grep -q "claps: two, and he comes"; check "and he stays where he is" $?
+  ( for _ in $(seq 1 60); do $A emu sensor set acceleration 0.9:9.2:1.1; $A emu sensor set acceleration -0.7:10.3:-0.9; done >/dev/null 2>&1 ) & SHAKE=$!
+  sleep 1; clear; qa hear claps.wav; waitlog "claps: two, but the phone does not lie still" 12; check "nor does he come while the phone is shaken about" $?; logs | grep "claps:" | cut -c40-160 | tee -a $OUT/ear_claps.txt
+  kill $SHAKE 2>/dev/null; wait $SHAKE 2>/dev/null; $A emu sensor set acceleration 0:9.81:0 >/dev/null; sleep 2
   $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; clear; qa claps home; $A shell input keyevent 223; sleep 3; qa hear claps.wav; waitlog "claps: two, and he comes" 12; waitlog "tool: play_music" 40; check "and he welcomes him home with music" $?; sleep 2; shot home; qa stop; qa claps off; sleep 1; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
 
   begin "live conversation"
@@ -421,6 +425,16 @@ who() { # whose voice it is
   clear; for k in 1 2 3; do qa hear quiet.wav; sleep 1.5; qa hear who_other.wav; sleep 6; done; waitlog "who: the same voice for the third time" 5; check "notices that one and the same voice calls again and again" $?; shot was_it_you; notes_of | grep -q "|7004|"; check "and asks him whether it was he" $?
   clear; $A shell am startservice -n $P/.service.JarvisService -a was_me >/dev/null; waitlog "who: that was he after all" 10; check "one tap, and he is known like this too" $?; quiet_now 12; owner who_other.wav; check "and is answered from then on" $?; logs | grep "wake:" | cut -c40-260 | tee -a $OUT/who_scores.txt; qa stop; sleep 1
   clear; qa text "Забрави гласа ми"; waitlog "who: forgotten" 15; check "forgets it when he is told to" $?; quiet_now; owner who_other.wav; check "and then answers everybody" $?; qa stop
+
+  begin "a lesson in the car"
+  clear; open_app --es page TEACH; sleep 4; qa hear who_names_car.wav; waitlog "teach: peaks" 45; check "hears the name five times on the road as well" $?; sleep 1.5; shot car_line
+  qa hear who_line_car.wav; waitlog "who: that is his voice now, sentence and all" 40; check "and learns the voice there" $?; logs | grep -E "teach:|who:" | cut -c40-200 | tee -a $OUT/who_scores.txt; sleep 2.5; shot car_done
+  on_screen "макар че тук е шумно"; check "saying that it would do better in a quiet place" $?
+  $A shell input keyevent 3; sleep 2; owner who_me.wav; check "at home he is known by it" $?; logs | grep "wake:" | tail -1 | cut -c40-260 | tee -a $OUT/who_scores.txt; sleep 1; qa stop; sleep 1
+  stranger who_other.wav; check "and another man is not" $?; logs | grep "wake:" | tail -1 | cut -c40-260 | tee -a $OUT/who_scores.txt
+  begin "half a sentence"
+  clear; open_app --es page TEACH; sleep 4; qa hear who_names.wav; waitlog "teach: peaks" 40; sleep 1.5; qa hear one_breath.wav; waitlog "teach: the sentence:" 20; sleep 1; on_screen "Чух само част от него"; check "asks once more when he has heard only a part" $?; shot half
+  for _ in 1 2 3 4; do qa hear one_breath.wav; waitlog "who: that is his voice now" 12 && break; done; logs | grep -q "who: that is his voice now"; check "but nobody has to read it for ever" $?; logs | grep -E "teach:|who:" | cut -c40-200 | tee -a $OUT/who_scores.txt; sleep 2; shot half_done
 }
 
 asks() { # words, what the model makes of the sound: he goes on talking, without calling anybody
@@ -791,7 +805,13 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 GUIDE:700 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:300 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 GUIDE:1400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:300 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+}
+
+press() { # everything on the settings page, to the very last: it is by far the longest one
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  begin "everything on the settings page"
+  python3 ci/qa/taps.py $OUT/press.txt SETTINGS:2700; check "every setting can be pressed, to the very last" $?
 }
 
 alive() { $A shell dumpsys activity services $P | grep -q "ServiceRecord.*JarvisService"; }
@@ -799,7 +819,10 @@ gone() { local i; for i in $(seq 1 ${1:-10}); do alive || return 0; sleep 0.5; d
 came() { local i; for i in $(seq 1 ${1:-20}); do alive && return 0; sleep 0.5; done; return 1; }
 ears() { $A shell dumpsys audio | tr -d '\r' | sed -n '/RecordActivityMonitor dump/,/Events log/p' | grep -c "$P" || true; }          # how many recordings of his the phone itself counts
 
-off() { # the red button at the end of the settings, and then everything else on that long page
+seen_by() { # words seconds: until they are on the screen, however long this slow phone takes to draw it
+  local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do on_screen "$1" && return 0; sleep 0.7; done; echo "never on the screen: $1"; return 1; }
+
+off() { # the red button at the end of the settings
   open_app; sleep 2; rights; ready; stubs; eyes_on; $A shell input keyevent 3; sleep 2
   begin "the red button"
   came; check "he is at work" $?; [ "$(ears)" -ge 1 ]; check "and his ear is open ($(ears))" $?
@@ -818,7 +841,7 @@ off() { # the red button at the end of the settings, and then everything else on
   restart; sleep 8; ! alive; check "nor the phone, when it starts his other parts again" $?
   for _ in $(seq 1 130); do notes_of | grep -q . && break; sleep 2; done; notes_of; [ -n "$(notes_of)" ]; check "but a reminder still shows" $?; ! alive; check "without him" $?; [ "$(ears)" = 0 ]; check "and without his ear ($(ears))" $?
   begin "his owner does"
-  open_app --es page HOME; sleep 3; clear; tap_text "Пусни Джарвис" 1; check "the big button is there" $?; came; check "and brings him back" $?; waitlog "mic: open" 20; check "with an open ear" $?; sleep 3; shot back
+  open_app --es page HOME; seen_by "Пусни Джарвис" 25; sleep 1; clear; tap_text "Пусни Джарвис" 1; check "the big button is there" $?; came; check "and brings him back" $?; waitlog "mic: open" 20; check "with an open ear" $?; sleep 3; shot back
   $A shell input keyevent 3; waitlog "loaded in" 40; sleep 4; clear; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "he answers to his name again" $?; quiet_now
   open_app --es page SETTINGS; sleep 4; clear; tap_text "Спри Джарвис напълно" 26; check "stopped once more" $?; gone; check "he goes" $?; sleep 1; tap_text "Джарвис е спрян" 2; check "the same place brings him back" $?; came; check "and he comes" $?; sleep 2; shot same_place
   open_app --es page SETTINGS; sleep 4; tap_text "Спри Джарвис напълно" 26; gone; $A shell input keyevent 3; sleep 1; open_app --es page HOME; sleep 3; clear; tap_text "Напишете" 1; sleep 2; $A shell input text "hello"; sleep 1; $A shell input tap 974 1420; came; check "whoever writes to him in the app gets an answer" $?; waitlog "ms of speech" 25; check "and he says it" $?
@@ -829,11 +852,10 @@ cd /data/data/bg.gerdjika.jarvis/shared_prefs || exit 1
 sed -e 's#<boolean name="offKnown" value="[a-z]*" />##' -e 's#<boolean name="off" value="[a-z]*" />##' -e 's#<boolean name="listening" value="[a-z]*" />##' -e 's#</map>#<boolean name="listening" value="false" /></map>#' jarvis.xml > /data/local/tmp/j.xml
 cat /data/local/tmp/j.xml > jarvis.xml; grep -E '"off|"listening' jarvis.xml
 S
-  $A push $OUT/old.sh /data/local/tmp/old.sh >/dev/null; $A shell sh /data/local/tmp/old.sh
-  eyes_on; open_app --es page HOME; sleep 5; ! alive; check "whoever had pressed it finds him stopped" $?; on_screen "Джарвис е спрян"; check "and is told so" $?; tap_text "Пусни го" 1; came; check "one touch, and he is there" $?; sleep 3; clear; qa ping; sleep 1; logs | grep "qa: ping" | grep -q "phase=IDLE"; check "listening for his name" $?
-  hands_on; eyes_on; sleep 2
-  begin "everything on the settings page"
-  qa calm 1; python3 ci/qa/taps.py $OUT/off_taps.txt SETTINGS:1300; check "every setting can be pressed, to the very last" $?
+  $A push $OUT/old.sh /data/local/tmp/old.sh >/dev/null
+  # the phone starts his other parts again at once, and they would write over it: so it is changed under their feet, and they are stopped before they notice
+  for _ in 1 2 3; do $A shell am force-stop $P; $A shell sh /data/local/tmp/old.sh; $A shell am force-stop $P; sleep 3; $A shell cat /data/data/$P/shared_prefs/jarvis.xml | grep -q 'name="off" value="true"' && break; done
+  eyes_on; open_app --es page HOME; seen_by "Джарвис е спрян" 25; ! alive; check "whoever had pressed it finds him stopped" $?; on_screen "Джарвис е спрян"; check "and is told so" $?; tap_text "Пусни го" 1; came; check "one touch, and he is there" $?; sleep 3; clear; qa ping; sleep 1; logs | grep "qa: ping" | grep -q "phase=IDLE"; check "listening for his name" $?
 }
 
 $PART

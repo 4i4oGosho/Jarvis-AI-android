@@ -43,6 +43,37 @@ class VoiceTest {
         assertTrue(!Timbre.word(room(2000, 40).over(word(650, 9000, 130), 1100))!!.mixed)
     }
 
+    /** In a car the engine is nearly as loud as he is. For a lesson the name is found all the same, and it is known that it was not quiet. */
+    @Test fun theNameIsFoundInACar() {
+        fun car(ms: Int, loud: Double): ShortArray {
+            var a = 0.0
+            var b = 0.0
+            return ShortArray(ms * 16) { i ->
+                a = a * .97 + (r.nextFloat() - .5) * .03
+                b = b * .97 + a * .03
+                (loud * (b * 160 + .5 * sin(2 * PI * 58 * i / 16000) + .3 * sin(2 * PI * 116 * i / 16000))).toInt().coerceIn(-30000, 30000).toShort()
+            }
+        }
+        fun voice(ms: Int, loud: Int) = ShortArray(ms * 16) { i ->
+            val t = i / 16000.0
+            (loud * (.35 + .65 * abs(sin(PI * t * 5))) * (1..20).sumOf { sin(2 * PI * 130 * it * t + it) / it.toDouble().coerceAtLeast(3.0) } / 1.6).toInt().toShort()
+        }
+        val quiet = Timbre.name(room(1700, 40).over(voice(620, 9000), 800))!!
+        assertTrue("${quiet.ms} ms", quiet.ms in 480..760 && !quiet.mixed)
+        assertTrue("${quiet.over} dB", quiet.over > 25)
+        for (k in 1..6) {
+            val x = car(1700, 7000.0).over(voice(620, 9000), 800)
+            val n = Timbre.name(x)
+            assertNotNull("lost in the noise", n)
+            assertTrue("$k: ${n!!.ms} ms, mixed ${n.mixed}", n.ms in 420..860 && !n.mixed)
+            assertTrue("${n.over} dB", n.over < Timbre.CALM)
+        }
+        assertTrue(Timbre.word(car(1700, 7000.0).over(voice(620, 9000), 800)).let { it == null || it.mixed || it.ms > 860 })    // which is why the lesson once failed there
+        val line = car(7000, 7000.0).over(voice(1500, 9000), 600).over(voice(1700, 8000), 2700).over(voice(1200, 9000), 5200)
+        assertTrue("${Timbre.sentence(line)?.ms} ms", (Timbre.sentence(line)?.ms ?: 0) >= Timbre.SENTENCE)
+        assertNull(Timbre.sentence(ShortArray(300 * 16)))
+    }
+
     @Test fun thereMayBeNoWord() {
         assertNull(Timbre.word(ShortArray(300 * 16)))
         assertNull(Timbre.word(room(2000, 40).over(word(80, 9000, 130), 1500)))                 // a knock

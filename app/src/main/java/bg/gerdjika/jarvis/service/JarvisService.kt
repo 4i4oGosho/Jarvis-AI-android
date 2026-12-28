@@ -297,6 +297,7 @@ class JarvisService : Service() {
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val want = Prefs.listening && charging && !paused && hearing
         mic.onClaps = if (want && Prefs.claps != "off") ::clapped else null
+        mic.onKnock = if (want && Prefs.claps != "off") still::watch else null
         if (want) Who.warm()
         scope.launch(Dispatchers.IO) {
             if (want) mic.hold("wake") else mic.release("wake")
@@ -334,14 +335,18 @@ class JarvisService : Service() {
         if (!impatient()) talk(byVoice = true)
     }
 
+    private val still by lazy { Still(this) }
+
     /**
      * Two claps are for a phone that lies on the table: with the screen dark, or with his own screen in front. In a hand every tap on the glass
-     * sounds much the same from inside, and so does the drum in a song.
+     * sounds much the same from inside, and so does the drum in a song. And in a car, where nobody claps, everything else does.
      */
     private fun clapped() {
         val dark = !getSystemService(PowerManager::class.java).isInteractive
         if (Bus.calibrating || Bus.panel.value || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive || !dark && !Bus.screenOpen.value || Rooster.ringing() || session != null) return JLog.i("claps", "two, but not for him")
-        JLog.i("claps", "two, and he comes")
+        val t = still.tremble()
+        if (t != null && t > Still.LIMIT) return JLog.i("claps", "two, but the phone does not lie still: ${"%.2f".format(t)}")
+        JLog.i("claps", "two, and he comes" + if (t == null) "" else ", the phone lies still: ${"%.3f".format(t)}")
         if (Prefs.claps == "home") text("Run the protocol Home") else talk(byVoice = false)
     }
 

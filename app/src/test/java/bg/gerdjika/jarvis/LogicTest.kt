@@ -809,27 +809,37 @@ class LogicTest {
     /** Two claps, and not one, not three, not applause, not a knock on the door. */
     @Test fun twoClaps() {
         val r = java.util.Random(7)
+        var firsts = 0
         fun room(vararg what: Triple<Double, Int, Boolean>): Boolean {
+            firsts = 0
             val x = DoubleArray(16_000 * 4) { r.nextGaussian() * 12 }
             for ((at, peak, clap) in what) {
-                var was = 0.0
-                for (i in 0 until 3200) {
+                // what hands leave in a room: a hiss around 1200 Hz that is gone in a hundredth of a second, and its echo; a knock is a thud
+                val w = 2 * Math.PI * 1200 / 16_000
+                val a = Math.sin(w) * .75
+                var x1 = 0.0; var x2 = 0.0; var y1 = 0.0; var y2 = 0.0
+                val v = DoubleArray(3200) { i ->
                     val t = i / 16_000.0
-                    val hiss = r.nextGaussian() * (Math.exp(-t / .005) + .08 * Math.exp(-t / .05))
-                    val v = if (clap) hiss - was else 2.4 * Math.sin(2 * Math.PI * 170 * t) * Math.exp(-t / .02)          // a knock is a thud, a clap hisses
-                    was = hiss * .7
-                    x[(at * 16_000).toInt() + i] += v * peak / 2.6
+                    if (!clap) Math.sin(2 * Math.PI * 170 * t) * Math.exp(-t / .02) else {
+                        val h = r.nextGaussian() * Math.exp(-t / .006) + .2 * r.nextGaussian() * Math.exp(-t / .1)
+                        val y = (a * (h - x2) + 2 * Math.cos(w) * y1 - (1 - a) * y2) / (1 + a)
+                        x2 = x1; x1 = h; y2 = y1; y1 = y
+                        y
+                    }
                 }
+                val top = v.maxOf { Math.abs(it) }
+                for (i in v.indices) x[(at * 16_000).toInt() + i] += v[i] / top * peak
             }
-            val c = bg.gerdjika.jarvis.audio.Claps()
+            val c = bg.gerdjika.jarvis.audio.Claps { firsts++ }
             var n = 0
-            for (k in 0 until x.size / 1280) if (c.feed(ShortArray(1280) { x[k * 1280 + it].coerceIn(-32768.0, 32767.0).toInt().toShort() })) n++
+            for (k in 0 until x.size / 1280) if (c.feed(ShortArray(1280) { x[k * 1280 + it].coerceIn(-32768.0, 32767.0).toInt().toShort() }) == 1) n++
             assertTrue("told more than once", n < 2)
             return n == 1
         }
         fun clap(at: Double, peak: Int = 15_000) = Triple(at, peak, true)
         fun knock(at: Double) = Triple(at, 15_000, false)
         assertTrue("two claps", (1..12).count { room(clap(1.1), clap(1.5 + it * .01, 12_000)) } >= 11)
+        assertTrue("told of the first one already", firsts == 2)
         assertFalse("one", room(clap(1.1)))
         assertFalse("three", room(clap(1.0), clap(1.4), clap(1.8)))
         assertFalse("applause", room(*(0 until 14).map { clap(.4 + it * .21) }.toTypedArray()))
@@ -837,6 +847,17 @@ class LogicTest {
         assertFalse("far apart", room(clap(.8), clap(2.0)))
         assertFalse("a knock on the door", room(knock(1.1), knock(1.5)))
         assertFalse("keys on a keyboard", room(clap(1.1, 700), clap(1.5, 700)))
+    }
+
+    /** On a table it lies still, whoever walks by. In a car it never does, and a hand on the table is one short jolt. */
+    @Test fun lyingStill() {
+        val r = java.util.Random(3)
+        fun at(n: Int, spread: Double, jolt: Double = 0.0) = List(3) { k -> FloatArray(n) { i -> ((if (k == 2) 9.8 else .1) + r.nextGaussian() * spread + if (k == 2 && i == n / 2) jolt else 0.0).toFloat() } }
+        val limit = bg.gerdjika.jarvis.service.Still.LIMIT
+        assertTrue(bg.gerdjika.jarvis.service.Still.tremble(at(200, .012)) < limit)
+        assertTrue(bg.gerdjika.jarvis.service.Still.tremble(at(200, .15)) > limit)
+        assertTrue(bg.gerdjika.jarvis.service.Still.tremble(at(200, .012, 1.4)) > limit)
+        assertEquals(0f, bg.gerdjika.jarvis.service.Still.tremble(List(3) { FloatArray(20) { 9.81f } }), 1e-4f)
     }
 
     /** With a film on the television and a song on the phone it matters which of them is wound. */

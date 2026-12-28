@@ -121,7 +121,7 @@ val mindTools = listOf(
             "two_claps" -> {
                 Prefs.claps = if (v == "home" || "protocol" in v) "home" else if (v == "call" || on) "call" else "off"
                 JarvisService.live?.applyListening()
-                return@Tool ok("Done. He listens for them while the screen is dark or his own screen is open, never while music plays from the phone.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
+                return@Tool ok("Done. He listens for them only while the phone lies still, with the screen dark or his own screen open, never while music plays from it and never in a car or a pocket.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
             }
             "only_my_voice" -> {
                 val who = bg.gerdjika.jarvis.audio.Who

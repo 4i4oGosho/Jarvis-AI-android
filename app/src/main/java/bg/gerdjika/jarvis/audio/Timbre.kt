@@ -1,10 +1,13 @@
 package bg.gerdjika.jarvis.audio
 
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -13,8 +16,8 @@ import kotlin.random.Random
  * the same way. What all voices have in common, the word itself and the way microphones hear, is taken off first: what is left is the person.
  */
 internal object Timbre {
-    /** Only the speech, and for how long somebody really speaks in it. */
-    class Speech(val pcm: ShortArray, val ms: Int, val mixed: Boolean = false)
+    /** Only the speech, and for how long somebody really speaks in it. [over]: how far it rises above everything else that sounds there, in decibels. */
+    class Speech(val pcm: ShortArray, val ms: Int, val mixed: Boolean = false, val over: Float = 99f)
 
     private const val STEP = 160                                         // 10 ms
     private const val LIFT = 3f
@@ -29,12 +32,10 @@ internal object Timbre {
     /** Below this it is no longer his voice: a good deal quieter than the loudest moment, or not above the room any more. */
     private fun bar(l: FloatArray, top: Float): Float = min(top - 8f, max(top - 25f, l.sortedArray()[l.size / 10] + 5f))
 
-    /**
-     * The word that has just been said, cut out of the last second or two. When it does not stand out of what was being said before, it comes
-     * [Speech.mixed] with that: less to go by, but still something.
-     */
-    fun word(x: ShortArray): Speech? {
-        val l = levels(x)
+    /** Where in it the word lies, in steps, and whether nothing else is as loud there. */
+    private class Place(val from: Int, val to: Int, val clean: Boolean)
+
+    private fun place(l: FloatArray): Place? {
         if (l.size < 40) return null
         val near = max(0, l.size - 125)
         var top = near
@@ -59,13 +60,82 @@ internal object Timbre {
         val plain = bar(l, l[top])
         val own = if (l[top] - before < 8f) null else cut(max(plain, before + LIFT), 70)
         val (a, b) = own ?: cut(plain, 45) ?: return null
-        val from = max(0, a - EDGE) * STEP
-        return Speech(x.copyOfRange(from, min(x.size, (b + 1 + EDGE) * STEP)), (b - a + 1) * 10, mixed = own == null)
+        return Place(a, b, clean = own != null)
     }
 
-    /** Everything that is said in it, without the pauses. [room]: how loud it is there anyway, in decibels. */
-    fun talk(x: ShortArray, room: Float = -90f): Speech? {
+    private fun speech(x: ShortArray, p: Place, over: Float = 99f): Speech {
+        val from = max(0, p.from - EDGE) * STEP
+        return Speech(x.copyOfRange(from, min(x.size, (p.to + 1 + EDGE) * STEP)), (p.to - p.from + 1) * 10, mixed = !p.clean, over = over)
+    }
+
+    /**
+     * The word that has just been said, cut out of the last second or two. When it does not stand out of what was being said before, it comes
+     * [Speech.mixed] with that: less to go by, but still something.
+     */
+    fun word(x: ShortArray): Speech? = place(levels(x))?.let { speech(x, it) }
+
+    /** One part of the sound only, between [lo] and [hi] cycles a second: how loud it is there in every step. */
+    private fun band(x: ShortArray, lo: Double, hi: Double): FloatArray {
+        val mid = sqrt(lo * hi)
+        val a = sin(2 * PI * mid / 16_000) * (hi - lo) / (2 * mid)
+        val g = a / (1 + a)
+        val c1 = 2 * cos(2 * PI * mid / 16_000) / (1 + a)
+        val c2 = (a - 1) / (1 + a)
+        val m = DoubleArray(8)                                           // twice the same filter, and what each of them remembers
+        fun pass(v: Double, o: Int): Double {
+            val y = g * (v - m[o + 1]) + c1 * m[o + 2] + c2 * m[o + 3]
+            m[o + 1] = m[o]; m[o] = v
+            m[o + 3] = m[o + 2]; m[o + 2] = y
+            return y
+        }
+        return FloatArray(x.size / STEP) { i ->
+            var s = 0.0
+            for (k in i * STEP until i * STEP + STEP) pass(pass(x[k].toDouble(), 0), 4).let { s += it * it }
+            (10 * log10(s / STEP / (32768.0 * 32768.0) + 1e-9)).toFloat()
+        }
+    }
+
+    /**
+     * How far every moment rises above what sounds there all the time, in those parts of the sound in which it rises most. An engine, the
+     * wind and the rain are loud somewhere, but always there; a voice comes and goes in all of them. The room itself lies at -60.
+     */
+    private fun rise(x: ShortArray): FloatArray {
+        val l = BANDS.map { (lo, hi) -> band(x, lo, hi).let { b -> val still = max(-75f, b.sortedArray()[b.size * 3 / 10]); FloatArray(b.size) { max(0f, b[it] - still) } } }
+        return FloatArray(l[0].size) { i -> l.map { it[i] }.sortedDescending().let { (it[0] + it[1]) / 2 - 60 } }
+    }
+
+    private val BANDS = listOf(250.0 to 500.0, 500.0 to 1000.0, 1000.0 to 2000.0, 2000.0 to 4000.0)
+
+    /** The word as it is said for a lesson, also in a car: there he has time, so it is worth looking for it in every way there is. */
+    fun name(x: ShortArray): Speech? {
         val l = levels(x)
+        fun over(p: Place): Float {
+            val rest = l.filterIndexed { i, _ -> i < p.from - EDGE || i > p.to + EDGE }.sorted()
+            return if (rest.size < 20) 0f else (p.from..p.to).maxOf { l[it] } - rest[rest.size / 2]
+        }
+        val p = place(l)
+        // on the road the loudest moment may just as well be a hole in it, so there the second look comes first
+        val best = if (p?.clean == true && over(p) >= CALM) p else place(rise(x))?.takeIf { it.clean } ?: p ?: return null
+        return speech(x, best, over(best))
+    }
+
+    /** Where a name rises so far above everything else, it is quiet enough to be learnt from. */
+    const val CALM = 15f
+
+    /** Everything that is said in it, without the pauses. [room]: how loud it is there anyway, in decibels. */
+    fun talk(x: ShortArray, room: Float = -90f): Speech? = talk(x, levels(x), room)
+
+    /** The same for a lesson, also in a car: there most of a sentence is hardly louder than the engine. */
+    fun sentence(x: ShortArray): Speech? {
+        val plain = talk(x)
+        if (x.size < STEP * 40 || plain != null && plain.ms >= SENTENCE) return plain
+        return listOfNotNull(plain, talk(x, rise(x), -90f)).maxByOrNull { it.ms }
+    }
+
+    /** For so long he speaks in the sentence that he reads for the lesson; with less than that he has not read it to the end. */
+    const val SENTENCE = 2300
+
+    private fun talk(x: ShortArray, l: FloatArray, room: Float): Speech? {
         if (l.size < 40) return null
         val top = l.sortedArray().let { it[it.size - 1 - it.size / 50] }
         if (top < l.sortedArray()[l.size / 10] + 8f) return null

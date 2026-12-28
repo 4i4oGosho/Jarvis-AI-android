@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import bg.gerdjika.jarvis.audio.Timbre
 import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
@@ -71,9 +72,11 @@ fun Teach(back: () -> Unit) {
     val ctx = LocalContext.current
     val score by Bus.wakeScore.collectAsState()
     val seen by Who.seen.collectAsState()
-    val peaks = remember { mutableStateListOf<Float>() }
-    val takes = remember { ArrayList<ShortArray>() }
+    val peaks = remember { mutableStateListOf<Float>() }                 // how clearly he said it, for every time that is of use
+    val names = remember { ArrayList<Timbre.Speech>() }
     var sentence by remember { mutableStateOf<ShortArray?>(null) }
+    var twice by remember { mutableStateOf(false) }                      // the sentence has already sounded like somebody else once
+    var loud by remember { mutableStateOf(false) }                       // a car, the wind, a crowd: learnt all the same, but not as well
     var step by remember { mutableStateOf(Lesson.NAME) }
     var hint by remember { mutableStateOf("") }
     var tries by remember { mutableIntStateOf(0) }
@@ -102,41 +105,72 @@ fun Teach(back: () -> Unit) {
                 val heard = Channel<Pair<Float, ShortArray>>(Channel.UNLIMITED)
                 while (JarvisService.live?.mic == null) delay(100)
                 JarvisService.live?.mic?.lesson = { score, sound -> heard.trySend(score to sound) }
+                var heardIt = 0
                 try {
-                    while (peaks.size < 5) {
+                    // a circle lights up only for a name that is of use, so what is missing is known at once and not only at the end
+                    while (names.size < 5 && heardIt < 15) {
                         val (top, sound) = heard.receive()
-                        if (top > .25f) takes += sound
-                        peaks += top
+                        val n = if (top > .25f) { heardIt++; withContext(Dispatchers.Default) { runCatching { Timbre.name(sound) }.getOrNull() } } else null
+                        JLog.i("teach", "${"%.2f".format(top)}: ${if (top <= .25f) "not the name" else if (n == null) "the name, but it drowns in the noise" else "the name, ${n.ms} ms, ${n.over.toInt()} dB above the rest${if (n.mixed) ", among other sounds" else ""}"}")
+                        if (n != null) { names += n; peaks += top; hint = "" }
+                        else hint = if (top <= .25f) "Това не прозвуча като „Джарвис“. Още веднъж." else "Чух Ви, но тук е шумно и гласът Ви се губи. Още веднъж, по-близо до телефона."
                     }
                 } finally { JarvisService.live?.mic?.lesson = null }
+                loud = names.isNotEmpty() && names.map { it.over }.sorted()[names.size / 2] < Timbre.CALM
+                if (names.size < 3) {
+                    hint = "Тук е прекалено шумно. Чувам името, но гласът Ви се губи в шума. Опитайте на по-тихо място или с телефона по-близо до Вас."
+                    step = Lesson.AGAIN
+                    return@LaunchedEffect
+                }
                 val good = peaks.sortedDescending().take(4)
                 val t = (good.min() - .12f).coerceIn(.45f, .80f)
                 Prefs.wakeThreshold = t
                 Prefs.wakeCalibrated = true
                 JLog.i("teach", "peaks ${peaks.joinToString { "%.2f".format(it) }} -> threshold ${"%.2f".format(t)}")
+                hint = ""
                 delay(500)
                 step = Lesson.SENTENCE
             }
-            Lesson.SENTENCE -> while (sentence == null) {
-                val m = JarvisService.live?.mic ?: run { delay(200); return@run null } ?: continue
-                val a = m.record(300, 60_000, 1300, 500).result.await() ?: continue
-                if (Who.long(a) >= 2300) { sentence = a; step = Lesson.WORK } else hint = "Чух само част от него. Прочетете го цялото, без да бързате."
+            Lesson.SENTENCE -> {
+                var best: ShortArray? = null
+                var most = 0
+                var times = 0
+                while (sentence == null) {
+                    val m = JarvisService.live?.mic ?: run { delay(200); return@run null } ?: continue
+                    val rec = m.record(300, 60_000, 1300, 500, open = true)
+                    val a = try { rec.result.await() } finally { if (!rec.result.isCompleted) rec.cancel() } ?: continue
+                    val ms = withContext(Dispatchers.Default) { runCatching { Timbre.sentence(a)?.ms }.getOrNull() ?: 0 }
+                    JLog.i("teach", "the sentence: ${a.size / 16} ms, $ms of them speech")
+                    if (ms > most) { most = ms; best = a }
+                    // nobody is made to read it for ever: the second time a good part of it will do, and the third time it goes on without it
+                    if (ms >= Timbre.SENTENCE || ++times >= 2 && most >= 1200 || times >= 3) { sentence = best ?: ShortArray(0); step = Lesson.WORK }
+                    else hint = "Чух само част от него. Прочетете го още веднъж, до края."
+                }
             }
             Lesson.WORK -> {
-                val l = withContext(Dispatchers.Default) { runCatching { Who.teach(takes.toList(), sentence) }.onFailure { JLog.w("teach", "learning", it) }.getOrNull() }
+                suspend fun learn(s: ShortArray?) = withContext(Dispatchers.Default) { runCatching { Who.teach(names.toList(), s) }.onFailure { JLog.w("teach", "learning", it) }.getOrNull() }
+                var l = learn(sentence)
+                if (l?.apart == true && !twice) {
+                    twice = true
+                    sentence = null
+                    hint = "Изречението прозвуча като някой друг. Прочетете го още веднъж, само Вие."
+                    step = Lesson.SENTENCE
+                    return@LaunchedEffect
+                }
+                if (l?.apart == true) l = learn(null)                    // the five names are one man's, and he has said them here; that is enough
                 if (l?.ok == true) {
                     Prefs.onlyHim = true
                     from = System.currentTimeMillis()
                     step = Lesson.DONE
                 } else {
-                    hint = if (l?.apart == true) "Името и изречението звучат като двама различни души. Нека ги каже един и същ човек, в тиха стая." else if (l == null || l.good >= 3) "Петте пъти звучат твърде различно. Опитайте в тиха стая, на една ръка разстояние, с обикновения си глас." else "Чух Ви само ${l.good} пъти. Опитайте по-близо до телефона."
+                    hint = if (l == null || l.good < 3) "Нещо се обърка при мен, не при Вас. Опитайте още веднъж." else "Петте пъти звучат твърде различно. Опитайте на по-тихо място, на една ръка разстояние, с обикновения си глас."
                     step = Lesson.AGAIN
                 }
             }
             else -> Unit
         }
     }
-    fun again() { peaks.clear(); takes.clear(); sentence = null; hint = ""; step = Lesson.NAME; tries++ }
+    fun again() { peaks.clear(); names.clear(); sentence = null; twice = false; loud = false; hint = ""; step = Lesson.NAME; tries++ }
 
     Sheet {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
@@ -153,10 +187,10 @@ fun Teach(back: () -> Unit) {
                 Gap(10.dp)
                 Text(
                     when (step) {
-                        Lesson.NAME -> "Пет пъти, с по секунда пауза. С нормален глас, все едно викате приятел."
+                        Lesson.NAME -> hint.ifEmpty { "Пет пъти. След всяко изчакайте кръгчето да светне. С нормален глас, все едно викате приятел." }
                         Lesson.SENTENCE -> hint.ifEmpty { "С обикновеното си темпо. Така Ви познава и в дълги изречения." }
                         Lesson.WORK -> "Още секунда. Упражнявам се да Ви чувам и от другия край на стаята."
-                        Lesson.DONE -> "Вече не се отзовавам на телевизора и на други хора. Опитайте: кажете „Джарвис“, после помолете и някой друг."
+                        Lesson.DONE -> if (loud) "Научих Ви, макар че тук е шумно. Когато сте на тихо, минете урока още веднъж и ще различавам чуждите гласове по-добре." else "Вече не се отзовавам на телевизора и на други хора. Опитайте: кажете „Джарвис“, после помолете и някой друг."
                         Lesson.AGAIN -> hint
                     }, style = T.body, color = C.dim, textAlign = TextAlign.Center
                 )

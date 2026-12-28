@@ -314,7 +314,7 @@ private fun LockedSwitch(changed: () -> Unit) =
 @Composable
 private fun ClapsChoice(changed: () -> Unit) {
     Choice("Две пляскания", listOf("off" to "Нищо", "call" to "Викат Джарвис", "home" to "Протокол „Прибрах се“"), Prefs.claps) { Prefs.claps = it; JarvisService.live?.applyListening(); changed() }
-    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях. Слуша за това само когато екранът е загасен или Джарвис е отворен, и нищо не свири от телефона.")
+    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях, докато телефонът лежи неподвижно. В кола, в джоб и в ръка не важи. Слуша за това само когато екранът е загасен или Джарвис е отворен, и нищо не свири от телефона.")
 }
 
 @Composable
