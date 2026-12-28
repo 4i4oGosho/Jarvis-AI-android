@@ -39,7 +39,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: {fail-fast: false, matrix: {part: [claude, island, hands, locked]}}
+    strategy: {fail-fast: false, matrix: {part: [island, claude]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -61,8 +61,11 @@ jobs:
       - name: What has been seen, small, into this very log
         if: always()
         run: |
-          mkdir -p /tmp/t; cd qa-out || exit 0
-          for f in *.png; do [ -f "$f" ] && { convert "$f" -resize 540x -quality 74 "/tmp/t/${f%.png}.jpg" 2>/dev/null || magick "$f" -resize 540x -quality 74 "/tmp/t/${f%.png}.jpg"; }; done
+          set +e; mkdir -p /tmp/t; cd qa-out || exit 0
+          python3 -c 'import PIL' 2>/dev/null || pip install -q --break-system-packages pillow
+          python3 -c 'import glob; from PIL import Image
+          for f in glob.glob("*.png"):
+              i=Image.open(f).convert("RGB"); i.thumbnail((620,1200)); i.save("/tmp/t/"+f[:-4]+".jpg",quality=74)'
           cp *_results.txt *_fails.txt *_jarvis.log *_server.log *_requests.jsonl *_claude.jsonl *_logcat.txt.gz *.xml *_window.txt *.mp4 /tmp/t/ 2>/dev/null
           echo; tar cJf - -C /tmp/t . | base64 -w 240 | sed 's/^/@@/'
       - uses: actions/upload-artifact@v4

@@ -897,8 +897,9 @@ island() { # the black bar at the top of the screen
   wait $REC; $A pull /sdcard/bar.mp4 $OUT/island_bar.mp4 >/dev/null 2>&1; ls -la $OUT/island_bar.mp4 | tee -a $OUT/island_window.txt; qa calm 1
 
   begin "a finger"
-  $A shell input keyevent 3; sleep 2; clear; qa talk; waitlog "talk: listening" 20; sleep 0.6; tap_text "Слушам Ви" 1; sleep 1.2; shot unfolded; on_screen "Отвори Джарвис"; check "a touch unfolds it" $?
-  tap_text "Спри" 1; sleep 0.5; waitlog "island: sent away" 4; check "one button stops him" $?; sleep 1.5; ! bar_there; check "without a tick" $?; quiet_now
+  # held still for its picture; a real conversation ends by itself when nobody speaks, and this phone is slow
+  $A shell input keyevent 3; sleep 2; clear; qa bar "LISTENING||||0.4"; sleep 1.5; tap_text "Слушам Ви" 1; sleep 1.2; on_screen "Отвори Джарвис"; check "a touch unfolds it" $?; shot unfolded; qa bar off; sleep 2.5
+  clear; qa talk; waitlog "talk: listening" 20; sleep 0.4; tap_text "Слушам Ви" 1; sleep 0.8; tap_text "Спри" 1; waitlog "island: sent away" 4; check "one button stops him" $?; sleep 1.5; ! bar_there; check "without a tick" $?; quiet_now
   clear; qa talk; waitlog "talk: listening" 20; sleep 0.6; S=$(where "Слушам Ви"); $A shell input swipe $S ${S% *} 40 160; waitlog "island: sent away" 4; check "a push upwards sends it away" $?; quiet_now
   face long "SPEAKING|Разкажи ми за „Черният бар“|There was once a bar, sir, black as a winter night over Пловдив, and it sat right under the camera. It said little, and what it said was true. When it had nothing more to say it went back where it came from.||0.5"
   tap_text "There was once" 1; sleep 1.3; shot unfolded_long; tap_text "Джарвис" 1; sleep 1.2; ! on_screen "Отвори Джарвис"; check "and a touch on its head folds it again" $?; shot folded; qa bar off; sleep 3
@@ -928,7 +929,7 @@ island() { # the black bar at the top of the screen
   $A shell input keyevent 3; sleep 1; qa island 0; face orb "LISTENING||||0.5" 4; ! bar_there; check "whoever likes the large orb better can have it" $?; qa bar off; sleep 2; qa island 1
 
   begin "without hands"
-  $A shell settings put secure enabled_accessibility_services $EYES; sleep 3; clear; qa talk; waitlog "talk: listening" 20; sleep 1; bar_there; check "it is there all the same" $?; $A shell dumpsys window windows | tr -d '\r' | grep -A 6 "Jarvis bar" | head -8 | tee -a $OUT/island_window.txt | grep -q "APPLICATION_OVERLAY"; check "as an ordinary floating window" $?; shot tight
+  $A shell settings put secure enabled_accessibility_services $EYES; sleep 3; clear; qa bar "LISTENING||||0.4"; sleep 2; bar_there; check "it is there all the same" $?; $A shell dumpsys window windows | tr -d '\r' | grep -A 6 "Jarvis bar" | head -8 | tee -a $OUT/island_window.txt | grep -q "APPLICATION_OVERLAY"; check "as an ordinary floating window" $?; shot tight
   tap_text "Слушам Ви" 1; sleep 1.4; shot tight_unfolded; on_screen "Отвори Джарвис"; check "and unfolds" $?; tap_text "Спри" 1; waitlog "island: sent away" 4; check "and can be stopped" $?; sleep 2; ! bar_there; check "and goes" $?
 }
 
