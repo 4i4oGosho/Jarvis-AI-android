@@ -39,7 +39,7 @@ object Places {
 
     private suspend fun geocode(q: String, near: World.Spot?): World.Spot? = runCatching {
         val bias = if (near == null) "" else "&lat=${near.lat}&lon=${near.lon}"
-        val f = JSONObject(World.get("https://photon.komoot.io/api/?limit=1&lang=en$bias&q=" + Uri.encode(q))).getJSONArray("features")
+        val f = World.map("https://photon.komoot.io/api/?limit=1&lang=en$bias&q=" + Uri.encode(q)).getJSONArray("features")
         f.optJSONObject(0)?.let {
             val p = it.getJSONObject("properties")
             val c = it.getJSONObject("geometry").getJSONArray("coordinates")
@@ -91,7 +91,7 @@ object Places {
 
     suspend fun keep(name: String, where: String): Out {
         if (name.isBlank()) return fail("What shall the place be called? Ask him.")
-        val s = (if (where.isBlank()) World.here(exact = true) else geocode(where, World.here())) ?: return fail(if (where.isBlank()) "The location is unknown. Tell the owner to allow location in the Jarvis setup screen." else "No place called $where was found.")
+        val s = (if (where.isBlank()) World.here(exact = true) else geocode(where, World.here())) ?: return fail(if (where.isBlank()) "The location is unknown. Tell the owner to allow location in the Jarvis setup screen." else World.unknown(where))
         val key = if (isHome(name)) "home" else name.trim().take(40)
         Prefs.places = shelf().put(key, JSONObject().put("lat", s.lat).put("lon", s.lon)).toString()
         return ok("Kept: \"$key\" is at ${s.name}. It can be used for the way there and in rules (when_happens arrive, leave).", if (key == "home") "So this is home. Noted, sir." else "Noted, sir.")
@@ -103,7 +103,7 @@ object Places {
         me ?: return fail("The starting point is unknown. Ask where he starts from.")
         // "Бургас" is the town, not the street of that name round the corner; an address or a landmark is looked for nearby
         if (isHome(to) && saved(to) == null) return fail("Jarvis does not know where home is. When he is at home he can say once: remember that this is home.")
-        val there = saved(to) ?: (if (to.none { it.isDigit() } && to.trim().split(' ', ',').size <= 3) World.find(to) else null) ?: geocode(to, me) ?: return fail("No place called $to was found.")
+        val there = saved(to) ?: (if (to.none { it.isDigit() } && to.trim().split(' ', ',').size <= 3) World.find(to) else null) ?: geocode(to, me) ?: return fail(World.unknown(to))
         JLog.i("places", "way to ${there.name}, ${(metres(me.lat, me.lon, there.lat, there.lon) / 1000).roundToInt()} km as the crow flies")
         val kind = when (mode) { "walk" -> "routed-foot" to "foot"; "bike" -> "routed-bike" to "bike"; else -> "routed-car" to "driving" }
         val way = "${me.lon},${me.lat};${there.lon},${there.lat}?overview=false"
@@ -133,7 +133,7 @@ object Places {
 
         var hits = emptyList<Hit>()
         for (radius in listOf(3, 15)) {
-            val j = runCatching { JSONObject(World.get("https://photon.komoot.io/reverse?limit=12&lang=en&lat=${me.lat}&lon=${me.lon}&radius=$radius&osm_tag=$tag")) }
+            val j = runCatching { World.map("https://photon.komoot.io/reverse?limit=12&lang=en&lat=${me.lat}&lon=${me.lon}&radius=$radius&osm_tag=$tag") }
                 .getOrElse { return fail("The map service did not answer: ${it.message}") }
             val f = j.getJSONArray("features")
             hits = (0 until f.length()).map { i ->

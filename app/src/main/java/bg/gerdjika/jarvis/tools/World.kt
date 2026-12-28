@@ -96,17 +96,41 @@ object World {
 
     private fun town(a: android.location.Address?) = (a?.locality ?: a?.subAdminArea ?: a?.adminArea).orEmpty()
 
-    /** A town or a village by name, in either alphabet; of several with the same name the nearest one. */
-    suspend fun find(place: String): Spot? = if (Words.hasCyrillic(place)) town(place) ?: listed(place) else listed(place) ?: town(place)
+    /** When the maps have last left him without an answer. "There is no such place" and "nobody was there to ask" are two different things to say. */
+    @Volatile private var mute = 0L
+    private val mapless get() = System.currentTimeMillis() - mute < 15_000
 
-    private suspend fun listed(place: String): Spot? = runCatching {
+    /** For the test phone: as on a day on which the maps do not answer. */
+    fun silence(ms: Long) { mute = if (ms == 0L) 0L else System.currentTimeMillis() + ms }
+
+    /** A question to the maps. Whoever has just been silent is not waited for a second and a third time. */
+    suspend fun map(url: String): JSONObject {
+        if (mapless) throw java.io.IOException("the maps are not answering")
+        return try {
+            JSONObject(get(url))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mute = System.currentTimeMillis()
+            throw e
+        }
+    }
+
+    fun unknown(place: String) = if (mapless) "The map service is not answering at the moment. Say so; in a minute he can ask again." else "No place called $place was found."
+
+    /** A town or a village by name, in either alphabet; of several with the same name the nearest one. The list knows most of them only in Latin letters. */
+    suspend fun find(place: String): Spot? =
+        if (Words.hasCyrillic(place)) town(place) ?: listed(place) ?: listed(Words.latin(place), place)?.takeIf { Words.score(place, it.town) > .72 }
+        else listed(place) ?: town(place)
+
+    private suspend fun listed(place: String, label: String = place): Spot? = runCatching {
         val a = JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + Uri.encode(place))).optJSONArray("results")
-        a?.optJSONObject(0)?.let { Spot(it.getDouble("latitude"), it.getDouble("longitude"), it.getString("name") + ", " + it.optString("country"), place, it.getString("name")) }
+        a?.optJSONObject(0)?.let { Spot(it.getDouble("latitude"), it.getDouble("longitude"), it.getString("name") + ", " + it.optString("country"), label, it.getString("name")) }
     }.onFailure { JLog.w("world", "geocode", it) }.getOrNull()
 
     private suspend fun town(place: String): Spot? = runCatching {
         val near = if (Prefs.lastLat != 0f) "&lat=${Prefs.lastLat}&lon=${Prefs.lastLon}&location_bias_scale=0.6" else ""
-        val f = JSONObject(get("https://photon.komoot.io/api/?limit=5&lang=en&layer=city&layer=district$near&q=" + Uri.encode(place))).getJSONArray("features")
+        val f = map("https://photon.komoot.io/api/?limit=5&lang=en&layer=city&layer=district$near&q=" + Uri.encode(place)).getJSONArray("features")
         (0 until f.length()).map { f.getJSONObject(it) }.map { x ->
             val p = x.getJSONObject("properties")
             val c = x.getJSONObject("geometry").getJSONArray("coordinates")
@@ -169,7 +193,7 @@ object World {
         val mine = place.isBlank() || known?.spot?.let { k -> k.label.isNotEmpty() && Words.score(place, k.label) > .9 } == true
         val fresh = known?.takeIf { mine && System.currentTimeMillis() - it.at < 15 * 60_000 }
         val s = fresh?.spot ?: (if (place.isBlank()) here() else find(place))
-            ?: return fail(if (place.isBlank()) "The location is unknown. Ask which city, or tell the owner to allow location in the Jarvis setup screen." else "No place called $place was found.")
+            ?: return fail(if (place.isBlank()) "The location is unknown. Ask which city, or tell the owner to allow location in the Jarvis setup screen." else unknown(place))
         val j = fresh?.json ?: runCatching { forecast(s) }.getOrElse { return fail("The weather service did not answer: ${it.message}") }
         if (place.isBlank() && fresh == null) known = Known(s, j, System.currentTimeMillis())
 

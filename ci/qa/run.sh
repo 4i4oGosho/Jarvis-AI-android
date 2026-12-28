@@ -668,7 +668,8 @@ skills() {
   clear; qa text "Колко е 20 процента от 1450?"; waitlog "tool: calculate ok" 15; check "arithmetic" $?; sleep 2; shot sum; quiet_now
   clear; qa text "Кога е златният час днес?"; waitlog "tool: golden_hour ok" 20; check "golden hour" $?; sleep 2; shot golden; quiet_now
   clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "travel time" $?; logs | grep "places: way" | grep -qE "(1[89]|2[0-4])[0-9] km"; check "Burgas is the town by the sea and not a street round the corner" $?; sleep 2; shot travel; quiet_now
-  clear; qa text "Къде е най-близката бензиностанция?"; waitlog "tool: places ok" 30; check "nearest places" $?; sleep 2; shot nearest; quiet_now
+  clear; qa text "Къде е най-близката бензиностанция?"; waitlog "tool: places ok" 30 || logs | grep -q "places FAILED: The map service did not answer"; check "nearest places, or why not" $?; sleep 2; shot nearest; quiet_now
+  qa nomaps 60000; clear; qa text "За колко време се стига до Бургас?"; waitlog "tool: places ok" 30; check "finds a town also when the maps keep silent" $?; logs | grep "places: way" | grep -qE "(1[89]|2[0-4])[0-9] km"; check "and the right one" $?; qa nomaps 0; quiet_now
   $A shell input keyevent 3; sleep 1
   clear; qa text "Покажи QR код за Instagram"; waitlog "tool: show_qr ok" 15; check "QR code" $?; sleep 2; shot qr; quiet_now
   clear; qa text "Какви са новини за горивата?"; waitlog "tool: web_search ok" 40; check "web search without Google's own" $?; logs | grep "world:" | tail -3; quiet_now

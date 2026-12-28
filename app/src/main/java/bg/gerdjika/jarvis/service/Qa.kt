@@ -65,6 +65,7 @@ class Qa : BroadcastReceiver() {
             "narrow" -> Prefs.qaNarrow = i.getStringExtra("v") == "1"
             "drive" -> bg.gerdjika.jarvis.tools.Road.mark(i.getStringExtra("v") == "1")
             "refused" -> bg.gerdjika.jarvis.tools.World.refused()
+            "nomaps" -> bg.gerdjika.jarvis.tools.World.silence(i.getStringExtra("v")?.toLongOrNull() ?: 0L)
             "claps" -> { Prefs.claps = i.getStringExtra("v") ?: "off"; s.applyListening() }
             "arrived" -> bg.gerdjika.jarvis.tools.Road.longAgo()
             "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
