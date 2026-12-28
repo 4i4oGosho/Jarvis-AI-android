@@ -92,6 +92,21 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        id: phone
+        continue-on-error: true
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash ci/qa/run.sh ${{ matrix.part }}
+      # now and then the virtual phone itself does not arrive in one piece; then nothing has been tried yet, and it is fetched once more
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: steps.phone.outcome == 'failure' && hashFiles('qa-out/*') == ''
         with:
           api-level: 34
           target: google_apis
@@ -149,8 +164,10 @@ jobs:
       - name: Nothing is published unless every check has passed
         run: |
           test "$(ls qa-out/*_results.txt | wc -l)" = 22                       # the parts above and the ARM phone; whoever adds one raises this
-          ! grep -H FAIL qa-out/*_results.txt
-          grep "questions to Claude checked" qa-out/schema.txt && ! grep "CLAUDE SCHEMA PROBLEM" qa-out/schema.txt
+          # said with "if": a line that begins with "!" stops nothing unless it is the very last one
+          if grep -H FAIL qa-out/*_results.txt; then exit 1; fi
+          grep "questions to Claude checked" qa-out/schema.txt
+          if grep "CLAUDE SCHEMA PROBLEM" qa-out/schema.txt; then exit 1; fi
 
   release:
     name: Publish the app

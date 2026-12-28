@@ -54,6 +54,8 @@ class Still(ctx: Context) : SensorEventListener {
     companion object {
         private const val MOST = 440
         const val LIMIT = .08f
+        /** So quiet is only a table; no hand is. */
+        const val TABLE = .05f
 
         /** The spread of all three directions together; a single jolt counts as well, however short it was. */
         internal fun tremble(a: List<FloatArray>): Float {

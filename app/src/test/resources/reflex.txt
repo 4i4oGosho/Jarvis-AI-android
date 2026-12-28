@@ -257,3 +257,7 @@ Learn my voice => adjust_jarvis setting=only_my_voice value=learn
 Кой съм аз => known
 Do you know who I am? => known
 Кой е президент => nothing
+// what he can try out
+тест за пляскането => adjust_jarvis setting=two_claps value=test
+Тествай пляскането => adjust_jarvis setting=two_claps value=test
+Пробвай плейърите => play_music query= kind=audition app=auto

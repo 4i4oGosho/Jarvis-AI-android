@@ -36,9 +36,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import java.io.File
 
-/** Live radio from the open directory of the world's stations: no app, no account, and it plays on with the screen off. */
+/**
+ * Live radio from the open directory of the world's stations: no app, no account, and it plays on with the screen off. The songs that lie in this
+ * phone are played the same way: they need nobody's leave, neither the network nor a finger.
+ */
 object Radio {
-    class Station(val name: String, val url: String, val tags: String, val icon: String, val country: String, val codec: String, val rate: Int)
+    /** [song]: a file in this phone; [tags] is then who sings it. */
+    class Station(val name: String, val url: String, val tags: String, val icon: String, val country: String, val codec: String, val rate: Int, val song: Boolean = false) {
+        val by get() = if (song) tags else "Радио"
+    }
 
     @Volatile var now: Station? = null
         private set
@@ -108,6 +114,7 @@ object Radio {
 
     private suspend fun start(s: Station): Boolean = withContext(Dispatchers.Main) {
         quit()
+        if (Jukebox.on.value != null) Jukebox.close()
         val p = MediaPlayer()
         val ready = CompletableDeferred<Boolean>()
         val sound = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
@@ -120,7 +127,7 @@ object Radio {
                 if (!ready.complete(false) && now === s) again(s)
                 true
             }
-            p.setOnCompletionListener { if (now === s) again(s) }
+            p.setOnCompletionListener { if (now === s) { if (!s.song) again(s) else main.launch { if (next() == null) stop() } } }
             p.setDataSource(ctx, Uri.parse(s.url), mapOf("User-Agent" to "Jarvis-Android/1.0 (radio)", "Icy-MetaData" to "0"))
             p.prepareAsync()
         } catch (e: Exception) {
@@ -150,25 +157,34 @@ object Radio {
         p.start()
         session = MediaSession(ctx, "Jarvis radio").apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPause() = stop()
+                // a station goes on without him; a song waits where he has left it
+                override fun onPause() { if (s.song) { held = false; runCatching { player?.pause() }; tell(PlaybackState.STATE_PAUSED) } else stop() }
                 override fun onStop() = stop()
                 override fun onPlay() { runCatching { player?.start() }; tell(PlaybackState.STATE_PLAYING) }
                 override fun onSkipToNext() { main.launch { next() } }
+                override fun onSkipToPrevious() { if (s.song) { runCatching { player?.seekTo(0) }; tell(PlaybackState.STATE_PLAYING) } }
+                override fun onSeekTo(ms: Long) { if (s.song) { runCatching { player?.seekTo(ms.toInt()) }; tell(PlaybackState.STATE_PLAYING) } }
             })
-            setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, s.name).putString(MediaMetadata.METADATA_KEY_ARTIST, "Радио").build())
+            setMetadata(
+                MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, s.name).putString(MediaMetadata.METADATA_KEY_ARTIST, s.by)
+                    .apply { if (s.song) putLong(MediaMetadata.METADATA_KEY_DURATION, runCatching { p.duration.toLong() }.getOrDefault(0L)) }.build()
+            )
             isActive = true
         }
         tell(PlaybackState.STATE_PLAYING)
         notice(s)
-        Prefs.radio = s.name
-        JLog.i("radio", "playing ${s.name}, ${s.codec} ${s.rate}")
+        if (!s.song) Prefs.radio = s.name
+        JLog.i("radio", if (s.song) "playing a song from this phone" else "playing ${s.name}, ${s.codec} ${s.rate}")
         true
     }
 
     private fun tell(state: Int) {
+        val song = now?.song == true
+        val more = if (song) PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_SKIP_TO_PREVIOUS else 0L
+        val at = if (song) runCatching { player?.currentPosition?.toLong() }.getOrNull() ?: 0L else PlaybackState.PLAYBACK_POSITION_UNKNOWN
         session?.setPlaybackState(
-            PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP or PlaybackState.ACTION_SKIP_TO_NEXT)
-                .setState(state, PlaybackState.PLAYBACK_POSITION_UNKNOWN, if (state == PlaybackState.STATE_PLAYING) 1f else 0f).build()
+            PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP or PlaybackState.ACTION_SKIP_TO_NEXT or more)
+                .setState(state, at, if (state == PlaybackState.STATE_PLAYING) 1f else 0f).build()
         )
     }
 
@@ -187,7 +203,7 @@ object Radio {
         val open = PendingIntent.getActivity(ctx, 41, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val off = PendingIntent.getService(ctx, 42, Intent(ctx, JarvisService::class.java).setAction(JarvisService.RADIO_OFF), PendingIntent.FLAG_IMMUTABLE)
         ctx.getSystemService(NotificationManager::class.java).notify(
-            40, Notification.Builder(ctx, App.CH_LISTEN).setSmallIcon(R.drawable.ic_orb).setContentTitle(s.name).setContentText("Радио").setContentIntent(open).setOngoing(true).setShowWhen(false)
+            40, Notification.Builder(ctx, App.CH_LISTEN).setSmallIcon(R.drawable.ic_orb).setContentTitle(s.name).setContentText(s.by).setContentIntent(open).setOngoing(true).setShowWhen(false)
                 .setStyle(Notification.MediaStyle().setMediaSession(session!!.sessionToken).setShowActionsInCompactView(0))
                 .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, android.R.drawable.ic_media_pause), "Спри", off).build()).build()
         )
@@ -236,7 +252,61 @@ object Radio {
         return fail("${l[0].name} is not answering at the moment.")
     }
 
-    private fun show(s: Station) { Bus.card.value = Card.Tune(s.name, "Радио", s.icon, "Джарвис") }
+    private fun show(s: Station) { Bus.card.value = Card.Tune(s.name, s.by, s.icon, "Джарвис") }
+
+    // ------------------------------------------------------------------ the songs in this phone
+
+    val mayRead get() = Kit.may(if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.READ_MEDIA_AUDIO else android.Manifest.permission.READ_EXTERNAL_STORAGE)
+
+    /** What lies there and is long enough to be a song. A file without a name of its own is called what the file is called. */
+    private fun songs(): List<Station> {
+        if (!mayRead) return emptyList()
+        val m = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        val l = ArrayList<Station>()
+        runCatching {
+            ctx.contentResolver.query(m, arrayOf("_id", "title", "artist", "_display_name"), "is_music != 0 AND duration > 45000", null, "date_added DESC")?.use { c ->
+                while (c.moveToNext() && l.size < 3000) {
+                    val by = c.getString(2).orEmpty().takeIf { it != "<unknown>" }.orEmpty()
+                    val name = c.getString(1).orEmpty().ifEmpty { c.getString(3).orEmpty().substringBeforeLast('.') }
+                    l += Station(name, android.content.ContentUris.withAppendedId(m, c.getLong(0)).toString(), by, "", "", "", 0, song = true)
+                }
+            }
+        }.onFailure { JLog.w("radio", "the songs in this phone", it) }
+        return l
+    }
+
+    /** That song, if he has it as a file: many a file is called "AC_DC - Back In Black (320)" and knows nothing else about itself. */
+    internal fun pick(l: List<Station>, title: String, artist: String): Station? {
+        fun plain(x: String) = x.replace('_', ' ').replace(Regex("\\.(mp3|m4a|flac|ogg|wav|opus)$", RegexOption.IGNORE_CASE), "").replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").trim()
+        val want = plain(title)
+        if (Words.norm(want).length < 3) return null
+        return l.map { s ->
+            val name = plain(s.name)
+            val whole = if (s.tags.isEmpty()) name else "${s.tags} $name"
+            val fits = maxOf(Words.score(want, name), if (artist.isEmpty()) 0.0 else Words.score("$artist $want", whole))
+            val back = maxOf(Words.score(name, want), Words.score(name, "$artist $want"))                 // "Black" alone is another song
+            s to minOf(fits, back + .15) - if (artist.isNotEmpty() && s.tags.isNotEmpty() && Words.score(artist, s.tags) < .5) .4 else 0.0
+        }.filter { it.second > .84 }.maxByOrNull { it.second }?.first
+    }
+
+    /** Plays the song from this phone, and after it others of the same singer; what it is called, or null when it does not lie here. */
+    suspend fun kept(t: Music.Track?, q: String): String? {
+        val all = withContext(Dispatchers.IO) { songs() }
+        val s = (if (t != null) pick(all, t.title, t.artist) else null) ?: pick(all, q, "") ?: return null
+        val rest = all.filter { it.url != s.url }
+        found = listOf(s) + rest.filter { s.tags.isNotEmpty() && it.tags == s.tags }.shuffled() + rest.filter { it.tags != s.tags || s.tags.isEmpty() }.shuffled()
+        if (!start(s)) return null
+        return listOf(s.name, s.tags).filter { it.isNotEmpty() }.joinToString(" by ")
+    }
+
+    /** All of them one after another in no order; null for somebody who has no more than a few. */
+    suspend fun shuffled(): String? {
+        val all = withContext(Dispatchers.IO) { songs() }.shuffled()
+        if (all.size < 8) return null
+        found = all
+        for (s in all.take(3)) if (start(s)) return listOf(s.name, s.tags).filter { it.isNotEmpty() }.joinToString(" by ")
+        return null
+    }
 }
 
 val radioTools = listOf(

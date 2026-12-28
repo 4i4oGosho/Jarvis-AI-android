@@ -66,6 +66,7 @@ object Steps {
             done = { has(it, Manifest.permission.RECORD_AUDIO) }
         ),
         Step("key", "Gemini ключ", "Ушите и мозъкът. Безплатен е и не иска карта. Без него работят само основните команди.", true, done = { Vault.geminiKeys.isNotEmpty() || Claude.on }),
+        Step("claude", "Claude ключ", "По-бърз и по-сигурен мозък. Платен е, но евтин: около 0,002 € за команда, и спира сам на тавана, който Вие изберете. Чува Ви пак Gemini, затова ключът му трябва и тогава.", false, done = { Claude.hasKey }),
         Step(
             "overlay", "Показване върху други приложения", "За да се появява върху каквото гледате и да отваря приложения вместо Вас.", true, help = if (newer) LOCKED else "", gated = newer,
             done = { Settings.canDrawOverlays(it) }, open = { go(it, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg(it)), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }
@@ -109,6 +110,11 @@ object Steps {
             "pics", "Снимки", "За „какво мислиш за последната ми снимка“ и за да я изпрати вместо Вас.", false,
             if (Build.VERSION.SDK_INT >= 34) listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) else if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.READ_MEDIA_IMAGES) else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
             done = { has(it, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE) || Build.VERSION.SDK_INT >= 34 && has(it, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) }
+        ),
+        Step(
+            "songs", "Песните в телефона", "За да пуска песните, които са файлове в телефона: при заключен и тъмен екран, и без интернет.", false,
+            listOf(if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE),
+            done = { has(it, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE) }
         ),
         Step("cam", "Камера", "За „какво виждаш?“ и снимки по команда.", false, listOf(Manifest.permission.CAMERA), done = { has(it, Manifest.permission.CAMERA) }),
         Step("write", "Яркост и завъртане", "Позволява да променя тези две настройки.", false, done = { Settings.System.canWrite(it) }, open = { go(it, Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg(it))) }),

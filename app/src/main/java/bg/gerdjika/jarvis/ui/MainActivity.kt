@@ -154,14 +154,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Page { HOME, SETUP, SETTINGS, TEACH, GUIDE, NOTES, TV, NEWS }
+enum class Page { HOME, SETUP, SETTINGS, TEACH, CLAPS, GUIDE, NOTES, TV, NEWS }
 
 @Composable
 fun Root(resumes: Int, start: String?, opened: String? = null, write: Boolean = false) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(if (start != null) Page.valueOf(start) else if (!Prefs.setupSeen) Page.SETUP else Page.HOME) }
-    BackHandler(page != Page.HOME) { page = if (page == Page.TEACH) Page.SETTINGS else Page.HOME }
+    BackHandler(page != Page.HOME) { page = if (page == Page.TEACH || page == Page.CLAPS) Page.SETTINGS else Page.HOME }
     BoxWithConstraints(Modifier.fillMaxSize().background(C.void)) {
         val narrow = maxHeight < 680.dp
         val card by Bus.card.collectAsState()
@@ -179,6 +179,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null, write: Boolean = 
                 }
                 Page.SETTINGS -> SettingsPage(resumes, go = { page = it })
                 Page.TEACH -> Teach { page = Page.SETTINGS }
+                Page.CLAPS -> ClapPage({ page = it }) { page = Page.SETTINGS }
                 Page.GUIDE -> Guide({ page = it }) { page = Page.HOME }
                 Page.NOTES -> Notes(opened) { page = Page.HOME }
                 Page.TV -> Television { page = Page.HOME }
@@ -186,7 +187,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null, write: Boolean = 
             }
         }
     }
-    LaunchedEffect(page, resumes) { Bus.screenOpen.value = page == Page.HOME || page == Page.TEACH }      // elsewhere the answers appear in the floating panel
+    LaunchedEffect(page, resumes) { Bus.screenOpen.value = page == Page.HOME || page == Page.TEACH || page == Page.CLAPS }      // elsewhere the answers appear in the floating panel
     LaunchedEffect(Unit) { Updates.check(ctx) }
 }
 

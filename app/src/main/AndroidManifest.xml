@@ -33,6 +33,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
@@ -161,6 +162,19 @@
             android:screenOrientation="portrait"
             android:showWhenLocked="true"
             android:taskAffinity="bg.gerdjika.jarvis.eye"
+            android:theme="@style/Theme.Jarvis"
+            android:turnScreenOn="true" />
+
+        <!-- A song above the lock screen, in the player that YouTube lends to others -->
+        <activity
+            android:name=".ui.JukeboxActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity="bg.gerdjika.jarvis.jukebox"
             android:theme="@style/Theme.Jarvis"
             android:turnScreenOn="true" />
 

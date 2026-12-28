@@ -17,6 +17,7 @@ import java.nio.ByteOrder
 private fun pose(v: List<String>) {
     fun at(n: Int) = v.getOrElse(n) { "" }.trim()
     if (at(0) == "off") { Bus.panel.value = false; Bus.level = 0f; Bus.note.value = ""; Bus.phase.value = bg.gerdjika.jarvis.core.Phase.IDLE; return }
+    Bus.card.value = null                                                // what was to be seen the last time is not part of this one
     Bus.note.value = at(3)
     Bus.level = at(4).toFloatOrNull() ?: 0f
     Bus.phase.value = bg.gerdjika.jarvis.core.Phase.valueOf(at(0))
@@ -67,6 +68,7 @@ class Qa : BroadcastReceiver() {
             "refused" -> bg.gerdjika.jarvis.tools.World.refused()
             "nomaps" -> bg.gerdjika.jarvis.tools.World.silence(i.getStringExtra("v")?.toLongOrNull() ?: 0L)
             "claps" -> { Prefs.claps = i.getStringExtra("v") ?: "off"; s.applyListening() }
+            "jukebox" -> android.os.Handler(android.os.Looper.getMainLooper()).post { bg.gerdjika.jarvis.tools.Jukebox.close() }
             "arrived" -> bg.gerdjika.jarvis.tools.Road.longAgo()
             "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
             "hear" -> {
