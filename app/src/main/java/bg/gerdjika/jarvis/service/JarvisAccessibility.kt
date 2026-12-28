@@ -341,6 +341,17 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     suspend fun shot(maxSide: Int = 1280): ByteArray? {
+        val alone = bg.gerdjika.jarvis.core.Bus.shy
+        alone.value = true
+        return try {
+            delay(70)                                                     // a few frames, until the bar is out of the picture
+            picture(maxSide)
+        } finally {
+            alone.value = false
+        }
+    }
+
+    private suspend fun picture(maxSide: Int): ByteArray? {
         val got = CompletableDeferred<ByteArray?>()
         takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(r: ScreenshotResult) {

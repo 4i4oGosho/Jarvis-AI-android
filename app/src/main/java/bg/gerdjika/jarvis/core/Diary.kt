@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.brain.Claude
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisNotifications
 import bg.gerdjika.jarvis.service.JarvisService
@@ -31,6 +32,7 @@ object Diary {
         val at = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)
         line("jarvis") { "${BuildConfig.VERSION_NAME} ${if (BuildConfig.FULL) "full" else "lite"}, written ${at.format(Date())}" }
         line("phone") { "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), ${Build.DISPLAY}" }
+        line("claude") { "key ${Claude.hasKey}, wanted ${Prefs.claude}, ready ${Claude.ready}${Prefs.claudeWhy.let { if (it.isEmpty()) "" else ", trouble with the $it" }}, ${Prefs.claudeAsked} questions for ${Claude.price(Claude.spent)} of ${Prefs.claudeCap}" }
         line("mind") { "${Vault.geminiKeys.size} keys, hears through ${Prefs.recognizer}, live ${Prefs.liveMode}, answers in ${Prefs.replyLanguage}" }
         line("ear") {
             val s = JarvisService.live

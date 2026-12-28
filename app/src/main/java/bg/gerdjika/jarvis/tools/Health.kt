@@ -3,6 +3,7 @@ package bg.gerdjika.jarvis.tools
 import android.os.Environment
 import android.os.StatFs
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.brain.Claude
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
@@ -46,18 +47,32 @@ object Health {
         }
 
         val news = async { withTimeoutOrNull(6000) { Updates.check(ctx, force = true) } }
-        if (Vault.geminiKeys.isEmpty()) row("Мозък", "Няма ключ", "I have no key to my mind")
+        val claude = Claude.hasKey && Prefs.claude
+        if (claude) {
+            val t0 = System.currentTimeMillis()
+            val r = if (!Claude.ready) null else withTimeoutOrNull(15_000) { runCatching { Claude.quick("Reply with the single word: ready") } }
+            val ms = System.currentTimeMillis() - t0
+            val good = r?.isSuccess == true
+            row(
+                "Claude", if (good) "Отговаря за ${secs(ms)}" else if (!Claude.ready) Claude.state() else if (r == null) "Мълчи повече от 15 сек." else "Няма връзка",
+                if (good) (if (ms > 5000) "the connection to Claude is slow" else null) else if (Claude.capped) "Claude has reached the limit you have set" else "Claude is not answering, and Gemini is standing in"
+            )
+            row("Похарчено", "${Claude.price(Claude.spent)} от ${Prefs.claudeCap} €")
+            JLog.i("health", "claude ${if (good) "$ms ms" else "failed"}")
+        }
+        val name = if (claude) "Gemini" else "Мозък"                      // with Claude to think he is the ears, and the one who stands in
+        if (Vault.geminiKeys.isEmpty()) { if (claude) row(name, "Няма ключ, слуша Google диктовката") else row(name, "Няма ключ", "I have no key to my mind") }
         else {
             val t0 = System.currentTimeMillis()
             val r = withTimeoutOrNull(15_000) { runCatching { Gemini.quick("Reply with the single word: ready") } }
             val ms = System.currentTimeMillis() - t0
             val e = r?.exceptionOrNull()
             when {
-                r == null -> row("Мозък", "Мълчи повече от 15 сек.", "my mind did not answer in fifteen seconds")
-                e is Gemini.Failure && e.quota -> row("Мозък", "Безплатният лимит е изчерпан", "today's free allowance is spent")
-                e is Gemini.Failure && e.badKey -> row("Мозък", "Google отказва ключа", "Google refuses my key")
-                e != null -> row("Мозък", "Няма връзка", "I cannot reach my mind over the network")
-                else -> row("Мозък", "Отговаря за ${secs(ms)}", if (ms > 4000) "the connection to my mind is slow" else null)
+                r == null -> row(name, "Мълчи повече от 15 сек.", "my mind did not answer in fifteen seconds")
+                e is Gemini.Failure && e.quota -> row(name, "Безплатният лимит е изчерпан", "today's free allowance is spent")
+                e is Gemini.Failure && e.badKey -> row(name, "Google отказва ключа", "Google refuses my key")
+                e != null -> row(name, "Няма връзка", "I cannot reach my mind over the network")
+                else -> row(name, "Отговаря за ${secs(ms)}", if (ms > 4000) "the connection to my mind is slow" else null)
             }
             JLog.i("health", "mind ${if (r?.isSuccess == true) "$ms ms" else "failed"}")
         }
@@ -107,7 +122,7 @@ object Health {
 }
 
 val healthTools = listOf(
-    Tool("self_check", "Jarvis examines himself: how fast mind and voice answer, whether he hears, sees and may touch the screen, players, storage, version. For \"run a diagnostic\", \"провери се\", \"всичко наред ли е с теб\". With log it does none of that and only hands over his diary, the file in which he notes what went wrong: \"запази дневника\", \"запиши дневника\", \"изпрати дневника\".",
+    Tool("self_check", "Jarvis examines himself: how fast mind and voice answer, whether he hears, sees and may touch the screen, players, storage, version, and what Claude has cost so far. For \"run a diagnostic\", \"провери се\", \"всичко наред ли е с теб\". With log it does none of that and only hands over his diary, the file in which he notes what went wrong: \"запази дневника\", \"запиши дневника\", \"изпрати дневника\".",
         schema(str("log", "Only when he asks for the diary, the log: save puts the file into Downloads, send opens the list of apps to send it with", false, listOf("save", "send")))
     ) { a -> Health.diary(a.s("log")) ?: Health.check() },
 )

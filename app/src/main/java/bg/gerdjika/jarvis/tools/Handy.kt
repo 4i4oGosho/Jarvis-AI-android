@@ -10,7 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
 import android.provider.MediaStore
-import bg.gerdjika.jarvis.brain.Gemini
+import bg.gerdjika.jarvis.brain.Mind
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Card
 import bg.gerdjika.jarvis.core.Words
@@ -64,7 +64,7 @@ object Handy {
                 Bus.card.value = Card.Picture(b, if (which == "screenshot") "Последната снимка на екрана" else "Последната снимка")
                 val jpg = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 84, it) }.toByteArray()
                 ok(
-                    "In the picture: " + Gemini.quick(
+                    "In the picture: " + Mind.quick(
                         "This is the latest ${if (which == "screenshot") "screenshot" else "photo"} from the owner's phone; he shoots video and photographs for a living. ${question.ifEmpty { "Describe what matters in it." }} " +
                             "Answer in at most five sentences. If he asks for an opinion on the photograph, be specific about light, framing, focus and colour, and honest. Do not identify real people by their face. Never repeat passwords, card numbers or codes.", jpg
                     )

@@ -56,22 +56,24 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import bg.gerdjika.jarvis.audio.Who
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Pending
 import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.tools.Kit
 
-/** The floating Jarvis above whatever app is open. */
-class Overlay(private val ctx: Context) {
-    private class Owner : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
-        private val reg = LifecycleRegistry(this)
-        private val saved = SavedStateRegistryController.create(this)
-        override val lifecycle: Lifecycle get() = reg
-        override val savedStateRegistry: SavedStateRegistry get() = saved.savedStateRegistry
-        override val viewModelStore = ViewModelStore()
-        fun up() { saved.performRestore(null); reg.currentState = Lifecycle.State.RESUMED }
-        fun down() { reg.currentState = Lifecycle.State.DESTROYED; viewModelStore.clear() }
-    }
+/** What a page needs around it to live in a window that belongs to no activity. */
+internal class Owner : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
+    private val reg = LifecycleRegistry(this)
+    private val saved = SavedStateRegistryController.create(this)
+    override val lifecycle: Lifecycle get() = reg
+    override val savedStateRegistry: SavedStateRegistry get() = saved.savedStateRegistry
+    override val viewModelStore = ViewModelStore()
+    fun up() { saved.performRestore(null); reg.currentState = Lifecycle.State.RESUMED }
+    fun down() { reg.currentState = Lifecycle.State.DESTROYED; viewModelStore.clear() }
+}
 
+/** The floating Jarvis above whatever app is open: a large orb at the bottom. It is there for calls and alarms, and for whoever likes it better than the [Island]. */
+class Overlay(private val ctx: Context) {
     private val wm = ctx.getSystemService(WindowManager::class.java)
     private var view: View? = null
     private var owner: Owner? = null
@@ -147,6 +149,17 @@ fun caption(p: Phase) = when (p) {
     Phase.IDLE -> "На линия"
 }
 
+/** What waits for his yes, with both answers beneath it. */
+@Composable
+internal fun Question(p: Pending) = Column(Modifier.fillMaxWidth().glass(tint = C.amber).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(p.detail, color = C.ink, style = T.body.copy(fontSize = 15.sp), textAlign = TextAlign.Center)
+    Gap(12.dp)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Pill("Не", tint = C.dim) { Kit.byHand(p.id, false) }
+        Pill("Да, давай", strong = true, tint = C.amber) { Kit.byHand(p.id, true) }
+    }
+}
+
 /** The conversation as a sheet: orb on top, words beneath, yes and no when he needs an answer. */
 @Composable
 fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
@@ -193,16 +206,9 @@ fun Talk(modifier: Modifier = Modifier, close: () -> Unit) {
                 Gap(14.dp)
                 CardView(it)
             }
-            pending?.let { p ->
+            pending?.let {
                 Gap(14.dp)
-                Column(Modifier.fillMaxWidth().glass(tint = C.amber).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(p.detail, color = C.ink, style = T.body.copy(fontSize = 15.sp), textAlign = TextAlign.Center)
-                    Gap(12.dp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Pill("Не", tint = C.dim) { Kit.byHand(p.id, false) }
-                        Pill("Да, давай", strong = true, tint = C.amber) { Kit.byHand(p.id, true) }
-                    }
-                }
+                Question(it)
             }
             Gap(14.dp)
             Round(Ico.CLOSE, "Затвори", size = 44.dp, tint = C.dim, onClick = close)

@@ -15,6 +15,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.BuildConfig
+import bg.gerdjika.jarvis.brain.Claude
 import bg.gerdjika.jarvis.brain.Gemini
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
@@ -64,7 +65,7 @@ object Steps {
             listOf(Manifest.permission.RECORD_AUDIO) + if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList(),
             done = { has(it, Manifest.permission.RECORD_AUDIO) }
         ),
-        Step("key", "Gemini ключ", "Мозъкът. Безплатен е и не иска карта. Без него работят само основните команди.", true, done = { Vault.geminiKeys.isNotEmpty() }),
+        Step("key", "Gemini ключ", "Ушите и мозъкът. Безплатен е и не иска карта. Без него работят само основните команди.", true, done = { Vault.geminiKeys.isNotEmpty() || Claude.on }),
         Step(
             "overlay", "Показване върху други приложения", "За да се появява върху каквото гледате и да отваря приложения вместо Вас.", true, help = if (newer) LOCKED else "", gated = newer,
             done = { Settings.canDrawOverlays(it) }, open = { go(it, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg(it)), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }

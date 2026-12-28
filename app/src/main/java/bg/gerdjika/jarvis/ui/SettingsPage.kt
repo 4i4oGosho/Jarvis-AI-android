@@ -49,12 +49,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bg.gerdjika.jarvis.BuildConfig
 import bg.gerdjika.jarvis.audio.Who
+import bg.gerdjika.jarvis.brain.Claude
 import bg.gerdjika.jarvis.brain.Wit
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.Diary
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Lines
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.core.Vault
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.tools.Apps
@@ -96,7 +98,12 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                     }
 
                     Heading("Мозък")
+                    Panel { Thinker(::changed) }
+                    Gap(11.dp)
                     Panel {
+                        Text("Gemini, безплатният", style = T.title.copy(fontSize = 17.sp), color = C.ink)
+                        Text(if (Claude.on) "Чува Ви и записва думите. Мисли само когато Claude не може." else "Чува Ви и мисли.", style = T.small, color = C.dim)
+                        Gap(12.dp)
                         KeyBox { changed() }
                         Gap(16.dp)
                         Choice("Как Ви слуша", listOf("gemini" to "Gemini", "google" to "Google диктовка"), Prefs.recognizer) { Prefs.recognizer = it; changed() }
@@ -134,8 +141,11 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         if (seen) Tap("Още се вижда?", "Това право Android дава само на Вас. На следващия екран изключете „Джарвис е на линия“.", C.amber) { Steps.noticePage(ctx) }
                     }
 
-                    Heading("Кълбото")
-                    Panel { OrbSwitch(go, ::changed) }
+                    Heading("Над другите приложения")
+                    Panel {
+                        IslandChoice(::changed)
+                        OrbSwitch(go, ::changed)
+                    }
 
                     Heading("Обажда се сам")
                     Panel {
@@ -214,7 +224,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 6
+const val NEWS = 7
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -228,6 +238,13 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Черният бар")
+                    Panel {
+                        Note("Повикайте го, докато сте в друго приложение: горе, под камерата, се появява черен бар. Показва, че Ви слуша, какво е чул, какво върши и какво отговаря, а накрая слага отметка. Докоснете го, за да се разгъне. Плъзнете го нагоре, за да го приберете.")
+                        IslandChoice(::changed)
+                    }
+                    Heading("Claude Haiku 5.5")
+                    Panel { Thinker(::changed) }
                     Heading("Само Вашият глас")
                     Panel {
                         Note("Научете го на гласа си и повече не се отзовава, когато телевизорът или някой друг каже „Джарвис“. А Вас чува по-добре, докато върви филм. Познава Ви самият телефон, без интернет.")
@@ -329,6 +346,51 @@ private fun WakeSwitch(changed: () -> Unit) {
 @Composable
 private fun CallsSwitch(changed: () -> Unit) =
     Row2("Казва кой звъни", "Мелодията утихва, чувате името, после казвате „вдигни“ или „откажи“. Може и „откажи и му пиши, че ще звънна после“.", Prefs.announceCalls) { Prefs.announceCalls = it; changed() }
+
+/** How he shows himself while one talks to him above another app. */
+@Composable
+private fun IslandChoice(changed: () -> Unit) {
+    Choice("Докато говорите с него", listOf("bar" to "Черен бар горе", "orb" to "Голямо кълбо долу"), if (Prefs.island) "bar" else "orb") { Prefs.island = it == "bar"; changed() }
+}
+
+/** Claude: his key, what he has cost so far, and where he has to stop. */
+@Composable
+private fun Thinker(changed: () -> Unit) {
+    val has = Claude.hasKey
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 14.dp)) {
+            Text("Claude Haiku 5.5", style = T.title.copy(fontSize = 17.sp), color = C.ink)
+            Text(
+                if (has) Claude.state() else "По-бърз и по-сигурен мозък с Ваш ключ. Платен е, но евтин: около 0,002 € за команда. Без него отговаря безплатният Gemini.",
+                style = T.small, color = if (!has || !Prefs.claude) C.dim else if (Claude.ready) C.green else C.amber
+            )
+        }
+        if (has) Switch(Prefs.claude) { Prefs.claude = it; if (it) Claude.forgive(); changed() }
+    }
+    Gap(12.dp)
+    if (!has) return ClaudeBox(changed)
+    val part = (Claude.spent / Prefs.claudeCap).toFloat().coerceIn(0f, 1f)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text("Похарчени ${Claude.price(Claude.spent)}", Modifier.weight(1f), style = T.body.copy(fontSize = 15.sp), color = C.ink)
+        Text("от ${Prefs.claudeCap} €", style = T.small, color = C.dim)
+    }
+    Gap(7.dp)
+    Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(C.glass)) { Box(Modifier.fillMaxWidth(part).fillMaxHeight().background(Brush.horizontalGradient(listOf(C.blue, if (part > .85f) C.amber else C.cyan)))) }
+    val n = Prefs.claudeAsked
+    if (n >= 5) {
+        val each = Claude.spent / n
+        Note("$n въпроса, средно по ${Claude.price(each)}." + if (each > 0 && !Claude.capped) " Остават за още около ${((Prefs.claudeCap - Claude.spent) / each).toInt().let { if (it > 100) it / 100 * 100 else it }}." else "")
+    }
+    Choice("Спира сам при", listOf("2", "5", "10", "20").map { it to "$it €" }, "${Prefs.claudeCap}") { Prefs.claudeCap = it.toInt(); changed() }
+    if (Prefs.claude && !Claude.ready && !Claude.capped) Pill("Опитай пак", tint = C.amber) { Claude.forgive(); changed() }
+    Tap("Започни сметката отначало", "След като внесете още при Anthropic", end = {}) { Claude.newBook(); changed() }
+    var other by remember { mutableStateOf(false) }
+    if (other) {
+        ClaudeBox(changed)
+        Tap("Махни ключа", "Нататък отговаря само безплатният Gemini", C.red, end = { Icon(Ico.TRASH, size = 18.dp, color = C.red) }) { Vault.put("claude", ""); changed() }
+    } else Tap("Смени или махни ключа") { other = true }
+    Note("Чува Ви Google, безплатно, а Claude получава само думите. Не отговори ли, или стигне ли тавана, поема Gemini.")
+}
 
 @Composable
 private fun OrbSwitch(go: (Page) -> Unit, changed: () -> Unit) {

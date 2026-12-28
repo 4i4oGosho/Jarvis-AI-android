@@ -161,6 +161,8 @@ what time is it => clock
 къде си => find_phone
 скрий кълбото => adjust_jarvis setting=floating_orb value=off
 покажи кълбото => adjust_jarvis setting=floating_orb value=on
+скрий черния бар => adjust_jarvis setting=black_bar value=off
+върни черния бар => adjust_jarvis setting=black_bar value=on
 // the next song, however he puts it
 превърти на следващата песен => media action=next
 Превърти на следващата => media action=next

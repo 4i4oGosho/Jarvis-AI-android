@@ -24,7 +24,7 @@ class Draft(scope: CoroutineScope, prepare: suspend () -> Order, inWriting: (Str
     private val plainer: Deferred<JSONObject?> = scope.async(Dispatchers.IO) { runCatching { written.await()?.let { inWriting(it, order.await().sight) } }.getOrNull() }
     private val reply: Deferred<Gemini.Reply> = scope.async(Dispatchers.IO) {
         try {
-            Gemini.ask(order.await().body, rush = true, plainer = plainer) { words.trySend(it) }
+            Mind.ask(order.await().body, rush = true, plainer = plainer) { words.trySend(it) }
         } finally {
             words.close()
         }

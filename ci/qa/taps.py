@@ -227,10 +227,13 @@ def crawl(page, budget):
                 sh('input keyevent 4')
                 time.sleep(.7)
             sh(f"am broadcast -a {P}.QA --es do stop")
-            go(page)
-            for _ in range(deep):
-                down()
-            items, words = screen()
+            new, w2 = screen() if now != here and not f else ([], set())
+            if len(w2 & words) < len(words) * .5:                                      # after a visit elsewhere it is mostly where it was
+                go(page)
+                for _ in range(deep):
+                    down()
+                new, w2 = screen()
+            items, words = new, w2
         else:
             say(f'  ok    {name[:70]}')
             items, words = new, w2
