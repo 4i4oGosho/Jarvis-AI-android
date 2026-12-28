@@ -841,6 +841,7 @@ off() { # the red button at the end of the settings
   restart; sleep 8; ! alive; check "nor the phone, when it starts his other parts again" $?
   for _ in $(seq 1 130); do notes_of | grep -q . && break; sleep 2; done; notes_of; [ -n "$(notes_of)" ]; check "but a reminder still shows" $?; ! alive; check "without him" $?; [ "$(ears)" = 0 ]; check "and without his ear ($(ears))" $?
   begin "his owner does"
+  settle 25                                                              # the reminder has woken half of this slow phone
   open_app --es page HOME; seen_by "Пусни Джарвис" 25; sleep 1; clear; tap_text "Пусни Джарвис" 1; check "the big button is there" $?; came; check "and brings him back" $?; waitlog "mic: open" 20; check "with an open ear" $?; sleep 3; shot back
   $A shell input keyevent 3; waitlog "loaded in" 40; sleep 4; clear; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "he answers to his name again" $?; quiet_now
   open_app --es page SETTINGS; sleep 4; clear; tap_text "Спри Джарвис напълно" 26; check "stopped once more" $?; gone; check "he goes" $?; sleep 1; tap_text "Джарвис е спрян" 2; check "the same place brings him back" $?; came; check "and he comes" $?; sleep 2; shot same_place
