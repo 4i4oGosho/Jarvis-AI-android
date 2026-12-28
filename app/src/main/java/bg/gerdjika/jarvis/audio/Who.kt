@@ -159,9 +159,6 @@ object Who {
     /** The same about a whole sentence, which says much more about a voice. [room]: how loud it is there anyway. */
     fun talk(pcm: ShortArray, room: Float = Mic.SILENCE): Look? = if (!on) null else look(Timbre.talk(pcm, room))
 
-    /** For how long somebody speaks in it. */
-    fun long(pcm: ShortArray): Int = Timbre.talk(pcm)?.ms ?: 0
-
     /** The words that are being answered at this moment are certainly his, whatever else is talking in the room. */
     @Volatile var sure = false
     /** What the last thing said to him sounded like; null when it was written. */
@@ -189,11 +186,10 @@ object Who {
      * He has said the name a few times and perhaps read a sentence. Each take is also heard as it would sound from across the room,
      * so that he does not have to walk about while he is being learnt.
      */
-    fun teach(names: List<ShortArray>, sentence: ShortArray?): Lesson {
+    internal fun teach(names: List<Timbre.Speech>, sentence: ShortArray?): Lesson {
         val t = System.currentTimeMillis()
-        val cut = names.mapNotNull { Timbre.word(it) }.filter { !it.mixed }
-        val prints = cut.mapNotNull { s -> print(s)?.let { s to it } }
-        if (prints.size < 3) return Lesson(prints.size, 0f)
+        val prints = names.mapNotNull { s -> print(s)?.let { s to it } }
+        if (prints.size < 3) return Lesson(prints.size, 0f).also { JLog.w("who", "only ${prints.size} of ${names.size} takes are of use") }
         fun alike(p: FloatArray, all: List<FloatArray>) = all.filter { it !== p }.let { Timbre.dot(p, Timbre.mean(it)) }
         var good = prints
         while (good.size > 3) {                                          // a cough, or somebody else has said it for him
@@ -210,7 +206,7 @@ object Who {
         val away = good.mapIndexed { i, (s, _) -> around(s, i) }
         val far = away.flatten()
         val start = first(all, away)
-        val said = sentence?.let { Timbre.talk(it) }?.takeIf { it.ms >= 1200 }
+        val said = sentence?.let { Timbre.sentence(it) }?.takeIf { it.ms >= 1200 }
         val own = said?.let { print(it) }
         if (own != null) Timbre.dot(own, Timbre.mean(all)).let { a ->
             JLog.i("who", "the sentence is ${"%.2f".format(a)} like the names")

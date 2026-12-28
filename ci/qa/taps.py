@@ -15,6 +15,8 @@ OUT = open(sys.argv[1], 'a', encoding='utf8')
 LAST = ('Спри Джарвис', 'Забрави', 'Изтрий', 'Изчисти')         # these change what the others are pressed on
 LONG = ('Изтегли по-естествен',)                                 # a hundred megabytes; the light version's test does it
 bad, total = [], 0
+mute = []                                                        # pressed, and nothing at all has changed on the screen: as good as broken for whoever presses it
+unseen = []                                                      # what this check has not got to: once it was silent about that, and a dead button went out
 
 
 def adb(*a, wait=40):
@@ -48,7 +50,7 @@ def screen():
         root = E.fromstring(raw[i:raw.rfind('>') + 1])
     except E.ParseError:
         return [], set()
-    found, words = [], set()
+    found, words, rows, dumb = [], set(), [], []
     for n in root.iter('node'):
         if n.get('package') != P:
             continue
@@ -65,13 +67,32 @@ def screen():
             continue
         name = ' | '.join(w for m in n.iter('node') for w in (m.get('text'), m.get('content-desc')) if w)
         kind = n.get('class', '').rsplit('.', 1)[-1]
-        found.append((name or f'[{kind} {(c - a) // 10}x{(d - b) // 10} at {x // 60},{"" if name else y // 60}]', x, y))
+        if name:
+            rows.append((a, b, c, d, name))
+        else:
+            dumb.append((len(found), a, b, c, d))
+        found.append((name or f'[{kind} {(c - a) // 10}x{(d - b) // 10} at {x // 60},{y // 60}]', x, y))
+    for i, a, b, c, d in dumb:                                    # a switch has no name of its own: it is called after the row in which it stands
+        around = [(r[2] - r[0]) * (r[3] - r[1]) for r in rows if r[0] <= a and r[1] <= b and r[2] >= c and r[3] >= d]
+        if around:
+            name = next(r[4] for r in rows if (r[2] - r[0]) * (r[3] - r[1]) == min(around) and r[0] <= a and r[1] <= b and r[2] >= c and r[3] >= d)
+            found[i] = ('switch: ' + name.split(' | ')[0], found[i][1], found[i][2])
     return found, words
 
 
 def key(name):
     """The same thing with another number on it is still the same thing. One without a name is known only by its place."""
     return name if name.startswith('[') else re.sub(r'[\d.,:%×]+', '#', name)[:90]
+
+
+def picture():
+    """What there is to be seen below the status bar, point by point."""
+    raw = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout
+    if len(raw) < 100_000:
+        return b''
+    w, h = int.from_bytes(raw[:4], 'little'), int.from_bytes(raw[4:8], 'little')
+    head = len(raw) - w * h * 4
+    return raw[head + w * 4 * 130:]
 
 
 def fallen():
@@ -115,6 +136,39 @@ def front():
     return m.group(1) if m else '?'
 
 
+def last_ones(page, names):
+    """What takes things away, when everything else has been pressed: each is looked for from the top of the page."""
+    global total
+    for name in names:
+        go(page)
+        for _ in range(30):
+            hit = [i for i in screen()[0] if key(i[0]) == key(name)]
+            if hit:
+                break
+            down()
+        else:
+            say(f'  !!    not found again: {name[:70]}')
+            unseen.append((page, name))
+            continue
+        sh(f'input tap {hit[0][1]} {hit[0][2]}')
+        total += 1
+        time.sleep(1.6)
+        f = fallen()
+        if f:
+            bad.append((page, name))
+        say(f'  {"FELL" if f else "ok  "}  {name[:90]}')
+        for line in f[:14]:
+            say('        ' + line[:200])
+        back = [i for i in screen()[0] if i[0].startswith('Джарвис е спрян')]
+        if name.startswith('Спри Джарвис'):
+            say(f'  {"ok  " if back else "!!  "}  and it says so')
+            if not back:
+                unseen.append((page, 'what the red button has done'))
+        for n, x, y in back[:1]:                                   # and there he is again, for the pages that follow
+            sh(f'input tap {x} {y}')
+            time.sleep(3)
+
+
 def crawl(page, budget):
     global total
     t0, seen, later, deep, still = time.time(), set(), [], 0, 0
@@ -125,6 +179,7 @@ def crawl(page, budget):
     with open(sys.argv[1].replace('.txt', f'_{page.lower()}.png'), 'wb') as f:
         f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
     items, words = screen()
+    done = False
     while time.time() - t0 < budget:
         todo = [i for i in items if key(i[0]) not in seen]
         if not todo:
@@ -133,29 +188,24 @@ def crawl(page, budget):
             deep += 1
             items, words = screen()
             still = still + 1 if [i[0] for i in items] == before else 0
-            if still >= 1 or deep > 25:
-                if not later:
-                    break
-                # now the ones that take things away
-                seen -= {key(x) for x in later}
-                later = []
-                go(page)
-                deep = 0
-                still = 0
-                items, words = screen()
-                LAST_NOW.append(1)
+            if still >= 1 or deep > 40:
+                done = True
+                break
             continue
         name, x, y = todo[0]
         seen.add(key(name))
         if any(w in name for w in LONG):
             say(f'  -     {name[:70]}')
             continue
-        if any(name.startswith(w) or f'| {w}' in name for w in LAST) and not LAST_NOW:
+        if any(name.startswith(w) or f'| {w}' in name for w in LAST):
             later.append(name)
             continue
+        before = picture()
         sh(f'input tap {x} {y}')
         total += 1
         time.sleep(1.3)
+        if before and before == picture():
+            mute.append((page, name))
         keyboard()
         f = fallen()
         if f:
@@ -177,19 +227,32 @@ def crawl(page, budget):
                 sh('input keyevent 4')
                 time.sleep(.7)
             sh(f"am broadcast -a {P}.QA --es do stop")
-            go(page)
-            for _ in range(deep):
-                down()
-            items, words = screen()
+            new, w2 = screen() if now != here and not f else ([], set())
+            if len(w2 & words) < len(words) * .5:                                      # after a visit elsewhere it is mostly where it was
+                go(page)
+                for _ in range(deep):
+                    down()
+                new, w2 = screen()
+            items, words = new, w2
         else:
             say(f'  ok    {name[:70]}')
             items, words = new, w2
-    LAST_NOW.clear()
+    if not seen:
+        say('  !!    nothing to press here at all')
+        unseen.append((page, 'anything at all'))
+    if not done and not page in ('PANEL', 'ASSIST'):
+        say(f'  !!    the time was up before the end of the page')
+        unseen.append((page, 'the end of the page'))
+    last_ones(page, later)
+    say(f'  : {time.time() - t0:.0f} s')
 
 
-LAST_NOW = []
 for p in sys.argv[2:]:
     q, _, secs = p.partition(':')
     crawl(q, int(secs or 420))
 say(f'\npressed {total} things, {len(bad)} made him fall' + ''.join(f'\n  {a}: {b[:80]}' for a, b in bad))
-sys.exit(1 if bad else 0)
+if mute:
+    say('nothing to be seen after: ' + ''.join(f'\n  {a}: {b[:90]}' for a, b in mute))
+if unseen:
+    say(f'not reached: ' + ', '.join(f'{a}: {b[:60]}' for a, b in unseen))
+sys.exit(1 if bad or unseen else 0)

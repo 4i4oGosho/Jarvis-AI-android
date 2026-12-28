@@ -34,7 +34,7 @@ object Diary {
         line("mind") { "${Vault.geminiKeys.size} keys, hears through ${Prefs.recognizer}, live ${Prefs.liveMode}, answers in ${Prefs.replyLanguage}" }
         line("ear") {
             val s = JarvisService.live
-            "service ${s != null}, hearing ${s?.hearing}, waiting for the name ${s?.mic?.wakeOn}, wanted ${Prefs.listening}, only while charging ${Prefs.onlyCharging}, threshold ${Prefs.wakeThreshold}, taught ${Prefs.wakeCalibrated}, his level ${Prefs.hisLevel}"
+            "sent away ${Prefs.off}, service ${s != null}, hearing ${s?.hearing}, waiting for the name ${s?.mic?.wakeOn}, wanted ${Prefs.listening}, only while charging ${Prefs.onlyCharging}, threshold ${Prefs.wakeThreshold}, taught ${Prefs.wakeCalibrated}, his level ${Prefs.hisLevel}"
         }
         line("hands") { "${JarvisAccessibility.self != null}, notifications ${JarvisNotifications.self != null}" }
         line("missing") { Steps.all.filter { !it.done(ctx) }.joinToString { it.key }.ifEmpty { "nothing" } }

@@ -79,10 +79,10 @@ jobs:
     name: Virtual phone (${{ matrix.part }})
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, tongue, who, eyes]}
+      matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, press, tongue, who, eyes, "off"]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -144,7 +144,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 17                       # the parts above and the ARM phone; whoever adds one raises this
+          test "$(ls qa-out/*_results.txt | wc -l)" = 19                       # the parts above and the ARM phone; whoever adds one raises this
           ! grep -H FAIL qa-out/*_results.txt
 
   release:

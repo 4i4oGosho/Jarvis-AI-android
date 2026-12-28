@@ -41,6 +41,8 @@ object Prefs {
 
     // listening
     var listening by bool(true)              // the always-on "Джарвис"
+    var off by bool(false)                   // sent away with the red button: nothing but the owner's own hand brings him back
+    var offKnown by bool(false)              // up to 1.0.57 that button only closed his ear and said nothing about it
     var wakeThreshold by flt(0.68f)          // classifier score that counts as a call
     var hisLevel by flt(0f)                  // how loud he usually is when he calls, in decibels; learnt from calls that were really his
     var wakeCalibrated by bool(false)

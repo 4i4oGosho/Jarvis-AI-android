@@ -44,6 +44,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private val waitMs: Int,
         private val endMs: Int,
         private val needMs: Int = 160,
+        /** No longer than this, whoever goes on talking. */
+        private val mostMs: Int = 45_000,
         /** Asked once, when the recording really begins. */
         private val round: () -> Room? = { null },
         /** Told as soon as he falls silent for a moment, long before it is certain that he has finished... */
@@ -61,7 +63,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         private var paused = false
         private var room: Room? = null
         private var gate = false
-        private var maxMs = 45_000
+        private var maxMs = mostMs
         /** How loud he is, from the way he said the name and from what has followed. */
         var loud = SILENCE
             private set
@@ -75,7 +77,7 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
             val r = round()
             room = r
             gate = r?.clear == true
-            maxMs = if (r?.noisy == true) 15_000 else 45_000
+            maxMs = if (r?.noisy == true) minOf(15_000, mostMs) else mostMs
             loud = r?.voice ?: SILENCE
         }
 
@@ -170,7 +172,9 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var onStranger: ((List<Who.Look>) -> Unit)? = null
     /** Told of two claps, if they are to mean anything. */
     @Volatile var onClaps: (() -> Unit)? = null
-    private val claps = Claps()
+    /** Told of the first of them already, or of anything that could be it. */
+    @Volatile var onKnock: (() -> Unit)? = null
+    private val claps = Claps { onKnock?.invoke() }
     /** While Jarvis talks the bar is higher, so that his own voice cannot call him. */
     @Volatile var speaking = false
     @Volatile var silenced = false
@@ -305,13 +309,19 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         var cool = 0
         var p1 = 0f
         var q1 = 0f
+        var p2 = 0f
+        var q2 = 0f
         var fails = 0
         var slips = 0
         /** Everything that is done with what has just been heard. */
         fun frame() {
             remember(f)
             if (speaking || Voice.isSpeaking) ownVoiceAt = System.currentTimeMillis()
-            onClaps?.let { tell -> if (capture != null || tape != null || System.currentTimeMillis() - ownVoiceAt < 900) claps.reset() else if (claps.feed(f)) tell() }
+            onClaps?.let { tell -> if (capture != null || tape != null || System.currentTimeMillis() - ownVoiceAt < 900) claps.reset() else when (claps.feed(f)) {
+                1 -> tell()
+                -1 -> JLog.i("claps", "two of something, but not hands: ${"%.1f".format(claps.hands)}")
+                else -> Unit
+            } }
             val c = capture
             if (c != null) {
                 Bus.level = loud(f)
@@ -379,7 +389,16 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                     val ease = if (road) .24f else if (din) .20f else if (tv) .15f else if (Who.early) .07f else .03f
                     // An alarm or a call of this very phone: a voice still half asleep, a song on top of it, and nobody to be kept waiting.
                     val strange = l != null && l.strange(if (twice) ease + (if (ease < .1f) .09f else .06f) else ease) && Bus.ringing.value.isEmpty() && !Rooster.ringing()
-                    val sound = if (tv) out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE) || near || twice else new(need) || old(strict)
+                    // One ear alone is taken in by plates, doors and other people's words: in two days of real life that was two false calls out of
+                    // three. So the other one has to agree at least a little within the same quarter of a second; and from somebody much softer than
+                    // he usually is, more than a little. Of a hundred real calls across a room this costs one or two, and the second time he is heard.
+                    val p3 = maxOf(p, p1, p2)
+                    val q3 = maxOf(q, q1, q2)
+                    val hint = q3 >= .1f || p >= .95f
+                    val soft = Prefs.hisLevel != 0f && nameLevel() < Prefs.hisLevel - 9f
+                    val sound = if (tv) near || twice || hint && (out >= FAR && new(need) || out >= NEARER && new(strict) || out >= FAINT && new(if (own) .95f else SURE))
+                    else if (din) new(need) && hint || old(strict) && p3 >= .1f
+                    else (new(need) && q3 >= .2f || old(strict) && p3 >= .2f) && (!soft || minOf(p3, q3) >= .3f && maxOf(p3, q3) >= .9f)
                     if (l?.his == true && (new(low) || old(need)) || sound && !strange) {
                         missedAt = 0L
                         cool = 18
@@ -409,6 +428,8 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                         whyAt = now
                     }
                 }
+                q2 = q1
+                p2 = p1
                 q1 = q
                 p1 = p
             }
@@ -593,12 +614,16 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         ShortArray(n) { history[(hp - n + it + history.size * 2) % history.size] }
     }
 
-    /** Record one utterance. [preMs] of already heard sound is put in front of it. */
-    fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160, onPause: ((ShortArray) -> Unit)? = null, onMore: (() -> Unit)? = null): Capture {
+    /**
+     * Record one utterance. [preMs] of already heard sound is put in front of it. [open]: everything that sounds like speech counts, however
+     * quiet; in a lesson the names that he has just said would otherwise pass for a television, and the quieter half of his sentence with it.
+     * With the radio on in the car that would never end, so a quarter of a minute has to do.
+     */
+    fun record(preMs: Int, waitMs: Int, endMs: Int, needMs: Int = 160, open: Boolean = false, onPause: ((ShortArray) -> Unit)? = null, onMore: (() -> Unit)? = null): Capture {
         capture?.cancel()
-        val c = Capture({ vad.feed(it) }, preMs, waitMs, endMs, needMs, round = {
+        val c = Capture({ vad.feed(it) }, preMs, waitMs, endMs, needMs, if (open) 15_000 else 45_000, round = {
             // music from this very phone has just been stopped, so the room is quieter than it was
-            if (Bus.musicWasOn && !Bus.far) null else {
+            if (open || Bus.musicWasOn && !Bus.far) null else {
                 if (System.currentTimeMillis() - roomAt > 25_000) lookRound(called = false)
                 room
             }

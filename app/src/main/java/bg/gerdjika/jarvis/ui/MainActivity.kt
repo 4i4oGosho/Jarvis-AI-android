@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(b)
-        Voice.prepare()
+        if (!Prefs.off) Voice.prepare()                                  // somebody who has been sent away need not clear his throat
         show()
     }
 
@@ -204,6 +204,8 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
     var typing by remember { mutableStateOf(write) }
     var history by remember { mutableStateOf(false) }
     val missing = remember(resumes) { Steps.missing(ctx) }
+    val up by Bus.serviceUp.collectAsState()
+    val off = remember(resumes, up) { Prefs.off }                                                    // sent away with the red button
     val now = lines.filter { it.at > System.currentTimeMillis() - 15 * 60_000 }                       // yesterday's words belong on their own page
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var fell by remember { mutableStateOf(System.currentTimeMillis() - Prefs.fellAt < 24 * 3600_000L) }
@@ -234,6 +236,7 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
             // what is going on
             if (!keyboard) Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val head = when {
+                    off -> "Джарвис е спрян"
                     note.isNotEmpty() -> note
                     phase == Phase.IDLE -> "Кажете „Джарвис“"
                     phase == Phase.OFF && missing.any { it.key == "mic" } -> "Нужен е микрофон"
@@ -255,8 +258,9 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
 
             tape?.let { Taping(it.title, it.since) }
             pending?.let { p -> Ask(p.id, p.detail) }
-            AnimatedVisibility(now.isEmpty() && !typing && pending == null, enter = fadeIn(), exit = fadeOut()) { Ideas(missing.isEmpty()) }
-            if (!typing && !panel) {
+            AnimatedVisibility(now.isEmpty() && !typing && pending == null && !off, enter = fadeIn(), exit = fadeOut()) { Ideas(missing.isEmpty()) }
+            if (!typing && off) Banner("Не слуша, не говори и не тръгва сам", "Пусни го", C.cyan) { if (!JarvisService.back(ctx)) go(Page.SETUP) }
+            else if (!typing && !panel) {
                 update?.let { u -> Banner("Има нова версия ${u.name}", "Изтегли", C.cyan) { Apps.view(u.url) } }
                     ?: if (fell) Banner("Преди малко се затворих заради моя грешка. Дневникът ще покаже каква.", "Изпрати", C.amber) {
                         Prefs.fellAt = 0
@@ -267,12 +271,12 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
 
             Gap(10.dp)
             if (typing) Composer(if (write) "Напишете, отговарям писмено" else "Напишете на Джарвис", onClose = { typing = false }) { t ->
-                JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", t).putExtra("mute", write) }
+                JarvisService.call(ctx, JarvisService.TEXT) { putExtra("text", t).putExtra("mute", write) }
             } else Row(Modifier.fillMaxWidth().padding(start = 34.dp, end = 34.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Round(Ico.KEYS, "Напишете", size = 52.dp, tint = C.dim) { typing = true }
-                TalkButton(phase, tint) {
+                TalkButton(phase, tint, off) {
                     val s = JarvisService.live
-                    if (s != null) s.poke() else if (!JarvisService.start(ctx, JarvisService.TALK)) go(Page.SETUP)
+                    if (Prefs.off) { if (!JarvisService.back(ctx)) go(Page.SETUP) } else if (s != null) s.poke() else if (!JarvisService.start(ctx, JarvisService.TALK)) go(Page.SETUP)
                 }
                 Round(Ico.LIST, "Разговорът", size = 52.dp, tint = C.dim) { history = true }
             }
@@ -373,7 +377,7 @@ private fun Ideas(ready: Boolean) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         for (t in all) Text(
             t, style = T.small.copy(fontSize = 14.sp), color = C.ink,
-            modifier = Modifier.glass(RoundedCornerShape(50), .8f).clickable(role = Role.Button) { JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", t) } }.padding(horizontal = 16.dp, vertical = 10.dp)
+            modifier = Modifier.glass(RoundedCornerShape(50), .8f).clickable(role = Role.Button) { JarvisService.call(ctx, JarvisService.TEXT) { putExtra("text", t) } }.padding(horizontal = 16.dp, vertical = 10.dp)
         )
     }
 }
@@ -391,25 +395,26 @@ private fun Banner(text: String, act: String, tint: Color, onClick: () -> Unit) 
 }
 
 @Composable
-private fun TalkButton(phase: Phase, tint: Color, onClick: () -> Unit) {
+private fun TalkButton(phase: Phase, tint: Color, off: Boolean, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(if (down) .93f else 1f, tween(110), label = "press")
     val inf = rememberInfiniteTransition(label = "ring")
     val pulse by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(2600), RepeatMode.Restart), label = "pulse")
     val busy = phase == Phase.LISTENING || phase == Phase.SPEAKING || phase == Phase.THINKING
+    val does = if (off) "Пусни Джарвис" else if (busy) "Спри" else "Говори"
     Box(
         Modifier.size(92.dp).scale(s).drawBehind {
             val r = size.minDimension / 2
             drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = .38f), Color.Transparent), radius = r * 1.25f), r * 1.25f)
             drawCircle(tint.copy(alpha = (1 - pulse) * .5f), r * (.80f + .34f * pulse), style = Stroke(1.4.dp.toPx()))
-        }.clickable(src, null, role = Role.Button, onClickLabel = if (busy) "Спри" else "Говори", onClick = onClick).semantics { contentDescription = if (busy) "Спри" else "Говори" },
+        }.clickable(src, null, role = Role.Button, onClickLabel = does, onClick = onClick).semantics { contentDescription = does },
         contentAlignment = Alignment.Center
     ) {
         Box(
             Modifier.size(74.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(tint, tint.copy(alpha = .62f)))),
             contentAlignment = Alignment.Center
-        ) { Icon(if (phase == Phase.SPEAKING || phase == Phase.THINKING) Ico.STOP else if (phase == Phase.LISTENING) Ico.SEND else Ico.MIC, size = 32.dp, color = C.void, weight = 2f) }
+        ) { Icon(if (off) Ico.POWER else if (phase == Phase.SPEAKING || phase == Phase.THINKING) Ico.STOP else if (phase == Phase.LISTENING) Ico.SEND else Ico.MIC, size = 32.dp, color = C.void, weight = 2f) }
     }
 }
 

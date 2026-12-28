@@ -234,6 +234,10 @@ class JarvisService : Service() {
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         foreground()
+        if (Prefs.off) {                                                 // the phone itself has brought him back after a fall
+            stopSelf()
+            return START_NOT_STICKY
+        }
         listenToPhone()                                                  // the permission may have come later
         Bus.serviceUp.value = true
         when (i?.action) {
@@ -293,6 +297,7 @@ class JarvisService : Service() {
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val want = Prefs.listening && charging && !paused && hearing
         mic.onClaps = if (want && Prefs.claps != "off") ::clapped else null
+        mic.onKnock = if (want && Prefs.claps != "off") still::watch else null
         if (want) Who.warm()
         scope.launch(Dispatchers.IO) {
             if (want) mic.hold("wake") else mic.release("wake")
@@ -330,14 +335,18 @@ class JarvisService : Service() {
         if (!impatient()) talk(byVoice = true)
     }
 
+    private val still by lazy { Still(this) }
+
     /**
      * Two claps are for a phone that lies on the table: with the screen dark, or with his own screen in front. In a hand every tap on the glass
-     * sounds much the same from inside, and so does the drum in a song.
+     * sounds much the same from inside, and so does the drum in a song. And in a car, where nobody claps, everything else does.
      */
     private fun clapped() {
         val dark = !getSystemService(PowerManager::class.java).isInteractive
         if (Bus.calibrating || Bus.panel.value || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive || !dark && !Bus.screenOpen.value || Rooster.ringing() || session != null) return JLog.i("claps", "two, but not for him")
-        JLog.i("claps", "two, and he comes")
+        val t = still.tremble()
+        if (t != null && t > Still.LIMIT) return JLog.i("claps", "two, but the phone does not lie still: ${"%.2f".format(t)}")
+        JLog.i("claps", "two, and he comes" + if (t == null) "" else ", the phone lies still: ${"%.3f".format(t)}")
         if (Prefs.claps == "home") text("Run the protocol Home") else talk(byVoice = false)
     }
 
@@ -1305,7 +1314,12 @@ class JarvisService : Service() {
         @Volatile var live: JarvisService? = null
             private set
 
+        /** Once he has been sent away with the red button nothing of this happens any more, whoever asks: a reboot, an alarm, the side button. See [away]. */
         fun start(ctx: Context, action: String? = null, fill: Intent.() -> Unit = {}): Boolean {
+            if (Prefs.off) {
+                JLog.i("service", "sent away, so he stays away${action?.let { " from: $it" }.orEmpty()}")
+                return false
+            }
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
             return try {
                 ContextCompat.startForegroundService(ctx, Intent(ctx, JarvisService::class.java).setAction(action).apply(fill))
@@ -1315,6 +1329,36 @@ class JarvisService : Service() {
                 asleep(ctx)
                 false
             }
+        }
+
+        /** The owner wants something of him inside the app. Whoever does that also wants him back. */
+        fun call(ctx: Context, action: String, fill: Intent.() -> Unit = {}): Boolean {
+            if (Prefs.off) back(ctx)
+            return start(ctx, action, fill)
+        }
+
+        /**
+         * The red button: no ear, no voice, no orb, and nothing that starts by itself, until [back].
+         * What he has begun is brought to an end first: a recording is kept, "do not disturb" is lifted if it was his.
+         */
+        fun away(ctx: Context) {
+            JLog.i("service", "sent away with the red button")
+            Prefs.off = true
+            runCatching { if (Recorder.tape.value != null) Recorder.stop() }.onFailure { JLog.w("service", "closing the recording", it) }
+            runCatching { Modes.unfocus(early = true) }.onFailure { JLog.w("service", "ending the focus", it) }
+            Radio.stop()
+            Road.mark(false)
+            Voice.stop()
+            ctx.stopService(Intent(ctx, JarvisService::class.java))
+            ctx.getSystemService(NotificationManager::class.java).let { for (n in listOf(2, 7001, 7004)) it.cancel(n) }
+        }
+
+        /** By the owner's own hand only. He listens again as he did before. */
+        fun back(ctx: Context): Boolean {
+            JLog.i("service", "called back")
+            Prefs.off = false
+            Prefs.pausedUntil = 0
+            return start(ctx)
         }
 
         /** The conversation on the screen, the one in his head and the notes in the margin. */

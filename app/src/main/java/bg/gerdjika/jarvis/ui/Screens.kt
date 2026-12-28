@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -59,7 +60,7 @@ class AssistActivity : ComponentActivity() {
     }
 
     private fun call() {
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (Prefs.off || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {      // the page says what is missing
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         } else JarvisService.start(this, JarvisService.TALK)

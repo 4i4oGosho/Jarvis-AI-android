@@ -15,6 +15,8 @@ import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.R
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
+import bg.gerdjika.jarvis.tools.Modes
+import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.Reminders
 import bg.gerdjika.jarvis.ui.AssistActivity
 import bg.gerdjika.jarvis.ui.MainActivity
@@ -49,7 +51,15 @@ class ReminderReceiver : BroadcastReceiver() {
                     .setStyle(NotificationCompat.BigTextStyle().bigText(r.text)).setContentIntent(pi).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
             )
         }
-        JarvisService.start(ctx, JarvisService.REMIND) { putExtra("text", r.text).putExtra("command", r.command) }
+        if (!JarvisService.start(ctx, JarvisService.REMIND) { putExtra("text", r.text).putExtra("command", r.command) } && r.command && r.text != Modes.FOCUS_OVER) {
+            // asked for beforehand, and now there is nobody to do it: that must not pass in silence
+            val what = if (r.text == Music.NAP) "спри музиката" else r.text
+            val pi = PendingIntent.getActivity(ctx, r.id, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            ctx.getSystemService(android.app.NotificationManager::class.java).notify(
+                r.id, NotificationCompat.Builder(ctx, App.CH_REMIND).setSmallIcon(R.drawable.ic_orb).setContentTitle("Не го направих, сър").setContentText(if (Prefs.off) "„$what“. Джарвис е спрян" else "„$what“. Отворете Jarvis")
+                    .setContentIntent(pi).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
+            )
+        }
     }
 }
 

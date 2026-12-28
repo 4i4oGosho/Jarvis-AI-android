@@ -87,7 +87,11 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Настройки", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v) {
+                    val stopped: @Composable () -> Unit = {
+                        Tap("Джарвис е спрян", "Не слуша, не говори и не тръгва сам. Докоснете, за да го пуснете.", C.amber, end = { Icon(Ico.POWER, size = 18.dp, color = C.amber) }) { JarvisService.back(ctx); changed() }
+                    }
                     Panel {
+                        if (Prefs.off) stopped()
                         Tap("Разрешения и първа настройка", if (missing.isEmpty()) "Всичко важно е готово" else "Остават: ${missing.joinToString { it.title.lowercase() }}", if (missing.isEmpty()) C.ink else C.amber) { go(Page.SETUP) }
                     }
 
@@ -109,8 +113,8 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 
                     Heading("Слушане")
                     Panel {
-                        Row2("Отзовава се на „Джарвис“", "И при изключен екран. Микрофонът остава отворен, затова харчи батерия.", Prefs.listening) { Prefs.listening = it; Prefs.pausedUntil = 0; JarvisService.live?.applyListening() ?: JarvisService.start(ctx); changed() }
-                        if (Prefs.listening) {
+                        Row2("Отзовава се на „Джарвис“", "И при изключен екран. Микрофонът остава отворен, затова харчи батерия.", Prefs.listening && !Prefs.off) { Prefs.listening = it; Prefs.pausedUntil = 0; if (Prefs.off) JarvisService.back(ctx) else JarvisService.live?.applyListening() ?: JarvisService.start(ctx); changed() }
+                        if (Prefs.listening && !Prefs.off) {
                             Row2("Само докато се зарежда", "Пести батерия. Бутонът работи винаги.", Prefs.onlyCharging) { Prefs.onlyCharging = it; JarvisService.live?.applyListening(); changed() }
                             Sensitivity()
                             OnlyHim(go, ::changed) { t, s, on, set -> Row2(t, s, on, set) }
@@ -174,7 +178,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         for (p in Store.protocols()) {
                             val own = Store.presets.none { it.name == p.name }
                             Tap(p.local.ifEmpty { p.name }, p.about.ifEmpty { p.steps }.take(170), end = { Icon(if (own) Ico.TRASH else Ico.PLAY, size = 18.dp, color = C.faint) }) {
-                                if (own) { Store.deleteProtocol(p.name); changed() } else { go(Page.HOME); JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", "Run the protocol ${p.name}") } }
+                                if (own) { Store.deleteProtocol(p.name); changed() } else { go(Page.HOME); JarvisService.call(ctx, JarvisService.TEXT) { putExtra("text", "Run the protocol ${p.name}") } }
                             }
                         }
                     }
@@ -192,7 +196,12 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         }
                         Tap("Изпрати дневника", "Ако нещо не работи, пратете този файл на Claude. В него няма ключове и текстове на съобщения.") { diary { Diary.share(ctx); "" } }
                         Tap("Запиши дневника в Изтегляния", told.ifEmpty { "Същият файл. Оттам се прикачва във всеки чат." }, if (told.isEmpty()) C.ink else C.cyan) { diary { "Готово. Файлът се казва ${Diary.save(ctx)}" } }
-                        Tap("Спри Джарвис напълно", "До следващото отваряне на приложението", C.red) { ctx.stopService(Intent(ctx, JarvisService::class.java)); Prefs.listening = false; changed() }
+                        if (Prefs.off) stopped()
+                        else Tap("Спри Джарвис напълно", "Не слуша, не говори и не тръгва сам, докато не го пуснете оттук", C.red, end = { Icon(Ico.POWER, size = 18.dp, color = C.red) }) {
+                            JarvisService.away(ctx)
+                            android.widget.Toast.makeText(ctx, "Джарвис е спрян", android.widget.Toast.LENGTH_SHORT).show()
+                            changed()
+                        }
                     }
                     Gap(16.dp)
                     Note("Разпознаване на името: openWakeWord ембединги. Английски глас: Piper, корпус OpenSLR 83 (CC BY-SA 4.0), eSpeak NG (GPL-3.0). Български глас: bgmtts2 от Mony Dochev (MIT). Познаване на гласа Ви: ERes2Net от 3D-Speaker (Apache 2.0). Време: Open-Meteo, а когато откаже, MET Norway (CC BY 4.0). Списъкът с лицензи е в GitHub.")
@@ -305,7 +314,7 @@ private fun LockedSwitch(changed: () -> Unit) =
 @Composable
 private fun ClapsChoice(changed: () -> Unit) {
     Choice("Две пляскания", listOf("off" to "Нищо", "call" to "Викат Джарвис", "home" to "Протокол „Прибрах се“"), Prefs.claps) { Prefs.claps = it; JarvisService.live?.applyListening(); changed() }
-    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях. Слуша за това само когато екранът е загасен или Джарвис е отворен, и нищо не свири от телефона.")
+    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях, докато телефонът лежи неподвижно. В кола, в джоб и в ръка не важи. Слуша за това само когато екранът е загасен или Джарвис е отворен, и нищо не свири от телефона.")
 }
 
 @Composable
