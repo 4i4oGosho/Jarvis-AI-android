@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|tongue|who|eyes|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|tongue|who|eyes|off|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -75,7 +75,7 @@ hands() {
   open_app; sleep 2; rights; ready calm
   begin "works above other apps"
   $A shell am start -a android.settings.SETTINGS >/dev/null; sleep 5
-  clear; qa text "Какво има на екрана?"; sleep 1; shot overlay_busy
+  clear; qa text "Намери батерията на екрана и я отвори"; sleep 1; shot overlay_busy
   waitlog "tool: tap ok" 30; check "finds and taps an item in Settings" $?
   sleep 1.5; shot overlay_after_tap; front; sleep 6
   clear; qa text "Изтрий това"; waitlog "tool: tap" 15; check "looks for what he was told to press" $?; sleep 3; shot after_risky; sleep 5
@@ -792,6 +792,21 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
   python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 NEWS:150 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+}
+
+heard_by() { $A shell dumpsys audio | tr -d '\r' | grep -A40 "RecordActivityMonitor" | grep -c "pack:$P\|package:$P\|$P"; }      # how many of his ears are open, as the phone counts them
+alive() { $A shell dumpsys activity services $P | grep -q "ServiceRecord.*JarvisService"; }
+
+off() { # the red button at the very end of the settings
+  open_app; sleep 2; rights; ready; eyes_on
+  begin "the red button"
+  alive; check "he is at work" $?; echo "  : ears $(heard_by)"
+  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 14); do $A shell input swipe 540 1800 540 450 300; sleep 0.6; done; sleep 2; shot end
+  clear; tap_text "Спри Джарвис" 4; check "the button is there" $?; sleep 0.4; shot pressed; sleep 3; shot after
+  ! alive; check "the button stops him" $?; echo "  : ears $(heard_by)"; $A shell dumpsys audio | grep -A25 "RecordActivityMonitor" | cut -c1-200 | tee -a $OUT/off_audio.txt
+  $A shell input keyevent 3; sleep 3; shot home; ! alive; check "he stays away on the home screen" $?
+  open_app; sleep 4; shot again; alive; echo "  : back after opening the app: $?"
+  logs | tail -30 | cut -c1-200 | tee -a $OUT/off_log.txt
 }
 
 $PART

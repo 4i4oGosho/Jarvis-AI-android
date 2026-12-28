@@ -100,6 +100,9 @@ object Who {
     /** Only he is listened to: he has been learnt, and he wants it so. */
     val on get() = Prefs.onlyHim && taught
 
+    /** Before ten in the morning a voice is lower and hoarser than the one he was learnt from. */
+    val early get() = java.time.LocalTime.now().hour in 4..9
+
     /** So that the first call does not have to wait for it. */
     fun warm() { if (on && net == null && !failed) Kit.scope.launch(Dispatchers.Default) { ready() } }
 
