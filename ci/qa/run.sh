@@ -811,17 +811,17 @@ off() { # the red button at the end of the settings, and then everything else on
   [ -z "$(notes_of)" ]; check "no notification is left" $?; notes_of
   $A shell input keyevent 3; sleep 3; shot home_screen; ! $A shell dumpsys window windows | grep -q "Jarvis orb"; check "nor the orb" $?
   begin "nothing brings him back by itself"
-  open_app; sleep 4; shot page; ! alive; check "opening the app does not" $?; on_screen "Джарвис е спрян"; check "and the first page says so" $?
+  open_app --es page HOME; sleep 4; shot page; ! alive; check "opening the app does not" $?; on_screen "Джарвис е спрян"; check "and the first page says so" $?
   $A shell input keyevent 3; sleep 1; $A shell am broadcast -a android.intent.action.BOOT_COMPLETED -n $P/.service.WakeReceiver >/dev/null; sleep 4; ! alive; check "nor does a restart of the phone" $?
   $A shell input keyevent 219; sleep 4; ! alive; check "nor the button of the assistant" $?; shot assistant; front | grep -q "MainActivity"; check "which shows how to bring him back" $?
   $A shell input keyevent 3; sleep 1; $A shell am start -n $P/.ui.AssistActivity >/dev/null; sleep 3; ! alive; check "nor the tile and the widget" $?; $A shell input keyevent 3
   restart; sleep 8; ! alive; check "nor the phone, when it starts his other parts again" $?
   for _ in $(seq 1 130); do notes_of | grep -q . && break; sleep 2; done; notes_of; [ -n "$(notes_of)" ]; check "but a reminder still shows" $?; ! alive; check "without him" $?; [ "$(ears)" = 0 ]; check "and without his ear ($(ears))" $?
   begin "his owner does"
-  open_app; sleep 3; clear; tap_text "Пусни Джарвис" 1; check "the big button is there" $?; came; check "and brings him back" $?; waitlog "mic: open" 20; check "with an open ear" $?; sleep 3; shot back
+  open_app --es page HOME; sleep 3; clear; tap_text "Пусни Джарвис" 1; check "the big button is there" $?; came; check "and brings him back" $?; waitlog "mic: open" 20; check "with an open ear" $?; sleep 3; shot back
   $A shell input keyevent 3; waitlog "loaded in" 40; sleep 4; clear; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "he answers to his name again" $?; quiet_now
   open_app --es page SETTINGS; sleep 4; clear; tap_text "Спри Джарвис напълно" 26; check "stopped once more" $?; gone; check "he goes" $?; sleep 1; tap_text "Джарвис е спрян" 2; check "the same place brings him back" $?; came; check "and he comes" $?; sleep 2; shot same_place
-  open_app --es page SETTINGS; sleep 4; tap_text "Спри Джарвис напълно" 26; gone; $A shell input keyevent 3; sleep 1; open_app; sleep 3; clear; tap_text "Напишете" 1; sleep 2; $A shell input text "hello"; sleep 1; $A shell input tap 974 1420; came; check "whoever writes to him in the app gets an answer" $?; waitlog "ms of speech" 25; check "and he says it" $?
+  open_app --es page SETTINGS; sleep 4; tap_text "Спри Джарвис напълно" 26; gone; $A shell input keyevent 3; sleep 1; open_app --es page HOME; sleep 3; clear; tap_text "Напишете" 1; sleep 2; $A shell input text "hello"; sleep 1; $A shell input tap 974 1420; came; check "whoever writes to him in the app gets an answer" $?; waitlog "ms of speech" 25; check "and he says it" $?
   begin "the old button"
   quiet_now; $A shell input keyevent 3; $A shell am force-stop $P; sleep 1
   cat > $OUT/old.sh <<'S'
@@ -830,8 +830,8 @@ sed -e 's#<boolean name="offKnown" value="[a-z]*" />##' -e 's#<boolean name="off
 cat /data/local/tmp/j.xml > jarvis.xml; grep -E '"off|"listening' jarvis.xml
 S
   $A push $OUT/old.sh /data/local/tmp/old.sh >/dev/null; $A shell sh /data/local/tmp/old.sh
-  open_app; sleep 5; ! alive; check "whoever had pressed it finds him stopped" $?; on_screen "Джарвис е спрян"; check "and is told so" $?; tap_text "Пусни го" 1; came; check "one touch, and he is there" $?; sleep 3; clear; qa ping; sleep 1; logs | grep "qa: ping" | grep -q "phase=IDLE"; check "listening for his name" $?
-  hands_on; sleep 2
+  eyes_on; open_app --es page HOME; sleep 5; ! alive; check "whoever had pressed it finds him stopped" $?; on_screen "Джарвис е спрян"; check "and is told so" $?; tap_text "Пусни го" 1; came; check "one touch, and he is there" $?; sleep 3; clear; qa ping; sleep 1; logs | grep "qa: ping" | grep -q "phase=IDLE"; check "listening for his name" $?
+  hands_on; eyes_on; sleep 2
   begin "everything on the settings page"
   qa calm 1; python3 ci/qa/taps.py $OUT/off_taps.txt SETTINGS:1300; check "every setting can be pressed, to the very last" $?
 }

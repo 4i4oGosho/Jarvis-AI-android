@@ -87,7 +87,11 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Настройки", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v) {
+                    val stopped: @Composable () -> Unit = {
+                        Tap("Джарвис е спрян", "Не слуша, не говори и не тръгва сам. Докоснете, за да го пуснете.", C.amber, end = { Icon(Ico.POWER, size = 18.dp, color = C.amber) }) { JarvisService.back(ctx); changed() }
+                    }
                     Panel {
+                        if (Prefs.off) stopped()
                         Tap("Разрешения и първа настройка", if (missing.isEmpty()) "Всичко важно е готово" else "Остават: ${missing.joinToString { it.title.lowercase() }}", if (missing.isEmpty()) C.ink else C.amber) { go(Page.SETUP) }
                     }
 
@@ -192,7 +196,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         }
                         Tap("Изпрати дневника", "Ако нещо не работи, пратете този файл на Claude. В него няма ключове и текстове на съобщения.") { diary { Diary.share(ctx); "" } }
                         Tap("Запиши дневника в Изтегляния", told.ifEmpty { "Същият файл. Оттам се прикачва във всеки чат." }, if (told.isEmpty()) C.ink else C.cyan) { diary { "Готово. Файлът се казва ${Diary.save(ctx)}" } }
-                        if (Prefs.off) Tap("Джарвис е спрян", "Не слуша, не говори и не тръгва сам. Докоснете, за да го пуснете.", C.amber, end = { Icon(Ico.POWER, size = 18.dp, color = C.amber) }) { JarvisService.back(ctx); changed() }
+                        if (Prefs.off) stopped()
                         else Tap("Спри Джарвис напълно", "Не слуша, не говори и не тръгва сам, докато не го пуснете оттук", C.red, end = { Icon(Ico.POWER, size = 18.dp, color = C.red) }) {
                             JarvisService.away(ctx)
                             android.widget.Toast.makeText(ctx, "Джарвис е спрян", android.widget.Toast.LENGTH_SHORT).show()

@@ -15,6 +15,7 @@ OUT = open(sys.argv[1], 'a', encoding='utf8')
 LAST = ('Спри Джарвис', 'Забрави', 'Изтрий', 'Изчисти')         # these change what the others are pressed on
 LONG = ('Изтегли по-естествен',)                                 # a hundred megabytes; the light version's test does it
 bad, total = [], 0
+mute = []                                                        # pressed, and nothing at all has changed on the screen: as good as broken for whoever presses it
 unseen = []                                                      # what this check has not got to: once it was silent about that, and a dead button went out
 
 
@@ -82,6 +83,16 @@ def screen():
 def key(name):
     """The same thing with another number on it is still the same thing. One without a name is known only by its place."""
     return name if name.startswith('[') else re.sub(r'[\d.,:%×]+', '#', name)[:90]
+
+
+def picture():
+    """What there is to be seen below the status bar, point by point."""
+    raw = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout
+    if len(raw) < 100_000:
+        return b''
+    w, h = int.from_bytes(raw[:4], 'little'), int.from_bytes(raw[4:8], 'little')
+    head = len(raw) - w * h * 4
+    return raw[head + w * 4 * 130:]
 
 
 def fallen():
@@ -189,9 +200,12 @@ def crawl(page, budget):
         if any(name.startswith(w) or f'| {w}' in name for w in LAST):
             later.append(name)
             continue
+        before = picture()
         sh(f'input tap {x} {y}')
         total += 1
         time.sleep(1.3)
+        if before and before == picture():
+            mute.append((page, name))
         keyboard()
         f = fallen()
         if f:
@@ -220,6 +234,9 @@ def crawl(page, budget):
         else:
             say(f'  ok    {name[:70]}')
             items, words = new, w2
+    if not seen:
+        say('  !!    nothing to press here at all')
+        unseen.append((page, 'anything at all'))
     if not done and not page in ('PANEL', 'ASSIST'):
         say(f'  !!    the time was up before the end of the page')
         unseen.append((page, 'the end of the page'))
@@ -231,6 +248,8 @@ for p in sys.argv[2:]:
     q, _, secs = p.partition(':')
     crawl(q, int(secs or 420))
 say(f'\npressed {total} things, {len(bad)} made him fall' + ''.join(f'\n  {a}: {b[:80]}' for a, b in bad))
+if mute:
+    say('nothing to be seen after: ' + ''.join(f'\n  {a}: {b[:90]}' for a, b in mute))
 if unseen:
     say(f'not reached: ' + ', '.join(f'{a}: {b[:60]}' for a, b in unseen))
 sys.exit(1 if bad or unseen else 0)
