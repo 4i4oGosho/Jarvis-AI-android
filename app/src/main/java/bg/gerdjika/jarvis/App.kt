@@ -16,6 +16,10 @@ class App : Application() {
         self = this
         JLog.init(this)
         Prefs.init(this)
+        if (!Prefs.offKnown) {                                           // whoever has pressed the old button meant the new one
+            Prefs.offKnown = true
+            if (Prefs.setupSeen && !Prefs.listening) { Prefs.off = true; Prefs.listening = true }
+        }
         Vault.init(this)
         Voice.init(this)
         runCatching { bg.gerdjika.jarvis.brain.Past.show() }

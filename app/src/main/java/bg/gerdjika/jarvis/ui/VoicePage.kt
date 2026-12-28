@@ -84,7 +84,7 @@ fun Teach(back: () -> Unit) {
     LifecycleStartEffect(Unit) {
         Bus.calibrating = true
         here = true
-        if (JarvisService.live?.hearing != true) JarvisService.start(ctx)
+        if (Prefs.off) JarvisService.back(ctx) else if (JarvisService.live?.hearing != true) JarvisService.start(ctx)
         onStopOrDispose {
             Bus.calibrating = false
             here = false

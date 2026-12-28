@@ -763,7 +763,7 @@ stage() { # the television, and the things for filming
   clear; qa text "Отвори Netflix на телевизора"; waittv "LINK https://www.netflix.com" 20; check "opens an app on the television" $?; quiet_now
   clear; qa text "Телевизорът на 30"; waitlog "tool: tv ok" 25; sleep 1; [ $(grep -c "KEY KEYCODE_VOLUME_UP" $OUT/stage_tv.txt) = 10 ]; check "sets its volume to an exact number" $?; quiet_now
   clear; qa text "Изключи телевизора"; waittv "KEY KEYCODE_POWER" 20; check "turns it off" $?; waitlog "tool: tv ok" 10; check "and the television confirms it" $?; quiet_now
-  eyes_on; python3 ci/qa/taps.py $OUT/stage_taps.txt TV:150; check "every button of its remote control can be pressed" $?; grep -c "KEY" $OUT/stage_tv.txt
+  eyes_on; python3 ci/qa/taps.py $OUT/stage_taps.txt TV:260; check "every button of its remote control can be pressed" $?; grep -c "KEY" $OUT/stage_tv.txt
   ! grep "PROBLEM" $OUT/stage_tv.txt; check "the television understood every message" $?; kill $TV 2>/dev/null; rm -f $OUT/tv_code.txt
 
 
@@ -787,26 +787,53 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   begin "a stranger's phone: nothing is allowed yet"
   $A uninstall $P >/dev/null; $A install -g out/stub-film.apk >/dev/null; $A install out/qa.apk >/dev/null; check "installs without a single permission" $?
   eyes_on; $A shell settings put global jarvis_calm 1; open_app; sleep 9; shot stranger
-  python3 ci/qa/taps.py $OUT/taps.txt SETUP:260; check "nothing on the first page makes him fall" $?; shot stranger_after
+  python3 ci/qa/taps.py $OUT/taps.txt SETUP:420; check "nothing on the first page makes him fall" $?; shot stranger_after
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:220 SETTINGS:600 GUIDE:300 SLATE:150 SHELF:80 PROMPTER:150 NOTES:40 TV:80 TEACH:40 SETUP:200 NEWS:150 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 GUIDE:700 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:300 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
-heard_by() { $A shell dumpsys audio | tr -d '\r' | grep -A40 "RecordActivityMonitor" | grep -c "pack:$P\|package:$P\|$P"; }      # how many of his ears are open, as the phone counts them
 alive() { $A shell dumpsys activity services $P | grep -q "ServiceRecord.*JarvisService"; }
+gone() { local i; for i in $(seq 1 ${1:-10}); do alive || return 0; sleep 0.5; done; return 1; }
+came() { local i; for i in $(seq 1 ${1:-20}); do alive && return 0; sleep 0.5; done; return 1; }
+ears() { $A shell dumpsys audio | tr -d '\r' | sed -n '/RecordActivityMonitor dump/,/Events log/p' | grep -c "$P" || true; }          # how many recordings of his the phone itself counts
 
-off() { # the red button at the very end of the settings
-  open_app; sleep 2; rights; ready; eyes_on
+off() { # the red button at the end of the settings, and then everything else on that long page
+  open_app; sleep 2; rights; ready; stubs; eyes_on; $A shell input keyevent 3; sleep 2
   begin "the red button"
-  alive; check "he is at work" $?; echo "  : ears $(heard_by)"
-  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 14); do $A shell input swipe 540 1800 540 450 300; sleep 0.6; done; sleep 2; shot end
-  clear; tap_text "Спри Джарвис" 4; check "the button is there" $?; sleep 0.4; shot pressed; sleep 3; shot after
-  ! alive; check "the button stops him" $?; echo "  : ears $(heard_by)"; $A shell dumpsys audio | grep -A25 "RecordActivityMonitor" | cut -c1-200 | tee -a $OUT/off_audio.txt
-  $A shell input keyevent 3; sleep 3; shot home; ! alive; check "he stays away on the home screen" $?
-  open_app; sleep 4; shot again; alive; echo "  : back after opening the app: $?"
-  logs | tail -30 | cut -c1-200 | tee -a $OUT/off_log.txt
+  came; check "he is at work" $?; [ "$(ears)" -ge 1 ]; check "and his ear is open ($(ears))" $?
+  clear; qa text "Напомни ми след четири минути да пия вода"; waitlog "tool: set_reminder ok" 20; check "a reminder is set" $?; quiet_now
+  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 16); do $A shell input swipe 540 1800 540 450 260; sleep 0.5; done; sleep 2; shot end
+  clear; tap_text "Спри Джарвис напълно" 4; check "the button is there" $?; sleep 0.8; shot stopped
+  on_screen "Джарвис е спрян"; check "it says that he is stopped" $?
+  gone; check "and he really is" $?; sleep 1.5; [ "$(ears)" = 0 ]; check "his ear is closed ($(ears))" $?
+  [ -z "$(notes_of)" ]; check "no notification is left" $?; notes_of
+  $A shell input keyevent 3; sleep 3; shot home_screen; ! $A shell dumpsys window windows | grep -q "Jarvis orb"; check "nor the orb" $?
+  begin "nothing brings him back by itself"
+  open_app; sleep 4; shot page; ! alive; check "opening the app does not" $?; on_screen "Джарвис е спрян"; check "and the first page says so" $?
+  $A shell input keyevent 3; sleep 1; $A shell am broadcast -a android.intent.action.BOOT_COMPLETED -n $P/.service.WakeReceiver >/dev/null; sleep 4; ! alive; check "nor does a restart of the phone" $?
+  $A shell input keyevent 219; sleep 4; ! alive; check "nor the button of the assistant" $?; shot assistant; front | grep -q "MainActivity"; check "which shows how to bring him back" $?
+  $A shell input keyevent 3; sleep 1; $A shell am start -n $P/.ui.AssistActivity >/dev/null; sleep 3; ! alive; check "nor the tile and the widget" $?; $A shell input keyevent 3
+  restart; sleep 8; ! alive; check "nor the phone, when it starts his other parts again" $?
+  for _ in $(seq 1 130); do notes_of | grep -q . && break; sleep 2; done; notes_of; [ -n "$(notes_of)" ]; check "but a reminder still shows" $?; ! alive; check "without him" $?; [ "$(ears)" = 0 ]; check "and without his ear ($(ears))" $?
+  begin "his owner does"
+  open_app; sleep 3; clear; tap_text "Пусни Джарвис" 1; check "the big button is there" $?; came; check "and brings him back" $?; waitlog "mic: open" 20; check "with an open ear" $?; sleep 3; shot back
+  $A shell input keyevent 3; waitlog "loaded in" 40; sleep 4; clear; qa hear jarvis1.wav; waitlog "wake: heard" 12; check "he answers to his name again" $?; quiet_now
+  open_app --es page SETTINGS; sleep 4; clear; tap_text "Спри Джарвис напълно" 26; check "stopped once more" $?; gone; check "he goes" $?; sleep 1; tap_text "Джарвис е спрян" 2; check "the same place brings him back" $?; came; check "and he comes" $?; sleep 2; shot same_place
+  open_app --es page SETTINGS; sleep 4; tap_text "Спри Джарвис напълно" 26; gone; $A shell input keyevent 3; sleep 1; open_app; sleep 3; clear; tap_text "Напишете" 1; sleep 2; $A shell input text "hello"; sleep 1; $A shell input tap 974 1420; came; check "whoever writes to him in the app gets an answer" $?; waitlog "ms of speech" 25; check "and he says it" $?
+  begin "the old button"
+  quiet_now; $A shell input keyevent 3; $A shell am force-stop $P; sleep 1
+  cat > $OUT/old.sh <<'S'
+cd /data/data/bg.gerdjika.jarvis/shared_prefs || exit 1
+sed -e 's#<boolean name="offKnown" value="[a-z]*" />##' -e 's#<boolean name="off" value="[a-z]*" />##' -e 's#<boolean name="listening" value="[a-z]*" />##' -e 's#</map>#<boolean name="listening" value="false" /></map>#' jarvis.xml > /data/local/tmp/j.xml
+cat /data/local/tmp/j.xml > jarvis.xml; grep -E '"off|"listening' jarvis.xml
+S
+  $A push $OUT/old.sh /data/local/tmp/old.sh >/dev/null; $A shell sh /data/local/tmp/old.sh
+  open_app; sleep 5; ! alive; check "whoever had pressed it finds him stopped" $?; on_screen "Джарвис е спрян"; check "and is told so" $?; tap_text "Пусни го" 1; came; check "one touch, and he is there" $?; sleep 3; clear; qa ping; sleep 1; logs | grep "qa: ping" | grep -q "phase=IDLE"; check "listening for his name" $?
+  hands_on; sleep 2
+  begin "everything on the settings page"
+  qa calm 1; python3 ci/qa/taps.py $OUT/off_taps.txt SETTINGS:1300; check "every setting can be pressed, to the very last" $?
 }
 
 $PART

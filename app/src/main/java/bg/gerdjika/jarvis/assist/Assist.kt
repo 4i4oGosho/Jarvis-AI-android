@@ -13,6 +13,7 @@ import bg.gerdjika.jarvis.brain.GoogleEar
 import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
+import bg.gerdjika.jarvis.ui.MainActivity
 
 /**
  * Makes Jarvis the phone's digital assistant. Android keeps this service alive and starts it after every reboot,
@@ -42,7 +43,8 @@ class JarvisSessionService : VoiceInteractionSessionService() {
         override fun onShow(args: Bundle?, flags: Int) {
             super.onShow(args, flags)
             JLog.i("assist", "called by button or gesture")
-            JarvisService.start(context, JarvisService.TALK)
+            // sent away he does not come for a button pressed by accident; the page says so and how to bring him back
+            if (!JarvisService.start(context, JarvisService.TALK) && Prefs.off) runCatching { startAssistantActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { JLog.w("assist", "opening the page", it) }
             hide()
         }
     }

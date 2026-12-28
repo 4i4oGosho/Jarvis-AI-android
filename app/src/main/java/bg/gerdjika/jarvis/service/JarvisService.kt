@@ -234,6 +234,10 @@ class JarvisService : Service() {
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         foreground()
+        if (Prefs.off) {                                                 // the phone itself has brought him back after a fall
+            stopSelf()
+            return START_NOT_STICKY
+        }
         listenToPhone()                                                  // the permission may have come later
         Bus.serviceUp.value = true
         when (i?.action) {
@@ -1305,7 +1309,12 @@ class JarvisService : Service() {
         @Volatile var live: JarvisService? = null
             private set
 
+        /** Once he has been sent away with the red button nothing of this happens any more, whoever asks: a reboot, an alarm, the side button. See [away]. */
         fun start(ctx: Context, action: String? = null, fill: Intent.() -> Unit = {}): Boolean {
+            if (Prefs.off) {
+                JLog.i("service", "sent away, so he stays away${action?.let { " from: $it" }.orEmpty()}")
+                return false
+            }
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
             return try {
                 ContextCompat.startForegroundService(ctx, Intent(ctx, JarvisService::class.java).setAction(action).apply(fill))
@@ -1315,6 +1324,36 @@ class JarvisService : Service() {
                 asleep(ctx)
                 false
             }
+        }
+
+        /** The owner wants something of him inside the app. Whoever does that also wants him back. */
+        fun call(ctx: Context, action: String, fill: Intent.() -> Unit = {}): Boolean {
+            if (Prefs.off) back(ctx)
+            return start(ctx, action, fill)
+        }
+
+        /**
+         * The red button: no ear, no voice, no orb, and nothing that starts by itself, until [back].
+         * What he has begun is brought to an end first: a recording is kept, "do not disturb" is lifted if it was his.
+         */
+        fun away(ctx: Context) {
+            JLog.i("service", "sent away with the red button")
+            Prefs.off = true
+            runCatching { if (Recorder.tape.value != null) Recorder.stop() }.onFailure { JLog.w("service", "closing the recording", it) }
+            runCatching { Modes.unfocus(early = true) }.onFailure { JLog.w("service", "ending the focus", it) }
+            Radio.stop()
+            Road.mark(false)
+            Voice.stop()
+            ctx.stopService(Intent(ctx, JarvisService::class.java))
+            ctx.getSystemService(NotificationManager::class.java).let { for (n in listOf(2, 7001, 7004)) it.cancel(n) }
+        }
+
+        /** By the owner's own hand only. He listens again as he did before. */
+        fun back(ctx: Context): Boolean {
+            JLog.i("service", "called back")
+            Prefs.off = false
+            Prefs.pausedUntil = 0
+            return start(ctx)
         }
 
         /** The conversation on the screen, the one in his head and the notes in the margin. */

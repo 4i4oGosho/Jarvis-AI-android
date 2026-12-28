@@ -333,7 +333,7 @@ def script(req):
         now = re.search(r"ISO (\S+)", req["systemInstruction"]["parts"][0]["text"])
         if now:                                                   # the phone's clock, not ours
             import datetime
-            at = (datetime.datetime.fromisoformat(now.group(1)) + datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
+            at = (datetime.datetime.fromisoformat(now.group(1)) + datetime.timedelta(minutes=4 if "четири минути" in t else 1)).strftime("%Y-%m-%dT%H:%M")
         return [call("set_reminder", text="drink some water", at=at, repeat="none")]
     if "Влез" in t:
         return [call("open_app", name="Settings", more=True)]

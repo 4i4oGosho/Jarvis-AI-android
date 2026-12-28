@@ -87,7 +87,7 @@ fun Guide(go: (Page) -> Unit, back: () -> Unit) {
                     for (l in s.say) Row(
                         Modifier.fillMaxWidth().clickable(role = Role.Button) {
                             back()
-                            JarvisService.start(ctx, JarvisService.TEXT) { putExtra("text", l) }
+                            JarvisService.call(ctx, JarvisService.TEXT) { putExtra("text", l) }
                         }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("„$l“", Modifier.weight(1f), style = T.body.copy(fontSize = 15.sp, lineHeight = 20.sp), color = C.cyan)
