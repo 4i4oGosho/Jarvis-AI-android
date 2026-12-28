@@ -195,11 +195,15 @@ private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (St
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x33000000)).padding(horizontal = 16.dp, vertical = 14.dp)) {
-            if (k.isEmpty()) Text(if (good) "Ключът е записан" else "Поставете ключа тук", style = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp), color = C.faint)
             BasicTextField(
                 k, { k = it }, Modifier.fillMaxWidth(), textStyle = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp, color = C.ink), cursorBrush = SolidColor(C.cyan), maxLines = 3,
                 visualTransformation = if (k.length > 12) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-            )
+            ) { field ->                                                  // the hint belongs to the field: beside it, it would not exist for a screen reader
+                Box {
+                    if (k.isEmpty()) Text(if (good) "Ключът е записан" else "Поставете ключа тук", style = T.body.copy(fontFamily = Mono, fontSize = 13.5.sp), color = C.faint)
+                    field()
+                }
+            }
         }
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (k.isBlank()) Pill("Постави", strong = !good, enabled = !busy) { clipboard(ctx).let { k = it; save(it) } } else Pill("Провери", strong = true, enabled = !busy) { save(k) }

@@ -456,7 +456,8 @@ class JarvisService : Service() {
         if (c is Card.Ask) Caller.restore()
         Bus.phase.value = if (mic.wakeOn) Phase.IDLE else Phase.OFF
         val until = System.currentTimeMillis() + ms
-        while (round == me && Bus.card.value === c && System.currentTimeMillis() < until) delay(200)
+        val there = Bus.inApp.value                                      // whoever opens the app now has seen it, and wants to look at something else
+        while (round == me && Bus.card.value === c && System.currentTimeMillis() < until && (there || !Bus.inApp.value)) delay(200)
     }
 
     /** The button while he talks or listens: be quiet, or send what has been said so far. */

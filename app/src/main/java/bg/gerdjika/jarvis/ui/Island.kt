@@ -19,6 +19,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -107,10 +108,13 @@ import bg.gerdjika.jarvis.core.Phase
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisAccessibility
 import bg.gerdjika.jarvis.service.JarvisService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -140,6 +144,7 @@ class Island(private val ctx: Context) {
     private var done by mutableStateOf(false)
     private var open by mutableStateOf(false)
     private var since by mutableLongStateOf(0L)
+    private var under by mutableIntStateOf(0)                             // so far down reaches a notification that has just dropped in from the top; 0 when there is none
 
     // ------------------------------------------------------------------ coming and going
 
@@ -187,6 +192,7 @@ class Island(private val ctx: Context) {
             windowAnimations = 0
             title = "Jarvis bar"
         }
+        under = 0
         fit(l, false, w)
         up = false
         return runCatching { w.addView(v, l) }.onSuccess {
@@ -205,8 +211,9 @@ class Island(private val ctx: Context) {
     /** Folded, the window is no higher than it has to be: every point of it is painted anew with every step of the light. The bar sits at the top in the middle whatever its size, so nothing jumps. */
     private fun fit(l: WindowManager.LayoutParams, wide: Boolean, w: WindowManager) {
         val b = w.currentWindowMetrics.bounds
+        val top = maxOf(high, under)
         l.width = if (loose || wide) WindowManager.LayoutParams.MATCH_PARENT else min((TIGHT * d).toInt(), b.width())
-        l.height = if (wide) min((660 * d).toInt(), b.height() * 9 / 10) else high + (130 * d).toInt()
+        l.height = if (wide) min(top + (610 * d).toInt(), b.height() * 9 / 10) else top + (130 * d).toInt()
     }
 
     private fun later(ms: Long, what: () -> Unit) {
@@ -291,8 +298,20 @@ class Island(private val ctx: Context) {
         val wide = up && !done && !mini && (open || (sight != null || pending != null) && !folded)
         val fold by rememberUpdatedState<() -> Unit> { open = false; folded = true }
 
-        LaunchedEffect(wide) {                                             // the window makes room before the bar unfolds, and shrinks after it has folded
-            if (!wide) delay(450)
+        LaunchedEffect(Unit) {                                             // a message drops in while he is speaking: he moves out of its way, and back when it has gone
+            while (loose) {
+                if (!mini) {
+                    val to = withContext(Dispatchers.Default) { JarvisAccessibility.self?.banner(high) ?: 0 }
+                    if (to > 0 && under == 0) JLog.i("island", "something has dropped in as far as $to, and it moves down")
+                    under = to
+                }
+                delay(if (BuildConfig.QA && Prefs.qaCalm) 700 else 260)
+            }
+        }
+        val wasUnder = remember { intArrayOf(0) }
+        LaunchedEffect(wide, under) {                                      // the window makes room before the bar unfolds or moves down, and shrinks after it has folded or gone up again
+            if (!wide || under < wasUnder[0]) delay(450)
+            wasUnder[0] = under
             val v = view ?: return@LaunchedEffect
             val l = place ?: return@LaunchedEffect
             val w = wm ?: return@LaunchedEffect
@@ -304,13 +323,14 @@ class Island(private val ctx: Context) {
         val tint by animateColorAsState(if (done) C.green else C.of(phase), tween(320), label = "tint")
         val grown = animateFloatAsState(if (up) 1f else 0f, if (up) spring(.70f, 300f) else spring(1f, 520f), label = "grown")
         val radius by animateDpAsState(if (wide) 30.dp else 21.dp, tween(260), label = "radius")
+        val low = animateIntAsState((under - high).coerceAtLeast(0), spring(.86f, 420f), label = "low")
         val clock = clock()
         val edge = remember { mutableIntStateOf(0) }
         val isWide by rememberUpdatedState(wide)
 
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (shy) 0f else 1f }, contentAlignment = Alignment.TopCenter) {
             Shell(
-                grown, high, if (wide) 430.dp else 376.dp, radius, wide, edge, ::moved,
+                grown, high, low, if (wide) 430.dp else 376.dp, radius, wide, edge, ::moved,
                 light = { r -> light(phase, done, tint, clock.value, r) }, glow = { r -> glow(phase, tint, clock.value, r) },
                 modifier = Modifier
                     .pointerInput(Unit) {
@@ -361,7 +381,7 @@ class Island(private val ctx: Context) {
                 GapW(11.dp)
                 Column(Modifier.weight(1f)) {
                     Text("Джарвис", style = T.title.copy(fontSize = 16.sp, lineHeight = 20.sp), color = C.ink)
-                    Text(note.ifEmpty { Said.state(phase) } + (he?.let { " · Вашият глас, $it%" } ?: ""), style = T.small.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(note.ifEmpty { Said.doing(phase, pending != null) } + (he?.let { " · Вашият глас, $it%" } ?: ""), style = T.small.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Wave(tint, clock, phase, 27.dp, 20.dp)
             }
@@ -411,6 +431,14 @@ internal data class Said(val key: String, val text: String, val lines: Int = 1, 
     companion object {
         fun state(p: Phase) = if (p == Phase.IDLE || p == Phase.OFF) "Джарвис" else caption(p)
 
+        /** Beneath his name, where the name would only be said twice. */
+        fun doing(p: Phase, asks: Boolean) = when {
+            asks -> "Чакам отговора Ви"
+            p == Phase.SPEAKING -> "Говоря"
+            p == Phase.IDLE || p == Phase.OFF -> "Готово"
+            else -> caption(p)
+        }
+
         fun of(phase: Phase, mine: Line?, his: Line?, note: String, done: Boolean, card: Card? = null): Said = when {
             done -> Said("done", (card as? Card.Tune)?.title?.takeIf { it.isNotBlank() } ?: his?.text ?: "Готово", 2)
             note.isNotEmpty() && phase != Phase.SPEAKING -> Said("note $note", note)
@@ -428,7 +456,7 @@ private fun clock(): State<Float> = produceState(0f) {
     var t0 = 0L
     while (true) {
         withInfiniteAnimationFrameNanos { if (t0 == 0L) t0 = it; value = (it - t0) / 1e9f }
-        if (BuildConfig.QA && Prefs.qaCalm) delay(110)                        // the test phone draws with its processor
+        delay(if (BuildConfig.QA && Prefs.qaCalm) 110 else 9)                 // sixty times a second is plenty, also on a screen that could do twice as much; the test phone draws with its processor
     }
 }
 
@@ -438,7 +466,7 @@ private fun clock(): State<Float> = produceState(0f) {
  */
 @Composable
 private fun Shell(
-    grown: State<Float>, high: Int, limit: Dp, radius: Dp, wide: Boolean, edge: MutableIntState, where: (androidx.compose.ui.geometry.Rect) -> Unit,
+    grown: State<Float>, high: Int, low: State<Int>, limit: Dp, radius: Dp, wide: Boolean, edge: MutableIntState, where: (androidx.compose.ui.geometry.Rect) -> Unit,
     light: DrawScope.(Float) -> Unit, glow: DrawScope.(Float) -> Unit, modifier: Modifier, content: @Composable () -> Unit
 ) {
     val w = remember { Animatable(0f) }
@@ -461,7 +489,7 @@ private fun Shell(
         Modifier
             .offset {
                 val k = grown.value.coerceIn(0f, 1f)
-                IntOffset(0, ((high / 2f - SEED.toPx() / 2) * (1 - k) + (high + 5.dp.toPx()) * k).roundToInt())
+                IntOffset(0, ((high / 2f - SEED.toPx() / 2) * (1 - k) + (high + low.value + 5.dp.toPx()) * k).roundToInt())
             }
             .onGloballyPositioned { where(it.boundsInWindow()) }
             .drawBehind { glow(min(radius.toPx(), size.height / 2)) }
@@ -562,11 +590,12 @@ private fun DrawScope.outline(r: Float, inset: Float) {
     rim.way.addRoundRect(RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius((r - inset).coerceAtLeast(0f))))
 }
 
-/** A light that runs along the edge with a tail behind it. The tail is laid down in layers, the longest first, so that it fades without a seam. */
+/** A light that runs along the edge with a tail behind it. The tail is laid down in layers, the longest first, so many of them that nobody sees where one ends. */
 private fun DrawScope.comet(at: Float, tail: Float, colour: Color, wide: Float) {
     val len = rim.measure.length
     if (len < 1f) return
-    val n = 11
+    val n = (len * tail / 9.dp.toPx()).toInt().coerceIn(12, 26)
+    val each = 1f - .09f.pow(1f / n)
     val head = (at % 1f) * len
     val brush = Stroke(wide, cap = StrokeCap.Round)
     for (i in n downTo 1) {
@@ -576,7 +605,7 @@ private fun DrawScope.comet(at: Float, tail: Float, colour: Color, wide: Float) 
             rim.measure.getSegment(len + from, len, rim.piece, true)
             if (head > 0) rim.measure.getSegment(0f, head, rim.piece, true)
         } else rim.measure.getSegment(from, head, rim.piece, true)
-        drawPath(rim.piece, colour.copy(alpha = colour.alpha * .20f), style = brush)
+        drawPath(rim.piece, colour.copy(alpha = colour.alpha * each), style = brush)
     }
 }
 
@@ -606,12 +635,12 @@ private fun DrawScope.light(phase: Phase, done: Boolean, tint: Color, s: Float, 
     }
 }
 
-private val halo = floatArrayOf(1.5f, 3f, 5f, 7.5f, 10.5f, 14f)
+private val halo = FloatArray(15) { 14f * ((it + 1) / 15f).pow(1.55f) }
 
 /** What falls from it onto the page beneath: a breath of its own colour, and a little more of it with every loud word. */
 private fun DrawScope.glow(phase: Phase, tint: Color, s: Float, r: Float) {
     if (size.width < 8 || size.height < 8) return
     val v = if (phase == Phase.SPEAKING || phase == Phase.LISTENING) min(1f, Bus.level * 1.4f) else .12f * sin(s * 2.4f)
     outline(r, 0f)
-    for (d in halo) drawPath(rim.way, tint.copy(alpha = .042f * (.75f + v)), style = Stroke((d * (1f + .35f * v)).dp.toPx() * 2))
+    for (d in halo) drawPath(rim.way, tint.copy(alpha = .0175f * (.75f + v)), style = Stroke((d * (1f + .35f * v)).dp.toPx() * 2))
 }

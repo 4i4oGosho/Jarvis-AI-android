@@ -29,6 +29,14 @@ class BarTest {
         assertEquals("a song is known by its name", "Back in Black", Said.of(Phase.IDLE, asks, answers, "", true, Card.Tune("Back in Black", "AC/DC", "", "Spotify")).text)
     }
 
+    @Test fun hisNameIsNotSaidTwice() {
+        for (p in Phase.entries) for (asks in listOf(true, false)) assertNotEquals("$p", "Джарвис", Said.doing(p, asks))
+        assertEquals("Слушам Ви", Said.doing(Phase.LISTENING, false))
+        assertEquals("Говоря", Said.doing(Phase.SPEAKING, false))
+        assertEquals("the question goes before the voice that reads it", "Чакам отговора Ви", Said.doing(Phase.SPEAKING, true))
+        assertEquals("Готово", Said.doing(Phase.IDLE, false))
+    }
+
     @Test fun nothingFlickers() {
         val a = Said.of(Phase.SPEAKING, asks, answers, "", false)
         assertEquals("more of the same is the same", a.key, Said.of(Phase.SPEAKING, asks, answers.copy(text = "Rain, sir. Take an umbrella."), "", false).key)

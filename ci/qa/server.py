@@ -612,11 +612,13 @@ class H(BaseHTTPRequestHandler):
         if os.path.exists("busy") and model in open("busy").read().split():      # the way it looks on the evening when the whole world asks the same model
             log("BUSY", model)
             return self.reply(503, {"error": {"code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}})
-        if os.path.exists("slow"):                                      # "<model> <seconds>": today everybody wants that one
-            who, sec = open("slow").read().split()                      # one model, several with a comma between them, or "all"
-            if who == "all" or model in who.split(","):
-                log("SLOW", model)
-                time.sleep(float(sec))
+        if os.path.exists("slow"):                                      # "<model> <seconds>", as often as one likes: today everybody wants that one
+            how = open("slow").read().split()
+            for who, sec in zip(how[::2], how[1::2]):                   # one model, several with a comma between them, or "all"
+                if who == "all" or model in who.split(","):
+                    log("SLOW", model)
+                    time.sleep(float(sec))
+                    break
         odd = open("odd").read().split() if os.path.exists("odd") else []
         if odd:                                                         # one answer that nobody can use, of the given kind
             open("odd", "w").write(" ".join(odd[1:]))
