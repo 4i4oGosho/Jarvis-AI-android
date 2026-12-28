@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|press|tongue|who|eyes|off|arm
+# Drives the app on a virtual Android phone and photographs every step. Usage: run.sh looks|hands|errands|road|locked|rings|ear|life|lite|music|skills|stage|taps|guide|press|tongue|who|eyes|off|arm
 set -u
 PART=$1
 [ $PART = arm ] && { HOST=172.17.0.1; export ANDROID_SERIAL=localhost:16555; }          # the machine as seen from inside the container, and the container as seen from here
@@ -805,7 +805,13 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 GUIDE:1400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:300 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:300 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+}
+
+guide() { # every line of the page that says what he can do; touching it is the same as saying it
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on
+  begin "everything that he can do"
+  python3 ci/qa/taps.py $OUT/guide.txt GUIDE:2700 NOTES:240; check "every line can be pressed, to the very last" $?
 }
 
 press() { # everything on the settings page, to the very last: it is by far the longest one
