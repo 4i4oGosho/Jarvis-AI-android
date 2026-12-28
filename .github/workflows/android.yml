@@ -164,8 +164,10 @@ jobs:
       - name: Nothing is published unless every check has passed
         run: |
           test "$(ls qa-out/*_results.txt | wc -l)" = 22                       # the parts above and the ARM phone; whoever adds one raises this
-          ! grep -H FAIL qa-out/*_results.txt
-          grep "questions to Claude checked" qa-out/schema.txt && ! grep "CLAUDE SCHEMA PROBLEM" qa-out/schema.txt
+          # said with "if": a line that begins with "!" stops nothing unless it is the very last one
+          if grep -H FAIL qa-out/*_results.txt; then exit 1; fi
+          grep "questions to Claude checked" qa-out/schema.txt
+          if grep "CLAUDE SCHEMA PROBLEM" qa-out/schema.txt; then exit 1; fi
 
   release:
     name: Publish the app

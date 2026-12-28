@@ -159,6 +159,7 @@ TYPED = [
     ("Следващата", [call("media", action="next")]),
     ("тази песен", [call("media", action="whats_playing")]),
     ("тази седмица", [call("weather", day="week", plain=False)]),
+    ("време ще е утре", [call("weather", day="tomorrow", plain=True)]),          # the words of one_breath.wav, for a model that gets them in writing
     ("времето", [call("weather", day="today", plain=True)]),
     ("Бургас", [call("places", action="travel_time", place="Бургас")]),
     ("бензиностанция", [call("places", action="nearest", kind="petrol")]),
