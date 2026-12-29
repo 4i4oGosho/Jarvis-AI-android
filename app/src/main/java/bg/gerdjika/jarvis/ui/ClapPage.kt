@@ -201,7 +201,7 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
                 Gap(10.dp)
                 val off = remember(v) { Prefs.claps == "off" }
                 Text(
-                    if (!done) "Три пъти по същия начин, и Ви познавам по тях." else "Познавам как пляскате Вие. " + if (off) "Остава да изберете какво да правят." else "Всяко следващо тук ме учи още.",
+                    if (!done) "Три пъти по същия начин, и Ви познавам по тях." else "Вече Ви познавам. " + if (off) "Изберете какво да правят." else "Всяко следващо ме учи още.",
                     style = T.small.copy(fontWeight = if (done) FontWeight.SemiBold else FontWeight.Normal), color = if (done) C.green else C.faint, textAlign = TextAlign.Center
                 )
                 if (tries.isNotEmpty()) {

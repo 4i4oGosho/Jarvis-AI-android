@@ -364,8 +364,8 @@ class JarvisService : Service() {
      * in a song. And in a car, where nobody claps, everything else does. With another app in front of him the phone has to lie as still as a
      * stone, for that is how one tells a table from a hand. [t]: by how much it trembles, null when it cannot tell. Null: nothing is in the way.
      *
-     * Next to him on the bed it trembles whenever he claps. Once he is known by his claps that is still enough, as long as nobody has the
-     * phone in use and he is not driving.
+     * Next to him on the bed it trembles whenever he claps. Once he is known by his claps that is still enough, as long as the screen is dark
+     * and he is not driving.
      */
     fun hurdle(t: Float?): Hurdle? = when {
         Bus.panel.value || session != null -> Hurdle.BUSY
@@ -377,7 +377,7 @@ class JarvisService : Service() {
         else -> null
     }
 
-    fun stillEnough(dark: Boolean = Bus.screenOpen.value || !getSystemService(PowerManager::class.java).isInteractive) = if (Prefs.clapKnown && dark && !Road.on) Still.BED else Still.LIMIT
+    private fun stillEnough() = if (Prefs.clapKnown && !Road.on && !getSystemService(PowerManager::class.java).isInteractive) Still.BED else Still.LIMIT
 
     private var trying: Job? = null
 

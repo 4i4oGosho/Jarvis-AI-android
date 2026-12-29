@@ -206,10 +206,12 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         var yes: Claps.Heard? = null
         val all = ArrayList<Claps.Heard>(2)
         claps.told = { if (it.kind == Claps.Kind.TWO) yes = it }
+        claps.rest = Claps.HASTE
         k.told = { all += it }
         claps.feed(f)
         k.feed(f)
         claps.told = null
+        claps.rest = Claps.REST
         if (yes != null) return tell(all.firstOrNull { it.kind == Claps.Kind.TWO } ?: yes!!)
         for (h in all) tell(if (h.kind != Claps.Kind.TWO) h else h.but(claps.objection(h) ?: Claps.Kind.NOISE))
     }

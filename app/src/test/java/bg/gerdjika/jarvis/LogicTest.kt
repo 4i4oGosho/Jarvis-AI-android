@@ -841,6 +841,8 @@ class LogicTest {
         assertTrue("one much louder than the other", room(clap(1.1), clap(1.5, .25)))
         assertFalse("one", room(clap(1.1)))
         assertFalse("three", room(clap(1.0), clap(1.4), clap(1.8)))
+        assertFalse("somebody who has just put something down", room(clap(.6), clap(1.4), clap(1.8)))
+        assertTrue("a second later it is another matter", room(clap(.5), clap(1.7), clap(2.1)))
         assertFalse("applause", room(*(0 until 14).map { clap(.4 + it * .21) }.toTypedArray()))
         assertFalse("too quick, a tap on the glass", room(clap(1.1), clap(1.2)))
         assertFalse("far apart", room(clap(.8), clap(2.0)))

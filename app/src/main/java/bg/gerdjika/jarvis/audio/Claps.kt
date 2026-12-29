@@ -41,6 +41,8 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
     @Volatile var fade = FADE
     /** Somebody is talking, or a film is on: there he wants to be surer of it. */
     @Volatile var strict = false
+    /** For so long, in steps of 4 ms, nothing else may have begun before the first one. Whoever tries it out claps again before that. */
+    @Volatile var rest = REST
     /** Misses nothing that could be two claps, and works out how they would sound from afar: for a lesson. */
     private var keen = false
 
@@ -165,7 +167,7 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
         if (b.at - a.at < 33) return Kind.QUICK
         if (b.at - a.at > 175) return Kind.SLOW
         if (abs(a.peak - b.peak) > 16) return Kind.UNEVEN
-        if (before != null && a.at - before.at < 175) return Kind.MANY
+        if (before != null && a.at - before.at < rest) return Kind.MANY
         val was = sorted(maxOf(0, a.at - 150, n - KEEP + 1), a.at - 2)
         if (was.isNotEmpty() && was[((was.size - 1) * .9f).toInt()] > a.peak - 16) return Kind.NOISE
         val between = sorted(a.at + 30, b.at - 2)
@@ -183,6 +185,8 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
         const val FLOOR = -42f                                               // about 70 dB: a clap within a few steps, hardly ever a keyboard
         const val FADE = -4f
         private const val MORE = .35f
+        const val REST = 250L                                                // a second: whoever types, walks or taps on something seldom stops for as long
+        const val HASTE = 175L
 
         // Butterworth, of the fourth order, at 450 Hz
         private const val A0 = .7935475635094077
@@ -192,6 +196,6 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
         private const val B2 = .8739324608454551
 
         /** An ear that misses nothing that could be two claps, for as long as he tries it out. */
-        fun keen(hands: Hands) = Claps(hands).apply { keen = true; floor = LOWEST; fade = -1f }
+        fun keen(hands: Hands) = Claps(hands).apply { keen = true; floor = LOWEST; fade = -1f; rest = HASTE }
     }
 }
