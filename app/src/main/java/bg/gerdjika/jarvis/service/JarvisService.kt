@@ -366,7 +366,7 @@ class JarvisService : Service() {
         Bus.panel.value || session != null -> Hurdle.BUSY
         am.mode != AudioManager.MODE_NORMAL -> Hurdle.CALL
         Rooster.ringing() -> Hurdle.ALARM
-        am.isMusicActive -> Hurdle.MUSIC
+        am.isMusicActive && !Music.screenElsewhere() -> Hurdle.MUSIC          // what the television plays for the phone is like any television
         t != null && t > Still.LIMIT -> Hurdle.MOVES
         (t == null || t > Still.TABLE) && !Bus.screenOpen.value && getSystemService(PowerManager::class.java).isInteractive -> Hurdle.HAND
         else -> null

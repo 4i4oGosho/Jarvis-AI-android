@@ -48,6 +48,8 @@ object Jukebox {
     private var orderedAt = 0L
     private var since = 0L
     private var slips = 0
+    /** The last thing the player has said, for the diary: when nothing is to be heard, it tells why. */
+    private var word: Word? = null
     private var session: MediaSession? = null
     private var shown = ""
     private var shownAt = 0L
@@ -72,6 +74,7 @@ object Jukebox {
         guest = Bus.panel.value
         since = System.currentTimeMillis()
         orderedAt = since
+        word = null
         val a = here
         if (a != null && a.seen) a.load(l[0].id)
         else runCatching { ctx.startActivity(Intent(ctx, JukeboxActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("id", l[0].id)) }
@@ -79,7 +82,7 @@ object Jukebox {
         val ok = withTimeoutOrNull(16_000) { w.await() }
         if (first === w) first = null
         if (ok != true) {
-            JLog.i("jukebox", if (ok == null) "nothing to be heard after 16 seconds" else "it does not play here")
+            JLog.i("jukebox", if (ok == null) "nothing to be heard after 16 seconds, ${word?.let { if (it.ready) "the player is there, state ${it.state}" else "the player has not come" } ?: "the page has not come"}" else "it does not play here")
             if (first == null) close()
             return@withContext null
         }
@@ -102,6 +105,7 @@ object Jukebox {
     internal fun tick(w: Word) {
         val t = list.getOrNull(n) ?: return
         val now = System.currentTimeMillis()
+        word = w
         if (w.id != t.id) return
         // whoever speaks takes the sound for himself, and the player does not always come back by itself
         if (guest && !Bus.panel.value) { guest = false; orderedAt = now; if (want && w.state == 2) here?.go() }

@@ -123,8 +123,11 @@ object Music {
     private suspend fun tracks(list: String): List<Track> = queue(music("next", JSONObject().put("playlistId", list)))
     private suspend fun first(list: String): String? = tracks(list).firstOrNull()?.id
 
-    /** What YouTube Music would go on with after this song; it stands at the head of the list itself. */
-    private suspend fun like(id: String): List<Track> = queue(music("next", JSONObject().put("videoId", id).put("playlistId", "RDAMVM$id")))
+    /** What YouTube Music would go on with after this song; it stands at the head of the list itself. When it keeps that to itself, more of the same singer. */
+    private suspend fun like(id: String, by: String = ""): List<Track> {
+        val l = runCatching { queue(music("next", JSONObject().put("videoId", id).put("playlistId", "RDAMVM$id"))) }.onFailure { JLog.w("music", "a mix: ${it.message}") }.getOrDefault(emptyList())
+        return if (l.size > 1 || by.isBlank()) l else search(by, "song").shuffled()
+    }
 
     private suspend fun clips(q: String): List<Track> = videos(post("www.youtube.com", "search", "WEB", "2.DAY.00.00", JSONObject().put("query", q).put("params", "EgIQAQ%3D%3D")))
 
@@ -234,7 +237,7 @@ object Music {
     }
 
     /** The whole screen is being shown on the television, sound included. */
-    private fun screenElsewhere() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == android.media.AudioDeviceInfo.TYPE_REMOTE_SUBMIX || it.type == android.media.AudioDeviceInfo.TYPE_HDMI }
+    fun screenElsewhere() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == android.media.AudioDeviceInfo.TYPE_REMOTE_SUBMIX || it.type == android.media.AudioDeviceInfo.TYPE_HDMI }
 
     private val extras = Regex("\\s*[(\\[][^)\\]]*[)\\]]")
     private val version = Regex("\\s+[-–|]\\s+[^-–|]*(remaster|version|edit|live|mix|official|video|audio|lyrics|from |feat|версия|на живо|на живо).*$", RegexOption.IGNORE_CASE)
@@ -1083,7 +1086,7 @@ object Music {
         t ?: return null
         val l = if (t.list.isEmpty()) listOf(t) else withTimeoutOrNull(5000) { runCatching { tracks(t.list) }.getOrNull() }.orEmpty().ifEmpty { listOf(t) }
         val song = kind == "song"
-        if (Jukebox.play(l, if (song) scope.async { twins(t) } else null, if (song) ({ like(t.id) }) else null) == null) return null
+        if (Jukebox.play(l, if (song) scope.async { twins(t) } else null, if (song) ({ like(t.id, t.artist) }) else null) == null) return null
         return onJukebox(what, told)
     }
 

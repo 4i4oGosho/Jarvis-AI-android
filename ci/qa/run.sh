@@ -628,6 +628,13 @@ w.writeframes(b''.join(struct.pack('<h',int(2500*math.sin(i*.12)*(1+math.sin(i*.
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "and keeps nothing from him" $?; ! asked; check "without a finger" $?; keep; quiet_now; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell locksettings set-disabled true
 }
 
+yt() { # a look at the real thing
+  python3 ci/qa/yt_probe.py 2>&1 | tee $OUT/yt_probe.txt
+  open_app; sleep 2; rights; ready calm; $A shell input keyevent 3; sleep 1
+  $A shell dumpsys package com.google.android.webview | grep -m1 versionName
+  for V in M7lc1UVf-VE 9vWNauaZAgg pAgnJDJN4VA dQw4w9WgXcQ; do clear; $A shell am start -n $P/.ui.JukeboxActivity --es id $V; for i in 1 2 3; do sleep 5; shot yt_$i; done; $A logcat -d | grep -iE "chromium|jukebox" | cut -c30-300 | tail -12; $A shell input keyevent 4; sleep 2; done; true; check "looked" 0
+}
+
 pulls() { # only on demand: does the phone ever take the orb for its own "back"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 4
   for i in $(seq 1 14); do Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; [ "${Y%% *}" -gt 540 ] && T=300 || T=800; $A shell input swipe $Y $T $((900 + 60 * i)) $((400 + 50 * (i % 5))); sleep 2; echo "$i from $Y towards $T: now $(ui | python3 ci/qa/where.py "Джарвис"); $(logs | grep "orb:" | cut -c40-140 | tr '\n' ';')"

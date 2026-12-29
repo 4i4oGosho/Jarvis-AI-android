@@ -175,19 +175,23 @@ private fun KeyField(
     var msg by remember { mutableStateOf("") }
     var good by remember { mutableStateOf(has) }
     var busy by remember { mutableStateOf(false) }
+    var moved by remember { mutableStateOf(false) }                       // it was the key for somebody else, and he has it now
     val hidden = remember { PasswordVisualTransformation() }              // from the first letter on: a field that changes its face half-way swallows what is being typed at that moment
     fun save(v: String) {
         if (elsewhere != null && v.trim().startsWith("sk-ant-")) {        // the right key at the wrong door
             busy = true
             msg = "Проверявам ключа"
             scope.launch {
-                msg = elsewhere(v.trim()) ?: "Това е ключ за Claude и работи. Записах го на мястото му, в полето на Claude. Тук трябва безплатният, от Google."
+                val e = elsewhere(v.trim())
+                moved = e == null
+                msg = e ?: "Това е ключ за Claude и работи. Записах го на мястото му, в полето на Claude. Тук трябва безплатният, от Google."
                 k = ""
                 good = has
                 busy = false
             }
             return
         }
+        moved = false
         looks(v)?.let {
             msg = it
             good = false
@@ -223,7 +227,7 @@ private fun KeyField(
             if (k.isBlank()) Pill("Постави", strong = !good, enabled = !busy) { clipboard(ctx).let { k = it; save(it) } } else Pill("Провери", strong = true, enabled = !busy) { save(k) }
             more()
         }
-        if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (good) C.green else C.red)
+        if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (moved) C.cyan else if (good) C.green else C.red)
         Text(foot, style = T.small.copy(fontSize = 12.sp), color = C.faint)
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -245,7 +246,7 @@ private fun Scene(web: WebView, close: () -> Unit, further: () -> Unit) {
             Round(Ico.CLOSE, "Затвори", size = 42.dp, tint = C.dim, onClick = close)
         }
         // from edge to edge and with nothing on top of it: it is a guest here, and those are its conditions
-        BoxWithConstraints(Modifier.fillMaxWidth()) { AndroidView({ web }, Modifier.fillMaxWidth().height(max(maxWidth * 9 / 16, 202.dp))) }
+        BoxWithConstraints(Modifier.fillMaxWidth()) { AndroidView({ web }, Modifier.fillMaxWidth().height(max(maxWidth * 9 / 16, 202.dp)).clipToBounds()) }       // left to itself it paints over what stands above it
         Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Gap(22.dp)
             Text(on?.track?.title.orEmpty(), style = T.hero.copy(fontSize = 25.sp, lineHeight = 31.sp), color = C.ink, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)

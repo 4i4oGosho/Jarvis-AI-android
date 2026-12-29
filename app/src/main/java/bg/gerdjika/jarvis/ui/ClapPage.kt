@@ -50,6 +50,7 @@ import bg.gerdjika.jarvis.core.JLog
 import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.JarvisService
 import bg.gerdjika.jarvis.service.Still
+import bg.gerdjika.jarvis.tools.Music
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -121,7 +122,7 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
             while (true) {                                                // what else has to be so
                 still.watch()
                 shake = still.tremble()
-                music = am.isMusicActive
+                music = am.isMusicActive && !Music.screenElsewhere()
                 call = am.mode != AudioManager.MODE_NORMAL
                 hears = JarvisService.live?.hearing == true
                 delay(400)
@@ -174,10 +175,11 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
             TopBar("Тест за пляскането", back)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Hands(beats, lit, last?.kind, 176.dp)
-                val (head, sub) = verdict(last)
+                Hands(beats, lit, last, 176.dp)
+                val x = last
+                val (head, sub) = if (done && x != null && x.kind != Kind.TWO && useful(x)) "Готово, сър" to "Нататък ги познавам и така." else verdict(x)
                 Column(Modifier.fillMaxWidth().heightIn(min = 118.dp).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(head, style = T.hero.copy(fontSize = 28.sp), color = if (last?.kind == Kind.TWO) C.green else C.ink, textAlign = TextAlign.Center)
+                    Text(head, style = T.hero.copy(fontSize = 28.sp), color = if (x?.kind == Kind.TWO || head.startsWith("Готово")) C.green else C.ink, textAlign = TextAlign.Center)
                     Gap(8.dp)
                     Text(sub, style = T.body, color = C.dim, textAlign = TextAlign.Center)
                 }
@@ -210,7 +212,7 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
                         Condition(!off, "Включено е", "Изключено е: и да Ви чуе, няма да дойде.")
                         Condition(hears && Prefs.listening && !paused, "Джарвис слуша", if (!hears) "Още няма микрофон." else "Слушането е спряно от настройките.")
                         Condition((shake ?: 0f) <= Still.LIMIT, "Телефонът лежи неподвижно", "Телефонът се движи. В ръка, в джоб и в кола не важи.")
-                        Condition(!music, "От телефона не свири нищо", "От телефона свири или се предава нещо. Във всяка песен има пляскане, затова тогава не важи.")
+                        Condition(!music, "От телефона не свири нищо", "От телефона свири нещо. Във всяка песен има пляскане, затова тогава не важи.")
                         Condition(!call, "Не говорите по телефона", "Говорите по телефона.")
                         Gap(4.dp)
                         Note("Екранът може да е тъмен или светнат, стига телефонът да лежи на нещо твърдо.")
@@ -254,13 +256,13 @@ private fun Try(h: Claps.Heard) {
 
 /** Two lamps for two claps. Every noise sends out a ring, and between them one sees how loud the room is. */
 @Composable
-private fun Hands(beats: Int, lit: Int, kind: Kind?, size: androidx.compose.ui.unit.Dp) {
+private fun Hands(beats: Int, lit: Int, h: Claps.Heard?, size: androidx.compose.ui.unit.Dp) {
     val ring = remember { Animatable(1f) }
     LaunchedEffect(beats) { if (beats > 0) { ring.snapTo(0f); ring.animateTo(1f, tween(620, easing = LinearOutSlowInEasing)) } }
     var room by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { while (true) { room += (Bus.level - room) * .35f; delay(if (Prefs.qaCalm) 400 else 40) } }
-    val over = kind != null && kind != Kind.ONE
-    val tint by animateColorAsState(if (kind == Kind.TWO) C.green else if (over) C.amber else C.cyan, tween(260), label = "tint")
+    val both = h != null && useful(h)
+    val tint by animateColorAsState(if (h?.kind == Kind.TWO) C.green else if (h != null && h.kind != Kind.ONE && !both) C.amber else C.cyan, tween(260), label = "tint")
     Canvas(Modifier.size(size)) {
         val c = Offset(this.size.width / 2, this.size.height / 2)
         val r = this.size.minDimension / 2
@@ -270,7 +272,7 @@ private fun Hands(beats: Int, lit: Int, kind: Kind?, size: androidx.compose.ui.u
         if (ring.value < 1f) drawCircle(tint.copy(alpha = (1 - ring.value) * .8f), r * (.56f + .42f * ring.value), c, style = Stroke(2.4f * density))
         for (k in 1..2) {
             val x = c.x + (if (k == 1) -1 else 1) * r * .20f
-            val on = over && kind == Kind.TWO || lit >= k
+            val on = both || lit >= k
             if (on) drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = .55f), Color.Transparent), Offset(x, c.y), r * .26f), r * .26f, Offset(x, c.y))
             drawCircle(if (on) tint else C.faint.copy(alpha = .55f), r * .105f, Offset(x, c.y))
         }
