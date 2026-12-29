@@ -8,11 +8,10 @@
 
     <ImageView
         android:id="@+id/glow"
-        android:layout_width="170dp"
-        android:layout_height="170dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:layout_gravity="center"
-        android:scaleType="fitXY"
+        android:scaleType="fitCenter"
         android:src="@drawable/board_glow" />
 
     <FrameLayout

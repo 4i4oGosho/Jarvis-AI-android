@@ -175,7 +175,8 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingBottom="3.5dp"
-                    android:paddingTop="3.5dp">
+                    android:paddingTop="3.5dp"
+                    android:visibility="gone">
 
                     <ImageView
                         android:layout_width="3dp"
@@ -216,7 +217,8 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingBottom="3.5dp"
-                    android:paddingTop="3.5dp">
+                    android:paddingTop="3.5dp"
+                    android:visibility="gone">
 
                     <ImageView
                         android:layout_width="3dp"
@@ -287,7 +289,7 @@
                         android:layout_height="21dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
-                        android:src="@drawable/w_note" />
+                        android:src="@drawable/w_torch" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -304,7 +306,7 @@
                         android:layout_height="21dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
-                        android:src="@drawable/w_note" />
+                        android:src="@drawable/w_house" />
                 </FrameLayout>
 
                 <FrameLayout
@@ -321,7 +323,7 @@
                         android:layout_height="21dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
-                        android:src="@drawable/w_note" />
+                        android:src="@drawable/w_keys" />
                 </FrameLayout>
             </LinearLayout>
         </LinearLayout>

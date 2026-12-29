@@ -104,8 +104,8 @@ object Board {
 
     internal fun shape(w: Float, h: Float): Shape = when {
         w < 130 || h < 48 -> Shape(R.layout.board_bare, 0, (minOf(w, h) - 2).toInt().coerceIn(36, 190))
-        w >= 225 && h >= 268 -> Shape(R.layout.board_tall, if (h >= 330) 3 else if (h >= 300) 2 else 1, minOf(w * .45f, h - 122).toInt().coerceIn(120, 168))
-        w >= 225 && h >= 150 -> Shape(R.layout.board_wide, if (h >= 204) 2 else 1, minOf(w * .42f, h - 40).toInt().coerceIn(96, 156))
+        w >= 225 && h >= 268 -> Shape(R.layout.board_tall, if (h >= 330) 3 else if (h >= 300) 2 else 1, minOf(w * .42f, h - 122).toInt().coerceIn(112, 164))
+        w >= 225 && h >= 150 -> Shape(R.layout.board_wide, if (h >= 204) 2 else 1, minOf(w * .385f, h - 40).toInt().coerceIn(96, 156))
         h >= 138 -> Shape(R.layout.board_square, 0, minOf(w - 24, h - 64).toInt().coerceIn(70, 150))
         else -> Shape(R.layout.board_strip, 1, (h - 6).toInt().coerceIn(42, 96))
     }
@@ -150,6 +150,7 @@ object Board {
         if (System.currentTimeMillis() - known > 30 * 60_000) withTimeoutOrNull(15_000) {
             World.glance()?.let { Prefs.boardSky = "${it.temp}|${it.feels}|${it.code}|${if (it.night) 1 else 0}|${System.currentTimeMillis()}" }
         }
+        JLog.i("board", "looked: ${ahead.size} things ahead, the sky is ${if (air() == null) "not " else ""}known")
     }
 
     private class Air(val temp: Int, val feels: Int, val code: Int, val night: Boolean)
@@ -205,7 +206,7 @@ object Board {
     private val away get() = Prefs.off || ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
 
     private fun told(n: Int, key: String): PendingIntent =
-        if (away) page(n) { } else PendingIntent.getForegroundService(ctx, n, Intent(ctx, JarvisService::class.java).setAction(JarvisService.BOARD).putExtra("key", key), NOW)
+        if (away) page(n) { putExtra("page", Page.HOME.name) } else PendingIntent.getForegroundService(ctx, n, Intent(ctx, JarvisService::class.java).setAction(JarvisService.BOARD).putExtra("key", key), NOW)
 
     private fun press(k: Key): PendingIntent {
         val n = 620 + k.ordinal
