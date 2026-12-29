@@ -95,7 +95,7 @@ object Music {
     }
 
     /** Reads the songs, albums or playlists out of an answer from YouTube Music. */
-    fun parse(j: JSONObject): List<Track> = dig(j, "musicResponsiveListItemRenderer").mapNotNull { x ->
+    fun parse(j: JSONObject, most: Int = 10): List<Track> = dig(j, "musicResponsiveListItemRenderer").mapNotNull { x ->
         val r = x as? JSONObject ?: return@mapNotNull null
         val cols = r.optJSONArray("flexColumns") ?: return@mapNotNull null
         fun col(i: Int) = cols.optJSONObject(i)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
@@ -107,7 +107,7 @@ object Music {
         val art = pics?.optJSONObject(pics.length() - 1)?.optString("url").orEmpty().replace(Regex("=w\\d+-h\\d+"), "=w544-h544")
         val who = about.firstOrNull { it.isNotBlank() && it !in setOf("Song", "Video", "Album", "Single", "EP", "Playlist", "Artist") }.orEmpty()
         if (title.isBlank() || id.isEmpty() && list.isEmpty()) null else Track(id, title, who, art, if (id.isEmpty()) list else "")
-    }.take(10).toList()
+    }.take(most).toList()
 
     private suspend fun search(q: String, filter: String) = parse(music("search", JSONObject().put("query", q).put("params", filters[filter])))
 
@@ -120,7 +120,9 @@ object Music {
     }.distinctBy { it.id }.distinctBy { "${it.title} ${it.artist}" }.take(60).toList()
 
     /** Everything on a list or an album that anybody may see. */
-    private suspend fun tracks(list: String): List<Track> = queue(music("next", JSONObject().put("playlistId", list)))
+    private suspend fun tracks(list: String): List<Track> =
+        runCatching { queue(music("next", JSONObject().put("playlistId", list))) }.onFailure { JLog.w("music", "a list: ${it.message}") }.getOrDefault(emptyList())
+            .ifEmpty { parse(music("browse", JSONObject().put("browseId", "VL$list")), 60).filter { it.id.isNotEmpty() } }
     private suspend fun first(list: String): String? = tracks(list).firstOrNull()?.id
 
     /** What YouTube Music would go on with after this song; it stands at the head of the list itself. When it keeps that to itself, more of the same singer. */
@@ -418,7 +420,7 @@ object Music {
             if (Lock.firm && Prefs.jukebox) {
                 Radio.shuffled()?.let { return Out(true, "Now playing, from the songs that lie in this phone: $it.", if (told) "" else "Some music, sir.", end = true) }
                 val v = Prefs.lastSong.ifEmpty { "9vWNauaZAgg" }
-                val l = withTimeoutOrNull(5000) { runCatching { like(v) }.onFailure { JLog.w("music", "a mix", it) }.getOrNull() }.orEmpty()
+                val l = withTimeoutOrNull(6000) { runCatching { like(v).ifEmpty { search("top hits", "song").shuffled() } }.onFailure { JLog.w("music", "a mix", it) }.getOrNull() }.orEmpty()
                 Jukebox.play(l)?.let { return onJukebox(listOf(it.title, it.artist).filter { x -> x.isNotEmpty() }.joinToString(" by "), told) }
                 val o = Radio.run("play", "")
                 if (o.ok) return Out(true, o.data, if (told) "" else o.speak, end = true)
