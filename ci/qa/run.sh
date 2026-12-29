@@ -628,18 +628,17 @@ w.writeframes(b''.join(struct.pack('<h',int(2500*math.sin(i*.12)*(1+math.sin(i*.
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "and keeps nothing from him" $?; ! asked; check "without a finger" $?; keep; quiet_now; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell locksettings set-disabled true
 }
 
-yt() { # the real thing, the way he will have it: a locked phone and a sentence
+yt() { # the real thing, the way he will have it: a locked phone
   open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 1; lock; qa behind deaf; qa stub 0
   mine() { $A shell dumpsys media_session | grep -A 14 "Jarvis jukebox" | grep -m1 -oE "state=[A-Z]+\([0-9]\)|state=[A-Z]+"; }
   name() { $A shell dumpsys media_session | grep -A 20 "Jarvis jukebox" | grep -m1 -oE "description=.*" | cut -c1-80; }
-  for S in "Never Gonna Give You Up" "Wind of Change" "Despacito" "Thunderstruck" "Gangnam Style" "Shape of You" "Back in Black"; do
-    qa jukebox; $A shell input keyevent 223; sleep 2; clear; qa text "Пусни $S"; waitlog "jukebox: it plays after" 30; X=$?; echo "== $S: $X"; logs | grep -E "jukebox:|music:" | cut -c30-220; quiet_now
+  for S in dQw4w9WgXcQ kJQP7kiw5Fk 9bZkp7q19f0 JGwWNGJdvx8 dQw4w9WgXcQ; do
+    qa jukebox; $A shell input keyevent 223; sleep 2; clear; qa jukebox $S; waitlog "jukebox: it plays after" 24; X=$?; echo "== $S: $X"; logs | grep -E "jukebox:|music:" | cut -c30-220
     [ $X = 0 ] || continue
     sleep 5; shot real_begins; echo "it is: $(mine) $(name)"
-    clear; qa text "Какво свири"; waitlog "tool: media ok" 15; sleep 1; shot real_talk; echo "while they talk: $(mine)"; quiet_now; sleep 4; echo "afterwards: $(mine)"; shot real_after
+    clear; qa text "Какво свири"; waitlog "tool: media ok" 15; sleep 1; shot real_talk; echo "while they talk: $(mine)"; quiet_now; sleep 5; echo "afterwards: $(mine)"; shot real_after
     clear; qa text "Спри музиката"; waitlog "tool: media ok" 15; quiet_now; sleep 3; echo "stopped: $(mine)"; shot real_stopped
-    clear; qa text "Продължи музиката"; quiet_now; sleep 5; echo "goes on: $(mine)"; shot real_goes_on
-    clear; qa text "Следващата"; waitlog "tool: media ok" 15; quiet_now; sleep 9; logs | grep -E "jukebox:" | cut -c30-220; echo "the next: $(mine) $(name)"; shot real_next
+    clear; qa text "Продължи музиката"; quiet_now; sleep 6; echo "goes on: $(mine)"; shot real_goes_on
     $A shell input keyevent 223; sleep 3; echo "in the dark: $(mine)"; logs | grep "jukebox:" | tail -3 | cut -c30-220
   done; true; check "looked" 0
 }

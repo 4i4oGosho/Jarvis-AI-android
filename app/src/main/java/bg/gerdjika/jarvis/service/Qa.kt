@@ -69,7 +69,10 @@ class Qa : BroadcastReceiver() {
             "nomaps" -> bg.gerdjika.jarvis.tools.World.silence(i.getStringExtra("v")?.toLongOrNull() ?: 0L)
             "claps" -> { Prefs.claps = i.getStringExtra("v") ?: "off"; s.applyListening() }
             "behind" -> bg.gerdjika.jarvis.tools.Music.pretend(i.getStringExtra("v") == "deaf")
-            "jukebox" -> android.os.Handler(android.os.Looper.getMainLooper()).post { bg.gerdjika.jarvis.tools.Jukebox.close() }
+            "jukebox" -> i.getStringExtra("v").orEmpty().let { v ->                        // a clip by its number, or away with it
+                if (v.length != 11) android.os.Handler(android.os.Looper.getMainLooper()).post { bg.gerdjika.jarvis.tools.Jukebox.close() }
+                else kotlinx.coroutines.GlobalScope.launch { bg.gerdjika.jarvis.tools.Jukebox.play(listOf(bg.gerdjika.jarvis.tools.Music.Track(v, "A clip", "Somebody", ""))) }
+            }
             "arrived" -> bg.gerdjika.jarvis.tools.Road.longAgo()
             "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
             "hear" -> {
