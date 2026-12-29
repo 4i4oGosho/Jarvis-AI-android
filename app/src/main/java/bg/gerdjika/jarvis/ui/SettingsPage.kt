@@ -233,7 +233,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 9
+const val NEWS = 10
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -247,15 +247,15 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Познава Вашето пляскане")
+                    Panel {
+                        Note("Вече учи от самите Ваши длани, а не от чужди. В теста пляскате три пъти по един и същ начин, и после Ви познава, както и да звучат, и от другия край на стаята.")
+                        ClapsChoice(go, ::changed)
+                    }
                     Heading("Уиджет за началния екран")
                     Panel {
                         Note("Часът, времето, следващото от деня и четири бутона по Ваш избор. Докосвате кълбото и Ви слуша. Докато мисли, то светва в оранжево. По ръба му върви часовник: оранжевото е часът, бялото минутите, точката секундите.")
                         BoardTap(go)
-                    }
-                    Heading("Тест за пляскането")
-                    Panel {
-                        Note("Пляскате и веднага виждате чува ли Ви, а ако не, защо: твърде бързо, само едно, шумно, телефонът се движи. От три сполучливи запомня как пляскате Вие, и ги чува и от другия край на стаята.")
-                        ClapsChoice(go, ::changed)
                     }
                     Heading("Музика при заключен телефон")
                     Panel { LockedMusic(go, ::changed) }
@@ -367,8 +367,8 @@ private fun LockedSwitch(changed: () -> Unit) =
 @Composable
 private fun ClapsChoice(go: (Page) -> Unit, changed: () -> Unit) {
     ClapsMean(changed)
-    Tap("Тест за пляскането", if (Prefs.clapTaught) "Познава как пляскате. Може и наново, ако понякога не Ви чува." else "Пляскате и веднага виждате чува ли Ви, а ако не, защо.") { go(Page.CLAPS) }
-    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях, докато телефонът лежи на нещо твърдо. В ръка, в джоб и в кола не важи, нито докато от телефона свири нещо.")
+    Tap("Тест за пляскането", if (Prefs.clapKnown) "Познава как пляскате. Всяко пляскане там го учи още." else "Пляскате и веднага виждате чува ли Ви, а ако не, защо.") { go(Page.CLAPS) }
+    if (Prefs.claps != "off") Note("Плеснете два пъти, докато телефонът лежи на масата. В ръка, в джоб и в кола не важи, нито докато от телефона свири нещо.")
 }
 
 @Composable

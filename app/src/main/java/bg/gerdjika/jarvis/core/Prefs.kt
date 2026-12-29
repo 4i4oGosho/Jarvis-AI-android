@@ -82,10 +82,7 @@ object Prefs {
     var announceMessages by bool(false)
     var homeTown by str("")
     var claps by str("off")                  // what two claps mean: off | call | home
-    var clapTaught by bool(false)            // he has shown on the page how he claps; the next three come from there, see Claps
-    var clapSure by flt(0f)
-    var clapFloor by flt(-38f)
-    var clapFade by flt(-3f)
+    var clapKnown by bool(false)             // he has shown on the page how he claps, and is judged by that: see Lesson
     var jukebox by bool(true)                // on a locked phone he puts the song on himself, above the lock screen; off: he waits for a finger
     var behind by str("{}")                  // which players do as they are told behind the lock screen, and which way they want to be told
     var openWhenLocked by bool(false)        // private things even while the phone is locked

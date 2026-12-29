@@ -268,7 +268,7 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
                         Prefs.fellAt = 0
                         fell = false
                         scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
-                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: уиджет за началния екран", "Виж", C.cyan) { go(Page.NEWS) } else Unit
+                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: научете ме как пляскате", "Виж", C.cyan) { go(Page.NEWS) } else Unit
             }
 
             Gap(10.dp)
