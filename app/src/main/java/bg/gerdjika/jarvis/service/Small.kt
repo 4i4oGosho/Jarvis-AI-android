@@ -1,15 +1,12 @@
 package bg.gerdjika.jarvis.service
 
 import android.app.PendingIntent
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import bg.gerdjika.jarvis.App
 import bg.gerdjika.jarvis.R
@@ -77,19 +74,5 @@ class TalkTile : TileService() {
         val i = Intent(this, AssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 5, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         else startActivityAndCollapse(i)
-    }
-}
-
-/** The orb on the home screen: one touch and he listens. */
-class OrbWidget : AppWidgetProvider() {
-    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) {
-        for (id in ids) {
-            val v = RemoteViews(ctx.packageName, R.layout.orb_widget)
-            v.setOnClickPendingIntent(
-                R.id.widget_root,
-                PendingIntent.getActivity(ctx, 6, Intent(ctx, AssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            )
-            m.updateAppWidget(id, v)
-        }
     }
 }

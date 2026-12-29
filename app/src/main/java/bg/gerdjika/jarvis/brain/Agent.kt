@@ -175,6 +175,9 @@ class Agent {
         } else b.await()
     }
 
+    /** A button that stands for a sentence, and what there is to do: nobody has to be asked what it means. */
+    @Volatile internal var pressed: Pair<String, LocalBrain.Plan>? = null
+
     /**
      * [audio] is 16 kHz speech; [text] is a typed or scheduled command. One of them is given. [draft] is an answer to the same words that is
      * already on its way. [sure]: he has called by name, so there is something that he wants.
@@ -339,7 +342,7 @@ class Agent {
                 return Ears.fits(tool, heard, before(heard, mark), a.i("hour", 7), a.i("minute", 0), a.s("name"))
             }
 
-            val typed = if (text != null) plain() else null
+            val typed = if (text != null) pressed?.takeIf { it.first == text }?.second.also { pressed = null } ?: plain() else null
             val over = typed != null && atOnce(typed)
             if (!over) for (step in 0 until 34) {
                 val opening = step == first

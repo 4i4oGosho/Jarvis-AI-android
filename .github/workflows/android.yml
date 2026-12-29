@@ -82,7 +82,7 @@ jobs:
     timeout-minutes: 65
     strategy:
       fail-fast: false
-      matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, guide, press, tongue, who, eyes, "off", island, claude]}
+      matrix: {part: [looks, hands, errands, road, locked, rings, ear, life, lite, music, skills, stage, taps, guide, press, tongue, who, eyes, "off", island, claude, board]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -163,7 +163,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" qa-results
       - name: Nothing is published unless every check has passed
         run: |
-          test "$(ls qa-out/*_results.txt | wc -l)" = 22                       # the parts above and the ARM phone; whoever adds one raises this
+          test "$(ls qa-out/*_results.txt | wc -l)" = 23                       # the parts above and the ARM phone; whoever adds one raises this
           # said with "if": a line that begins with "!" stops nothing unless it is the very last one
           if grep -H FAIL qa-out/*_results.txt; then exit 1; fi
           grep "questions to Claude checked" qa-out/schema.txt

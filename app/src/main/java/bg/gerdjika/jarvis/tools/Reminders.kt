@@ -28,9 +28,10 @@ object Reminders {
     fun mine() = all().filter { !it.text.startsWith("#") }
 
     @Synchronized
-    private fun save(l: List<Item>) = file.writeText(
-        JSONArray().apply { l.forEach { put(JSONObject().put("id", it.id).put("text", it.text).put("at", it.at).put("repeat", it.repeat).put("command", it.command)) } }.toString()
-    )
+    private fun save(l: List<Item>) {
+        file.writeText(JSONArray().apply { l.forEach { put(JSONObject().put("id", it.id).put("text", it.text).put("at", it.at).put("repeat", it.repeat).put("command", it.command)) } }.toString())
+        bg.gerdjika.jarvis.service.Board.soon()
+    }
 
     fun add(text: String, at: LocalDateTime, repeat: String, command: Boolean): Item {
         val i = Item((System.currentTimeMillis() % 1_000_000_000).toInt(), text, at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), repeat, command)

@@ -903,4 +903,23 @@ class LogicTest {
             "Спри музиката" to "music", "Превърти клипа напред" to "video", "Пауза" to "", "Next song" to "music"
         )) assertEquals(said, what, Music.about(said))
     }
+
+    /** Whatever room the home screen gives his board, there is a face for it, and what stands on it is said as people say it. */
+    @Test fun theBoardFitsWhereItHangs() {
+        val b = bg.gerdjika.jarvis.service.Board
+        fun face(w: Int, h: Int) = b.shape(w.toFloat(), h.toFloat())
+        for ((size, layout) in listOf(
+            (344 to 196) to R.layout.board_wide, (272 to 160) to R.layout.board_wide, (344 to 86) to R.layout.board_strip, (166 to 86) to R.layout.board_strip, (344 to 306) to R.layout.board_tall,
+            (166 to 188) to R.layout.board_square, (80 to 86) to R.layout.board_bare, (40 to 40) to R.layout.board_bare, (166 to 306) to R.layout.board_square
+        )) assertEquals("$size", layout, face(size.first, size.second).layout)
+        assertEquals(listOf(1, 2, 1, 2, 3), listOf(180, 230, 280, 306, 350).map { face(344, it).rows })
+        for (w in 40..420 step 20) for (h in 40..500 step 20) face(w, h).orb.let { assertTrue("$w x $h: $it", it in 36..190 && (it <= minOf(w, h) || minOf(w, h) < 100)) }
+        val day = java.time.LocalDate.of(2026, 12, 29)
+        assertEquals("09:05", b.moment(day.atTime(9, 5), day))
+        assertEquals("утре 08:00", b.moment(day.plusDays(1).atTime(8, 0), day))
+        assertEquals("днес", b.moment(null, day))
+        assertEquals(R.drawable.w_sky_moon, b.skyIcon(0, true))
+        assertEquals(R.drawable.w_sky_snow, b.skyIcon(86, false))
+        assertEquals(R.drawable.w_sky_storm, b.skyIcon(99, true))
+    }
 }

@@ -628,6 +628,45 @@ w.writeframes(b''.join(struct.pack('<h',int(2500*math.sin(i*.12)*(1+math.sin(i*.
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "and keeps nothing from him" $?; ! asked; check "without a finger" $?; keep; quiet_now; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell locksettings set-disabled true
 }
 
+board() { # his board on the home screen
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 1
+  T=$(( ($($A shell date +%s | tr -d '\r') / 1800 + 4) * 1800000 ))                       # some two hours ahead
+  $A shell "content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=me&account_type=LOCAL' --bind account_name:s:me --bind account_type:s:LOCAL --bind name:s:me --bind calendar_displayName:s:me --bind calendar_access_level:i:700 --bind ownerAccount:s:me --bind visible:i:1 --bind sync_events:i:1"
+  CAL=$($A shell content query --uri content://com.android.calendar/calendars --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r'); echo "calendar $CAL"
+  entry() { $A shell "content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CAL --bind title:s:'$1' --bind dtstart:l:$2 --bind dtend:l:$(($2 + 5400000)) --bind eventTimezone:s:Europe/Sofia"; }
+  entry "Лекция по микроикономика" $T; entry "Снимки в центъра" $((T + 10800000))
+  hung() { $A shell dumpsys appwidget | tr -d '\r' | sed -n '/^Widgets:/,/^Hosts:/p' | grep -c "BoardWidget"; }
+  press() { local b; b=$(ui | python3 ci/qa/where.py "$1") && { $A shell input tap $b; return 0; }; echo "not here: $1"; return 1; }           # a home screen is not a page that one scrolls
+  aside() { $A shell input keyevent 3; sleep 2; on_screen "$1" || { $A shell input swipe 950 1150 120 1150 180; sleep 2; }; }          # the home screen has several pages, and after a change of clothes it is back on the first one
+  see() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do on_screen "$1" && return 0; sleep 0.8; done; echo "never on the screen: $1"; return 1; }
+
+  begin "the page on which he sets it up"
+  clear; open_app --es page BOARD; waitlog "board: looked: 2 things ahead, the sky is known" 25; check "it hangs there with what comes next" $?; sleep 4; shot page
+  for S in "4 × 1" "4 × 3" "2 × 2" "1 × 1"; do tap_text "$S" 1; sleep 2; shot size; done; tap_text "4 × 2" 1; sleep 1
+  tap_text "Прозрачен" 3; sleep 1; tap_text "Шофирам" 1 || $A shell input swipe 540 900 540 1300 300; sleep 1; for _ in 1 2 3 4; do $A shell input swipe 540 700 540 1900 200; sleep 0.4; done; sleep 1; shot glass; on_screen "Шофирам"; check "another button takes its place" $?
+  for _ in 1 2; do $A shell input swipe 540 1700 540 900 300; done; sleep 1; tap_text "Шофирам" 2; tap_text "Музика" 1; tap_text "Плътен" 3; sleep 1; for _ in 1 2 3 4; do $A shell input swipe 540 700 540 1900 200; sleep 0.4; done; sleep 1; shot page_again
+
+  begin "it moves in"
+  clear; tap_text "Сложи го на екрана" 1; waitlog "the home screen has been asked to take it in" 6; check "one button, and the home screen is asked" $?; sleep 3; shot asked
+  for B in "Add to home screen" "Add automatically" "ADD AUTOMATICALLY" "Add"; do tap_text "$B" 1 && break; done; sleep 4; [ "$(hung)" -ge 1 ]; check "it hangs on the home screen" $?
+  $A shell settings put system time_12_24 24; $A shell input keyevent 3; sleep 4; see "Лекция по микроикономика" 15; check "what comes next is written on it" $?; see "НА ЛИНИЯ" 5; check "and that he is there" $?; shot home; $A shell dumpsys appwidget | tr -d '\r' | grep -A 14 "BoardWidget" | head -60 > $OUT/board_widget.txt
+
+  begin "what a finger does"
+  clear; press "Говори с Джарвис"; waitlog "board: touched: orb" 8; check "the orb calls him" $?; waitlog "talk: listening" 15; check "and he listens" $?; see "СЛУШАМ ВИ" 4; check "the board says so" $?; shot listening
+  sleep 0.4; qa hear one_breath.wav; waitlog "tool: weather ok" 25; check "hears him" $?; shot working; quiet_now 30; see "НА ЛИНИЯ" 12; check "and is at rest again" $?; bar_gone 16
+  clear; press "Фенерче"; waitlog "board: touched: torch" 8; see "Угаси" 6; check "one touch and there is light" $?; $A shell dumpsys media.camera | grep -iE "torch" | head -5 | tee -a $OUT/board_widget.txt; shot torch; ! logs | grep -q "ms of speech"; check "without a word" $?; press "Угаси"; see "Фенерче" 6; check "another one puts it out" $?
+  clear; press "Музика"; waitlog "no need to think: play_music" 10; check "music without a second thought" $?; waitlog "music: playing" 25; check "it plays" $?; quiet_now; sleep 1; $A shell input keyevent 3; sleep 2; see "Пауза" 12; check "then the same button stops it" $?; shot music; clear; press "Пауза"; waitlog "tool: media ok" 10; check "and so it does" $?; see "Музика" 10; check "and is what it was" $?
+  press "Писане"; sleep 3; front | grep -q "$P/.ui.MainActivity"; check "one of them is for writing" $?; shot write; $A shell input keyevent 4; sleep 1; $A shell input keyevent 3; sleep 2
+
+  begin "it keeps up with the day"
+  entry "Зъболекар" $((T - 3600000)); see "Зъболекар" 15; check "a new entry comes by itself" $?; shot entry
+  $A shell cmd uimode night yes >/dev/null; sleep 3; aside "Зъболекар"; see "Зъболекар" 6; check "by night as by day" $?; shot night; $A shell cmd uimode night no >/dev/null; sleep 3
+
+  begin "he has been sent away"
+  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 16); do $A shell input swipe 540 1800 540 450 260; sleep 0.5; done; sleep 1; tap_text "Спри Джарвис напълно" 3; sleep 2; aside "СПРЯН"; see "СПРЯН" 8; check "the board says so" $?; shot away
+  press "Джарвис е спрян"; sleep 3; front | grep -q "$P/.ui.MainActivity"; check "and the orb leads to where he is called back" $?; $A shell input keyevent 3; sleep 1
+}
+
 pulls() { # only on demand: does the phone ever take the orb for its own "back"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 4
   for i in $(seq 1 14); do Y=$(ui | python3 ci/qa/where.py "Джарвис"); clear; [ "${Y%% *}" -gt 540 ] && T=300 || T=800; $A shell input swipe $Y $T $((900 + 60 * i)) $((400 + 50 * (i % 5))); sleep 2; echo "$i from $Y towards $T: now $(ui | python3 ci/qa/where.py "Джарвис"); $(logs | grep "orb:" | cut -c40-140 | tr '\n' ';')"
@@ -851,7 +890,7 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 CLAPS:160 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 CLAPS:160 BOARD:240 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 guide() { # every line of the page that says what he can do; touching it is the same as saying it

@@ -221,3 +221,7 @@ skip => media action=next
 научи как пляскам => adjust_jarvis setting=two_claps value=test
 пробвай плейърите => play_music query= kind=audition app=auto
 провери плейърите ми => play_music query= kind=audition app=auto
+сложи уиджета => adjust_jarvis setting=widget value=on
+добави ми уиджет на екрана => adjust_jarvis setting=widget value=on
+сложи ми твоя уиджет на началния екран => adjust_jarvis setting=widget value=on
+add the widget to my home screen => adjust_jarvis setting=widget value=on

@@ -214,6 +214,7 @@ I am blind without your permission, sir. Allow the camera in my settings, and as
 I see nothing without my connection to Gemini, sir. = Без връзката с Gemini не виждам нищо, сър.
 I am at the edge of your screen, sir. = В края на екрана съм, сър.
 Out of sight, sir. = Скрих се, сър.
+Press Add, sir, and I shall move in. = Натиснете „Добавяне“, сър, и се нанасям.
 At the top of your screen from now on, sir. = Оттук нататък съм горе на екрана, сър.
 The large orb it is, sir. = Връщам голямото кълбо, сър.
 Gemini it is, sir. It works for nothing, and now and then it shows. = Нека е Gemini, сър. Работи безплатно и понякога си личи.

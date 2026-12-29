@@ -68,6 +68,17 @@ object Agenda {
         return out.distinct()
     }
 
+    /** What lasts for the whole of that day: birthdays, holidays, a trip. */
+    fun whole(day: LocalDate): List<String> {
+        val u = CalendarContract.Instances.CONTENT_URI.buildUpon()
+        // such entries begin and end at midnight in Greenwich, wherever he is
+        ContentUris.appendId(u, day.atTime(1, 0).atZone(java.time.ZoneOffset.UTC).toInstant().toEpochMilli())
+        ContentUris.appendId(u, day.atTime(23, 0).atZone(java.time.ZoneOffset.UTC).toInstant().toEpochMilli())
+        val out = ArrayList<String>()
+        Kit.ctx.contentResolver.query(u.build(), arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.ALL_DAY), null, null, null)?.use { c -> while (c.moveToNext()) if (c.getInt(1) == 1) c.getString(0)?.takeIf { it.isNotBlank() }?.let { out += it } }
+        return out.distinct()
+    }
+
     private fun calendar(): Long? {
         Kit.ctx.contentResolver.query(
             CalendarContract.Calendars.CONTENT_URI,

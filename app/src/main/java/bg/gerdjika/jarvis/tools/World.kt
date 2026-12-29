@@ -43,16 +43,16 @@ object World {
 
     // ------------------------------------------------------------------ where
 
-    /** [exact] is for the way somewhere and the nearest anything: on the road a place from ten minutes ago is twenty kilometres off. */
+    /** [exact] is for the way somewhere and the nearest anything: on the road a place from ten minutes ago is twenty kilometres off. [still]: what the phone knows already will do, however old. */
     @SuppressLint("MissingPermission")
-    suspend fun here(exact: Boolean = false): Spot? {
+    suspend fun here(exact: Boolean = false, still: Boolean = false): Spot? {
         if (!Kit.may(Manifest.permission.ACCESS_COARSE_LOCATION)) return saved()
         val lm = ctx.getSystemService(LocationManager::class.java)
         val providers = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
             .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
         var best: Location? = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
         val age = best?.let { System.currentTimeMillis() - it.time } ?: Long.MAX_VALUE
-        if (age > if (exact) 40_000 else 10 * 60_000) now(lm, providers, if (exact) 4500 else 6000)?.let { best = it }
+        if (!(still && best != null) && age > if (exact) 40_000 else 10 * 60_000) now(lm, providers, if (exact) 4500 else 6000)?.let { best = it }
         if (BuildConfig.QA) {
             JLog.i("world", "here: ${best?.provider} ${best?.latitude}, ${best?.longitude}, ${best?.accuracy} m, ${best?.let { (System.currentTimeMillis() - it.time) / 1000 }} s old")
             Prefs.qaPlace.split(",").mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 2 }?.let { best = Location("qa").apply { latitude = it[0]; longitude = it[1] } }      // the network of the test phone believes that it is in California
@@ -265,6 +265,19 @@ object World {
         val code = c.getInt("weather_code")
         return if (Lines.bulgarian) сводка(k.spot.label.takeIf { Lines.cyrillic(it) }.orEmpty(), temp, code, day, 0, alone = false) else sentence(k.spot.town, temp, code, day, 0, alone = false)
     }
+
+    class Air(val temp: Int, val feels: Int, val code: Int, val night: Boolean)
+
+    /** The weather for the board on his home screen. Nobody has asked, so the phone is not made to look for itself on the map. */
+    suspend fun glance(): Air? {
+        val old = known
+        if (old == null || System.currentTimeMillis() - old.at > 25 * 60_000) runCatching { here(still = true)?.let { known = Known(it, forecast(it), System.currentTimeMillis()) } }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; JLog.i("world", "nothing for the board: ${it.message}") }
+        val c = known?.takeIf { System.currentTimeMillis() - it.at < 2 * 3_600_000L }?.json?.optJSONObject("current") ?: return null
+        return Air(c.getDouble("temperature_2m").roundToInt(), c.getDouble("apparent_temperature").roundToInt(), c.getInt("weather_code"), c.optInt("is_day", 1) == 0)
+    }
+
+    /** The sky in his language, for what is read and not heard. */
+    fun word(code: Int) = небе[code].orEmpty()
 
     /** How much of the sky is covered at that hour, if the forecast reaches so far. */
     suspend fun clouds(s: Spot, day: LocalDate, hour: Int): Int? = runCatching {
