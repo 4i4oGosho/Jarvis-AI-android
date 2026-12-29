@@ -5,10 +5,10 @@
     <string name="access_label">Jarvis – управление на телефона</string>
     <string name="access_desc">Позволява на Джарвис да изпълнява гласовите Ви команди в други приложения: да натиска бутони, да превърта, да пише текст, да връща назад и да чете какво има на екрана, когато го помолите.\n\nБанкови приложения и полета за пароли никога не се четат и не се докосват. Преди изпращане, плащане или изтриване Джарвис пита.</string>
     <string name="widget_desc">Едно докосване и Джарвис слуша</string>
-    <string name="orb_label">Джарвис: кълбото</string>
-    <string name="board_label">Джарвис: таблото</string>
+    <string name="orb_label">Джарвис: само кълбото</string>
+    <string name="board_label">Джарвис: час, ден и бутони</string>
     <string name="board_state">НА ЛИНИЯ</string>
     <string name="board_first">Лекция в университета</string>
     <string name="board_second">Среща в центъра</string>
-    <string name="board_desc">Часът, времето, следващото от деня и четири бутона. Докоснете кълбото и Ви слуша. Разтегнете го, колкото искате.</string>
+    <string name="board_desc">Часът, времето, следващото от деня и четири бутона. Докоснете кълбото и Ви слуша.</string>
 </resources>

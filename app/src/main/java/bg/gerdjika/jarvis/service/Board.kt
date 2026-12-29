@@ -306,8 +306,8 @@ object Board {
             val e = k.getOrNull(i)?.takeIf { !strip || w >= 268 + 52 * i }                // in one row the words come first
             show(x[0], e != null)
             if (e == null) continue
-            val lit = when (e) { Key.TORCH -> PhoneTools.torch; Key.MUSIC -> plays; Key.TAPE -> Recorder.tape.value != null; Key.CAR -> Road.driving; else -> false }
-            val name = if (!lit) e.title else when (e) { Key.MUSIC -> "Пауза"; Key.TAPE -> "Спри записа"; Key.CAR -> "Пристигнах"; else -> e.title }
+            val lit = JarvisService.live != null && when (e) { Key.TORCH -> PhoneTools.torch; Key.MUSIC -> plays; Key.TAPE -> Recorder.tape.value != null; Key.CAR -> Road.driving; else -> false }
+            val name = if (!lit) e.title else when (e) { Key.TORCH -> "Угаси"; Key.MUSIC -> "Пауза"; Key.TAPE -> "Спри записа"; Key.CAR -> "Пристигнах"; else -> e.title }
             v.setImageViewResource(x[1], if (e == Key.MUSIC && lit) R.drawable.w_pause else e.icon)
             v.setInt(x[1], "setColorFilter", if (lit) NIGHT else INK)
             v.setInt(x[0], "setBackgroundResource", if (lit) R.drawable.board_key_on else R.drawable.board_key)
@@ -333,8 +333,9 @@ object Board {
         return listOf(if (w <= 0 || h <= 0) SizeF(320f, 180f) else SizeF(w.toFloat(), h.toFloat()))
     }
 
+    /** Paints it as things are known at this moment. */
     @Synchronized
-    private fun put() {
+    internal fun put() {
         val m = AppWidgetManager.getInstance(ctx)
         for ((who, bare) in listOf(BoardWidget::class.java to false, OrbWidget::class.java to true)) for (id in ids(who)) runCatching {
             val l = sizes(m.getAppWidgetOptions(id))
@@ -342,7 +343,7 @@ object Board {
         }.onFailure { JLog.w("board", "painting", it) }
     }
 
-    /** As it is known at this moment, without looking anything up. */
+    /** The same, for whoever has no time to wait for it. */
     fun paint() { scope.launch { if (hangs) put() } }
 
     /** Something has changed that is written on it. Several things at once are painted once. */
@@ -417,26 +418,37 @@ object Board {
     const val TICK = "bg.gerdjika.jarvis.BOARD_TICK"
 }
 
+/** What hangs on a home screen is painted behind the scenes, and the phone has to know that the work is not over when the call returns. */
+abstract class Hanging : AppWidgetProvider() {
+    protected fun later(work: suspend () -> Unit) {
+        val p = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                withTimeoutOrNull(9_000) { work() }
+            } catch (e: Exception) {
+                JLog.w("board", "behind the scenes", e)
+            } finally {
+                p?.finish()
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) = later { Board.put() }
+}
+
 /** The large one: the time, the sky, the day and four buttons, in as much room as it is given. */
-class BoardWidget : AppWidgetProvider() {
+class BoardWidget : Hanging() {
     @SuppressLint("UnsafeProtectedBroadcastReceiver")
     override fun onReceive(ctx: Context, i: Intent) {
-        if (i.action == Board.TICK) later() else super.onReceive(ctx, i)
+        if (i.action == Board.TICK) later { Board.fresh() } else super.onReceive(ctx, i)
     }
 
-    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = later()
-    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) = Board.paint()
-
-    private fun later() {
-        val p = goAsync()
-        CoroutineScope(Dispatchers.Default).launch { try { withTimeoutOrNull(9_000) { Board.fresh() } } finally { p?.finish() } }
-    }
+    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = later { Board.fresh() }
 }
 
 /** The small one: nothing but the orb. One touch and he listens. */
-class OrbWidget : AppWidgetProvider() {
-    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = Board.paint()
-    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) = Board.paint()
+class OrbWidget : Hanging() {
+    override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = later { Board.put() }
 }
 
 /** What "settings" opens when he holds his finger on the board. */

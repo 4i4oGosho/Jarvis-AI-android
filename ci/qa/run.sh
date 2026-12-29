@@ -652,9 +652,9 @@ board() { # his board on the home screen
 
   begin "what a finger does"
   clear; press "Говори с Джарвис"; waitlog "board: touched: orb" 8; check "the orb calls him" $?; waitlog "talk: listening" 15; check "and he listens" $?; see "СЛУШАМ ВИ" 4; check "the board says so" $?; shot listening
-  sleep 0.4; qa hear one_breath.wav; waitlog "tool: weather ok" 25; check "hears him" $?; shot working; quiet_now 30; see "НА ЛИНИЯ" 12; check "and is at rest again" $?
-  clear; press "Фенерче"; waitlog "board: touched: torch" 8; sleep 2; $A shell dumpsys media.camera | grep -iE "torch" | head -5 | tee -a $OUT/board_widget.txt; shot torch; ! logs | grep -q "ms of speech"; check "light without a word" $?; press "Фенерче"; sleep 1
-  clear; press "Музика"; waitlog "no need to think: play_music" 10; check "music without a second thought" $?; waitlog "music: playing" 25; check "it plays" $?; quiet_now; see "Пауза" 12; check "then the same button stops it" $?; shot music; clear; press "Пауза"; waitlog "tool: media ok" 10; check "and so it does" $?; see "Музика" 10; check "and is what it was" $?
+  sleep 0.4; qa hear one_breath.wav; waitlog "tool: weather ok" 25; check "hears him" $?; shot working; quiet_now 30; see "НА ЛИНИЯ" 12; check "and is at rest again" $?; bar_gone 16
+  clear; press "Фенерче"; waitlog "board: touched: torch" 8; see "Угаси" 6; check "one touch and there is light" $?; $A shell dumpsys media.camera | grep -iE "torch" | head -5 | tee -a $OUT/board_widget.txt; shot torch; ! logs | grep -q "ms of speech"; check "without a word" $?; press "Угаси"; see "Фенерче" 6; check "another one puts it out" $?
+  clear; press "Музика"; waitlog "no need to think: play_music" 10; check "music without a second thought" $?; waitlog "music: playing" 25; check "it plays" $?; quiet_now; sleep 1; $A shell input keyevent 3; sleep 2; see "Пауза" 12; check "then the same button stops it" $?; shot music; clear; press "Пауза"; waitlog "tool: media ok" 10; check "and so it does" $?; see "Музика" 10; check "and is what it was" $?
   press "Писане"; sleep 3; front | grep -q "$P/.ui.MainActivity"; check "one of them is for writing" $?; shot write; $A shell input keyevent 4; sleep 1; $A shell input keyevent 3; sleep 2
 
   begin "it keeps up with the day"
