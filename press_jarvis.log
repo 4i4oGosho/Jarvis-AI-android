@@ -1,0 +1,118 @@
+12-29 14:12:01.419 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:03.554 I mic: open
+12-29 14:12:05.641 I notes: connected
+12-29 14:12:05.644 I notes: put my own notification away
+12-29 14:12:05.815 I voice: local loaded in 3930 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:06.024 I voice: 9 letters, 847 ms of speech in 189 ms and 17 ms of polish
+12-29 14:12:06.208 I voice: 21 letters, 1072 ms of speech in 173 ms and 4 ms of polish
+12-29 14:12:06.293 I voice: 4 letters, 522 ms of speech in 79 ms and 1 ms of polish
+12-29 14:12:06.415 I voice: 16 letters, 914 ms of speech in 118 ms and 3 ms of polish
+12-29 14:12:06.570 I hands: connected
+12-29 14:12:06.642 I voice: 16 letters, 1086 ms of speech in 223 ms and 2 ms of polish
+12-29 14:12:06.760 I assist: ready as the default assistant
+12-29 14:12:06.777 I voice: 10 letters, 808 ms of speech in 131 ms and 2 ms of polish
+12-29 14:12:06.911 I voice: 15 letters, 1080 ms of speech in 129 ms and 2 ms of polish
+12-29 14:12:07.093 I voice: 36 letters, 1820 ms of speech in 177 ms and 2 ms of polish
+12-29 14:12:07.224 I voice: 18 letters, 1064 ms of speech in 128 ms and 1 ms of polish
+12-29 14:12:07.331 I voice: 18 letters, 1028 ms of speech in 102 ms and 2 ms of polish
+12-29 14:12:07.455 I voice: 11 letters, 848 ms of speech in 119 ms and 1 ms of polish
+12-29 14:12:07.625 I voice: 21 letters, 1198 ms of speech in 166 ms and 2 ms of polish
+12-29 14:12:07.796 I voice: 16 letters, 1026 ms of speech in 167 ms and 2 ms of polish
+12-29 14:12:07.994 I voice: 17 letters, 1009 ms of speech in 194 ms and 2 ms of polish
+12-29 14:12:08.154 I voice: 15 letters, 968 ms of speech in 153 ms and 1 ms of polish
+12-29 14:12:08.265 I voice: 15 letters, 881 ms of speech in 107 ms and 1 ms of polish
+12-29 14:12:08.416 I voice: 15 letters, 1044 ms of speech in 135 ms and 3 ms of polish
+12-29 14:12:08.560 I voice: 15 letters, 1067 ms of speech in 140 ms and 2 ms of polish
+12-29 14:12:08.663 I voice: 17 letters, 1230 ms of speech in 99 ms and 1 ms of polish
+12-29 14:12:08.969 I voice: 30 letters, 1678 ms of speech in 301 ms and 3 ms of polish
+12-29 14:12:08.972 I voice: 21 lines at hand
+12-29 14:12:10.556 I qa: seed phase=IDLE hits=0
+12-29 14:12:10.663 I qa: place phase=IDLE hits=0
+12-29 14:12:10.718 I qa: key phase=IDLE hits=0
+12-29 14:12:10.741 I qa: calm phase=IDLE hits=0
+12-29 14:12:13.143 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:13.185 I notes: connected
+12-29 14:12:13.217 I hands: connected
+12-29 14:12:13.222 I assist: ready as the default assistant
+12-29 14:12:13.272 I mic: open
+12-29 14:12:13.411 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:12:13.707 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:12:14.247 I notes: put the remark about the orb away
+12-29 14:12:53.719 I voice: local loaded in 1440 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:13:00.240 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:13:10.945 I qa: stub phase=IDLE hits=0
+12-29 14:13:25.609 I qa: stop phase=IDLE hits=0
+12-29 14:13:33.756 I qa: stop phase=IDLE hits=0
+12-29 14:14:07.208 I qa: stop phase=IDLE hits=0
+12-29 14:14:18.356 I qa: stop phase=IDLE hits=0
+12-29 14:14:44.999 I qa: stop phase=IDLE hits=0
+12-29 14:15:26.775 I voice: 28 letters, 1717 ms of speech in 531 ms and 5 ms of polish
+12-29 14:15:27.310 I speed: first sound 126 ms after the first words
+12-29 14:15:35.804 I voice: Bulgarian loaded in 1848 ms, 1030 of them for the models, 2 threads
+12-29 14:15:37.265 I voice: 22 letters in Bulgarian, 1690 ms of speech in 1407 ms and 9 ms of polish
+12-29 14:15:37.918 I voice: 8 letters in Bulgarian, 1040 ms of speech in 643 ms and 8 ms of polish
+12-29 14:15:38.849 I speed: first sound 3345 ms after the first words
+12-29 14:15:39.414 I voice: 23 letters in Bulgarian, 1930 ms of speech in 1489 ms and 3 ms of polish
+12-29 14:15:40.067 I voice: 4 letters in Bulgarian, 780 ms of speech in 641 ms and 7 ms of polish
+12-29 14:15:41.201 I voice: 17 letters in Bulgarian, 1650 ms of speech in 1116 ms and 11 ms of polish
+12-29 14:15:42.105 I speed: first sound 63 ms after the first words
+12-29 14:15:42.343 I voice: 23 letters in Bulgarian, 1930 ms of speech in 1138 ms and 3 ms of polish
+12-29 14:15:43.375 I voice: 17 letters in Bulgarian, 1650 ms of speech in 1003 ms and 25 ms of polish
+12-29 14:15:44.183 I voice: 13 letters in Bulgarian, 1170 ms of speech in 805 ms and 1 ms of polish
+12-29 14:15:45.412 I voice: 12 letters in Bulgarian, 1200 ms of speech in 1217 ms and 5 ms of polish
+12-29 14:15:46.518 I voice: 14 letters in Bulgarian, 1310 ms of speech in 1096 ms and 8 ms of polish
+12-29 14:15:48.450 I voice: 32 letters in Bulgarian, 2230 ms of speech in 1922 ms and 8 ms of polish
+12-29 14:15:49.407 I voice: 21 letters in Bulgarian, 1690 ms of speech in 952 ms and 3 ms of polish
+12-29 14:15:50.161 I voice: 16 letters in Bulgarian, 1340 ms of speech in 738 ms and 7 ms of polish
+12-29 14:15:50.728 I voice: 9 letters in Bulgarian, 930 ms of speech in 553 ms and 11 ms of polish
+12-29 14:15:51.368 I voice: 12 letters in Bulgarian, 1200 ms of speech in 634 ms and 4 ms of polish
+12-29 14:15:52.034 I voice: 13 letters in Bulgarian, 1240 ms of speech in 660 ms and 3 ms of polish
+12-29 14:15:52.911 I voice: 19 letters in Bulgarian, 1630 ms of speech in 865 ms and 11 ms of polish
+12-29 14:15:53.740 I voice: 17 letters in Bulgarian, 1450 ms of speech in 805 ms and 22 ms of polish
+12-29 14:15:54.435 I voice: 16 letters in Bulgarian, 1330 ms of speech in 671 ms and 13 ms of polish
+12-29 14:15:55.388 I voice: 16 letters in Bulgarian, 1510 ms of speech in 936 ms and 12 ms of polish
+12-29 14:15:56.151 I voice: 12 letters in Bulgarian, 1210 ms of speech in 752 ms and 9 ms of polish
+12-29 14:15:57.504 I voice: 27 letters in Bulgarian, 1940 ms of speech in 1334 ms and 16 ms of polish
+12-29 14:15:58.617 I voice: 24 letters in Bulgarian, 1640 ms of speech in 1101 ms and 3 ms of polish
+12-29 14:15:59.593 I voice: 22 letters in Bulgarian, 1630 ms of speech in 953 ms and 21 ms of polish
+12-29 14:16:00.519 I voice: 8 letters in Bulgarian, 1010 ms of speech in 904 ms and 22 ms of polish
+12-29 14:16:01.096 I speed: first sound 1103 ms after the first words
+12-29 14:16:01.902 I voice: 23 letters in Bulgarian, 1840 ms of speech in 1330 ms and 38 ms of polish
+12-29 14:16:02.384 I voice: 4 letters in Bulgarian, 780 ms of speech in 475 ms and 3 ms of polish
+12-29 14:16:03.114 I voice: 17 letters in Bulgarian, 1520 ms of speech in 719 ms and 7 ms of polish
+12-29 14:16:03.689 I voice: 13 letters in Bulgarian, 1150 ms of speech in 569 ms and 4 ms of polish
+12-29 14:16:04.444 I voice: 12 letters in Bulgarian, 1180 ms of speech in 743 ms and 9 ms of polish
+12-29 14:16:05.456 I voice: 14 letters in Bulgarian, 1250 ms of speech in 1007 ms and 1 ms of polish
+12-29 14:16:06.943 I voice: for bg the phone has com.google.android.tts
+12-29 14:16:06.944 I voice: for bg the phone has com.google.android.tts
+12-29 14:16:07.006 I voice: for bg the phone has com.google.android.tts
+12-29 14:16:07.204 I voice: 32 letters in Bulgarian, 2150 ms of speech in 1734 ms and 13 ms of polish
+12-29 14:16:10.240 I speed: first sound 2063 ms after the first words
+12-29 14:16:13.572 I voice: 21 lines at hand
+12-29 14:16:21.163 I speed: first sound 204 ms after the first words
+12-29 14:16:21.292 I voice: 21 lines at hand
+12-29 14:16:32.145 I voice: 21 lines at hand
+12-29 14:16:32.338 I speed: first sound 170 ms after the first words
+12-29 14:16:42.554 I speed: first sound 202 ms after the first words
+12-29 14:16:43.252 I voice: 21 lines at hand
+12-29 14:16:48.578 I voice: 21 lines at hand
+12-29 14:16:48.809 I speed: first sound 123 ms after the first words
+12-29 14:16:57.891 I speed: first sound 100 ms after the first words
+12-29 14:16:57.927 I voice: 21 lines at hand
+12-29 14:17:10.007 I voice: 21 lines at hand
+12-29 14:17:10.241 I speed: first sound 262 ms after the first words
+12-29 14:17:21.869 I voice: 21 lines at hand
+12-29 14:17:22.134 I speed: first sound 141 ms after the first words
+12-29 14:17:30.153 I speed: first sound 232 ms after the first words
+12-29 14:17:30.384 I voice: 21 lines at hand
+12-29 14:17:39.147 I voice: 21 lines at hand
+12-29 14:17:39.198 I speed: first sound 144 ms after the first words
+12-29 14:17:59.922 I mic: closed
+12-29 14:18:01.786 I mic: open
+12-29 14:18:31.434 I qa: stop phase=IDLE hits=0
+12-29 14:19:02.011 I qa: stop phase=IDLE hits=0
+12-29 14:19:24.459 I qa: stop phase=IDLE hits=0
+12-29 14:20:15.545 I qa: stop phase=IDLE hits=0
+12-29 14:21:07.425 I voice: the Bulgarian voice rests
+12-29 14:21:51.631 I board: looked: 0 things ahead, the sky is known
+12-29 14:21:53.282 I qa: stop phase=IDLE hits=0

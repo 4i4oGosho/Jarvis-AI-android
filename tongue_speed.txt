@@ -1,0 +1,5 @@
+1396 ms, from the words to the app
+2 questions to the models meanwhile, for the one word no
+2 I Jarvis  : speed: first sound 29 ms after the first words
+0 I Jarvis  : ears: gemini-transcribe-1 184 ms, 3 words
+0 I Jarvis  : talk: no need to think: open_app 

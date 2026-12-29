@@ -1,0 +1,324 @@
+12-29 14:11:38.809 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:40.636 I voice: local loaded in 1526 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:41.115 I voice: 9 letters, 847 ms of speech in 428 ms and 45 ms of polish
+12-29 14:11:41.314 I voice: 21 letters, 1128 ms of speech in 178 ms and 10 ms of polish
+12-29 14:11:41.795 I voice: 4 letters, 534 ms of speech in 418 ms and 56 ms of polish
+12-29 14:11:41.876 I mic: open
+12-29 14:11:42.484 I voice: 16 letters, 994 ms of speech in 562 ms and 51 ms of polish
+12-29 14:11:42.709 I voice: 16 letters, 1098 ms of speech in 219 ms and 4 ms of polish
+12-29 14:11:42.894 I voice: 10 letters, 776 ms of speech in 183 ms and 1 ms of polish
+12-29 14:11:43.109 I notes: connected
+12-29 14:11:43.110 I notes: put my own notification away
+12-29 14:11:43.265 I voice: 15 letters, 1054 ms of speech in 363 ms and 5 ms of polish
+12-29 14:11:44.074 I voice: 36 letters, 1945 ms of speech in 800 ms and 2 ms of polish
+12-29 14:11:44.174 I voice: 18 letters, 1130 ms of speech in 96 ms and 2 ms of polish
+12-29 14:11:44.240 I voice: 18 letters, 945 ms of speech in 63 ms and 2 ms of polish
+12-29 14:11:44.320 I hands: connected
+12-29 14:11:44.405 I voice: 11 letters, 898 ms of speech in 162 ms and 2 ms of polish
+12-29 14:11:44.487 I assist: ready as the default assistant
+12-29 14:11:44.514 I voice: 21 letters, 1184 ms of speech in 105 ms and 1 ms of polish
+12-29 14:11:44.631 I voice: 16 letters, 1250 ms of speech in 115 ms and 1 ms of polish
+12-29 14:11:44.725 I voice: 17 letters, 980 ms of speech in 91 ms and 1 ms of polish
+12-29 14:11:44.790 I voice: 15 letters, 935 ms of speech in 63 ms and 1 ms of polish
+12-29 14:11:44.848 I voice: 15 letters, 963 ms of speech in 56 ms and 1 ms of polish
+12-29 14:11:44.918 I voice: 15 letters, 1068 ms of speech in 65 ms and 1 ms of polish
+12-29 14:11:44.995 I voice: 15 letters, 1029 ms of speech in 74 ms and 1 ms of polish
+12-29 14:11:45.060 I voice: 17 letters, 974 ms of speech in 62 ms and 1 ms of polish
+12-29 14:11:45.166 I voice: 30 letters, 1602 ms of speech in 104 ms and 1 ms of polish
+12-29 14:11:45.166 I voice: 21 lines at hand
+12-29 14:11:47.913 I qa: seed phase=IDLE hits=0
+12-29 14:11:48.113 I qa: place phase=IDLE hits=0
+12-29 14:11:48.269 I qa: key phase=IDLE hits=0
+12-29 14:11:48.352 I qa: calm phase=IDLE hits=0
+12-29 14:11:51.449 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:51.527 I hands: connected
+12-29 14:11:51.532 I notes: connected
+12-29 14:11:51.534 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:51.534 I assist: ready as the default assistant
+12-29 14:11:51.586 I mic: open
+12-29 14:11:51.717 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:52.517 I notes: put the remark about the orb away
+12-29 14:12:32.740 I voice: local loaded in 2257 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:38.588 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:39.852 I qa: hear phase=IDLE hits=0
+12-29 14:12:41.970 I qa: hear phase=IDLE hits=0
+12-29 14:12:45.429 I wake: heard, score 0.99 and 1.00, 37 dB above the room, at -20 dB
+12-29 14:12:46.874 I speed: first sound 42 ms after the first words
+12-29 14:12:46.976 I qa: stop phase=IDLE hits=1
+12-29 14:12:54.389 I qa: hear phase=IDLE hits=1
+12-29 14:12:55.886 I wake: heard, score 0.99 and 0.99, 37 dB above the room, at -21 dB
+12-29 14:12:57.700 I teach: 1.00: the name, 680 ms, 43 dB above the rest
+12-29 14:12:59.704 I wake: heard, score 0.99 and 0.99, 37 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:01.439 I teach: 1.00: the name, 700 ms, 42 dB above the rest
+12-29 14:13:03.193 I wake: heard, score 1.00 and 1.00, 14 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:05.042 I teach: 1.00: the name, 620 ms, 43 dB above the rest
+12-29 14:13:06.839 I wake: heard, score 0.99 and 1.00, 8 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:08.641 I teach: 1.00: the name, 630 ms, 43 dB above the rest
+12-29 14:13:10.421 I wake: taken for the television: 1.00 and 1.00, 5.3 dB above the rest of it
+12-29 14:13:10.538 I wake: heard, score 1.00 and 1.00, 5 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:12.256 I teach: 1.00: the name, 720 ms, 43 dB above the rest
+12-29 14:13:12.262 I teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:13:14.243 I qa: hear phase=IDLE hits=6
+12-29 14:13:15.380 I wake: heard, score 0.99 and 1.00, 3 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:22.394 I teach: the sentence: 7420 ms, so far 4500 ms of speech
+12-29 14:13:22.802 I who: ready in 395 ms
+12-29 14:13:22.936 I who: learnt from 5 of 5, alike 0.92
+12-29 14:13:23.669 I who: the sentence is 0.67 like the names
+12-29 14:13:24.242 I who: that is his voice now, sentence and all, the line at 0.42, after 1834 ms
+12-29 14:13:27.357 I qa: hear phase=IDLE hits=7
+12-29 14:13:27.403 I qa: hear phase=IDLE hits=7
+12-29 14:13:30.365 I wake: heard, score 0.99 and 1.00, 4 dB above the room, where somebody is talking, at -21 dB, his voice: 0.91 of 0.42, 660 ms of speech weighed in 23
+12-29 14:13:34.553 I wake: taken for the television: 0.99 and 1.00, 6.9 dB above the rest of it
+12-29 14:13:34.678 I wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 27): 0.99 and 1.00, 7.4 dB above the rest of it
+12-29 14:13:35.742 I wake: taken for another word: 0.42 and 0.92, 7.6 dB above the rest of it
+12-29 14:13:39.530 I qa: hear phase=IDLE hits=8
+12-29 14:13:41.558 I qa: hear phase=IDLE hits=8
+12-29 14:13:45.212 I wake: heard, score 0.99 and 1.00, 15 dB above the room, at -21 dB, his voice: 0.91 of 0.42, 660 ms of speech weighed in 27
+12-29 14:13:46.338 I speed: first sound 14 ms after the first words
+12-29 14:13:46.562 I talk: listening
+12-29 14:13:48.165 I qa: stop phase=IDLE hits=9
+12-29 14:13:49.207 I qa: hear phase=IDLE hits=9
+12-29 14:13:51.232 I qa: hear phase=IDLE hits=9
+12-29 14:13:54.741 I wake: taken for another word: 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:13:54.863 I wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 27): 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:13:55.135 I qa: hear phase=IDLE hits=9
+12-29 14:13:55.840 I wake: taken for another word: 0.42 and 0.92, 13.5 dB above the rest of it
+12-29 14:13:57.159 I qa: hear phase=IDLE hits=9
+12-29 14:14:01.982 I who: the same voice for the third time: is it he?
+12-29 14:14:01.984 I wake: taken for somebody else (0.13 of 0.42, 580 ms of speech weighed in 22): 0.99 and 0.98, 15.9 dB above the rest of it
+12-29 14:14:02.574 I qa: hear phase=IDLE hits=9
+12-29 14:14:03.483 I wake: taken for another word: 0.65 and 0.73, 15.9 dB above the rest of it
+12-29 14:14:04.670 I qa: hear phase=IDLE hits=9
+12-29 14:14:10.178 I wake: taken for another word: 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:14:10.295 I wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 22): 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:14:10.465 I qa: hear phase=IDLE hits=9
+12-29 14:14:11.276 I wake: taken for another word: 0.42 and 0.92, 13.5 dB above the rest of it
+12-29 14:14:12.490 I qa: hear phase=IDLE hits=9
+12-29 14:14:17.322 I wake: heard, score 1.00 and 1.00, 6 dB above the room, at -20 dB, his voice: 0.78 of 0.42, 480 ms of speech weighed in 18
+12-29 14:14:20.683 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:14:20.837 I ears: gemini-transcribe-1 227 ms, 3 words
+12-29 14:14:20.881 I gemini: gemini-3.5-flash-lite 149 ms (began 28, first word 0), 1 calls, STOP
+12-29 14:14:21.221 I talk: no need to think: open_app 
+12-29 14:14:21.273 I tool: open_app ok, 16 chars in 52 ms
+12-29 14:14:22.109 I voice: 17 letters, 1113 ms of speech in 824 ms and 3 ms of polish
+12-29 14:14:22.193 I speed: first sound 60 ms after the first words
+12-29 14:14:22.223 I qa: ping phase=SPEAKING hits=10
+12-29 14:14:23.767 I speed: he fell silent, words after 190 ms, voice after 250 ms, with a head start
+12-29 14:14:23.784 I who: the one who was turned away a moment ago was he: -0.06 of 0.42, 570 ms of speech weighed in 22
+12-29 14:14:23.785 I talk: listening
+12-29 14:14:24.032 I qa: ping phase=LISTENING hits=10
+12-29 14:14:24.823 I qa: ping phase=LISTENING hits=10
+12-29 14:14:25.406 I qa: ping phase=LISTENING hits=10
+12-29 14:14:26.038 I qa: ping phase=LISTENING hits=10
+12-29 14:14:26.594 I qa: ping phase=LISTENING hits=10
+12-29 14:14:27.143 I qa: ping phase=LISTENING hits=10
+12-29 14:14:27.691 I qa: ping phase=LISTENING hits=10
+12-29 14:14:28.263 I qa: ping phase=LISTENING hits=10
+12-29 14:14:28.815 I qa: ping phase=LISTENING hits=10
+12-29 14:14:28.901 I talk: nothing more was said
+12-29 14:14:29.494 I qa: ping phase=IDLE hits=10
+12-29 14:14:31.309 I qa: hear phase=IDLE hits=10
+12-29 14:14:33.353 I qa: hear phase=IDLE hits=10
+12-29 14:14:37.150 I wake: heard, score 0.99 and 1.00, 15 dB above the room, at -21 dB, as usual, his voice: 0.91 of 0.42, 660 ms of speech weighed in 23
+12-29 14:14:38.630 I speed: first sound 9 ms after the first words
+12-29 14:14:38.870 I talk: listening
+12-29 14:14:39.936 I qa: hear phase=LISTENING hits=11
+12-29 14:14:43.772 I gemini: gemini-3.5-flash-lite 144 ms (began 26, first word 0), 1 calls, STOP
+12-29 14:14:43.780 I ears: gemini-transcribe-1 193 ms, 2 words
+12-29 14:14:44.070 I who: somebody else is talking: 0.08 of 0.49, 2390 ms of speech weighed in 193
+12-29 14:14:45.428 I talk: nothing more was said
+12-29 14:14:47.448 I qa: stop phase=IDLE hits=11
+12-29 14:14:48.521 I qa: hear phase=IDLE hits=11
+12-29 14:14:56.577 I wake: taken for somebody else (0.09 of 0.42, 470 ms of speech among others weighed in 20): 0.97 and 0.93, 4.0 dB above the rest of it
+12-29 14:14:57.087 I wake: taken for the television: 0.89 and 0.49, 4.2 dB above the rest of it
+12-29 14:15:05.822 I wake: heard, score 0.96 and 0.90, 13 dB above the room, where somebody is talking, at -18 dB, as usual, for the second time, his voice: 0.80 of 0.42, 410 ms of speech weighed in 19
+12-29 14:15:06.322 I qa: stop phase=IDLE hits=12
+12-29 14:15:14.457 I qa: text phase=IDLE hits=12
+12-29 14:15:14.497 I talk: no need to think: known
+12-29 14:15:14.657 I qa: ping phase=THINKING hits=12
+12-29 14:15:15.350 I voice: 42 letters, 2261 ms of speech in 815 ms and 33 ms of polish
+12-29 14:15:15.597 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:16.225 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:16.803 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:17.378 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:17.424 I speed: first sound 861 ms after the first words
+12-29 14:15:17.664 I speed: he fell silent, words after 37 ms, voice after 898 ms
+12-29 14:15:18.185 I qa: ping phase=IDLE hits=12
+12-29 14:15:18.867 I qa: text phase=IDLE hits=12
+12-29 14:15:18.889 I talk: no need to think: adjust_jarvis 
+12-29 14:15:18.960 I tool: adjust_jarvis ok, 27 chars in 69 ms
+12-29 14:15:19.667 I voice: 28 letters, 1536 ms of speech in 659 ms and 44 ms of polish
+12-29 14:15:19.669 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:19.944 I speed: first sound 14 ms after the first words
+12-29 14:15:20.151 I voice: 23 letters, 1311 ms of speech in 456 ms and 18 ms of polish
+12-29 14:15:20.669 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:21.266 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:21.840 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:22.431 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:23.032 I qa: ping phase=SPEAKING hits=12
+12-29 14:15:23.183 I speed: he fell silent, words after 90 ms, voice after 104 ms
+12-29 14:15:23.882 I qa: ping phase=IDLE hits=12
+12-29 14:15:24.488 I qa: hear phase=IDLE hits=12
+12-29 14:15:26.513 I qa: hear phase=IDLE hits=12
+12-29 14:15:30.043 I wake: taken for the television: 0.99 and 1.00, 11.3 dB above the rest of it
+12-29 14:15:30.136 I wake: heard, score 0.99 and 1.00, 11 dB above the room, where somebody is talking, at -20 dB, as usual
+12-29 14:15:30.546 I qa: stop phase=IDLE hits=13
+12-29 14:15:31.631 I qa: text phase=IDLE hits=13
+12-29 14:15:31.699 I talk: no need to think: adjust_jarvis 
+12-29 14:15:31.712 I tool: adjust_jarvis ok, 86 chars in 11 ms
+12-29 14:15:31.995 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:32.537 I voice: 39 letters, 2101 ms of speech in 673 ms and 57 ms of polish
+12-29 14:15:32.608 I speed: first sound 108 ms after the first words
+12-29 14:15:32.838 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:33.467 I who: ready in 1765 ms
+12-29 14:15:33.515 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:34.110 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:34.673 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:35.049 I speed: he fell silent, words after 77 ms, voice after 185 ms
+12-29 14:15:35.409 I qa: ping phase=IDLE hits=13
+12-29 14:15:36.030 I qa: hear phase=IDLE hits=13
+12-29 14:15:38.057 I qa: hear phase=IDLE hits=13
+12-29 14:15:41.660 I wake: taken for another word: 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:15:41.776 I wake: taken for somebody else (-0.03 of 0.42, 490 ms of speech weighed in 21): 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:15:41.947 I qa: talk phase=IDLE hits=13
+12-29 14:15:42.685 I speed: first sound 28 ms after the first words
+12-29 14:15:42.734 I wake: taken for another word: 0.42 and 0.92, 37.5 dB above the rest of it
+12-29 14:15:42.915 I talk: listening
+12-29 14:15:43.651 I qa: hear phase=LISTENING hits=13
+12-29 14:15:47.496 I gemini: gemini-3.1-flash-lite 138 ms (began 18, first word 0), 1 calls, STOP
+12-29 14:15:47.500 I ears: gemini-transcribe-1 200 ms, 2 words
+12-29 14:15:47.923 I talk: no need to think: open_app 
+12-29 14:15:47.997 I tool: open_app ok, 16 chars in 71 ms
+12-29 14:15:48.768 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:48.866 I speed: first sound 4 ms after the first words
+12-29 14:15:49.803 I qa: ping phase=SPEAKING hits=13
+12-29 14:15:50.349 I speed: he fell silent, words after 185 ms, voice after 189 ms, with a head start
+12-29 14:15:50.351 I talk: listening
+12-29 14:15:50.543 I qa: ping phase=LISTENING hits=13
+12-29 14:15:51.186 I qa: ping phase=LISTENING hits=13
+12-29 14:15:51.824 I qa: ping phase=LISTENING hits=13
+12-29 14:15:52.423 I qa: ping phase=LISTENING hits=13
+12-29 14:15:52.988 I qa: ping phase=LISTENING hits=13
+12-29 14:15:53.537 I qa: ping phase=LISTENING hits=13
+12-29 14:15:54.095 I qa: ping phase=LISTENING hits=13
+12-29 14:15:54.663 I qa: ping phase=LISTENING hits=13
+12-29 14:15:55.214 I qa: ping phase=LISTENING hits=13
+12-29 14:15:55.380 I talk: nothing more was said
+12-29 14:15:55.905 I qa: ping phase=IDLE hits=13
+12-29 14:15:59.167 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:15:59.329 I hands: connected
+12-29 14:15:59.333 I notes: connected
+12-29 14:15:59.337 I assist: ready as the default assistant
+12-29 14:15:59.487 I mic: open
+12-29 14:15:59.560 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:16:00.278 I who: ready in 985 ms
+12-29 14:16:13.978 I qa: hear phase=IDLE hits=0
+12-29 14:16:16.003 I qa: hear phase=IDLE hits=0
+12-29 14:16:19.640 I wake: taken for somebody else (0.18 of 0.42, 580 ms of speech weighed in 29): 0.99 and 0.98, 40.2 dB above the rest of it
+12-29 14:16:19.895 I qa: hear phase=IDLE hits=0
+12-29 14:16:20.651 I wake: taken for another word: 0.65 and 0.73, 40.2 dB above the rest of it
+12-29 14:16:21.922 I qa: hear phase=IDLE hits=0
+12-29 14:16:26.939 I wake: heard, score 0.99 and 1.00, 37 dB above the room, at -21 dB, as usual, his voice: 0.91 of 0.42, 660 ms of speech weighed in 24
+12-29 14:16:27.005 I world: here: fused 42.1353983, 24.7453, 5.0 m, 228 s old
+12-29 14:16:27.823 I qa: stop phase=IDLE hits=1
+12-29 14:16:27.825 I speed: first sound 11 ms after the first words
+12-29 14:16:28.251 I voice: local loaded in 1287 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:16:51.120 I qa: hear phase=IDLE hits=1
+12-29 14:16:52.645 I qa: hear phase=IDLE hits=1
+12-29 14:16:56.626 I wake: taken for another word: 0.99 and 1.00, 37.8 dB above the rest of it
+12-29 14:16:56.743 I wake: taken for somebody else (-0.03 of 0.42, 490 ms of speech weighed in 20): 0.99 and 1.00, 37.8 dB above the rest of it
+12-29 14:16:57.717 I wake: taken for another word: 0.42 and 0.92, 37.8 dB above the rest of it
+12-29 14:16:58.671 I qa: hear phase=IDLE hits=1
+12-29 14:17:00.196 I qa: hear phase=IDLE hits=1
+12-29 14:17:04.197 I wake: taken for another word: 0.99 and 1.00, 37.7 dB above the rest of it
+12-29 14:17:04.312 I who: the same voice for the third time: is it he?
+12-29 14:17:04.314 I wake: taken for somebody else (-0.03 of 0.36, 490 ms of speech weighed in 20): 0.99 and 1.00, 37.7 dB above the rest of it
+12-29 14:17:05.589 I wake: taken for another word: 0.42 and 0.92, 37.7 dB above the rest of it
+12-29 14:17:06.220 I qa: hear phase=IDLE hits=1
+12-29 14:17:07.801 I qa: hear phase=IDLE hits=1
+12-29 14:17:12.225 I wake: taken for another word: 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:17:12.340 I wake: taken for somebody else (-0.03 of 0.36, 490 ms of speech weighed in 23): 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:17:13.306 I wake: taken for another word: 0.42 and 0.92, 37.5 dB above the rest of it
+12-29 14:17:14.673 I who: that was he after all, and now it is known
+12-29 14:17:14.850 I qa: ping phase=IDLE hits=1
+12-29 14:17:15.199 I voice: 16 letters, 959 ms of speech in 483 ms and 36 ms of polish
+12-29 14:17:15.377 I voice: 27 letters, 1244 ms of speech in 166 ms and 6 ms of polish
+12-29 14:17:15.419 I qa: hear phase=IDLE hits=1
+12-29 14:17:15.988 I speed: first sound 529 ms after the first words
+12-29 14:17:17.445 I qa: hear phase=IDLE hits=1
+12-29 14:17:20.913 I wake: heard, score 0.99 and 1.00, 11 dB above the room, at -20 dB, as usual, his voice: 0.91 of 0.42, 490 ms of speech weighed in 28
+12-29 14:17:21.653 I qa: stop phase=IDLE hits=2
+12-29 14:17:21.661 I speed: first sound 19 ms after the first words
+12-29 14:17:22.744 I qa: text phase=IDLE hits=2
+12-29 14:17:22.795 I talk: no need to think: adjust_jarvis 
+12-29 14:17:22.833 I who: forgotten
+12-29 14:17:22.834 I tool: adjust_jarvis ok, 38 chars in 35 ms
+12-29 14:17:22.977 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:23.188 I voice: 24 letters, 1361 ms of speech in 344 ms and 5 ms of polish
+12-29 14:17:23.712 I voice: 28 letters, 1478 ms of speech in 442 ms and 81 ms of polish
+12-29 14:17:23.717 I speed: first sound 2 ms after the first words
+12-29 14:17:23.823 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:24.587 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:25.202 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:25.776 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:26.337 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:26.916 I qa: ping phase=SPEAKING hits=2
+12-29 14:17:26.992 I speed: he fell silent, words after 88 ms, voice after 90 ms
+12-29 14:17:27.616 I qa: ping phase=IDLE hits=2
+12-29 14:17:28.208 I qa: hear phase=IDLE hits=2
+12-29 14:17:30.233 I qa: hear phase=IDLE hits=2
+12-29 14:17:33.770 I wake: taken for another word: 0.99 and 1.00, 2.7 dB above the rest of it
+12-29 14:17:33.863 I wake: heard, score 0.99 and 1.00, 2 dB above the room, at -20 dB, as usual
+12-29 14:17:34.267 I qa: stop phase=IDLE hits=3
+12-29 14:17:34.945 I speed: first sound 15 ms after the first words
+12-29 14:17:42.074 I qa: hear phase=IDLE hits=3
+12-29 14:17:43.717 I wake: heard, score 0.99 and 0.96, 17 dB above the room, at -18 dB, as usual
+12-29 14:17:45.386 I teach: 1.00: the name, 1180 ms, 59 dB above the rest
+12-29 14:17:47.375 I wake: heard, score 0.98 and 0.98, 2 dB above the room, where somebody is talking, at -19 dB, as usual
+12-29 14:17:49.101 I teach: 1.00: the name, 730 ms, 7 dB above the rest
+12-29 14:17:50.966 I wake: heard, score 1.00 and 1.00, 2 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:17:52.917 I teach: 1.00: the name, 610 ms, 7 dB above the rest
+12-29 14:17:54.702 I wake: heard, score 1.00 and 1.00, 2 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:17:56.381 I teach: 1.00: the name, 460 ms, 6 dB above the rest
+12-29 14:17:58.264 I wake: heard, score 0.99 and 0.99, 1 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:18:00.082 I teach: 1.00: the name, 270 ms, 7 dB above the rest
+12-29 14:18:00.082 I teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:18:01.984 I qa: hear phase=IDLE hits=8
+12-29 14:18:03.168 I wake: heard, score 1.00 and 0.99, 2 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:18:09.208 I teach: the sentence: 5740 ms, so far 4070 ms of speech
+12-29 14:18:09.607 I who: ready in 384 ms
+12-29 14:18:09.750 I who: learnt from 5 of 5, alike 0.80
+12-29 14:18:10.467 I who: the sentence is 0.47 like the names
+12-29 14:18:11.005 I who: that is his voice now, sentence and all, the line at 0.42, after 1782 ms
+12-29 14:18:16.046 I qa: hear phase=IDLE hits=9
+12-29 14:18:18.071 I qa: hear phase=IDLE hits=9
+12-29 14:18:21.751 I wake: heard, score 0.99 and 1.00, 0 dB above the room, at -21 dB, as usual, his voice: 0.62 of 0.42, 660 ms of speech weighed in 28
+12-29 14:18:23.220 I speed: first sound 17 ms after the first words
+12-29 14:18:23.273 I qa: stop phase=IDLE hits=10
+12-29 14:18:24.360 I qa: hear phase=IDLE hits=10
+12-29 14:18:26.384 I qa: hear phase=IDLE hits=10
+12-29 14:18:29.899 I wake: taken for another word: 0.99 and 1.00, 3.4 dB above the rest of it
+12-29 14:18:30.021 I wake: taken for somebody else (0.02 of 0.42, 490 ms of speech weighed in 19): 0.99 and 1.00, 3.4 dB above the rest of it
+12-29 14:18:31.323 I wake: taken for another word: 0.42 and 0.92, 5.6 dB above the rest of it
+12-29 14:18:32.050 I teach: 1.00: the name, 570 ms, 45 dB above the rest
+12-29 14:18:34.813 I qa: hear phase=IDLE hits=10
+12-29 14:18:36.502 I wake: heard, score 0.99 and 0.99, 4 dB above the room, at -21 dB, as usual, his voice: 0.66 of 0.42, 650 ms of speech weighed in 84
+12-29 14:18:38.315 I teach: 1.00: the name, 680 ms, 43 dB above the rest
+12-29 14:18:40.500 I wake: heard, score 0.99 and 0.99, 3 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.67 of 0.42, 700 ms of speech weighed in 196
+12-29 14:18:42.266 I teach: 1.00: the name, 700 ms, 42 dB above the rest
+12-29 14:18:44.197 I wake: heard, score 1.00 and 1.00, 7 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.69 of 0.42, 620 ms of speech weighed in 139
+12-29 14:18:46.045 I teach: 1.00: the name, 620 ms, 43 dB above the rest
+12-29 14:18:47.949 I wake: heard, score 0.99 and 1.00, 7 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.69 of 0.42, 630 ms of speech weighed in 116
+12-29 14:18:49.654 I teach: 1.00: the name, 630 ms, 43 dB above the rest
+12-29 14:18:49.655 I teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:18:51.369 I qa: hear phase=IDLE hits=14
+12-29 14:18:51.491 I wake: heard, score 1.00 and 1.00, 4 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.62 of 0.42, 720 ms of speech weighed in 63
+12-29 14:18:52.971 I teach: the sentence: 1760 ms, so far 740 ms of speech
+12-29 14:18:54.147 I wake: taken for somebody else (-0.06 of 0.42, 270 ms of speech weighed in 25): 0.99 and 0.97, 5.5 dB above the rest of it
+12-29 14:18:54.409 I wake: taken for the television: 0.94 and 0.89, 5.5 dB above the rest of it
+12-29 14:18:54.548 I qa: hear phase=IDLE hits=15
+12-29 14:18:57.708 I teach: the sentence: 3600 ms, so far 2450 ms of speech
+12-29 14:18:58.028 I who: learnt from 4 of 5, alike 0.92
+12-29 14:18:58.561 I who: the sentence is 0.19 like the names
+12-29 14:18:58.961 I who: that is his voice now, sentence and all, the line at 0.42, after 1240 ms
+12-29 14:18:59.026 I wake: heard, score 1.00 and 0.99, 6 dB above the room, where somebody is talking, at -17 dB, as usual, for the second time, his voice: 0.64 of 0.42, 270 ms of speech weighed in 40

@@ -1,0 +1,32 @@
+ready
+GET /v1beta/models
+PEN gemini-transcribe-1 audio/wav 64684 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Джарвис, отвори настройките
+POST gemini-3.1-flash-lite bytes 142064 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 142064 turns 1 tools 73
+CLIP open_settings seconds 2.02
+PEN gemini-transcribe-1 audio/wav 93484 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Отвори настройките
+POST gemini-3.5-flash-lite bytes 178533 turns 3 tools 73
+CLIP television seconds 2.92
+PEN gemini-transcribe-1 audio/wav 115244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Какво време ще е утре?
+POST gemini-3.1-flash-lite bytes 221361 turns 1 tools 73
+CLIP one_breath seconds 3.6
+POST gemini-3.1-flash-lite bytes 42051 turns 5 tools 73
+POST gemini-3.1-flash-lite bytes 42755 turns 7 tools 73
+POST gemini-3.1-flash-lite bytes 43514 turns 9 tools 73
+LIVE connect /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent
+LIVE heard speech after 69 chunks
+LIVE tool answer {"toolResponse": {"functionResponses": [{"id": "f1", "name": "device_status", "response": {"result": "{\"battery_percent\":100,\"charging\":true,\"battery_tempe
+LIVE tool answer {"toolResponse": {"functionResponses": [{"id": "f2", "name": "end_conversation", "response": {"result": "Ended."}}]}}
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Джарвис, отвори настройките
+PEN gemini-3.5-transcribe audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Джарвис, отвори настройките
+POST gemini-3.1-flash-lite bytes 145371 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 145371 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 104924 turns 1 tools 0
+POST gemini-3.8-flash bytes 104965 turns 1 tools 0
+POST gemini-3.8-flash bytes 145412 turns 3 tools 73
+POST gemini-3.6-flash bytes 104965 turns 1 tools 0
+POST gemini-3.6-flash bytes 145412 turns 3 tools 73
+POST gemini-3.1-flash-lite bytes 145371 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 145371 turns 3 tools 73
+POST gemini-3.8-flash bytes 145412 turns 3 tools 73
+POST gemini-3.6-flash bytes 145412 turns 3 tools 73

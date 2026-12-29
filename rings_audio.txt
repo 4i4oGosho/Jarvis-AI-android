@@ -1,0 +1,12 @@
+  source:android.os.BinderProxy@573a936 -- pack: com.google.android.deskclock -- client: android.media.AudioManager@adef56e -- gain: GAIN_TRANSIENT_EXCLUSIVE -- flags:  -- loss: LOSS_TRANSIENT_CAN_DUCK -- notified: false -- limbofalse -- uid: 10153 -- attr: AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null -- sdk:33
+  source:android.os.BinderProxy@591b037 -- pack: bg.gerdjika.jarvis -- client: android.media.AudioManager@327eefabg.gerdjika.jarvis.service.Rooster$$ExternalSyntheticLambda0@139a9ac -- gain: GAIN_TRANSIENT_MAY_DUCK -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10192 -- attr: AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null -- sdk:34
+ Notify on duck:  true
+12-29 14:15:00:504 requestAudioFocus() from uid/pid 10153/6923 AA=USAGE_ALARM/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@adef56e callingPack=com.google.android.deskclock req=4 flags=0x0 sdk=33
+12-29 14:15:07:719 requestAudioFocus() from uid/pid 10192/6442 AA=USAGE_ALARM/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@327eefabg.gerdjika.jarvis.voice.Voice$$ExternalSyntheticLambda0@3337f08 callingPack=bg.gerdjika.jarvis req=3 flags=0x0 sdk=34
+  AudioPlaybackConfiguration piid:151 deviceId:2 type:android.media.MediaPlayer u/pid:10153/6923 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:161 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+  ducked players piids:
+12-29 14:15:00:494 player piid:151 new AudioAttributes:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 14:15:07:718 new player piid:159 uid/pid:10192/6442 type:android.media.AudioTrack attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SPEECH flags=0x900 tags= bundle=null session:169
+12-29 14:15:07:719 ducking player piid:151 uid/pid:10153/6923 skip ramp:false
+12-29 14:15:17:455 unducking piid:151
+12-29 14:15:17:458 ducking (strong) player piid:151 uid/pid:10153/6923 skip ramp:false

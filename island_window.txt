@@ -1,0 +1,23 @@
+  Window #2 Window{30ae0f5 u0 Jarvis bar}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{26a8852 6469:u0a10192} mClient=android.os.BinderProxy@3504e2c
+    mOwnerUid=10192 showForAllUsers=false package=bg.gerdjika.jarvis appop=NONE
+    mAttrs={(0,0)(fillx469) gr=TOP CENTER sim={adjust=pan} layoutInDisplayCutoutMode=always ty=2032 fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_NO_LIMITS HARDWARE_ACCELERATED
+      pfl=USE_BLAST FIT_INSETS_CONTROLLED
+      bhv=DEFAULT}
+--
+    WindowStateAnimator{9fb39ad Jarvis bar}:
+      mSurface=Surface(name=Jarvis bar)/@0x45874e2
+      Surface: shown=true layer=0 alpha=1.0 rect=(0.0,0.0)  transform=(1.0, 0.0, 0.0, 1.0)
+      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null    isOnScreen=true
+-rw-r--r-- 1 runner runner 2268693 Dec 29 14:14 qa-out/island_bar.mp4
+  Window #7 Window{3ffa9aa u0 Jarvis bar}:
+    mDisplayId=0 rootTaskId=1 mSession=Session{26a8852 6469:u0a10192} mClient=android.os.BinderProxy@9605c4c
+    mOwnerUid=10192 showForAllUsers=false package=bg.gerdjika.jarvis appop=SYSTEM_ALERT_WINDOW
+    mAttrs={(0,0)(829x469) gr=TOP CENTER sim={adjust=pan} layoutInDisplayCutoutMode=always ty=APPLICATION_OVERLAY fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_NO_LIMITS HARDWARE_ACCELERATED
+      pfl=USE_BLAST FIT_INSETS_CONTROLLED
+      bhv=DEFAULT}
+--

@@ -1,0 +1,301 @@
+12-29 14:11:21.129 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:24.713 I mic: open
+12-29 14:11:25.419 I notes: connected
+12-29 14:11:25.424 I notes: put my own notification away
+12-29 14:11:26.179 I voice: local loaded in 4486 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:26.343 I hands: connected
+12-29 14:11:26.675 I voice: 9 letters, 905 ms of speech in 436 ms and 48 ms of polish
+12-29 14:11:27.004 I voice: 21 letters, 1184 ms of speech in 314 ms and 5 ms of polish
+12-29 14:11:27.351 I assist: ready as the default assistant
+12-29 14:11:27.416 I voice: 4 letters, 615 ms of speech in 374 ms and 21 ms of polish
+12-29 14:11:28.116 I voice: 16 letters, 1007 ms of speech in 696 ms and 2 ms of polish
+12-29 14:11:28.365 I voice: 16 letters, 1088 ms of speech in 243 ms and 4 ms of polish
+12-29 14:11:28.501 I voice: 10 letters, 788 ms of speech in 133 ms and 1 ms of polish
+12-29 14:11:28.654 I voice: 15 letters, 955 ms of speech in 141 ms and 2 ms of polish
+12-29 14:11:28.860 I voice: 36 letters, 1903 ms of speech in 200 ms and 3 ms of polish
+12-29 14:11:28.998 I voice: 18 letters, 1136 ms of speech in 135 ms and 2 ms of polish
+12-29 14:11:29.295 I voice: 18 letters, 1172 ms of speech in 289 ms and 8 ms of polish
+12-29 14:11:29.471 I voice: 11 letters, 862 ms of speech in 162 ms and 1 ms of polish
+12-29 14:11:29.664 I voice: 21 letters, 1185 ms of speech in 189 ms and 2 ms of polish
+12-29 14:11:29.910 I voice: 16 letters, 1187 ms of speech in 241 ms and 2 ms of polish
+12-29 14:11:30.047 I voice: 17 letters, 1025 ms of speech in 132 ms and 2 ms of polish
+12-29 14:11:30.226 I voice: 15 letters, 989 ms of speech in 176 ms and 2 ms of polish
+12-29 14:11:30.840 I voice: 15 letters, 1033 ms of speech in 600 ms and 9 ms of polish
+12-29 14:11:31.095 I qa: seed phase=IDLE hits=0
+12-29 14:11:31.197 I qa: place phase=IDLE hits=0
+12-29 14:11:31.253 I voice: 15 letters, 1056 ms of speech in 406 ms and 2 ms of polish
+12-29 14:11:31.270 I qa: key phase=IDLE hits=0
+12-29 14:11:31.321 I qa: calm phase=IDLE hits=0
+12-29 14:11:31.386 I voice: 15 letters, 1049 ms of speech in 130 ms and 2 ms of polish
+12-29 14:11:31.498 I voice: 17 letters, 1277 ms of speech in 107 ms and 2 ms of polish
+12-29 14:11:31.664 I voice: 30 letters, 1603 ms of speech in 162 ms and 3 ms of polish
+12-29 14:11:31.666 I voice: 21 lines at hand
+12-29 14:11:34.205 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:34.297 I notes: connected
+12-29 14:11:34.303 I hands: connected
+12-29 14:11:34.304 I assist: ready as the default assistant
+12-29 14:11:34.412 I mic: open
+12-29 14:11:34.511 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:34.845 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:35.433 I notes: put the remark about the orb away
+12-29 14:12:15.772 I voice: local loaded in 2327 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:22.152 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:23.729 I qa: hear phase=IDLE hits=0
+12-29 14:12:26.781 I qa: hear phase=IDLE hits=0
+12-29 14:12:27.568 I wake: heard, score 0.98 and 1.00, 40 dB above the room, at -18 dB
+12-29 14:12:28.820 I speed: first sound 31 ms after the first words
+12-29 14:12:29.011 I talk: listening
+12-29 14:12:29.274 I qa: hear phase=LISTENING hits=1
+12-29 14:12:31.588 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:12:31.690 I ears: gemini-transcribe-1 299 ms, 3 words
+12-29 14:12:32.078 I talk: no need to think: open_app 
+12-29 14:12:32.156 I tool: open_app ok, 16 chars in 72 ms
+12-29 14:12:33.386 I voice: 22 letters, 1451 ms of speech in 1172 ms and 39 ms of polish
+12-29 14:12:34.867 I speed: first sound 1368 ms after the first words
+12-29 14:12:35.079 I speed: he fell silent, words after 303 ms, voice after 1671 ms, with a head start
+12-29 14:12:35.081 I talk: listening
+12-29 14:12:40.154 I talk: nothing more was said
+12-29 14:12:44.974 I qa: hear phase=IDLE hits=1
+12-29 14:13:15.110 I qa: hear phase=IDLE hits=1
+12-29 14:13:20.734 I wake: heard, score 0.99 and 0.33, 0 dB above the room, where somebody is talking, at -17 dB, as usual
+12-29 14:13:22.003 I speed: first sound 19 ms after the first words
+12-29 14:13:22.280 I talk: listening
+12-29 14:13:27.924 I ears: gemini-transcribe-1 203 ms, 2 words
+12-29 14:13:28.185 I gemini: gemini-3.5-flash-lite 453 ms (began 191, first word 191), 1 calls, STOP
+12-29 14:13:28.458 I talk: no need to think: open_app 
+12-29 14:13:28.542 I tool: open_app ok, 16 chars in 81 ms
+12-29 14:13:29.869 I speed: first sound 16 ms after the first words
+12-29 14:13:30.077 I speed: he fell silent, words after 316 ms, voice after 332 ms, with a head start
+12-29 14:13:30.078 I talk: listening
+12-29 14:13:35.640 I talk: nothing more was said
+12-29 14:13:41.164 I qa: stop phase=IDLE hits=2
+12-29 14:13:50.699 I qa: hear phase=IDLE hits=2
+12-29 14:13:51.623 I wake: heard, score 0.99 and 0.99, 12 dB above the room, where somebody is talking, at -17 dB, as usual
+12-29 14:13:51.625 I lock: called with the phone locked, screen off
+12-29 14:13:54.781 I ears: gemini-transcribe-1 263 ms, 5 words
+12-29 14:13:54.808 I gemini: gemini-3.1-flash-lite 254 ms (began 228, first word 0), 1 calls, STOP
+12-29 14:13:56.489 I tool: weather ok, 1057 chars in 466 ms
+12-29 14:13:57.070 I voice: 14 letters, 956 ms of speech in 597 ms and 11 ms of polish
+12-29 14:13:57.638 I voice: 20 letters, 1422 ms of speech in 520 ms and 46 ms of polish
+12-29 14:13:57.850 I speed: first sound 617 ms after the first words
+12-29 14:13:58.642 I voice: 25 letters, 2089 ms of speech in 970 ms and 31 ms of polish
+12-29 14:13:59.774 I voice: 20 letters, 1451 ms of speech in 1037 ms and 91 ms of polish
+12-29 14:14:03.298 I speed: he fell silent, words after 1496 ms, voice after 2113 ms, with a head start
+12-29 14:14:03.305 I talk: listening
+12-29 14:14:08.382 I talk: nothing more was said
+12-29 14:14:20.997 I qa: claps phase=IDLE hits=3
+12-29 14:14:22.053 I qa: hear phase=IDLE hits=3
+12-29 14:14:24.368 I claps: two, but not for him: another app is in front, and somebody may be holding the phone (0.062)
+12-29 14:14:26.731 I qa: hear phase=IDLE hits=3
+12-29 14:14:29.060 I claps: two, and he comes, the phone lies still (0.000)
+12-29 14:14:29.062 I lock: called with the phone locked, but open to him, screen on
+12-29 14:14:29.644 I speed: first sound 104 ms after the first words
+12-29 14:14:29.899 I talk: listening
+12-29 14:14:30.766 I qa: stop phase=IDLE hits=3
+12-29 14:14:35.513 I qa: hear phase=IDLE hits=3
+12-29 14:14:37.875 I claps: two, and he comes, the phone lies still (0.000)
+12-29 14:14:37.878 I lock: called with the phone locked, but open to him, screen off
+12-29 14:14:38.415 I speed: first sound 42 ms after the first words
+12-29 14:14:38.652 I talk: listening
+12-29 14:14:41.662 I qa: stop phase=IDLE hits=3
+12-29 14:14:45.920 I qa: hear phase=IDLE hits=3
+12-29 14:15:09.986 I qa: hear phase=IDLE hits=3
+12-29 14:15:12.385 I claps: two of something, but not hands: -2.21 of 0.30, -19 dB, 348 ms apart, while somebody is talking: -20 -20 -20 -20 -16 -9 -7 -4 -5 -16 -18 -18 -18 -18 -18 -18 -18 -18 -17 -18 -18 -18 -18 -18 -18 -18 -18 -2 1 -24 0 -2 -4 -8 -12 -14 -19 -21 -22 -24 4 5 4 / -20 -20 -20 -20 -18 -9 -7 -4 -7 -16 -18 -18 -18 -18 -18 -18 -18 -18 -17 -18 -18 -18 -18 -18 -18 -18 -18 -2 2 -24 -4 0 -3 -7 -9 -12 -16 -18 -20 -24 4 4 4
+12-29 14:15:14.650 I qa: hear phase=IDLE hits=3
+12-29 14:15:17.018 I claps: two, but not for him: the phone does not lie still (1.257)
+12-29 14:15:20.895 I qa: claps phase=IDLE hits=3
+12-29 14:15:24.162 I qa: hear phase=IDLE hits=3
+12-29 14:15:26.514 I claps: two, and he comes, the phone lies still (0.000)
+12-29 14:15:26.516 I lock: called with the phone unlocked, screen off
+12-29 14:15:27.584 I gemini: gemini-3.1-flash-lite 218 ms (began 95, first word 0), 1 calls, STOP
+12-29 14:15:27.634 I tool: protocol ok, 415 chars in 8 ms
+12-29 14:15:28.656 I gemini: gemini-3.1-flash-lite 548 ms (began 540, first word 541), 2 calls, STOP
+12-29 14:15:28.677 I tool: read_notifications ok, 17 chars in 4 ms
+12-29 14:15:29.526 I voice: 18 letters, 1366 ms of speech in 864 ms and 4 ms of polish
+12-29 14:15:29.939 I voice: 36 letters, 1849 ms of speech in 380 ms and 31 ms of polish
+12-29 14:15:30.733 I speed: first sound 923 ms after the first words
+12-29 14:15:34.413 I music: found it in 1170 ms, players: YouTube Music, YouTube
+12-29 14:15:36.410 I voice: 19 letters, 1137 ms of speech in 1977 ms and 17 ms of polish
+12-29 14:15:38.110 I voice: 23 letters, 1430 ms of speech in 1693 ms and 2 ms of polish
+12-29 14:15:43.556 I music: YouTube Music did not start
+12-29 14:15:54.587 I music: YouTube did not start
+12-29 14:15:54.592 I tool: play_music FAILED: Back In Black by AC/DC is open in YouTube, but it did not start playing. The app may want an account, an update or a network connection. Say so plainly. in 21346 ms
+12-29 14:15:55.207 I gemini: gemini-3.1-flash-lite 562 ms (began 562, first word 562), 0 calls, STOP
+12-29 14:15:56.014 I voice: 35 letters, 1694 ms of speech in 770 ms and 30 ms of polish
+12-29 14:15:57.564 I talk: stopped in the middle of it
+12-29 14:15:57.569 I qa: stop phase=IDLE hits=3
+12-29 14:16:03.561 I qa: hear phase=IDLE hits=3
+12-29 14:16:05.855 I claps: two of something, but not hands: -0.79 of 0.30, -25 dB, 316 ms apart: -11 -5 -13 -7 -8 -9 -19 -20 -20 -18 -18 -18 -18 -18 -18 -10 0 0 -18 -18 -18 -18 -18 -18 -18 -11 -2 -11 9 -24 -20 -9 0 -5 -9 -10 -12 -18 -17 -20 -15 -4 -5 / -6 -3 -9 -19 -17 -15 -18 -20 -20 -18 -18 -18 -18 -18 -18 -18 -10 -2 -18 -18 -18 -18 -18 -18 -18 -12 -2 -3 4 -24 0 -2 -6 -3 0 -6 -15 -14 -20 -23 -6 -11 -6
+12-29 14:16:06.180 I qa: hear phase=IDLE hits=3
+12-29 14:16:08.808 I claps: two of something, but not hands: -0.24 of 0.30, -26 dB, 328 ms apart: -18 -9 -3 -7 -9 -17 -20 -20 -20 3 -3 -3 -3 -6 -5 -2 3 3 -1 -6 -8 -7 -11 -12 -10 3 3 -4 0 -24 -6 0 -4 -3 -3 -8 -5 -5 -6 -7 -5 -4 -5 / -5 -5 -6 -20 -11 -15 -20 -20 -20 -1 -4 -4 -2 -10 -6 0 3 3 -13 -12 -10 -8 -13 -10 -10 3 3 -6 0 -24 -1 -3 0 -2 -3 -4 -2 -3 -8 -6 -6 -7 -5
+12-29 14:16:09.234 I qa: claps phase=IDLE hits=3
+12-29 14:16:09.275 I qa: text phase=IDLE hits=3
+12-29 14:16:09.327 I talk: no need to think: adjust_jarvis 
+12-29 14:16:09.347 I tool: adjust_jarvis ok, 130 chars in 19 ms
+12-29 14:16:10.256 I speed: first sound 12 ms after the first words
+12-29 14:16:10.344 I voice: 53 letters, 2565 ms of speech in 934 ms and 40 ms of polish
+12-29 14:16:10.544 I qa: ping phase=SPEAKING hits=3
+12-29 14:16:11.212 I qa: ping phase=SPEAKING hits=3
+12-29 14:16:12.331 I qa: ping phase=SPEAKING hits=3
+12-29 14:16:12.987 I qa: ping phase=SPEAKING hits=3
+12-29 14:16:13.419 I speed: he fell silent, words after 71 ms, voice after 83 ms
+12-29 14:16:14.010 I qa: ping phase=IDLE hits=3
+12-29 14:16:19.210 I qa: hear phase=IDLE hits=3
+12-29 14:16:21.849 I claps: tried: two, -18 dB fading -28 and -19 dB fading -32, 432 ms apart, hands 1.29 and 0.55, lesson 1, trembles 0.000: -20 -9 -6 -8 -8 -13 -14 -10 -11 -9 -17 -12 -12 -10 -13 -9 -9 -8 -18 -18 -18 -18 -18 -18 -18 -18 -18 -5 0 -24 0 -3 0 0 -3 -4 -7 -11 -10 -13 -2 1 2 / -14 -6 -5 -7 -14 -14 -15 -17 -20 -11 -18 -11 -11 -8 -14 -9 -11 -8 -18 -18 -18 -18 -18 -18 -18 -18 -18 -6 0 -24 -3 -3 -2 0 -2 -4 -9 -12 -14 -12 -5 -3 -3
+12-29 14:16:23.304 I qa: hear phase=IDLE hits=3
+12-29 14:16:25.917 I claps: tried: other, -16 dB fading -52 and -19 dB fading -50, 348 ms apart, hands -2.21 and -0.75, lesson 1, unlike the others, trembles 0.000: -20 -20 -20 -20 -16 -9 -7 -4 -5 -16 -18 -18 -18 -18 -18 -18 -18 -18 -17 -18 -18 -18 -18 -18 -18 -18 -18 -2 1 -24 0 -2 -4 -8 -12 -14 -19 -21 -22 -24 4 5 4 / -20 -20 -20 -20 -18 -9 -7 -4 -7 -16 -18 -18 -18 -18 -18 -18 -18 -18 -17 -18 -18 -18 -18 -18 -18 -18 -18 -2 2 -24 -4 0 -3 -7 -9 -12 -16 -18 -20 -24 4 4 4
+12-29 14:16:27.141 I qa: hear phase=IDLE hits=3
+12-29 14:16:29.784 I claps: tried: other, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands -0.79 and -0.66, lesson 2, trembles 0.000: -11 -5 -13 -7 -8 -9 -19 -20 -20 -18 -18 -18 -18 -18 -18 -10 0 0 -18 -18 -18 -18 -18 -18 -18 -11 -2 -11 9 -24 -20 -9 0 -5 -9 -10 -12 -18 -17 -20 -15 -4 -5 / -6 -3 -9 -19 -17 -15 -18 -20 -20 -18 -18 -18 -18 -18 -18 -18 -10 -2 -18 -18 -18 -18 -18 -18 -18 -12 -2 -3 4 -24 0 -2 -6 -3 0 -6 -15 -14 -20 -23 -6 -11 -6
+12-29 14:16:32.650 I qa: hear phase=IDLE hits=3
+12-29 14:16:34.913 I claps: learnt how he claps, from 3 of 4: down to -42 dB, fades -4.0, 432, 316, 316 ms apart
+12-29 14:16:34.916 I claps: tried: other, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands -0.79 and -0.66, lesson 3, trembles 0.000: -11 -5 -13 -7 -8 -9 -19 -20 -20 -18 -18 -18 -18 -18 -18 -10 0 0 -18 -18 -18 -18 -18 -18 -18 -11 -2 -11 9 -24 -20 -9 0 -5 -9 -10 -12 -18 -17 -20 -15 -4 -5 / -6 -3 -9 -19 -17 -15 -18 -20 -20 -18 -18 -18 -18 -18 -18 -18 -10 -2 -18 -18 -18 -18 -18 -18 -18 -12 -2 -3 4 -24 0 -2 -6 -3 0 -6 -15 -14 -20 -23 -6 -11 -6
+12-29 14:16:37.138 I qa: hear phase=IDLE hits=3
+12-29 14:16:39.347 I claps: tried: two, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands 1.89 and 0.91, lesson 3, trembles 0.000: -11 -5 -13 -7 -8 -9 -19 -20 -20 -18 -18 -18 -18 -18 -18 -10 0 0 -18 -18 -18 -18 -18 -18 -18 -11 -2 -11 9 -24 -20 -9 0 -5 -9 -10 -12 -18 -17 -20 -15 -4 -5 / -6 -3 -9 -19 -17 -15 -18 -20 -20 -18 -18 -18 -18 -18 -18 -18 -10 -2 -18 -18 -18 -18 -18 -18 -18 -12 -2 -3 4 -24 0 -2 -6 -3 0 -6 -15 -14 -20 -23 -6 -11 -6
+12-29 14:16:42.066 I qa: hear phase=IDLE hits=3
+12-29 14:16:44.259 I claps: tried: two, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands 1.90 and 0.92, lesson 3, trembles 0.000: -11 -5 -13 -7 -8 -9 -19 -20 -20 -18 -18 -18 -18 -18 -18 -10 0 0 -18 -18 -18 -18 -18 -18 -18 -11 -2 -11 9 -24 -20 -9 0 -5 -9 -10 -12 -18 -17 -20 -15 -4 -5 / -6 -3 -9 -19 -17 -15 -18 -20 -20 -18 -18 -18 -18 -18 -18 -18 -10 -2 -18 -18 -18 -18 -18 -18 -18 -12 -2 -3 4 -24 0 -2 -6 -3 0 -6 -15 -14 -20 -23 -6 -11 -6
+12-29 14:16:51.000 I qa: hear phase=IDLE hits=3
+12-29 14:16:52.987 I claps: two, and he comes, the phone lies still (0.000)
+12-29 14:16:52.989 I lock: called with the phone unlocked, screen off
+12-29 14:16:53.723 I speed: first sound 164 ms after the first words
+12-29 14:16:54.093 I talk: listening
+12-29 14:16:54.670 I qa: stop phase=IDLE hits=3
+12-29 14:16:58.950 I qa: hear phase=IDLE hits=3
+12-29 14:17:00.871 I claps: two, and he comes, the phone lies still (0.151)
+12-29 14:17:00.875 I lock: called with the phone unlocked, screen off
+12-29 14:17:01.797 I speed: first sound 265 ms after the first words
+12-29 14:17:02.154 I talk: listening
+12-29 14:17:02.987 I qa: stop phase=IDLE hits=3
+12-29 14:17:07.317 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:17:07.405 I notes: connected
+12-29 14:17:07.424 I hands: connected
+12-29 14:17:07.428 I assist: ready as the default assistant
+12-29 14:17:07.485 I mic: open
+12-29 14:17:07.631 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:17:12.282 I qa: hear phase=IDLE hits=0
+12-29 14:17:14.203 I claps: two, and he comes, the phone lies still (0.000)
+12-29 14:17:14.220 I world: here: fused 42.1353983, 24.7453, 5.0 m, 292 s old
+12-29 14:17:15.062 I speed: first sound 88 ms after the first words
+12-29 14:17:15.292 I talk: listening
+12-29 14:17:15.611 I talk: nothing more was said
+12-29 14:17:15.617 I qa: stop phase=IDLE hits=0
+12-29 14:17:15.847 I voice: local loaded in 1615 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:17:16.764 I qa: text phase=IDLE hits=0
+12-29 14:17:16.844 I talk: no need to think: adjust_jarvis 
+12-29 14:17:16.914 I tool: adjust_jarvis ok, 130 chars in 67 ms
+12-29 14:17:17.538 I voice: 15 letters, 983 ms of speech in 592 ms and 28 ms of polish
+12-29 14:17:18.054 I voice: 42 letters, 2054 ms of speech in 470 ms and 18 ms of polish
+12-29 14:17:18.401 I speed: first sound 640 ms after the first words
+12-29 14:17:18.903 I qa: ping phase=SPEAKING hits=0
+12-29 14:17:19.927 I qa: ping phase=SPEAKING hits=0
+12-29 14:17:20.812 I speed: he fell silent, words after 125 ms, voice after 765 ms
+12-29 14:17:21.144 I qa: ping phase=IDLE hits=0
+12-29 14:17:23.584 I claps: all that he has shown is forgotten
+12-29 14:17:25.223 I qa: claps phase=IDLE hits=0
+12-29 14:17:29.179 I qa: live phase=IDLE hits=0
+12-29 14:17:29.502 I qa: talk phase=IDLE hits=0
+12-29 14:17:29.526 I live: connecting to gemini-3.8-live
+12-29 14:17:30.360 I live: ready
+12-29 14:17:34.925 I qa: hear phase=LISTENING hits=0
+12-29 14:17:36.103 I tool: device_status ok, 260 chars in 42 ms
+12-29 14:17:36.330 I tool: end_conversation ok, 6 chars in 0 ms
+12-29 14:17:47.399 I qa: live phase=IDLE hits=0
+12-29 14:17:47.621 I qa: stop phase=IDLE hits=0
+12-29 14:17:51.010 I qa: hear phase=IDLE hits=0
+12-29 14:17:54.043 I qa: hear phase=IDLE hits=0
+12-29 14:17:54.857 I wake: heard, score 0.96 and 0.99, 40 dB above the room, at -18 dB, as usual
+12-29 14:17:56.143 I speed: first sound 47 ms after the first words
+12-29 14:17:56.420 I talk: listening
+12-29 14:17:56.769 I qa: hear phase=LISTENING hits=1
+12-29 14:17:58.943 W ears: gemini-transcribe-1 said 429 RESOURCE_EXHAUSTED: You exceeded your current quota 
+12-29 14:17:59.014 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.050 W ears: gemini-3.5-transcribe said 429 RESOURCE_EXHAUSTED: You exceeded your current quota 
+12-29 14:17:59.124 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.149 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.209 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.245 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.296 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.298 W ears: nobody can write it down: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"Gener
+12-29 14:17:59.378 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.540 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.646 W gemini: gemini-3.5-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.775 W gemini: gemini-3.8-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.916 W gemini: gemini-3.6-flash said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:59.917 W agent: failed: Failure: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:18:00.916 I voice: 53 letters, 2366 ms of speech in 964 ms and 17 ms of polish
+12-29 14:18:01.496 I voice: 27 letters, 1869 ms of speech in 553 ms and 4 ms of polish
+12-29 14:18:01.870 I voice: 18 letters, 1150 ms of speech in 368 ms and 3 ms of polish
+12-29 14:18:03.137 I speed: first sound 1016 ms after the first words
+12-29 14:18:06.570 I speed: he fell silent, words after 499 ms, voice after 1515 ms, with a head start
+12-29 14:18:06.572 I talk: listening through Google
+12-29 14:18:06.640 I mic: closed
+12-29 14:18:09.783 I ear: error 7
+12-29 14:18:09.784 I talk: nothing more was said
+12-29 14:18:09.785 I mic: open
+12-29 14:18:15.468 I qa: stop phase=IDLE hits=1
+12-29 14:18:16.515 I qa: text phase=IDLE hits=1
+12-29 14:18:16.573 I tool: flashlight ok, 9 chars in 12 ms
+12-29 14:18:16.838 I qa: ping phase=THINKING hits=1
+12-29 14:18:16.950 I voice: 24 letters, 1127 ms of speech in 331 ms and 45 ms of polish
+12-29 14:18:17.679 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:17.904 I speed: first sound 393 ms after the first words
+12-29 14:18:18.432 I qa: ping phase=IDLE hits=1
+12-29 14:18:19.277 I qa: text phase=IDLE hits=1
+12-29 14:18:20.061 I tool: media FAILED: This player does not let anybody wind this one; free accounts and advertisements are often locked. in 5 ms
+12-29 14:18:20.680 I qa: ping phase=THINKING hits=1
+12-29 14:18:21.086 I voice: 47 letters, 2143 ms of speech in 894 ms and 111 ms of polish
+12-29 14:18:21.650 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:21.713 I voice: 50 letters, 2416 ms of speech in 598 ms and 20 ms of polish
+12-29 14:18:22.217 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:22.809 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:23.119 I speed: first sound 1026 ms after the first words
+12-29 14:18:23.426 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:24.001 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:24.584 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:25.202 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:25.790 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:26.743 I qa: ping phase=IDLE hits=1
+12-29 14:18:35.753 I qa: text phase=IDLE hits=1
+12-29 14:18:35.874 I people: 2 of that name, asking which one
+12-29 14:18:35.880 I tool: call ok, 199 chars in 51 ms
+12-29 14:18:36.219 I voice: 15 letters, 939 ms of speech in 322 ms and 12 ms of polish
+12-29 14:18:36.693 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:36.875 I voice: 33 letters, 1912 ms of speech in 636 ms and 10 ms of polish
+12-29 14:18:36.998 I speed: first sound 346 ms after the first words
+12-29 14:18:37.582 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:38.312 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:39.226 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:39.231 I talk: listening for the answer
+12-29 14:18:39.231 I talk: listening through Google
+12-29 14:18:39.282 I mic: closed
+12-29 14:18:40.039 I qa: ping phase=LISTENING hits=1
+12-29 14:18:40.857 I qa: ping phase=LISTENING hits=1
+12-29 14:18:41.521 I qa: ping phase=LISTENING hits=1
+12-29 14:18:41.983 I ear: error 7
+12-29 14:18:41.987 I talk: nothing more was said
+12-29 14:18:41.988 I mic: open
+12-29 14:18:42.339 I qa: ping phase=IDLE hits=1
+12-29 14:18:43.010 I qa: text phase=IDLE hits=1
+12-29 14:18:43.033 I people: he means number 2 of 2
+12-29 14:18:43.036 I guard: waiting for his yes
+12-29 14:18:43.485 I voice: 33 letters, 1588 ms of speech in 437 ms and 9 ms of polish
+12-29 14:18:43.676 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:44.746 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:44.985 I speed: first sound 454 ms after the first words
+12-29 14:18:45.200 I talk: listening for the answer
+12-29 14:18:45.200 I talk: listening through Google
+12-29 14:18:45.312 I mic: closed
+12-29 14:18:45.604 I qa: ping phase=LISTENING hits=1
+12-29 14:18:46.329 I qa: ping phase=LISTENING hits=1
+12-29 14:18:46.970 I qa: ping phase=LISTENING hits=1
+12-29 14:18:47.617 I qa: ping phase=LISTENING hits=1
+12-29 14:18:48.162 I ear: error 7
+12-29 14:18:48.163 I talk: nothing more was said
+12-29 14:18:48.173 I mic: open
+12-29 14:18:48.518 I qa: ping phase=IDLE hits=1
+12-29 14:18:49.304 I qa: text phase=IDLE hits=1
+12-29 14:18:49.315 I guard: he says no
+12-29 14:18:49.319 I tool: confirm ok, 28 chars in 5 ms
+12-29 14:18:49.576 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:50.126 I speed: first sound 11 ms after the first words
+12-29 14:18:50.257 I qa: ping phase=SPEAKING hits=1
+12-29 14:18:51.194 I qa: ping phase=IDLE hits=1

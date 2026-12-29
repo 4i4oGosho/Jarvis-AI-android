@@ -1,0 +1,1 @@
+  : net: wifi 2437 MHz, link 24: down 110, up 68, delay 51

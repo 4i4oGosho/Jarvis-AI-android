@@ -1,0 +1,68 @@
+12-29 14:18:09.143 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:18:12.174 I mic: open
+12-29 14:18:12.514 I voice: local loaded in 3069 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:18:13.358 I voice: 9 letters, 812 ms of speech in 812 ms and 32 ms of polish
+12-29 14:18:13.363 I notes: connected
+12-29 14:18:13.374 I notes: put my own notification away
+12-29 14:18:13.770 I voice: 21 letters, 1115 ms of speech in 380 ms and 14 ms of polish
+12-29 14:18:13.941 I voice: 4 letters, 534 ms of speech in 125 ms and 44 ms of polish
+12-29 14:18:14.110 I voice: 16 letters, 935 ms of speech in 159 ms and 4 ms of polish
+12-29 14:18:14.330 I hands: connected
+12-29 14:18:14.503 I voice: 16 letters, 1108 ms of speech in 378 ms and 4 ms of polish
+12-29 14:18:14.948 I voice: 10 letters, 797 ms of speech in 434 ms and 3 ms of polish
+12-29 14:18:15.220 I assist: ready as the default assistant
+12-29 14:18:15.375 I voice: 15 letters, 1151 ms of speech in 402 ms and 21 ms of polish
+12-29 14:18:15.875 I voice: 36 letters, 1895 ms of speech in 486 ms and 5 ms of polish
+12-29 14:18:16.115 I voice: 18 letters, 1069 ms of speech in 233 ms and 5 ms of polish
+12-29 14:18:16.207 I voice: 18 letters, 987 ms of speech in 88 ms and 2 ms of polish
+12-29 14:18:16.278 I voice: 11 letters, 839 ms of speech in 69 ms and 1 ms of polish
+12-29 14:18:16.383 I voice: 21 letters, 1404 ms of speech in 99 ms and 4 ms of polish
+12-29 14:18:16.487 I voice: 16 letters, 1063 ms of speech in 100 ms and 1 ms of polish
+12-29 14:18:16.988 I voice: 17 letters, 963 ms of speech in 479 ms and 20 ms of polish
+12-29 14:18:17.260 I voice: 15 letters, 950 ms of speech in 265 ms and 2 ms of polish
+12-29 14:18:17.393 I voice: 15 letters, 1033 ms of speech in 129 ms and 2 ms of polish
+12-29 14:18:17.467 I voice: 15 letters, 1044 ms of speech in 71 ms and 1 ms of polish
+12-29 14:18:17.556 I voice: 15 letters, 909 ms of speech in 86 ms and 2 ms of polish
+12-29 14:18:17.634 I voice: 17 letters, 1126 ms of speech in 76 ms and 1 ms of polish
+12-29 14:18:17.791 I voice: 30 letters, 1630 ms of speech in 153 ms and 2 ms of polish
+12-29 14:18:17.792 I voice: 21 lines at hand
+12-29 14:18:18.895 I qa: seed phase=IDLE hits=0
+12-29 14:18:19.039 I qa: place phase=IDLE hits=0
+12-29 14:18:19.164 I qa: key phase=IDLE hits=0
+12-29 14:18:19.213 I qa: calm phase=IDLE hits=0
+12-29 14:18:21.792 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:18:21.820 I notes: connected
+12-29 14:18:21.859 I assist: ready as the default assistant
+12-29 14:18:21.876 I hands: connected
+12-29 14:18:21.946 I mic: open
+12-29 14:18:22.066 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:18:22.413 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:18:22.977 I notes: put the remark about the orb away
+12-29 14:19:03.295 I voice: local loaded in 2314 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:19:10.602 I world: here: fused 42.1353983, 24.7453, 5.0 m, 0 s old
+12-29 14:19:48.761 I qa: hear phase=IDLE hits=0
+12-29 14:19:51.805 I qa: hear phase=IDLE hits=0
+12-29 14:19:52.640 I wake: heard, score 0.98 and 0.99, 40 dB above the room, at -18 dB
+12-29 14:19:53.891 I speed: first sound 35 ms after the first words
+12-29 14:19:54.142 I talk: listening
+12-29 14:19:55.833 I talk: nothing more was said
+12-29 14:19:55.835 I qa: stop phase=IDLE hits=1
+12-29 14:19:56.908 I qa: notice phase=IDLE hits=1
+12-29 14:20:03.754 I qa: notice phase=IDLE hits=1
+12-29 14:20:06.332 I qa: pause phase=IDLE hits=1
+12-29 14:20:06.383 I mic: closed
+12-29 14:20:08.887 I qa: pause phase=OFF hits=1
+12-29 14:20:08.888 I mic: open
+12-29 14:20:21.093 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:20:21.122 I notes: connected
+12-29 14:20:21.124 I assist: ready as the default assistant
+12-29 14:20:21.135 I hands: connected
+12-29 14:20:21.219 I mic: open
+12-29 14:20:21.363 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:21:05.672 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:21:05.966 I assist: ready as the default assistant
+12-29 14:21:06.775 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:21:07.147 I hands: connected
+12-29 14:21:07.148 I notes: connected
+12-29 14:21:07.468 I mic: open
+12-29 14:21:26.235 I boot: android.intent.action.BOOT_COMPLETED

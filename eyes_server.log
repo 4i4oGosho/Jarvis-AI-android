@@ -1,0 +1,65 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 62430 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 62430 turns 1 tools 73
+EYE 768x1024 15 KB with the words | he knows that it is open: True | old pictures: 0 | Какво виждам в момента?
+PEN gemini-transcribe-1 audio/wav 78764 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | А това вдясно?
+POST gemini-3.5-flash-lite bytes 195172 turns 3 tools 73
+EYE 768x1024 15 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as sight seconds 2.46 | in a car: False
+POST gemini-3.8-flash bytes 62781 turns 3 tools 73
+EYE 768x1024 15 KB with the words | he knows that it is open: True | old pictures: 0 | А това вдясно?
+PEN gemini-transcribe-1 audio/wav 83884 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Какво пише най-отзад?
+POST gemini-3.5-flash-lite bytes 204865 turns 5 tools 73
+EYE 768x1024 16 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as farther seconds 2.62 | in a car: False
+POST gemini-3.8-flash bytes 63937 turns 5 tools 73
+EYE 768x1024 16 KB with the words | he knows that it is open: True | old pictures: 0 | Какво пише най-отзад?
+POST gemini-3.5-flash-lite bytes 77236 turns 7 tools 73
+EYE 768x1024 12 KB with the words | he knows that it is open: True | old pictures: 1 | (What the camera sees while he says this.)
+EYE AGAIN 768x1024 after {'result': 'Zoom 1.8. What it sees now comes with this: answer from it, or say in two or three words that it is done if that was all he wanted.'}
+PROBLEM 1 pictures from earlier are sent again
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Приближи
+POST gemini-3.5-flash-lite bytes 169495 turns 9 tools 73
+EYE 768x1024 12 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as none seconds 2.1 | in a car: False
+PEN gemini-transcribe-1 audio/wav 81324 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Обърни камерата
+POST gemini-3.5-flash-lite bytes 187177 turns 11 tools 73
+EYE 768x1024 8 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as none seconds 2.54 | in a car: False
+PEN gemini-transcribe-1 audio/wav 71084 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Снимай го
+POST gemini-3.5-flash-lite bytes 177759 turns 13 tools 73
+EYE 960x1280 13 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as none seconds 2.22 | in a car: False
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Между другото, Рени, ще ходим ли
+POST gemini-3.5-flash-lite bytes 170665 turns 15 tools 73
+EYE 960x1280 13 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as none seconds 2.1 | in a car: False
+POST gemini-3.8-flash bytes 61397 turns 15 tools 73
+EYE 960x1280 13 KB with the words | he knows that it is open: True | old pictures: 0 | Между другото, Рени, ще ходим ли
+PEN gemini-transcribe-1 audio/wav 81324 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Затвори
+POST gemini-3.5-flash-lite bytes 196178 turns 17 tools 73
+EYE 960x1280 13 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as none seconds 2.54 | in a car: False
+POST gemini-3.1-flash-lite bytes 64238 turns 19 tools 73
+EYE 768x1024 15 KB with the words | he knows that it is open: True | old pictures: 0 | Какво е това?
+POST gemini-3.1-flash-lite bytes 62034 turns 21 tools 73
+EYE 960x1280 13 KB with the words | he knows that it is open: True | old pictures: 0 | Как изглеждам?
+POST gemini-3.1-flash-lite bytes 58563 turns 1 tools 0
+SCREEN 576x1280 in English | This is the owner's phone screen. Какво има на екрана Answer in at most three short senten
+POST gemini-3.1-flash-lite bytes 63164 turns 1 tools 73
+EYE 768x1024 16 KB with the words | he knows that it is open: True | old pictures: 0 | Какво виждам?
+PEN gemini-transcribe-1 audio/wav 78764 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Затвори камерата
+POST gemini-3.1-flash-lite bytes 191640 turns 3 tools 73
+EYE 768x1024 15 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+CLIP misheard as none seconds 2.46 | in a car: False
+LIVE connect /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent
+LIVE heard speech after 68 chunks
+LIVE EYE 1 768x1024
+LIVE tool answer {"toolResponse": {"functionResponses": [{"id": "f1", "name": "look_with_camera", "response": {"result": "The camera is open, and what it sees comes with this. A
+LIVE EYE 2 768x1024
+LIVE EYE 3 768x1024
+LIVE tool answer {"toolResponse": {"functionResponses": [{"id": "f3", "name": "end_conversation", "response": {"result": "Ended."}}]}}
+LIVE EYE 4 768x1024
+POST gemini-3.1-flash-lite bytes 63523 turns 1 tools 73
+EYE 768x1024 15 KB with the words | he knows that it is open: True | old pictures: 0 | Какво виждам?

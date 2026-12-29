@@ -1,0 +1,29 @@
+PASS  installs
+PASS  the published one installs
+PASS  the new one goes over it
+PASS  and keeps what was there
+PASS  the voice loads
+PASS  and speaks
+PASS  and he stays on his feet
+PASS  he can speak Bulgarian
+PASS  and does
+PASS  nothing went wrong
+PASS  offline British voice loads
+PASS  wakes up when called
+PASS  spoken command opens Settings
+PASS  learns a voice
+PASS  answers its owner
+PASS  and knows him in less than a fifth of a second (53 ms)
+PASS  and nobody else
+PASS  measures the small voice
+PASS  downloads the natural voice
+PASS  the natural voice loads
+PASS  and answers in it
+PASS  a nod hides the time that a long sentence takes (2 ms)
+PASS  after a restart the ready lines come from the shelf
+PASS  a Bulgarian name is said and not spelled out
+PASS  a second of the natural voice takes less than three tenths
+PASS  the Bulgarian voice loads
+PASS  a second of Bulgarian takes less than a third
+PASS  no crash in the whole part (0)
+PASS  never froze

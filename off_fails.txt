@@ -1,0 +1,5 @@
+=== the red button
+=== nothing brings him back by itself
+      topResumedActivity=ActivityRecord{cff496f u0 bg.gerdjika.jarvis/.ui.MainActivity t11}
+=== his owner does
+=== the old button

@@ -1,0 +1,330 @@
+12-29 14:10:05.917  1042  1042 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 14:10:20.756  3438  3438 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 14:10:20.781  3438  3438 I AndroidRuntime: Using default boot image
+12-29 14:10:20.781  3438  3438 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:10:21.301  3438  3438 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-29 14:10:21.350  3438  3438 D AndroidRuntime: Shutting down VM
+12-29 14:11:38.809  6147  6147 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:40.635  6147  6179 I Jarvis  : voice: local loaded in 1526 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:41.109  6147  6179 I Jarvis  : voice: 9 letters, 847 ms of speech in 428 ms and 45 ms of polish
+12-29 14:11:41.313  6147  6179 I Jarvis  : voice: 21 letters, 1128 ms of speech in 178 ms and 10 ms of polish
+12-29 14:11:41.795  6147  6179 I Jarvis  : voice: 4 letters, 534 ms of speech in 418 ms and 56 ms of polish
+12-29 14:11:41.875  6147  6197 I Jarvis  : mic: open
+12-29 14:11:42.484  6147  6179 I Jarvis  : voice: 16 letters, 994 ms of speech in 562 ms and 51 ms of polish
+12-29 14:11:42.709  6147  6179 I Jarvis  : voice: 16 letters, 1098 ms of speech in 219 ms and 4 ms of polish
+12-29 14:11:42.894  6147  6179 I Jarvis  : voice: 10 letters, 776 ms of speech in 183 ms and 1 ms of polish
+12-29 14:11:43.109  6147  6147 I Jarvis  : notes: connected
+12-29 14:11:43.110  6147  6147 I Jarvis  : notes: put my own notification away
+12-29 14:11:43.264  6147  6179 I Jarvis  : voice: 15 letters, 1054 ms of speech in 363 ms and 5 ms of polish
+12-29 14:11:44.074  6147  6179 I Jarvis  : voice: 36 letters, 1945 ms of speech in 800 ms and 2 ms of polish
+12-29 14:11:44.174  6147  6179 I Jarvis  : voice: 18 letters, 1130 ms of speech in 96 ms and 2 ms of polish
+12-29 14:11:44.240  6147  6179 I Jarvis  : voice: 18 letters, 945 ms of speech in 63 ms and 2 ms of polish
+12-29 14:11:44.320  6147  6147 I Jarvis  : hands: connected
+12-29 14:11:44.405  6147  6179 I Jarvis  : voice: 11 letters, 898 ms of speech in 162 ms and 2 ms of polish
+12-29 14:11:44.487  6147  6147 I Jarvis  : assist: ready as the default assistant
+12-29 14:11:44.514  6147  6179 I Jarvis  : voice: 21 letters, 1184 ms of speech in 105 ms and 1 ms of polish
+12-29 14:11:44.631  6147  6179 I Jarvis  : voice: 16 letters, 1250 ms of speech in 115 ms and 1 ms of polish
+12-29 14:11:44.725  6147  6179 I Jarvis  : voice: 17 letters, 980 ms of speech in 91 ms and 1 ms of polish
+12-29 14:11:44.790  6147  6179 I Jarvis  : voice: 15 letters, 935 ms of speech in 63 ms and 1 ms of polish
+12-29 14:11:44.848  6147  6179 I Jarvis  : voice: 15 letters, 963 ms of speech in 56 ms and 1 ms of polish
+12-29 14:11:44.918  6147  6179 I Jarvis  : voice: 15 letters, 1068 ms of speech in 65 ms and 1 ms of polish
+12-29 14:11:44.995  6147  6179 I Jarvis  : voice: 15 letters, 1029 ms of speech in 74 ms and 1 ms of polish
+12-29 14:11:45.060  6147  6179 I Jarvis  : voice: 17 letters, 974 ms of speech in 62 ms and 1 ms of polish
+12-29 14:11:45.166  6147  6179 I Jarvis  : voice: 30 letters, 1602 ms of speech in 104 ms and 1 ms of polish
+12-29 14:11:45.166  6147  6194 I Jarvis  : voice: 21 lines at hand
+12-29 14:11:47.913  6147  6147 I Jarvis  : qa: seed phase=IDLE hits=0
+12-29 14:11:48.111  6147  6147 I Jarvis  : qa: place phase=IDLE hits=0
+12-29 14:11:48.269  6147  6147 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:11:48.352  6147  6147 I Jarvis  : qa: calm phase=IDLE hits=0
+12-29 14:11:51.449  6405  6405 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:51.527  6405  6405 I Jarvis  : hands: connected
+12-29 14:11:51.532  6405  6405 I Jarvis  : notes: connected
+12-29 14:11:51.534  6405  6427 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:51.534  6405  6405 I Jarvis  : assist: ready as the default assistant
+12-29 14:11:51.586  6405  6432 I Jarvis  : mic: open
+12-29 14:11:51.717  6405  6430 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:52.517  6405  6405 I Jarvis  : notes: put the remark about the orb away
+12-29 14:12:32.740  6405  6584 I Jarvis  : voice: local loaded in 2257 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:38.588  6405  6405 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:39.851  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:12:41.970  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:12:45.429  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 37 dB above the room, at -20 dB
+12-29 14:12:46.874  6405  6431 I Jarvis  : speed: first sound 42 ms after the first words
+12-29 14:12:46.976  6405  6405 I Jarvis  : qa: stop phase=IDLE hits=1
+12-29 14:12:54.389  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:12:55.886  6405  6432 I Jarvis  : wake: heard, score 0.99 and 0.99, 37 dB above the room, at -21 dB
+12-29 14:12:57.700  6405  6405 I Jarvis  : teach: 1.00: the name, 680 ms, 43 dB above the rest
+12-29 14:12:59.703  6405  6432 I Jarvis  : wake: heard, score 0.99 and 0.99, 37 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:01.439  6405  6405 I Jarvis  : teach: 1.00: the name, 700 ms, 42 dB above the rest
+12-29 14:13:03.193  6405  6432 I Jarvis  : wake: heard, score 1.00 and 1.00, 14 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:05.041  6405  6405 I Jarvis  : teach: 1.00: the name, 620 ms, 43 dB above the rest
+12-29 14:13:06.839  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 8 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:08.640  6405  6405 I Jarvis  : teach: 1.00: the name, 630 ms, 43 dB above the rest
+12-29 14:13:10.421  6405  6432 I Jarvis  : wake: taken for the television: 1.00 and 1.00, 5.3 dB above the rest of it
+12-29 14:13:10.538  6405  6432 I Jarvis  : wake: heard, score 1.00 and 1.00, 5 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:12.256  6405  6405 I Jarvis  : teach: 1.00: the name, 720 ms, 43 dB above the rest
+12-29 14:13:12.262  6405  6405 I Jarvis  : teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:13:14.243  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=6
+12-29 14:13:15.380  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 3 dB above the room, where somebody is talking, at -20 dB
+12-29 14:13:22.394  6405  6405 I Jarvis  : teach: the sentence: 7420 ms, so far 4500 ms of speech
+12-29 14:13:22.802  6405  6430 I Jarvis  : who: ready in 395 ms
+12-29 14:13:22.936  6405  6430 I Jarvis  : who: learnt from 5 of 5, alike 0.92
+12-29 14:13:23.669  6405  6430 I Jarvis  : who: the sentence is 0.67 like the names
+12-29 14:13:24.242  6405  6430 I Jarvis  : who: that is his voice now, sentence and all, the line at 0.42, after 1834 ms
+12-29 14:13:27.357  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=7
+12-29 14:13:27.403  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=7
+12-29 14:13:30.365  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 4 dB above the room, where somebody is talking, at -21 dB, his voice: 0.91 of 0.42, 660 ms of speech weighed in 23
+12-29 14:13:34.553  6405  6432 I Jarvis  : wake: taken for the television: 0.99 and 1.00, 6.9 dB above the rest of it
+12-29 14:13:34.678  6405  6432 I Jarvis  : wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 27): 0.99 and 1.00, 7.4 dB above the rest of it
+12-29 14:13:35.741  6405  6432 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 7.6 dB above the rest of it
+12-29 14:13:39.530  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=8
+12-29 14:13:41.558  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=8
+12-29 14:13:45.212  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 15 dB above the room, at -21 dB, his voice: 0.91 of 0.42, 660 ms of speech weighed in 27
+12-29 14:13:46.337  6405  6433 I Jarvis  : speed: first sound 14 ms after the first words
+12-29 14:13:46.562  6405  6433 I Jarvis  : talk: listening
+12-29 14:13:48.165  6405  6405 I Jarvis  : qa: stop phase=IDLE hits=9
+12-29 14:13:49.207  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:13:51.232  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:13:54.741  6405  6432 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:13:54.863  6405  6432 I Jarvis  : wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 27): 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:13:55.135  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:13:55.840  6405  6432 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 13.5 dB above the rest of it
+12-29 14:13:57.159  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:14:01.982  6405  6432 I Jarvis  : who: the same voice for the third time: is it he?
+12-29 14:14:01.984  6405  6432 I Jarvis  : wake: taken for somebody else (0.13 of 0.42, 580 ms of speech weighed in 22): 0.99 and 0.98, 15.9 dB above the rest of it
+12-29 14:14:02.574  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:14:03.483  6405  6432 I Jarvis  : wake: taken for another word: 0.65 and 0.73, 15.9 dB above the rest of it
+12-29 14:14:04.669  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:14:10.178  6405  6432 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:14:10.295  6405  6432 I Jarvis  : wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 22): 0.99 and 1.00, 13.5 dB above the rest of it
+12-29 14:14:10.465  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:14:11.276  6405  6432 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 13.5 dB above the rest of it
+12-29 14:14:12.490  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:14:17.322  6405  6432 I Jarvis  : wake: heard, score 1.00 and 1.00, 6 dB above the room, at -20 dB, his voice: 0.78 of 0.42, 480 ms of speech weighed in 18
+12-29 14:14:20.679  6405  6431 W Jarvis  : gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:14:20.837  6405  6426 I Jarvis  : ears: gemini-transcribe-1 227 ms, 3 words
+12-29 14:14:20.881  6405  6431 I Jarvis  : gemini: gemini-3.5-flash-lite 149 ms (began 28, first word 0), 1 calls, STOP
+12-29 14:14:21.221  6405  6426 I Jarvis  : talk: no need to think: open_app 
+12-29 14:14:21.273  6405  6426 I Jarvis  : tool: open_app ok, 16 chars in 52 ms
+12-29 14:14:22.109  6405  6584 I Jarvis  : voice: 17 letters, 1113 ms of speech in 824 ms and 3 ms of polish
+12-29 14:14:22.193  6405  6426 I Jarvis  : speed: first sound 60 ms after the first words
+12-29 14:14:22.222  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=10
+12-29 14:14:23.765  6405  6426 I Jarvis  : speed: he fell silent, words after 190 ms, voice after 250 ms, with a head start
+12-29 14:14:23.767  6405  6426 I Jarvis  : who: the one who was turned away a moment ago was he: -0.06 of 0.42, 570 ms of speech weighed in 22
+12-29 14:14:23.785  6405  6426 I Jarvis  : talk: listening
+12-29 14:14:24.032  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:24.823  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:25.406  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:26.038  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:26.594  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:27.143  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:27.691  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:28.263  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:28.815  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=10
+12-29 14:14:28.901  6405  6427 I Jarvis  : talk: nothing more was said
+12-29 14:14:29.493  6405  6405 I Jarvis  : qa: ping phase=IDLE hits=10
+12-29 14:14:31.309  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=10
+12-29 14:14:33.353  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=10
+12-29 14:14:37.150  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 15 dB above the room, at -21 dB, as usual, his voice: 0.91 of 0.42, 660 ms of speech weighed in 23
+12-29 14:14:38.630  6405  6426 I Jarvis  : speed: first sound 9 ms after the first words
+12-29 14:14:38.870  6405  6426 I Jarvis  : talk: listening
+12-29 14:14:39.936  6405  6405 I Jarvis  : qa: hear phase=LISTENING hits=11
+12-29 14:14:43.772  6405  6433 I Jarvis  : gemini: gemini-3.5-flash-lite 144 ms (began 26, first word 0), 1 calls, STOP
+12-29 14:14:43.780  6405  6430 I Jarvis  : ears: gemini-transcribe-1 193 ms, 2 words
+12-29 14:14:44.070  6405  6430 I Jarvis  : who: somebody else is talking: 0.08 of 0.49, 2390 ms of speech weighed in 193
+12-29 14:14:45.428  6405  6430 I Jarvis  : talk: nothing more was said
+12-29 14:14:47.448  6405  6405 I Jarvis  : qa: stop phase=IDLE hits=11
+12-29 14:14:48.521  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=11
+12-29 14:14:56.577  6405  6432 I Jarvis  : wake: taken for somebody else (0.09 of 0.42, 470 ms of speech among others weighed in 20): 0.97 and 0.93, 4.0 dB above the rest of it
+12-29 14:14:57.087  6405  6432 I Jarvis  : wake: taken for the television: 0.89 and 0.49, 4.2 dB above the rest of it
+12-29 14:15:05.822  6405  6432 I Jarvis  : wake: heard, score 0.96 and 0.90, 13 dB above the room, where somebody is talking, at -18 dB, as usual, for the second time, his voice: 0.80 of 0.42, 410 ms of speech weighed in 19
+12-29 14:15:06.322  6405  6405 I Jarvis  : qa: stop phase=IDLE hits=12
+12-29 14:15:14.457  6405  6405 I Jarvis  : qa: text phase=IDLE hits=12
+12-29 14:15:14.497  6405  7378 I Jarvis  : talk: no need to think: known
+12-29 14:15:14.654  6405  6405 I Jarvis  : qa: ping phase=THINKING hits=12
+12-29 14:15:15.350  6405  6584 I Jarvis  : voice: 42 letters, 2261 ms of speech in 815 ms and 33 ms of polish
+12-29 14:15:15.595  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:16.225  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:16.803  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:17.378  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:17.424  6405  6431 I Jarvis  : speed: first sound 861 ms after the first words
+12-29 14:15:17.664  6405  6431 I Jarvis  : speed: he fell silent, words after 37 ms, voice after 898 ms
+12-29 14:15:18.185  6405  6405 I Jarvis  : qa: ping phase=IDLE hits=12
+12-29 14:15:18.867  6405  6405 I Jarvis  : qa: text phase=IDLE hits=12
+12-29 14:15:18.887  6405  6433 I Jarvis  : talk: no need to think: adjust_jarvis 
+12-29 14:15:18.960  6405  6433 I Jarvis  : tool: adjust_jarvis ok, 27 chars in 69 ms
+12-29 14:15:19.665  6405  6584 I Jarvis  : voice: 28 letters, 1536 ms of speech in 659 ms and 44 ms of polish
+12-29 14:15:19.669  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:19.944  6405  7378 I Jarvis  : speed: first sound 14 ms after the first words
+12-29 14:15:20.151  6405  6584 I Jarvis  : voice: 23 letters, 1311 ms of speech in 456 ms and 18 ms of polish
+12-29 14:15:20.669  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:21.266  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:21.840  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:22.431  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:23.032  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=12
+12-29 14:15:23.183  6405  7378 I Jarvis  : speed: he fell silent, words after 90 ms, voice after 104 ms
+12-29 14:15:23.879  6405  6405 I Jarvis  : qa: ping phase=IDLE hits=12
+12-29 14:15:24.488  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=12
+12-29 14:15:26.513  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=12
+12-29 14:15:30.043  6405  6432 I Jarvis  : wake: taken for the television: 0.99 and 1.00, 11.3 dB above the rest of it
+12-29 14:15:30.136  6405  6432 I Jarvis  : wake: heard, score 0.99 and 1.00, 11 dB above the room, where somebody is talking, at -20 dB, as usual
+12-29 14:15:30.545  6405  6405 I Jarvis  : qa: stop phase=IDLE hits=13
+12-29 14:15:31.631  6405  6405 I Jarvis  : qa: text phase=IDLE hits=13
+12-29 14:15:31.695  6405  6429 I Jarvis  : talk: no need to think: adjust_jarvis 
+12-29 14:15:31.712  6405  6429 I Jarvis  : tool: adjust_jarvis ok, 86 chars in 11 ms
+12-29 14:15:31.992  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:32.536  6405  6584 I Jarvis  : voice: 39 letters, 2101 ms of speech in 673 ms and 57 ms of polish
+12-29 14:15:32.608  6405  6429 I Jarvis  : speed: first sound 108 ms after the first words
+12-29 14:15:32.838  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:33.467  6405  6427 I Jarvis  : who: ready in 1765 ms
+12-29 14:15:33.513  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:34.110  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:34.673  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:35.049  6405  6429 I Jarvis  : speed: he fell silent, words after 77 ms, voice after 185 ms
+12-29 14:15:35.409  6405  6405 I Jarvis  : qa: ping phase=IDLE hits=13
+12-29 14:15:36.030  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=13
+12-29 14:15:38.057  6405  6405 I Jarvis  : qa: hear phase=IDLE hits=13
+12-29 14:15:41.660  6405  6432 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:15:41.776  6405  6432 I Jarvis  : wake: taken for somebody else (-0.03 of 0.42, 490 ms of speech weighed in 21): 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:15:41.947  6405  6405 I Jarvis  : qa: talk phase=IDLE hits=13
+12-29 14:15:42.684  6405  6433 I Jarvis  : speed: first sound 28 ms after the first words
+12-29 14:15:42.734  6405  6432 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 37.5 dB above the rest of it
+12-29 14:15:42.915  6405  6433 I Jarvis  : talk: listening
+12-29 14:15:43.651  6405  6405 I Jarvis  : qa: hear phase=LISTENING hits=13
+12-29 14:15:47.496  6405  6431 I Jarvis  : gemini: gemini-3.1-flash-lite 138 ms (began 18, first word 0), 1 calls, STOP
+12-29 14:15:47.500  6405  6429 I Jarvis  : ears: gemini-transcribe-1 200 ms, 2 words
+12-29 14:15:47.921  6405  6429 I Jarvis  : talk: no need to think: open_app 
+12-29 14:15:47.996  6405  6429 I Jarvis  : tool: open_app ok, 16 chars in 71 ms
+12-29 14:15:48.768  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:48.866  6405  6427 I Jarvis  : speed: first sound 4 ms after the first words
+12-29 14:15:49.797  6405  6405 I Jarvis  : qa: ping phase=SPEAKING hits=13
+12-29 14:15:50.349  6405  6427 I Jarvis  : speed: he fell silent, words after 185 ms, voice after 189 ms, with a head start
+12-29 14:15:50.350  6405  6427 I Jarvis  : talk: listening
+12-29 14:15:50.542  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:51.186  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:51.822  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:52.423  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:52.988  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:53.537  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:54.095  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:54.663  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:55.214  6405  6405 I Jarvis  : qa: ping phase=LISTENING hits=13
+12-29 14:15:55.380  6405  6429 I Jarvis  : talk: nothing more was said
+12-29 14:15:55.901  6405  6405 I Jarvis  : qa: ping phase=IDLE hits=13
+12-29 14:15:59.167  8397  8397 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:15:59.328  8397  8397 I Jarvis  : hands: connected
+12-29 14:15:59.333  8397  8397 I Jarvis  : notes: connected
+12-29 14:15:59.337  8397  8397 I Jarvis  : assist: ready as the default assistant
+12-29 14:15:59.487  8397  8429 I Jarvis  : mic: open
+12-29 14:15:59.560  8397  8418 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:16:00.277  8397  8422 I Jarvis  : who: ready in 985 ms
+12-29 14:16:13.978  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:16:16.003  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:16:19.640  8397  8429 I Jarvis  : wake: taken for somebody else (0.18 of 0.42, 580 ms of speech weighed in 29): 0.99 and 0.98, 40.2 dB above the rest of it
+12-29 14:16:19.895  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:16:20.651  8397  8429 I Jarvis  : wake: taken for another word: 0.65 and 0.73, 40.2 dB above the rest of it
+12-29 14:16:21.922  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:16:26.939  8397  8429 I Jarvis  : wake: heard, score 0.99 and 1.00, 37 dB above the room, at -21 dB, as usual, his voice: 0.91 of 0.42, 660 ms of speech weighed in 24
+12-29 14:16:27.005  8397  8424 I Jarvis  : world: here: fused 42.1353983, 24.7453, 5.0 m, 228 s old
+12-29 14:16:27.823  8397  8397 I Jarvis  : qa: stop phase=IDLE hits=1
+12-29 14:16:27.825  8397  8419 I Jarvis  : speed: first sound 11 ms after the first words
+12-29 14:16:28.251  8397  8557 I Jarvis  : voice: local loaded in 1287 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:16:51.120  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:16:52.645  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:16:56.626  8397  8429 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 37.8 dB above the rest of it
+12-29 14:16:56.743  8397  8429 I Jarvis  : wake: taken for somebody else (-0.03 of 0.42, 490 ms of speech weighed in 20): 0.99 and 1.00, 37.8 dB above the rest of it
+12-29 14:16:57.717  8397  8429 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 37.8 dB above the rest of it
+12-29 14:16:58.671  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:17:00.196  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:17:04.197  8397  8429 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 37.7 dB above the rest of it
+12-29 14:17:04.312  8397  8429 I Jarvis  : who: the same voice for the third time: is it he?
+12-29 14:17:04.314  8397  8429 I Jarvis  : wake: taken for somebody else (-0.03 of 0.36, 490 ms of speech weighed in 20): 0.99 and 1.00, 37.7 dB above the rest of it
+12-29 14:17:05.589  8397  8429 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 37.7 dB above the rest of it
+12-29 14:17:06.220  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:17:07.800  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:17:12.225  8397  8429 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:17:12.340  8397  8429 I Jarvis  : wake: taken for somebody else (-0.03 of 0.36, 490 ms of speech weighed in 23): 0.99 and 1.00, 37.5 dB above the rest of it
+12-29 14:17:13.306  8397  8429 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 37.5 dB above the rest of it
+12-29 14:17:14.673  8397  8397 I Jarvis  : who: that was he after all, and now it is known
+12-29 14:17:14.850  8397  8397 I Jarvis  : qa: ping phase=IDLE hits=1
+12-29 14:17:15.199  8397  8557 I Jarvis  : voice: 16 letters, 959 ms of speech in 483 ms and 36 ms of polish
+12-29 14:17:15.377  8397  8557 I Jarvis  : voice: 27 letters, 1244 ms of speech in 166 ms and 6 ms of polish
+12-29 14:17:15.419  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:17:15.987  8397  8424 I Jarvis  : speed: first sound 529 ms after the first words
+12-29 14:17:17.445  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=1
+12-29 14:17:20.913  8397  8429 I Jarvis  : wake: heard, score 0.99 and 1.00, 11 dB above the room, at -20 dB, as usual, his voice: 0.91 of 0.42, 490 ms of speech weighed in 28
+12-29 14:17:21.653  8397  8397 I Jarvis  : qa: stop phase=IDLE hits=2
+12-29 14:17:21.661  8397  8419 I Jarvis  : speed: first sound 19 ms after the first words
+12-29 14:17:22.744  8397  8397 I Jarvis  : qa: text phase=IDLE hits=2
+12-29 14:17:22.794  8397  8418 I Jarvis  : talk: no need to think: adjust_jarvis 
+12-29 14:17:22.833  8397  8418 I Jarvis  : who: forgotten
+12-29 14:17:22.834  8397  8418 I Jarvis  : tool: adjust_jarvis ok, 38 chars in 35 ms
+12-29 14:17:22.977  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:23.187  8397  8557 I Jarvis  : voice: 24 letters, 1361 ms of speech in 344 ms and 5 ms of polish
+12-29 14:17:23.712  8397  8557 I Jarvis  : voice: 28 letters, 1478 ms of speech in 442 ms and 81 ms of polish
+12-29 14:17:23.717  8397  8559 I Jarvis  : speed: first sound 2 ms after the first words
+12-29 14:17:23.823  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:24.587  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:25.202  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:25.776  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:26.337  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:26.916  8397  8397 I Jarvis  : qa: ping phase=SPEAKING hits=2
+12-29 14:17:26.992  8397  8559 I Jarvis  : speed: he fell silent, words after 88 ms, voice after 90 ms
+12-29 14:17:27.616  8397  8397 I Jarvis  : qa: ping phase=IDLE hits=2
+12-29 14:17:28.208  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=2
+12-29 14:17:30.233  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=2
+12-29 14:17:33.770  8397  8429 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 2.7 dB above the rest of it
+12-29 14:17:33.863  8397  8429 I Jarvis  : wake: heard, score 0.99 and 1.00, 2 dB above the room, at -20 dB, as usual
+12-29 14:17:34.267  8397  8397 I Jarvis  : qa: stop phase=IDLE hits=3
+12-29 14:17:34.933  8397  8559 I Jarvis  : speed: first sound 15 ms after the first words
+12-29 14:17:42.074  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=3
+12-29 14:17:43.717  8397  8429 I Jarvis  : wake: heard, score 0.99 and 0.96, 17 dB above the room, at -18 dB, as usual
+12-29 14:17:45.386  8397  8397 I Jarvis  : teach: 1.00: the name, 1180 ms, 59 dB above the rest
+12-29 14:17:47.375  8397  8429 I Jarvis  : wake: heard, score 0.98 and 0.98, 2 dB above the room, where somebody is talking, at -19 dB, as usual
+12-29 14:17:49.100  8397  8397 I Jarvis  : teach: 1.00: the name, 730 ms, 7 dB above the rest
+12-29 14:17:50.966  8397  8429 I Jarvis  : wake: heard, score 1.00 and 1.00, 2 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:17:52.912  8397  8397 I Jarvis  : teach: 1.00: the name, 610 ms, 7 dB above the rest
+12-29 14:17:54.702  8397  8429 I Jarvis  : wake: heard, score 1.00 and 1.00, 2 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:17:56.377  8397  8397 I Jarvis  : teach: 1.00: the name, 460 ms, 6 dB above the rest
+12-29 14:17:58.263  8397  8429 I Jarvis  : wake: heard, score 0.99 and 0.99, 1 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:18:00.082  8397  8397 I Jarvis  : teach: 1.00: the name, 270 ms, 7 dB above the rest
+12-29 14:18:00.082  8397  8397 I Jarvis  : teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:18:01.984  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=8
+12-29 14:18:03.168  8397  8429 I Jarvis  : wake: heard, score 1.00 and 0.99, 2 dB above the room, where somebody is talking, at -18 dB, as usual
+12-29 14:18:09.208  8397  8397 I Jarvis  : teach: the sentence: 5740 ms, so far 4070 ms of speech
+12-29 14:18:09.607  8397  8422 I Jarvis  : who: ready in 384 ms
+12-29 14:18:09.750  8397  8422 I Jarvis  : who: learnt from 5 of 5, alike 0.80
+12-29 14:18:10.467  8397  8422 I Jarvis  : who: the sentence is 0.47 like the names
+12-29 14:18:11.005  8397  8422 I Jarvis  : who: that is his voice now, sentence and all, the line at 0.42, after 1782 ms
+12-29 14:18:16.046  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:18:18.071  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=9
+12-29 14:18:21.751  8397  8429 I Jarvis  : wake: heard, score 0.99 and 1.00, 0 dB above the room, at -21 dB, as usual, his voice: 0.62 of 0.42, 660 ms of speech weighed in 28
+12-29 14:18:23.220  8397  8421 I Jarvis  : speed: first sound 17 ms after the first words
+12-29 14:18:23.273  8397  8397 I Jarvis  : qa: stop phase=IDLE hits=10
+12-29 14:18:24.360  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=10
+12-29 14:18:26.384  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=10
+12-29 14:18:29.899  8397  8429 I Jarvis  : wake: taken for another word: 0.99 and 1.00, 3.4 dB above the rest of it
+12-29 14:18:30.021  8397  8429 I Jarvis  : wake: taken for somebody else (0.02 of 0.42, 490 ms of speech weighed in 19): 0.99 and 1.00, 3.4 dB above the rest of it
+12-29 14:18:31.323  8397  8429 I Jarvis  : wake: taken for another word: 0.42 and 0.92, 5.6 dB above the rest of it
+12-29 14:18:32.050  8397  8397 I Jarvis  : teach: 1.00: the name, 570 ms, 45 dB above the rest
+12-29 14:18:34.813  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=10
+12-29 14:18:36.502  8397  8429 I Jarvis  : wake: heard, score 0.99 and 0.99, 4 dB above the room, at -21 dB, as usual, his voice: 0.66 of 0.42, 650 ms of speech weighed in 84
+12-29 14:18:38.315  8397  8397 I Jarvis  : teach: 1.00: the name, 680 ms, 43 dB above the rest
+12-29 14:18:40.499  8397  8429 I Jarvis  : wake: heard, score 0.99 and 0.99, 3 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.67 of 0.42, 700 ms of speech weighed in 196
+12-29 14:18:42.266  8397  8397 I Jarvis  : teach: 1.00: the name, 700 ms, 42 dB above the rest
+12-29 14:18:44.194  8397  8429 I Jarvis  : wake: heard, score 1.00 and 1.00, 7 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.69 of 0.42, 620 ms of speech weighed in 139
+12-29 14:18:46.045  8397  8397 I Jarvis  : teach: 1.00: the name, 620 ms, 43 dB above the rest
+12-29 14:18:47.949  8397  8429 I Jarvis  : wake: heard, score 0.99 and 1.00, 7 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.69 of 0.42, 630 ms of speech weighed in 116
+12-29 14:18:49.653  8397  8397 I Jarvis  : teach: 1.00: the name, 630 ms, 43 dB above the rest
+12-29 14:18:49.655  8397  8397 I Jarvis  : teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:18:51.369  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=14
+12-29 14:18:51.491  8397  8429 I Jarvis  : wake: heard, score 1.00 and 1.00, 4 dB above the room, where somebody is talking, at -20 dB, as usual, his voice: 0.62 of 0.42, 720 ms of speech weighed in 63
+12-29 14:18:52.971  8397  8397 I Jarvis  : teach: the sentence: 1760 ms, so far 740 ms of speech
+12-29 14:18:54.147  8397  8429 I Jarvis  : wake: taken for somebody else (-0.06 of 0.42, 270 ms of speech weighed in 25): 0.99 and 0.97, 5.5 dB above the rest of it
+12-29 14:18:54.409  8397  8429 I Jarvis  : wake: taken for the television: 0.94 and 0.89, 5.5 dB above the rest of it
+12-29 14:18:54.548  8397  8397 I Jarvis  : qa: hear phase=IDLE hits=15
+12-29 14:18:57.708  8397  8397 I Jarvis  : teach: the sentence: 3600 ms, so far 2450 ms of speech
+12-29 14:18:58.028  8397  8559 I Jarvis  : who: learnt from 4 of 5, alike 0.92
+12-29 14:18:58.561  8397  8559 I Jarvis  : who: the sentence is 0.19 like the names
+12-29 14:18:58.961  8397  8559 I Jarvis  : who: that is his voice now, sentence and all, the line at 0.42, after 1240 ms
+12-29 14:18:59.026  8397  8429 I Jarvis  : wake: heard, score 1.00 and 0.99, 6 dB above the room, where somebody is talking, at -17 dB, as usual, for the second time, his voice: 0.64 of 0.42, 270 ms of speech weighed in 40

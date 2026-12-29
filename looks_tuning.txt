@@ -1,0 +1,3 @@
+12-29 14:11:45.553 I voice: local with 3 threads: 0.062 s of work for a second of speech
+12-29 14:11:46.988 I voice: local with 2 threads: 0.074 s of work for a second of speech
+12-29 14:11:48.441 I voice: settled on 3 threads

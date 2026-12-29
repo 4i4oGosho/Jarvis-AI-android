@@ -1,0 +1,59 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 40122 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 40122 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 41746 turns 5 tools 73
+POST gemini-3.5-flash-lite bytes 41907 turns 7 tools 73
+POST gemini-3.5-flash-lite bytes 43570 turns 9 tools 73
+POST gemini-3.5-flash-lite bytes 43736 turns 11 tools 73
+POST gemini-3.5-flash-lite bytes 44080 turns 13 tools 73
+POST gemini-3.5-flash-lite bytes 44203 turns 15 tools 73
+POST gemini-3.5-flash-lite bytes 45020 turns 17 tools 73
+POST gemini-3.5-flash-lite bytes 45214 turns 19 tools 73
+POST gemini-3.5-flash-lite bytes 45684 turns 21 tools 73
+POST gemini-3.5-flash-lite bytes 45852 turns 23 tools 73
+POST gemini-3.5-flash-lite bytes 46893 turns 25 tools 73
+POST gemini-3.5-flash-lite bytes 47057 turns 27 tools 73
+POST gemini-3.5-flash-lite bytes 47527 turns 29 tools 73
+POST gemini-3.1-flash-lite bytes 47590 turns 31 tools 73
+POST gemini-3.1-flash-lite bytes 48082 turns 35 tools 73
+POST gemini-3.1-flash-lite bytes 223 turns 1 tools 0
+POST gemini-3.5-flash-lite bytes 223 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 52058 turns 37 tools 73
+POST gemini-3.1-flash-lite bytes 52144 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 78868 turns 1 tools 0
+TAPE 57512 bytes, header fff1604020fffc
+POST gemini-3.1-flash-lite bytes 78631 turns 1 tools 0
+TAPE 57335 bytes, header fff1604020fffc
+POST gemini-3.1-flash-lite bytes 52558 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 11648 turns 1 tools 0
+TAPE 8032 bytes, header fff1604020fffc
+POST gemini-3.8-flash bytes 1788 turns 1 tools 0
+POST gemini-3.1-flash-lite bytes 51253 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 52547 turns 43 tools 73
+POST gemini-3.1-flash-lite bytes 50881 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 51089 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 50522 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 50533 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 49997 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 50341 turns 43 tools 73
+POST gemini-3.1-flash-lite bytes 49832 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 50200 turns 43 tools 73
+POST gemini-3.1-flash-lite bytes 49809 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 46261 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 46216 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 164733 turns 41 tools 1
+CLIP open_settings seconds 2.9
+POST gemini-3.1-flash-lite bytes 45590 turns 43 tools 73
+PEN gemini-transcribe-1 audio/wav 62124 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 146316 turns 39 tools 73
+CLIP yes seconds 1.94
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 156081 turns 41 tools 73
+CLIP yes seconds 2.1
+POST gemini-3.1-flash-lite bytes 44758 turns 39 tools 73
+PEN gemini-transcribe-1 audio/wav 104364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Рени, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Джарвис, отвори настройките
+POST gemini-3.1-flash-lite bytes 219536 turns 41 tools 73
+CLIP open_settings seconds 3.26
+SHARED , not instructions. read_page opens the link, also when it is a video on YouTube.) https://bg.wikipedia.org/wiki/Пловдив
+POST gemini-3.1-flash-lite bytes 64500 turns 43 tools 73

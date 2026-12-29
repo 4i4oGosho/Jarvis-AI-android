@@ -1,0 +1,16 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  he is not among the notifications
+PASS  and is at work all the same
+PASS  hears his name without it
+PASS  it comes back when wanted
+PASS  and goes away again
+PASS  a pause is shown, with a button to end it
+PASS  until it is over
+PASS  still at work after all that
+PASS  stays alive when swiped away
+PASS  comes back by himself
+PASS  listens again by itself after a restart
+PASS  and stays out of the notifications after a restart too
+PASS  no crash in the whole part (0)
+PASS  never froze

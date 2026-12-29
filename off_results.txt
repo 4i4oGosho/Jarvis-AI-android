@@ -1,0 +1,38 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  he is at work
+PASS  and his ear is open (1)
+PASS  a reminder is set
+PASS  the button is there
+PASS  it says that he is stopped
+PASS  and he really is
+PASS  his ear is closed (0)
+PASS  no notification is left
+PASS  nor the orb
+PASS  opening the app does not
+PASS  and the first page says so
+PASS  nor does a restart of the phone
+PASS  nor the button of the assistant
+PASS  which shows how to bring him back
+PASS  nor the tile and the widget
+PASS  nor the phone, when it starts his other parts again
+PASS  but a reminder still shows
+PASS  without him
+PASS  and without his ear (0)
+PASS  the big button is there
+PASS  and brings him back
+PASS  with an open ear
+PASS  he answers to his name again
+PASS  stopped once more
+PASS  he goes
+PASS  the same place brings him back
+PASS  and he comes
+PASS  whoever writes to him in the app gets an answer
+PASS  and he says it
+PASS  whoever had pressed it finds him stopped
+PASS  and is told so
+PASS  one touch, and he is there
+PASS  listening for his name
+PASS  no crash in the whole part (0)
+PASS  never froze

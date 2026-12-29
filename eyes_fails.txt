@@ -1,0 +1,9 @@
+=== what do I see
+=== words to the camera
+      topResumedActivity=ActivityRecord{8d08f7f u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+=== he leaves
+=== the screen is something else
+=== over the lock screen
+=== in a live conversation
+=== without permission
+    topResumedActivity=ActivityRecord{6a9d195 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t16}

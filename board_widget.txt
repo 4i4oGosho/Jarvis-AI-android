@@ -1,0 +1,19 @@
+  [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{bg.gerdjika.jarvis/bg.gerdjika.jarvis.service.BoardWidget}}
+    min=(64001x28161)   minResize=(10241x10241) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b0022 initialKeyguardLayout=#0   zombie=false
+  [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{bg.gerdjika.jarvis/bg.gerdjika.jarvis.service.OrbWidget}}
+    min=(15361x15361)   minResize=(10241x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0b001c initialKeyguardLayout=#0   zombie=false
+ 
+Widgets:
+  [0] id=2
+    host=HostId{user:0, app:10169, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    provider=ProviderId{user:0, app:10192, cmp:ComponentInfo{bg.gerdjika.jarvis/bg.gerdjika.jarvis.service.BoardWidget}}
+    host.callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@c28147
+    views=android.widget.RemoteViews@395477a
+ 
+Hosts:
+  [0] hostId=HostId{user:0, app:10169, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@c28147
+    widgets.size=1 zombie=false
+ 
+Grants:
+  12-29 14:14:32 : Torch for camera id 0 turned on for client PID 6455

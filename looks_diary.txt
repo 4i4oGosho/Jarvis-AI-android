@@ -1,0 +1,148 @@
+jarvis: 1.0.67 full, written 12-29 14:19:21
+phone: Google sdk_gphone64_x86_64, Android 14 (34), sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys
+claude: key false, wanted true, ready false, 0 questions for 0,00 € of 5
+mind: 1 keys, hears through gemini, live false, answers in en
+ear: sent away false, service true, hearing true, waiting for the name true, wanted true, only while charging false, threshold 0.8, taught true, his level 0.0
+hands: true, notifications true
+missing: claude
+notification: hidden true, allowed true
+players: YouTube Music, YouTube; prefers auto, last 
+voice: local, speed 1.0
+ended: 12-29 14:15:06 reason 2, importance 100, 
+ended: 12-29 14:14:37 reason 2, importance 100, 
+ended: 12-29 14:13:57 reason 2, importance 100, 
+ended: 12-29 14:12:02 reason 2, importance 100, 
+
+12-29 14:11:31.218 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:33.949 I voice: local loaded in 2213 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:34.621 I mic: open
+12-29 14:11:34.820 I voice: 9 letters, 882 ms of speech in 796 ms and 67 ms of polish
+12-29 14:11:35.577 I voice: 21 letters, 1072 ms of speech in 720 ms and 26 ms of polish
+12-29 14:11:35.862 I voice: 4 letters, 534 ms of speech in 258 ms and 1 ms of polish
+12-29 14:11:36.349 I voice: 16 letters, 1013 ms of speech in 481 ms and 4 ms of polish
+12-29 14:11:36.872 I voice: 16 letters, 1051 ms of speech in 513 ms and 5 ms of polish
+12-29 14:11:37.113 I voice: 10 letters, 803 ms of speech in 232 ms and 2 ms of polish
+12-29 14:11:37.486 I voice: 15 letters, 886 ms of speech in 354 ms and 14 ms of polish
+12-29 14:11:37.933 I voice: 36 letters, 1953 ms of speech in 438 ms and 3 ms of polish
+12-29 14:11:38.076 I voice: 18 letters, 1084 ms of speech in 140 ms and 2 ms of polish
+12-29 14:11:38.216 I voice: 18 letters, 992 ms of speech in 135 ms and 2 ms of polish
+12-29 14:11:38.306 I voice: 11 letters, 910 ms of speech in 88 ms and 1 ms of polish
+12-29 14:11:38.409 I voice: 21 letters, 1130 ms of speech in 100 ms and 2 ms of polish
+12-29 14:11:38.539 I voice: 16 letters, 1152 ms of speech in 123 ms and 2 ms of polish
+12-29 14:11:38.652 I voice: 17 letters, 961 ms of speech in 110 ms and 1 ms of polish
+12-29 14:11:38.770 I voice: 15 letters, 1036 ms of speech in 116 ms and 2 ms of polish
+12-29 14:11:38.852 I voice: 15 letters, 986 ms of speech in 76 ms and 2 ms of polish
+12-29 14:11:38.941 I voice: 15 letters, 998 ms of speech in 86 ms and 1 ms of polish
+12-29 14:11:39.052 I voice: 15 letters, 952 ms of speech in 108 ms and 1 ms of polish
+12-29 14:11:39.142 I voice: 17 letters, 926 ms of speech in 88 ms and 1 ms of polish
+12-29 14:11:39.299 I voice: 30 letters, 1640 ms of speech in 153 ms and 2 ms of polish
+12-29 14:11:39.300 I voice: 21 lines at hand
+12-29 14:11:41.527 I qa: calm phase=IDLE hits=0
+12-29 14:11:42.698 I notes: connected
+12-29 14:11:42.699 I notes: put my own notification away
+12-29 14:11:43.395 I hands: connected
+12-29 14:11:43.485 I assist: ready as the default assistant
+12-29 14:11:44.929 I voice: local loaded in 599 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:11:45.553 I voice: local with 3 threads: 0.062 s of work for a second of speech
+12-29 14:11:46.295 I voice: local loaded in 712 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:46.988 I voice: local with 2 threads: 0.074 s of work for a second of speech
+12-29 14:11:48.441 I voice: local loaded in 1410 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:11:48.441 I voice: settled on 3 threads
+12-29 14:12:01.496 I qa: seed phase=IDLE hits=0
+12-29 14:12:01.523 I qa: place phase=IDLE hits=0
+12-29 14:12:01.552 I qa: key phase=IDLE hits=0
+12-29 14:12:01.574 I qa: calm phase=IDLE hits=0
+12-29 14:12:04.034 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:04.062 I assist: ready as the default assistant
+12-29 14:12:04.062 I notes: connected
+12-29 14:12:04.074 I hands: connected
+12-29 14:12:04.077 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:12:04.141 I mic: open
+12-29 14:12:04.302 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:12:05.053 I notes: put the remark about the orb away
+12-29 14:12:45.109 I voice: local loaded in 2033 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:12:51.466 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:54.715 I qa: text phase=IDLE hits=0
+12-29 14:12:55.568 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:12:55.915 I gemini: gemini-3.5-flash-lite 326 ms (began 84, first word 84), 0 calls, STOP
+12-29 14:12:56.652 I voice: 21 letters, 1346 ms of speech in 893 ms and 86 ms of polish
+12-29 14:12:57.896 I speed: first sound 999 ms after the first words
+12-29 14:12:58.185 I voice: 63 letters, 2846 ms of speech in 1501 ms and 13 ms of polish
+12-29 14:12:58.970 I voice: 30 letters, 1598 ms of speech in 772 ms and 9 ms of polish
+12-29 14:13:02.839 I speed: he fell silent, words after 851 ms, voice after 1850 ms
+12-29 14:13:02.841 I talk: listening for the answer
+12-29 14:13:02.855 I talk: listening
+12-29 14:13:11.928 I talk: nothing more was said
+12-29 14:13:12.850 I qa: text phase=IDLE hits=0
+12-29 14:13:13.570 I gemini: gemini-3.5-flash-lite 577 ms (began 576, first word 0), 1 calls, STOP
+12-29 14:13:15.484 I talk: one moment
+12-29 14:13:15.894 I tool: read_screen ok, 371 chars in 2313 ms
+12-29 14:13:16.591 I gemini: gemini-3.5-flash-lite 615 ms (began 614, first word 0), 1 calls, STOP
+12-29 14:13:20.998 I tool: tap ok, 372 chars in 4402 ms
+12-29 14:13:21.673 I gemini: gemini-3.5-flash-lite 519 ms (began 518, first word 519), 0 calls, STOP
+12-29 14:13:21.915 I talk: it takes long, and he is told so
+12-29 14:13:23.218 I gemini: gemini-3.5-flash-lite 710 ms (began 710, first word 710), 0 calls, STOP
+12-29 14:13:23.225 I talk: looked again: it is finished
+12-29 14:13:23.616 I voice: 19 letters, 821 ms of speech in 352 ms and 25 ms of polish
+12-29 14:13:24.368 I qa: key phase=SPEAKING hits=0
+12-29 14:13:24.468 I speed: first sound 0 ms after the first words
+12-29 14:13:24.717 I speed: he fell silent, words after 10355 ms, voice after 2631 ms
+12-29 14:13:25.563 I qa: text phase=IDLE hits=0
+12-29 14:13:26.558 I voice: 19 letters, 1869 ms of speech in 774 ms and 10 ms of polish
+12-29 14:13:28.322 I speed: first sound 790 ms after the first words
+12-29 14:13:28.591 I speed: he fell silent, words after 193 ms, voice after 983 ms
+12-29 14:13:37.469 I qa: text phase=IDLE hits=0
+12-29 14:13:38.889 I rooster: the phone will ring in 17 hours, and so shall I
+12-29 14:13:38.914 I clock: alarm: it is set
+12-29 14:13:38.919 I tool: set_alarm ok, 33 chars in 974 ms
+12-29 14:13:39.911 I voice: 25 letters, 1973 ms of speech in 909 ms and 79 ms of polish
+12-29 14:13:41.388 I voice: 12 letters, 1346 ms of speech in 1441 ms and 35 ms of polish
+12-29 14:13:41.801 I speed: first sound 1017 ms after the first words
+12-29 14:13:43.436 I speed: he fell silent, words after 1433 ms, voice after 2450 ms
+12-29 14:13:51.122 I qa: text phase=IDLE hits=0
+12-29 14:13:51.492 I diary: saved as Jarvis-log.txt
+12-29 14:13:51.492 I tool: self_check ok, 37 chars in 242 ms
+12-29 14:13:52.538 I voice: 34 letters, 2008 ms of speech in 1025 ms and 16 ms of polish
+12-29 14:13:54.396 I speed: first sound 1061 ms after the first words
+12-29 14:13:54.624 I speed: he fell silent, words after 362 ms, voice after 1423 ms
+12-29 14:13:56.209 I qa: key phase=IDLE hits=0
+12-29 14:13:56.465 I qa: calm phase=IDLE hits=0
+12-29 14:13:58.867 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:13:58.926 I assist: ready as the default assistant
+12-29 14:13:58.926 I notes: connected
+12-29 14:13:58.934 I hands: connected
+12-29 14:13:58.988 I mic: open
+12-29 14:13:59.167 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:14:01.459 I voice: local loaded in 1609 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:14:39.423 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:14:39.822 I mic: open
+12-29 14:14:39.869 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:14:41.220 I voice: local loaded in 1349 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:14:41.515 I assist: ready as the default assistant
+12-29 14:14:41.515 I notes: connected
+12-29 14:14:41.524 I hands: connected
+12-29 14:14:45.224 I qa: hear phase=IDLE hits=0
+12-29 14:14:46.113 I wake: heard, score 0.98 and 0.99, 58 dB above the room, at -18 dB
+12-29 14:14:47.581 I teach: 1.00: the name, 280 ms, 61 dB above the rest
+12-29 14:14:48.792 I qa: hear phase=IDLE hits=1
+12-29 14:14:49.665 I wake: heard, score 0.98 and 1.00, 40 dB above the room, at -18 dB
+12-29 14:14:51.184 I teach: 1.00: the name, 280 ms, 61 dB above the rest
+12-29 14:14:52.372 I qa: hear phase=IDLE hits=2
+12-29 14:14:53.274 I wake: heard, score 0.97 and 0.99, 28 dB above the room, at -18 dB
+12-29 14:14:54.754 I teach: 1.00: the name, 280 ms, 62 dB above the rest
+12-29 14:14:56.021 I qa: hear phase=IDLE hits=3
+12-29 14:14:56.925 I wake: heard, score 0.99 and 1.00, 21 dB above the room, at -18 dB
+12-29 14:14:58.381 I teach: 1.00: the name, 280 ms, 64 dB above the rest
+12-29 14:14:59.685 I qa: hear phase=IDLE hits=4
+12-29 14:15:00.645 I wake: heard, score 0.99 and 1.00, 21 dB above the room, at -18 dB
+12-29 14:15:02.120 I teach: 1.00: the name, 280 ms, 63 dB above the rest
+12-29 14:15:02.120 I teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+12-29 14:15:11.668 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:15:12.138 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:15:12.181 I mic: open
+12-29 14:15:15.047 I voice: local loaded in 2905 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:15:16.214 I assist: ready as the default assistant
+12-29 14:15:16.214 I notes: connected
+12-29 14:15:16.229 I hands: connected
+12-29 14:17:14.191 I diary: offered to other apps, 9 KB
+12-29 14:19:15.340 I diary: saved as Jarvis-log.txt

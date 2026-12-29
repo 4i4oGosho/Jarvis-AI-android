@@ -1,0 +1,9 @@
+0 I Jarvis  : talk: listening
+1 I Jarvis  : gemini: his words are there, gemini-3.5-flash-lite gets them
+1 I Jarvis  : gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite keeps him waiting, asking gemini-3.8-flash too, in writing
+2 I Jarvis  : talk: one moment
+7 I Jarvis  : gemini: gemini-3.8-flash 1341 ms (began 1220, first word 0), 1 calls, STOP
+6 I Jarvis  : wake: heard, score 0.98 and 1.00, 58 dB above the room, at -18 dB
+6 I Jarvis  : talk: he calls again, and the last command is still being worked on
+7 I Jarvis  : talk: only his name: the work goes on
+5 I Jarvis  : tool: flashlight ok, 9 chars in 1 ms

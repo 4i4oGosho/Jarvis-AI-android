@@ -1,0 +1,195 @@
+12-29 14:11:54.703 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:58.899 I voice: local loaded in 3666 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:59.145 I voice: 9 letters, 847 ms of speech in 221 ms and 22 ms of polish
+12-29 14:11:59.429 I voice: 21 letters, 1085 ms of speech in 270 ms and 10 ms of polish
+12-29 14:11:59.534 I voice: 4 letters, 557 ms of speech in 95 ms and 6 ms of polish
+12-29 14:11:59.943 I voice: 16 letters, 915 ms of speech in 406 ms and 2 ms of polish
+12-29 14:12:00.459 I voice: 16 letters, 1047 ms of speech in 484 ms and 16 ms of polish
+12-29 14:12:00.632 I voice: 10 letters, 757 ms of speech in 155 ms and 2 ms of polish
+12-29 14:12:00.751 I voice: 15 letters, 1056 ms of speech in 115 ms and 2 ms of polish
+12-29 14:12:01.002 I voice: 36 letters, 1863 ms of speech in 247 ms and 2 ms of polish
+12-29 14:12:01.103 I voice: 18 letters, 1053 ms of speech in 97 ms and 2 ms of polish
+12-29 14:12:01.206 I voice: 18 letters, 997 ms of speech in 98 ms and 2 ms of polish
+12-29 14:12:01.299 I voice: 11 letters, 852 ms of speech in 90 ms and 2 ms of polish
+12-29 14:12:01.445 I voice: 21 letters, 1119 ms of speech in 139 ms and 3 ms of polish
+12-29 14:12:01.585 I voice: 16 letters, 1058 ms of speech in 135 ms and 2 ms of polish
+12-29 14:12:01.792 I voice: 17 letters, 1156 ms of speech in 202 ms and 2 ms of polish
+12-29 14:12:01.975 I voice: 15 letters, 994 ms of speech in 177 ms and 2 ms of polish
+12-29 14:12:02.093 I voice: 15 letters, 1021 ms of speech in 114 ms and 2 ms of polish
+12-29 14:12:02.231 I voice: 15 letters, 1044 ms of speech in 135 ms and 1 ms of polish
+12-29 14:12:02.395 I voice: 15 letters, 955 ms of speech in 161 ms and 2 ms of polish
+12-29 14:12:02.517 I voice: 17 letters, 1160 ms of speech in 120 ms and 1 ms of polish
+12-29 14:12:02.638 I voice: 30 letters, 1455 ms of speech in 117 ms and 3 ms of polish
+12-29 14:12:02.638 I voice: 21 lines at hand
+12-29 14:12:11.145 I setup: permissions 0/15
+12-29 14:12:26.618 I setup: permissions 0/2
+12-29 14:13:00.389 I voice: 22 letters, 1544 ms of speech in 202 ms and 4 ms of polish
+12-29 14:13:00.874 I voice: 19 letters, 1439 ms of speech in 456 ms and 26 ms of polish
+12-29 14:13:01.831 I speed: first sound 219 ms after the first words
+12-29 14:15:40.963 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:15:41.004 I boot: android.intent.action.MY_PACKAGE_REPLACED
+12-29 14:15:41.018 W service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{4011cad 9341:bg.gerdjika.jarvis/u0a194} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-29 14:15:41.021 W service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{4011cad 9341:bg.gerdjika.jarvis/u0a194} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-29 14:15:41.789 I mic: open
+12-29 14:15:42.094 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:15:44.939 I voice: local loaded in 2839 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:15:48.180 I notes: connected
+12-29 14:15:48.195 I notes: put my own notification away
+12-29 14:15:48.615 I assist: ready as the default assistant
+12-29 14:15:48.626 I hands: connected
+12-29 14:15:51.646 I qa: seed phase=IDLE hits=0
+12-29 14:15:51.875 I qa: place phase=IDLE hits=0
+12-29 14:15:52.105 I qa: key phase=IDLE hits=0
+12-29 14:15:52.170 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:15:52.427 I qa: calm phase=IDLE hits=0
+12-29 14:15:56.494 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:15:56.550 I notes: connected
+12-29 14:15:56.572 I assist: ready as the default assistant
+12-29 14:15:56.574 I hands: connected
+12-29 14:15:56.628 I mic: open
+12-29 14:15:56.766 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:15:57.041 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:15:57.665 I notes: put the remark about the orb away
+12-29 14:16:37.407 I voice: local loaded in 1888 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:16:40.668 I world: here: fused 42.1353983, 24.7453, 5.0 m, 48 s old
+12-29 14:16:54.410 I qa: stub phase=IDLE hits=0
+12-29 14:16:57.695 I world: here: fused 42.1353983, 24.7453, 5.0 m, 65 s old
+12-29 14:17:07.434 I qa: stop phase=IDLE hits=0
+12-29 14:17:23.742 I qa: stop phase=IDLE hits=0
+12-29 14:17:33.196 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:17:33.361 I gemini: gemini-3.5-flash-lite 151 ms (began 32, first word 0), 1 calls, STOP
+12-29 14:17:34.857 I music: found it in 1367 ms, players: YouTube Music, YouTube, Spotify
+12-29 14:17:36.172 I voice: 14 letters, 889 ms of speech in 1285 ms and 26 ms of polish
+12-29 14:17:37.089 I speed: first sound 0 ms after the first words
+12-29 14:17:37.314 I voice: 23 letters, 1494 ms of speech in 1066 ms and 23 ms of polish
+12-29 14:17:38.746 I talk: stopped in the middle of it
+12-29 14:17:38.754 I qa: stop phase=IDLE hits=0
+12-29 14:17:48.063 I qa: stop phase=IDLE hits=0
+12-29 14:18:00.830 I qa: stop phase=IDLE hits=0
+12-29 14:18:06.188 I qa: stop phase=IDLE hits=0
+12-29 14:18:13.360 I page: the writing field is open
+12-29 14:18:30.775 I speed: first sound 53 ms after the first words
+12-29 14:18:31.020 I talk: listening
+12-29 14:18:37.087 I ears: gemini-transcribe-1 461 ms, no words
+12-29 14:18:37.533 I gemini: gemini-3.1-flash-lite 702 ms (began 368, first word 368), 0 calls, STOP
+12-29 14:18:37.534 W talk: gemini-3.1-flash-lite has said nothing one could use (STOP, it has not heard him), asking another
+12-29 14:18:38.435 I gemini: gemini-3.5-flash-lite 834 ms (began 383, first word 383), 0 calls, STOP
+12-29 14:18:38.436 W talk: gemini-3.5-flash-lite has said nothing one could use (STOP, it has not heard him), asking another
+12-29 14:18:39.214 I gemini: gemini-3.8-flash 655 ms (began 619, first word 619), 0 calls, STOP
+12-29 14:18:39.214 I talk: no words in it
+12-29 14:18:39.217 I talk: one moment
+12-29 14:18:39.232 I talk: nothing in it, asking him once more
+12-29 14:18:40.963 I speed: first sound 23 ms after the first words
+12-29 14:18:41.276 I talk: listening
+12-29 14:18:47.300 I talk: nothing more was said
+12-29 14:18:48.963 I qa: stop phase=IDLE hits=0
+12-29 14:19:02.112 I qa: stop phase=IDLE hits=0
+12-29 14:19:15.878 I orb: touched
+12-29 14:19:16.611 I speed: first sound 27 ms after the first words
+12-29 14:19:16.845 I talk: listening
+12-29 14:19:23.937 I talk: nothing more was said
+12-29 14:20:17.471 W slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$1$lambda$0 < SetActivity$show$2$1.$r8$lambda$HHyqeF5skDbPgxrISaD34zlxT98 < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog < AndroidComposeView.sendMotionEvent-8iAsVTc < AndroidComposeView.handleMotionEvent-8iAsVTc < AndroidComposeView.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent < ViewGroup.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent
+12-29 14:20:33.170 I qa: stop phase=IDLE hits=0
+12-29 14:20:38.692 I voice: 16 letters, 1196 ms of speech in 315 ms and 18 ms of polish
+12-29 14:20:39.729 I speed: first sound 343 ms after the first words
+12-29 14:20:41.333 I slate: beep in -26 ms
+12-29 14:20:41.337 I slate: flash drawn -30 ms before the beep
+12-29 14:20:41.758 I slate: scene 2 take 2
+12-29 14:20:53.868 I qa: stop phase=IDLE hits=0
+12-29 14:21:29.265 I orb: touched
+12-29 14:21:30.289 I speed: first sound 83 ms after the first words
+12-29 14:21:30.547 I talk: listening
+12-29 14:21:37.607 I talk: nothing more was said
+12-29 14:22:43.317 W slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$1$lambda$0 < SetActivity$show$2$1.$r8$lambda$HHyqeF5skDbPgxrISaD34zlxT98 < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog < AndroidComposeView.sendMotionEvent-8iAsVTc < AndroidComposeView.handleMotionEvent-8iAsVTc < AndroidComposeView.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent < ViewGroup.dispatchTouchEvent < ViewGroup.dispatchTransformedTouchEvent
+12-29 14:22:55.496 I qa: stop phase=IDLE hits=0
+12-29 14:23:07.307 I qa: stop phase=IDLE hits=0
+12-29 14:23:32.795 I orb: touched
+12-29 14:23:33.571 I speed: first sound 66 ms after the first words
+12-29 14:23:33.798 I talk: listening
+12-29 14:23:40.886 I talk: nothing more was said
+12-29 14:23:42.382 W slate: page closed by SetActivity$show$2$1.invoke$lambda$4$lambda$3$lambda$2 < SetActivity$show$2$1.$r8$lambda$U2FNJrm8gK50cdgmcSsznYbtVQA < SetActivity$show$2$1$$ExternalSyntheticLambda0.invoke < SetActivityKt.Rolling$lambda$89$lambda$88 < SetActivityKt.$r8$lambda$hoYBhOQy-40IyxyiDaLf9BbPAKU < VoicePageKt$$ExternalSyntheticLambda6.invoke < SetActivityKt.Writing$lambda$110$lambda$102$lambda$101 < SetActivityKt.$r8$lambda$SRDNWFKn-ywxWjZqz36Yg8SPWQM < SetActivityKt$$ExternalSyntheticLambda14.invoke < ObjectList$toString$1.invoke < TapGestureDetectorKt$detectTapAndPress$2$1.invokeSuspend < BaseContinuationImpl.resumeWith < JobKt.resume < CancellableContinuationImpl.dispatchResume < CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core < CancellableContinuationImpl.resumeWith < SuspendingPointerInputModifierNodeImpl.dispatchPointerEvent < SuspendingPointerInputModifierNodeImpl.onPointerEvent-H0pRuoY < ClickableNode.onPointerEvent-H0pRuoY < Node.dispatchMainEventPass < UiApplier.dispatchChanges < StateLayer.process-BIzXfog
+12-29 14:23:54.540 I qa: stop phase=IDLE hits=0
+12-29 14:24:16.010 I qa: stop phase=IDLE hits=0
+12-29 14:24:26.844 I qa: stop phase=IDLE hits=0
+12-29 14:24:31.428 I qa: stop phase=IDLE hits=0
+12-29 14:24:35.103 I tv: found 0
+12-29 14:24:42.367 I qa: stop phase=IDLE hits=0
+12-29 14:24:46.791 I qa: stop phase=IDLE hits=0
+12-29 14:25:06.737 I qa: stop phase=IDLE hits=0
+12-29 14:25:15.804 I claps: all that he has shown is forgotten
+12-29 14:25:27.951 I qa: stop phase=IDLE hits=0
+12-29 14:25:32.712 I board: looked: 0 things ahead, the sky is known
+12-29 14:25:46.139 I qa: stop phase=IDLE hits=0
+12-29 14:25:46.528 I board: looked: 0 things ahead, the sky is known
+12-29 14:26:18.897 I board: the home screen has been asked to take it in
+12-29 14:26:23.965 I qa: stop phase=IDLE hits=0
+12-29 14:26:59.441 I qa: stop phase=IDLE hits=0
+12-29 14:27:31.941 I qa: stop phase=IDLE hits=0
+12-29 14:27:47.888 I qa: stop phase=IDLE hits=0
+12-29 14:27:53.519 I qa: stop phase=IDLE hits=0
+12-29 14:28:30.303 I qa: stop phase=IDLE hits=0
+12-29 14:28:41.109 I qa: stop phase=IDLE hits=0
+12-29 14:29:24.894 I qa: stop phase=IDLE hits=0
+12-29 14:29:42.829 I qa: stop phase=IDLE hits=0
+12-29 14:29:53.696 I qa: stop phase=IDLE hits=0
+12-29 14:29:56.381 I board: looked: 0 things ahead, the sky is known
+12-29 14:29:58.283 I qa: stop phase=IDLE hits=0
+12-29 14:30:32.285 I qa: stop phase=IDLE hits=0
+12-29 14:30:37.861 I qa: stop phase=IDLE hits=0
+12-29 14:30:46.653 I qa: stop phase=IDLE hits=0
+12-29 14:30:59.179 I qa: stop phase=IDLE hits=0
+12-29 14:31:07.200 I board: looked: 0 things ahead, the sky is known
+12-29 14:31:09.010 I qa: stop phase=IDLE hits=0
+12-29 14:31:09.051 I music: he has not locked the phone, so nobody is tried
+12-29 14:31:26.941 I qa: stop phase=IDLE hits=0
+12-29 14:31:38.592 I voice: 28 letters, 1676 ms of speech in 347 ms and 2 ms of polish
+12-29 14:31:39.213 I speed: first sound 9 ms after the first words
+12-29 14:31:41.965 I voice: Bulgarian loaded in 1113 ms, 778 of them for the models, 2 threads
+12-29 14:31:42.390 I voice: 22 letters in Bulgarian, 1690 ms of speech in 418 ms and 3 ms of polish
+12-29 14:31:42.681 I voice: 8 letters in Bulgarian, 1040 ms of speech in 286 ms and 2 ms of polish
+12-29 14:31:43.229 I voice: 23 letters in Bulgarian, 1930 ms of speech in 540 ms and 5 ms of polish
+12-29 14:31:43.372 I speed: first sound 1544 ms after the first words
+12-29 14:31:43.665 I voice: 4 letters in Bulgarian, 780 ms of speech in 433 ms and 2 ms of polish
+12-29 14:31:44.044 I voice: 23 letters in Bulgarian, 1930 ms of speech in 376 ms and 3 ms of polish
+12-29 14:31:44.193 I voice: 4 letters in Bulgarian, 780 ms of speech in 146 ms and 2 ms of polish
+12-29 14:31:44.492 I voice: 17 letters in Bulgarian, 1650 ms of speech in 296 ms and 3 ms of polish
+12-29 14:31:44.740 I voice: 13 letters in Bulgarian, 1170 ms of speech in 244 ms and 2 ms of polish
+12-29 14:31:44.915 I speed: first sound 7 ms after the first words
+12-29 14:31:45.121 I voice: 12 letters in Bulgarian, 1200 ms of speech in 377 ms and 2 ms of polish
+12-29 14:31:45.496 I voice: 14 letters in Bulgarian, 1310 ms of speech in 372 ms and 2 ms of polish
+12-29 14:31:46.340 I voice: 32 letters in Bulgarian, 2230 ms of speech in 839 ms and 4 ms of polish
+12-29 14:31:46.627 I voice: 22 letters in Bulgarian, 1640 ms of speech in 284 ms and 3 ms of polish
+12-29 14:31:46.813 I voice: 8 letters in Bulgarian, 1010 ms of speech in 183 ms and 1 ms of polish
+12-29 14:31:47.143 I voice: 23 letters in Bulgarian, 1840 ms of speech in 326 ms and 4 ms of polish
+12-29 14:31:47.355 I voice: 4 letters in Bulgarian, 780 ms of speech in 210 ms and 2 ms of polish
+12-29 14:31:47.873 I voice: 17 letters in Bulgarian, 1520 ms of speech in 513 ms and 3 ms of polish
+12-29 14:31:48.155 I speed: first sound 787 ms after the first words
+12-29 14:31:48.319 I voice: 13 letters in Bulgarian, 1160 ms of speech in 437 ms and 6 ms of polish
+12-29 14:31:48.595 I voice: for bg the phone has com.google.android.tts
+12-29 14:31:48.598 I voice: for bg the phone has com.google.android.tts
+12-29 14:31:48.603 I voice: for bg the phone has com.google.android.tts
+12-29 14:31:51.759 I speed: first sound 1530 ms after the first words
+12-29 14:32:06.797 I music: no lists recognised in YouTube Music; its rows: xxxxx xxxxxxxx, xxxx xxxxxx xxxxxxxxx xx xxxx x xxxx xxxx xx | xxxxxxx xxxxxxxxxxx xx, xxxxxx xxxxxx xxxx xxxxxxx xxxxx x x
+12-29 14:32:10.036 I qa: stop phase=IDLE hits=0
+12-29 14:32:10.156 I music: no lists recognised in Spotify; its rows: xxxxx xxxxxxxx, xxxx xxxxxx xxxxxxxxx xx xxxx x xxxx xxxx xx | xxxxxxx xxxxxxxxxxx xx, xxxxxx xxxxxx xxxx xxxxxxx xxxxx x x
+12-29 14:32:10.275 I voice: 21 lines at hand
+12-29 14:32:13.312 I speed: first sound 510 ms after the first words
+12-29 14:32:53.734 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:32:54.486 I qa: stop phase=IDLE hits=0
+12-29 14:33:28.468 I qa: text phase=IDLE hits=0
+12-29 14:33:29.476 I gemini: gemini-3.8-flash 617 ms (began 571, first word 571), 0 calls, STOP
+12-29 14:33:29.905 I voice: 21 letters, 1372 ms of speech in 458 ms and 24 ms of polish
+12-29 14:33:30.987 I voice: 31 letters, 1746 ms of speech in 1070 ms and 8 ms of polish
+12-29 14:33:31.097 I speed: first sound 492 ms after the first words
+12-29 14:33:31.239 I voice: 31 letters, 1353 ms of speech in 240 ms and 11 ms of polish
+12-29 14:33:31.664 I voice: 30 letters, 1542 ms of speech in 350 ms and 71 ms of polish
+12-29 14:33:34.899 I talk: stopped in the middle of it
+12-29 14:33:36.719 I qa: stop phase=IDLE hits=0
+12-29 14:33:36.764 I qa: text phase=IDLE hits=0
+12-29 14:33:37.106 I gemini: gemini-3.8-flash 268 ms (began 25, first word 26), 0 calls, STOP
+12-29 14:33:38.176 I speed: first sound 10 ms after the first words
+12-29 14:33:42.862 I speed: first sound 119 ms after the first words
+12-29 14:33:43.260 I talk: listening
+12-29 14:34:02.422 I qa: stop phase=IDLE hits=0
+12-29 14:34:04.719 I speed: first sound 52 ms after the first words
+12-29 14:34:04.943 I talk: listening

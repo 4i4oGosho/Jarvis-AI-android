@@ -1,0 +1,13 @@
+6 s until the answer
+  : eye: open after 3687 ms
+  : eye: a look of 15 KB in 165 ms
+  : speed: first sound 0 ms after the first words
+EYE 768x1024 15 KB with the words | he knows that it is open: True | old pictures: 0 | Какво виждам в момента?
+EYE 768x1024 15 KB with the sound | he knows that it is open: True | old pictures: 0 | Listen to the recording and follow your instructions: first 
+EYE 768x1024 15 KB with the words | he knows that it is open: True | old pictures: 0 | А това вдясно?
+EYE AGAIN 768x1024 after {'result': 'Zoom 1.8. What it sees now comes with this: answer from it, or say in two or three words that it is done if that was all he wanted.'}
+SCREEN 576x1280 in English | This is the owner's phone screen. Какво има на екрана Answer in at most three short senten
+LIVE EYE 1 768x1024
+LIVE EYE 2 768x1024
+LIVE EYE 3 768x1024
+LIVE EYE 4 768x1024

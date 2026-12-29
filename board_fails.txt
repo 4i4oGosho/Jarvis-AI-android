@@ -1,0 +1,7 @@
+=== the page on which he sets it up
+=== it moves in
+=== what a finger does
+    topResumedActivity=ActivityRecord{4e92bc3 u0 bg.gerdjika.jarvis/.ui.MainActivity t9}
+=== it keeps up with the day
+=== he has been sent away
+    topResumedActivity=ActivityRecord{4e92bc3 u0 bg.gerdjika.jarvis/.ui.MainActivity t9}

@@ -1,0 +1,147 @@
+12-29 14:11:33.530 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:35.527 I voice: local loaded in 1678 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:35.855 I voice: 9 letters, 859 ms of speech in 265 ms and 58 ms of polish
+12-29 14:11:36.273 I mic: open
+12-29 14:11:36.793 I voice: 21 letters, 1127 ms of speech in 914 ms and 15 ms of polish
+12-29 14:11:37.018 I voice: 4 letters, 557 ms of speech in 161 ms and 46 ms of polish
+12-29 14:11:37.757 I voice: 16 letters, 1019 ms of speech in 726 ms and 11 ms of polish
+12-29 14:11:37.960 I notes: connected
+12-29 14:11:37.967 I notes: put my own notification away
+12-29 14:11:38.250 I voice: 16 letters, 1093 ms of speech in 487 ms and 5 ms of polish
+12-29 14:11:38.613 I voice: 10 letters, 796 ms of speech in 353 ms and 7 ms of polish
+12-29 14:11:39.016 I hands: connected
+12-29 14:11:39.137 I voice: 15 letters, 940 ms of speech in 519 ms and 1 ms of polish
+12-29 14:11:39.149 I assist: ready as the default assistant
+12-29 14:11:39.283 I voice: 36 letters, 1960 ms of speech in 142 ms and 3 ms of polish
+12-29 14:11:39.361 I voice: 18 letters, 1102 ms of speech in 76 ms and 1 ms of polish
+12-29 14:11:39.430 I voice: 18 letters, 1030 ms of speech in 66 ms and 1 ms of polish
+12-29 14:11:39.514 I voice: 11 letters, 822 ms of speech in 82 ms and 1 ms of polish
+12-29 14:11:39.589 I voice: 21 letters, 1369 ms of speech in 72 ms and 1 ms of polish
+12-29 14:11:39.672 I voice: 16 letters, 1039 ms of speech in 81 ms and 2 ms of polish
+12-29 14:11:39.755 I voice: 17 letters, 1119 ms of speech in 80 ms and 2 ms of polish
+12-29 14:11:39.837 I voice: 15 letters, 987 ms of speech in 80 ms and 1 ms of polish
+12-29 14:11:39.894 I voice: 15 letters, 1010 ms of speech in 55 ms and 1 ms of polish
+12-29 14:11:39.955 I voice: 15 letters, 1068 ms of speech in 58 ms and 2 ms of polish
+12-29 14:11:40.040 I voice: 15 letters, 993 ms of speech in 83 ms and 1 ms of polish
+12-29 14:11:40.105 I voice: 17 letters, 994 ms of speech in 63 ms and 1 ms of polish
+12-29 14:11:40.225 I voice: 30 letters, 1632 ms of speech in 116 ms and 2 ms of polish
+12-29 14:11:40.226 I voice: 21 lines at hand
+12-29 14:11:42.813 I qa: seed phase=IDLE hits=0
+12-29 14:11:43.057 I qa: place phase=IDLE hits=0
+12-29 14:11:43.180 I qa: key phase=IDLE hits=0
+12-29 14:11:43.210 I qa: calm phase=IDLE hits=0
+12-29 14:11:45.646 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:45.707 I assist: ready as the default assistant
+12-29 14:11:45.727 I notes: connected
+12-29 14:11:45.741 I hands: connected
+12-29 14:11:45.763 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:45.811 I mic: open
+12-29 14:11:45.912 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:46.700 I notes: put the remark about the orb away
+12-29 14:12:26.273 I voice: local loaded in 1570 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:32.874 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:41.350 I qa: stub phase=IDLE hits=0
+12-29 14:12:46.971 I qa: text phase=IDLE hits=0
+12-29 14:12:47.764 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:12:47.949 I gemini: gemini-3.5-flash-lite 155 ms (began 36, first word 0), 1 calls, STOP
+12-29 14:12:47.954 I tool: set_reminder ok, 51 chars in 3 ms
+12-29 14:12:48.163 I voice: 11 letters, 890 ms of speech in 195 ms and 4 ms of polish
+12-29 14:12:48.389 I voice: 6 letters, 1207 ms of speech in 203 ms and 17 ms of polish
+12-29 14:12:48.870 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:48.914 I speed: first sound 226 ms after the first words
+12-29 14:12:49.915 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:50.436 I speed: he fell silent, words after 791 ms, voice after 1017 ms
+12-29 14:12:50.747 I qa: ping phase=IDLE hits=0
+12-29 14:13:19.012 I service: sent away with the red button
+12-29 14:13:19.435 I mic: closed
+12-29 14:13:25.766 I service: sent away, so he stays away
+12-29 14:13:34.688 I boot: android.intent.action.BOOT_COMPLETED
+12-29 14:13:34.695 I remind: armed 1
+12-29 14:13:34.696 I service: sent away, so he stays away
+12-29 14:13:38.856 I assist: called by button or gesture
+12-29 14:13:38.856 I service: sent away, so he stays away from: talk
+12-29 14:13:38.897 I service: sent away, so he stays away
+12-29 14:13:45.152 I service: sent away, so he stays away
+12-29 14:13:59.658 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:13:59.696 I assist: ready as the default assistant
+12-29 14:13:59.697 I service: sent away, so he stays away
+12-29 14:13:59.697 I notes: connected
+12-29 14:13:59.699 I hands: connected
+12-29 14:16:00.005 I remind: reminder due
+12-29 14:16:00.007 I service: sent away, so he stays away from: remind
+12-29 14:16:40.163 I service: sent away, so he stays away
+12-29 14:16:44.110 I world: here: fused 42.1353983, 24.7453, 5.0 m, 251 s old
+12-29 14:16:47.918 I service: called back
+12-29 14:16:48.280 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:16:48.360 I mic: open
+12-29 14:16:51.019 I voice: local loaded in 2735 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:16:58.558 I qa: hear phase=IDLE hits=0
+12-29 14:16:59.349 I wake: heard, score 0.94 and 1.00, 58 dB above the room, at -18 dB
+12-29 14:16:59.811 I qa: ping phase=LISTENING hits=1
+12-29 14:17:00.723 I qa: ping phase=SPEAKING hits=1
+12-29 14:17:00.853 I speed: first sound 14 ms after the first words
+12-29 14:17:01.093 I talk: listening
+12-29 14:17:01.364 I qa: ping phase=LISTENING hits=1
+12-29 14:17:02.145 I qa: ping phase=LISTENING hits=1
+12-29 14:17:02.708 I qa: ping phase=LISTENING hits=1
+12-29 14:17:03.279 I qa: ping phase=LISTENING hits=1
+12-29 14:17:03.857 I qa: ping phase=LISTENING hits=1
+12-29 14:17:04.426 I qa: ping phase=LISTENING hits=1
+12-29 14:17:05.006 I qa: ping phase=LISTENING hits=1
+12-29 14:17:05.559 I qa: ping phase=LISTENING hits=1
+12-29 14:17:06.104 I qa: ping phase=LISTENING hits=1
+12-29 14:17:06.668 I qa: ping phase=LISTENING hits=1
+12-29 14:17:07.246 I qa: ping phase=LISTENING hits=1
+12-29 14:17:07.825 I qa: ping phase=LISTENING hits=1
+12-29 14:17:08.203 I talk: nothing more was said
+12-29 14:17:08.586 I qa: ping phase=IDLE hits=1
+12-29 14:18:35.597 I service: sent away with the red button
+12-29 14:18:35.878 I mic: closed
+12-29 14:18:37.348 I service: called back
+12-29 14:18:37.568 I mic: open
+12-29 14:20:27.133 I service: sent away with the red button
+12-29 14:20:27.467 I mic: closed
+12-29 14:20:28.963 I service: sent away, so he stays away
+12-29 14:20:33.480 I page: the writing field is open
+12-29 14:20:38.399 I service: called back
+12-29 14:20:38.631 I mic: open
+12-29 14:20:39.408 I gemini: gemini-3.1-flash-lite 263 ms (began 27, first word 27), 0 calls, STOP
+12-29 14:20:39.842 I voice: 21 letters, 1412 ms of speech in 652 ms and 14 ms of polish
+12-29 14:20:41.059 I qa: ping phase=SPEAKING hits=1
+12-29 14:20:41.160 I speed: first sound 729 ms after the first words
+12-29 14:20:41.327 I voice: 63 letters, 2844 ms of speech in 1476 ms and 6 ms of polish
+12-29 14:20:41.790 I qa: ping phase=SPEAKING hits=1
+12-29 14:20:42.015 I voice: 30 letters, 1580 ms of speech in 650 ms and 31 ms of polish
+12-29 14:20:42.591 I qa: ping phase=SPEAKING hits=1
+12-29 14:20:43.631 I qa: ping phase=SPEAKING hits=1
+12-29 14:20:44.557 I qa: ping phase=SPEAKING hits=1
+12-29 14:20:45.413 I qa: ping phase=SPEAKING hits=1
+12-29 14:20:46.073 I speed: he fell silent, words after 625 ms, voice after 1354 ms
+12-29 14:20:46.073 I talk: listening for the answer
+12-29 14:20:46.073 I talk: listening
+12-29 14:20:46.149 I qa: ping phase=LISTENING hits=1
+12-29 14:20:46.893 I qa: ping phase=LISTENING hits=1
+12-29 14:20:47.686 I qa: ping phase=LISTENING hits=1
+12-29 14:20:48.380 I qa: ping phase=LISTENING hits=1
+12-29 14:20:49.191 I qa: ping phase=LISTENING hits=1
+12-29 14:20:50.019 I qa: ping phase=LISTENING hits=1
+12-29 14:20:50.722 I qa: ping phase=LISTENING hits=1
+12-29 14:20:51.417 I qa: ping phase=LISTENING hits=1
+12-29 14:20:52.155 I qa: ping phase=LISTENING hits=1
+12-29 14:20:52.918 I qa: ping phase=LISTENING hits=1
+12-29 14:20:53.616 I qa: ping phase=LISTENING hits=1
+12-29 14:20:54.351 I qa: ping phase=LISTENING hits=1
+12-29 14:20:55.091 I qa: ping phase=LISTENING hits=1
+12-29 14:20:55.165 I talk: nothing more was said
+12-29 14:20:55.986 I qa: ping phase=IDLE hits=1
+12-29 14:20:57.419 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:20:57.718 I notes: connected
+12-29 14:20:58.127 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:20:58.163 I notes: connected
+12-29 14:21:03.729 I service: sent away, so he stays away
+12-29 14:21:08.098 I world: here: fused 42.1353983, 24.7453, 5.0 m, 515 s old
+12-29 14:21:12.619 I service: called back
+12-29 14:21:13.047 I mic: open
+12-29 14:21:13.110 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:21:15.629 I voice: local loaded in 2513 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:21:15.983 I qa: ping phase=IDLE hits=0

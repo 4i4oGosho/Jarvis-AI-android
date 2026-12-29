@@ -1,0 +1,12 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-29 14:11:47.979
+  package: bg.gerdjika.jarvis
+    Historical Process Exit for uid=10194
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 14:15:55.403 pid=9341 realUid=10194 packageUid=10194 definingUid=10194 user=0
+          process=bg.gerdjika.jarvis reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=154MB rss=268MB description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 14:15:39.155 pid=6341 realUid=10194 packageUid=10194 definingUid=10194 user=0
+          process=bg.gerdjika.jarvis reason=16 (PACKAGE UPDATED) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=251MB rss=382MB description=stop bg.gerdjika.jarvis due to installPackageLI state=empty trace=null

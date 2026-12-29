@@ -1,0 +1,37 @@
+4490 ms of work in 30 s, a third of them speech
+  : who: ready in 233 ms
+  : who: learnt from 5 of 5, alike 0.92
+  : who: the sentence is 0.67 like the names
+  : who: that is his voice now, sentence and all, the line at 0.42, after 2291 ms
+  : wake: heard, score 0.99 and 1.00, 7 dB above the room, at -21 dB, as usual, his voice: 0.91 of 0.42, 660 ms of speech weighed in 53
+  : speed: first sound 878 ms after the first words
+  : speed: he fell silent, words after 54 ms, voice after 932 ms
+  : speed: first sound 2 ms after the first words
+  : speed: he fell silent, words after 25 ms, voice after 27 ms
+40
+a Bulgarian name takes 2120 ms in the natural voice
+I voice: local loaded in 679 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local loaded in 757 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local loaded in 630 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local loaded in 897 ms, 8 speakers, 22050 Hz, 3 threads
+I voice: local with 3 threads: 0.060 s of work for a second of speech
+I voice: local loaded in 715 ms, 8 speakers, 22050 Hz, 2 threads
+I voice: local with 2 threads: 0.083 s of work for a second of speech
+I voice: local loaded in 727 ms, 8 speakers, 22050 Hz, 3 threads
+I voice: settled on 3 threads
+I voice: premium loaded in 1116 ms, 11 speakers, 24000 Hz, 2 threads
+I voice: premium loaded in 1061 ms, 11 speakers, 24000 Hz, 3 threads
+I voice: premium with 3 threads: 0.239 s of work for a second of speech
+I voice: premium loaded in 1065 ms, 11 speakers, 24000 Hz, 2 threads
+I voice: premium with 2 threads: 0.302 s of work for a second of speech
+I voice: premium loaded in 1054 ms, 11 speakers, 24000 Hz, 3 threads
+I voice: settled on 3 threads
+8 I Jarvis  : voice: 30 letters in Bulgarian, 2330 ms of speech in 613 ms and 2 ms of polish
+8 I Jarvis  : voice: 30 letters in Bulgarian, 2160 ms of speech in 520 ms and 1 ms of polish
+8 I Jarvis  : voice: 27 letters in Bulgarian, 1770 ms of speech in 498 ms and 3 ms of polish
+I voice: 21 lines at hand, all of them from the shelf
+I voice: Bulgarian loaded in 701 ms, 418 of them for the models, 2 threads
+I voice: 21 lines at hand
+0.262 s of work for a second of Bulgarian
+  Native Heap   469781   469688        0        0   473384   633296   605930    21127
+         Native Heap:   469688                         473384

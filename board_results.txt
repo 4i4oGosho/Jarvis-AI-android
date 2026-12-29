@@ -1,0 +1,29 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  it hangs there with what comes next
+PASS  another button takes its place
+PASS  one button, and the home screen is asked
+PASS  it hangs on the home screen
+PASS  what comes next is written on it
+PASS  and that he is there
+PASS  the orb calls him
+PASS  and he listens
+PASS  the board says so
+PASS  hears him
+PASS  and is at rest again
+PASS  one touch and there is light
+PASS  without a word
+PASS  another one puts it out
+PASS  music without a second thought
+PASS  it plays
+PASS  then the same button stops it
+PASS  and so it does
+PASS  and is what it was
+PASS  one of them is for writing
+PASS  a new entry comes by itself
+PASS  by night as by day
+PASS  the board says so
+PASS  and the orb leads to where he is called back
+PASS  no crash in the whole part (0)
+PASS  never froze

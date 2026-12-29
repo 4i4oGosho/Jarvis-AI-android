@@ -1,0 +1,5 @@
+14 s after the beginning, of 26
+  : speed: first sound 19 ms after the first words
+  : talk: listening
+  : talk: no need to think: open_app 
+  : tool: open_app ok, 16 chars in 81 ms

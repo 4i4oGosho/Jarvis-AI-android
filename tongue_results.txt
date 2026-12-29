@@ -1,0 +1,46 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  opens an app whose name leaves no doubt
+PASS  and it is the right one
+PASS  the button for the home screen
+PASS  the torch
+PASS  the brightness
+PASS  a timer
+PASS  the time
+PASS  a call still waits for his yes
+PASS  a thank you
+PASS  ends the conversation
+PASS  nobody had to be asked for any of it
+PASS  the same when it is spoken
+PASS  whoever is quicker at reading gets his words
+PASS  and it is done before the other one has finished listening
+PASS  asks him for a moment
+PASS  asks a third one
+PASS  and the command is carried out
+PASS  he calls again, and the command is not lost
+PASS  he is told that it goes on
+PASS  and it is done in the end
+PASS  another command after his name takes the place of the first
+PASS  and is carried out
+PASS  instead of it
+PASS  after a while he admits it
+PASS  try again is enough
+PASS  and this time it is done
+PASS  one sentence and he changes his language
+PASS  his Bulgarian voice loads
+PASS  and speaks
+PASS  the ready lines are prepared
+PASS  to the hundredth of a second as its author has made it
+PASS  the ready lines are Bulgarian too
+PASS  and so is the weather
+PASS  and what he asks before he calls
+PASS  the model is told to answer in Bulgarian
+PASS  he hears his name as before
+PASS  and answers to it
+PASS  after a restart the ready lines come from the shelf
+PASS  and back to English
+PASS  with the British voice
+PASS  a Bulgarian message is read in Bulgarian all the same
+PASS  no crash in the whole part (0)
+PASS  never froze

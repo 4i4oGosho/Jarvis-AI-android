@@ -1,0 +1,41 @@
+  : who: ready in 395 ms
+  : who: learnt from 5 of 5, alike 0.92
+  : who: the sentence is 0.67 like the names
+  : who: that is his voice now, sentence and all, the line at 0.42, after 1834 ms
+  : wake: heard, score 0.99 and 1.00, 15 dB above the room, at -21 dB, his voice: 0.91 of 0.42, 660 ms of speech weighed in 27
+  : wake: taken for somebody else (-0.06 of 0.42, 570 ms of speech weighed in 27): 0.99 and 1.00, 13.5 dB above the rest of it
+  : wake: taken for somebody else (0.13 of 0.42, 580 ms of speech weighed in 22): 0.99 and 0.98, 15.9 dB above the rest of it
+  : wake: taken for another word: 0.42 and 0.92, 13.5 dB above the rest of it
+  : wake: heard, score 1.00 and 1.00, 6 dB above the room, at -20 dB, his voice: 0.78 of 0.42, 480 ms of speech weighed in 18
+  : who: somebody else is talking: 0.08 of 0.49, 2390 ms of speech weighed in 193
+  : wake: taken for somebody else (0.09 of 0.42, 470 ms of speech among others weighed in 20): 0.97 and 0.93, 4.0 dB above the rest of it
+  : wake: taken for the television: 0.89 and 0.49, 4.2 dB above the rest of it
+  : wake: heard, score 0.96 and 0.90, 13 dB above the room, where somebody is talking, at -18 dB, as usual, for the second time, his voice: 0.80 of 0.42, 410 ms of speech weighed in 19
+  : wake: taken for another word: 0.65 and 0.73, 40.2 dB above the rest of it
+  : wake: heard, score 0.99 and 1.00, 37 dB above the room, at -21 dB, as usual, his voice: 0.91 of 0.42, 660 ms of speech weighed in 24
+memory with the voice model: 293419 KB
+  : wake: heard, score 0.99 and 1.00, 11 dB above the room, at -20 dB, as usual, his voice: 0.91 of 0.42, 490 ms of speech weighed in 28
+  : teach: 1.00: the name, 1180 ms, 59 dB above the rest
+  : teach: 1.00: the name, 730 ms, 7 dB above the rest
+  : teach: 1.00: the name, 610 ms, 7 dB above the rest
+  : teach: 1.00: the name, 460 ms, 6 dB above the rest
+  : teach: 1.00: the name, 270 ms, 7 dB above the rest
+  : teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+  : teach: the sentence: 5740 ms, so far 4070 ms of speech
+  : who: ready in 384 ms
+  : who: learnt from 5 of 5, alike 0.80
+  : who: the sentence is 0.47 like the names
+  : who: that is his voice now, sentence and all, the line at 0.42, after 1782 ms
+  : wake: heard, score 0.99 and 1.00, 0 dB above the room, at -21 dB, as usual, his voice: 0.62 of 0.42, 660 ms of speech weighed in 28
+  : wake: taken for somebody else (0.02 of 0.42, 490 ms of speech weighed in 19): 0.99 and 1.00, 3.4 dB above the rest of it
+  : teach: 1.00: the name, 570 ms, 45 dB above the rest
+  : teach: 1.00: the name, 680 ms, 43 dB above the rest
+  : teach: 1.00: the name, 700 ms, 42 dB above the rest
+  : teach: 1.00: the name, 620 ms, 43 dB above the rest
+  : teach: 1.00: the name, 630 ms, 43 dB above the rest
+  : teach: peaks 1.00, 1.00, 1.00, 1.00, 1.00 -> threshold 0.80
+  : teach: the sentence: 1760 ms, so far 740 ms of speech
+  : teach: the sentence: 3600 ms, so far 2450 ms of speech
+  : who: learnt from 4 of 5, alike 0.92
+  : who: the sentence is 0.19 like the names
+  : who: that is his voice now, sentence and all, the line at 0.42, after 1240 ms

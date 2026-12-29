@@ -1,0 +1,142 @@
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : talk: one moment
+I Jarvis  : clock: alarm: it is set
+I Jarvis  : tool: set_alarm ok, 33 chars in 2104 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : tool: show_alarms ok, 46 chars in 1 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : talk: no need to think: set_timer 
+I Jarvis  : tool: set_timer ok, 27 chars in 74 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : music: found it in 1205 ms, players: Spotify, YouTube Music, YouTube
+I Jarvis  : music: Spotify, awake: did nothing
+I Jarvis  : music: Spotify, door: did nothing
+I Jarvis  : music: Spotify has woken up behind the lock screen, 828 ms
+I Jarvis  : music: Spotify behind the lock screen: bed
+I Jarvis  : music: playing
+I Jarvis  : tool: play_music ok, 46 chars in 7756 ms
+--
+
+9 I Stub    : com.spotify.music: opened with android.intent.action.MAIN  
+9 I Stub    : com.spotify.music: search from outside: Back In Black AC/DC
+9 I Stub    : com.spotify.music: playing Back In Black
+9 I Stub    : com.spotify.music: search from outside: Back In Black AC/DC
+9 I Stub    : com.spotify.music: playing Back In Black
+  : jukebox: it plays after 4867 ms
+    mShowingDream=false mDreamingLockscreen=false
+    isKeyguardShowing=true
+state=P
+state=PLAYING(3)
+description=Back In Black, AC/DC, null | description=Shoot to Thrill, AC/DC, null
+state=P
+state=PAUSED(2)
+  : jukebox: error 150 for number 1 of 1
+  : jukebox: it plays after 3425 ms
+  : lock: called with the phone locked, screen off
+  : lock: read_notifications is private and is left out
+  : music: found it in 612 ms, players: Spotify, YouTube Music, YouTube
+  : jukebox: it plays after 3699 ms
+  : music: playing above the lock screen
+  mWakefulness=Asleep
+state=P
+state=PLAYING(3)
+  : music: YouTube Music, awake: did nothing
+  : music: YouTube Music, door: did nothing
+  : music: YouTube Music has woken up behind the lock screen, 655 ms
+  : music: YouTube Music behind the lock screen: bed
+  : music: Spotify, awake: did nothing
+  : music: Spotify, door: did nothing
+  : music: Spotify has woken up behind the lock screen, 762 ms
+  : music: Spotify behind the lock screen: bed
+  : music: found it in 545 ms, players: Spotify, YouTube Music, YouTube
+  : music: Spotify has woken up behind the lock screen, 1349 ms
+  : music: playing
+  : music: found it in 464 ms, players: Spotify, YouTube Music, YouTube
+  : jukebox: error 150 for number 1 of 1
+  : jukebox: error 150 for number 2 of 5
+  : jukebox: error 150 for number 3 of 5
+  : jukebox: error 150 for number 4 of 5
+  : jukebox: error 150 for number 5 of 5
+  : jukebox: it does not play here
+  : jukebox: off
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : talk: no need to think: switch_setting 
+I Jarvis  : talk: one moment
+I Jarvis  : tool: switch_setting ok, 20 chars in 7918 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : talk: no need to think: open_app 
+I Jarvis  : tool: open_app ok, 23 chars in 16 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : talk: no need to think: open_app 
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 6748 ms
+I Jarvis  : tool: open_app ok, 15 chars in 378 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : talk: no need to think: open_app 
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: he has waved it away
+I Jarvis  : lock: still nobody there
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 5205 ms
+I Jarvis  : tool: read_notifications ok, 167 chars in 23 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 4656 ms
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: adjust_jarvis ok, 244 chars in 1 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : tool: confirm ok, 44 chars in 18 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : tool: read_notifications ok, 167 chars in 3 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: send_message ok, 220 chars in 164 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : chat: sms of 1: gone
+I Jarvis  : tool: confirm ok, 29 chars in 558 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: reply_to_message ok, 215 chars in 144 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : tool: confirm ok, 16 chars in 18 ms
+--
+I Jarvis  : lock: called with the phone locked, screen on
+I Jarvis  : guard: waiting for his yes
+I Jarvis  : tool: send_message ok, 222 chars in 82 ms
+I Jarvis  : talk: listening for the answer
+I Jarvis  : talk: listening
+I Jarvis  : guard: he says yes
+I Jarvis  : lock: waiting for his finger
+I Jarvis  : lock: open after 5259 ms
+--
+I Jarvis  : lock: called with the phone locked, screen off
+I Jarvis  : tool: read_notifications ok, 167 chars in 8 ms
+--
+I Jarvis  : lock: called with the phone locked, but open to him, screen off
+I Jarvis  : talk: no need to think: open_app 
+I Jarvis  : lock: it is not really locked, moving it aside
+I Jarvis  : lock: open after 798 ms
+I Jarvis  : talk: one moment
+I Jarvis  : tool: open_app ok, 15 chars in 929 ms
+--
+I Jarvis  : lock: called with the phone locked, but open to him, screen off
+I Jarvis  : tool: read_notifications ok, 167 chars in 3 ms
+--

@@ -1,0 +1,59 @@
+12-29 14:10:25.552 W service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{c9b0d98 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-29 14:10:25.554 W service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{c9b0d98 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-29 14:10:25.618 W service: foreground refused for type 136: Starting FGS with type microphone callerApp=ProcessRecord{c9b0d98 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-29 14:10:25.624 W service: foreground refused for type 128: Starting FGS with type microphone callerApp=ProcessRecord{c9b0d98 2347:bg.gerdjika.jarvis/u0a88} targetSDK=34 requires permissions: all of the permissions allOf=true [android.permission.FOREGROUND_SERVICE_MICROPHONE] any of the permissions allOf=false [android.permission.CAPTURE_AUDIO_HOTWORD, android.permission.CAPTURE_AUDIO_OUTPUT, android.permission.CAPTURE_MEDIA_OUTPUT, android.permission.CAPTURE_TUNER_AUDIO_INPUT, android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT, android.permission.RECORD_AUDIO]  and the app must be in the eligible state/exemptions to access the foreground only permission
+12-29 14:10:25.736 I mic: open
+12-29 14:10:26.602 I voice: local loaded in 789 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:10:26.714 I voice: 9 letters, 893 ms of speech in 107 ms and 5 ms of polish
+12-29 14:10:26.867 I voice: 21 letters, 1107 ms of speech in 149 ms and 2 ms of polish
+12-29 14:10:26.934 I voice: 4 letters, 580 ms of speech in 65 ms and 1 ms of polish
+12-29 14:10:27.035 I voice: 16 letters, 939 ms of speech in 99 ms and 0 ms of polish
+12-29 14:10:27.139 I voice: 16 letters, 1069 ms of speech in 102 ms and 1 ms of polish
+12-29 14:10:27.230 I voice: 10 letters, 748 ms of speech in 89 ms and 1 ms of polish
+12-29 14:10:27.352 I voice: 15 letters, 1115 ms of speech in 120 ms and 1 ms of polish
+12-29 14:10:27.540 I voice: 36 letters, 1911 ms of speech in 186 ms and 1 ms of polish
+12-29 14:10:27.644 I voice: 18 letters, 1070 ms of speech in 102 ms and 0 ms of polish
+12-29 14:10:27.744 I voice: 18 letters, 1016 ms of speech in 98 ms and 1 ms of polish
+12-29 14:10:27.831 I voice: 11 letters, 1044 ms of speech in 84 ms and 0 ms of polish
+12-29 14:10:27.940 I voice: 21 letters, 1187 ms of speech in 108 ms and 1 ms of polish
+12-29 14:10:28.063 I voice: 16 letters, 1227 ms of speech in 121 ms and 1 ms of polish
+12-29 14:10:28.190 I voice: 17 letters, 1002 ms of speech in 125 ms and 0 ms of polish
+12-29 14:10:28.313 I voice: 15 letters, 996 ms of speech in 122 ms and 0 ms of polish
+12-29 14:10:28.398 I voice: 15 letters, 854 ms of speech in 84 ms and 1 ms of polish
+12-29 14:10:28.484 I voice: 15 letters, 1033 ms of speech in 85 ms and 0 ms of polish
+12-29 14:10:28.598 I voice: 15 letters, 916 ms of speech in 112 ms and 1 ms of polish
+12-29 14:10:28.691 I voice: 17 letters, 1126 ms of speech in 91 ms and 1 ms of polish
+12-29 14:10:28.851 I voice: 30 letters, 1634 ms of speech in 158 ms and 1 ms of polish
+12-29 14:10:28.851 I voice: 21 lines at hand
+12-29 14:10:34.587 I voice: local loaded in 702 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:10:35.142 I voice: local with 3 threads: 0.056 s of work for a second of speech
+12-29 14:10:35.900 I voice: local loaded in 722 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:10:36.668 I voice: local with 2 threads: 0.077 s of work for a second of speech
+12-29 14:10:37.425 I voice: local loaded in 721 ms, 8 speakers, 22050 Hz, 3 threads
+12-29 14:10:37.426 I voice: settled on 3 threads
+12-29 14:10:47.990 I tool: adjust_jarvis ok, 58 chars in 1 ms
+12-29 14:10:48.697 I voice: Bulgarian loaded in 694 ms, 433 of them for the models, 2 threads
+12-29 14:10:49.297 I voice: 40 letters in Bulgarian, 2720 ms of speech in 595 ms and 2 ms of polish
+12-29 14:10:49.547 I voice: 8 letters in Bulgarian, 1040 ms of speech in 249 ms and 1 ms of polish
+12-29 14:10:49.907 I voice: 22 letters in Bulgarian, 1690 ms of speech in 357 ms and 2 ms of polish
+12-29 14:10:50.087 I voice: 4 letters in Bulgarian, 780 ms of speech in 179 ms and 0 ms of polish
+12-29 14:10:50.464 I voice: 17 letters in Bulgarian, 1650 ms of speech in 374 ms and 1 ms of polish
+12-29 14:10:50.734 I voice: 13 letters in Bulgarian, 1180 ms of speech in 267 ms and 1 ms of polish
+12-29 14:10:51.041 I voice: 12 letters in Bulgarian, 1200 ms of speech in 305 ms and 1 ms of polish
+12-29 14:10:51.343 I voice: 14 letters in Bulgarian, 1310 ms of speech in 300 ms and 1 ms of polish
+12-29 14:10:51.797 I voice: 32 letters in Bulgarian, 2230 ms of speech in 452 ms and 1 ms of polish
+12-29 14:10:51.967 I speed: first sound 1348 ms after the first words
+12-29 14:10:52.160 I voice: 21 letters in Bulgarian, 1690 ms of speech in 360 ms and 2 ms of polish
+12-29 14:10:52.194 I speed: he fell silent, words after 43 ms, voice after 1391 ms
+12-29 14:10:52.471 I voice: 16 letters in Bulgarian, 1340 ms of speech in 308 ms and 1 ms of polish
+12-29 14:10:52.684 I voice: 9 letters in Bulgarian, 930 ms of speech in 211 ms and 1 ms of polish
+12-29 14:10:52.937 I voice: 12 letters in Bulgarian, 1210 ms of speech in 251 ms and 1 ms of polish
+12-29 14:10:53.207 I voice: 13 letters in Bulgarian, 1240 ms of speech in 268 ms and 0 ms of polish
+12-29 14:10:53.551 I voice: 19 letters in Bulgarian, 1630 ms of speech in 342 ms and 1 ms of polish
+12-29 14:10:53.854 I voice: 17 letters in Bulgarian, 1450 ms of speech in 302 ms and 1 ms of polish
+12-29 14:10:54.138 I voice: 16 letters in Bulgarian, 1330 ms of speech in 283 ms and 1 ms of polish
+12-29 14:10:54.447 I voice: 16 letters in Bulgarian, 1510 ms of speech in 307 ms and 1 ms of polish
+12-29 14:10:54.696 I voice: 12 letters in Bulgarian, 1210 ms of speech in 247 ms and 0 ms of polish
+12-29 14:10:55.083 I voice: 27 letters in Bulgarian, 1940 ms of speech in 385 ms and 2 ms of polish
+12-29 14:10:55.420 I voice: 24 letters in Bulgarian, 1640 ms of speech in 334 ms and 2 ms of polish
+12-29 14:10:55.420 I voice: 21 lines at hand

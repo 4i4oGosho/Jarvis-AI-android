@@ -1,0 +1,52 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  the right key at the wrong door is let in all the same
+PASS  it has a card of its own there
+PASS  and has found its place
+PASS  there is a place for it in the settings
+PASS  the field says what it wants, also to somebody who cannot see it
+PASS  knows what a key looks like
+PASS  asks those who have given it
+PASS  and says when it is wrong
+PASS  says who answers
+PASS  does what Claude says
+PASS  Claude has been asked, and not to think too hard
+PASS  and nobody else
+PASS  the second time he knows the rules by heart
+PASS  a spoken command as well
+PASS  he is given the words
+PASS  and Gemini only its ears
+PASS  goes on for several steps
+PASS  until it is finished
+PASS  and thinks harder when it takes several
+PASS  looks at a picture
+PASS  that has gone to Claude
+PASS  he is overrun, and Gemini does it
+PASS  without a word about it
+PASS  he is slow, and Gemini does it
+PASS  after a moment of patience
+PASS  a line that breaks in the middle is noticed
+PASS  and forgotten the next time
+PASS  he is asked again
+PASS  Gemini works for nothing
+PASS  he is told once
+PASS  and Claude is not asked in vain
+PASS  the settings say why
+PASS  and give him another chance
+PASS  he stops at five euro
+PASS  Gemini goes on
+PASS  and not a cent more is spent
+PASS  the settings say so
+PASS  a higher one brings him back
+PASS  and the book can be begun anew
+PASS  Claude alone will do
+PASS  a word is enough to change it
+PASS  then Claude is left in peace
+PASS  and back again
+PASS  he examines both of them
+PASS  what there was to see is put away after a while
+PASS  both understand each other's history
+PASS  and the key is not in the diary
+PASS  nor lies about in the clear
+PASS  no crash in the whole part (0)
+PASS  never froze

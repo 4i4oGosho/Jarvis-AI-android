@@ -1,0 +1,89 @@
+12-29 14:11:29.654 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:33.143 I mic: open
+12-29 14:11:33.642 I voice: local loaded in 3576 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:34.216 I notes: connected
+12-29 14:11:34.236 I notes: put my own notification away
+12-29 14:11:34.693 I voice: 9 letters, 824 ms of speech in 1021 ms and 29 ms of polish
+12-29 14:11:35.053 I voice: 21 letters, 1133 ms of speech in 318 ms and 15 ms of polish
+12-29 14:11:35.298 I hands: connected
+12-29 14:11:35.352 I voice: 4 letters, 592 ms of speech in 285 ms and 8 ms of polish
+12-29 14:11:36.028 I voice: 16 letters, 967 ms of speech in 665 ms and 10 ms of polish
+12-29 14:11:36.544 I voice: 16 letters, 1195 ms of speech in 512 ms and 1 ms of polish
+12-29 14:11:36.892 I assist: ready as the default assistant
+12-29 14:11:36.975 I voice: 10 letters, 651 ms of speech in 426 ms and 3 ms of polish
+12-29 14:11:37.445 I voice: 15 letters, 1092 ms of speech in 464 ms and 3 ms of polish
+12-29 14:11:37.785 I voice: 36 letters, 1833 ms of speech in 336 ms and 2 ms of polish
+12-29 14:11:37.950 I voice: 18 letters, 1099 ms of speech in 160 ms and 3 ms of polish
+12-29 14:11:38.142 I voice: 18 letters, 1013 ms of speech in 186 ms and 2 ms of polish
+12-29 14:11:38.305 I voice: 11 letters, 881 ms of speech in 161 ms and 0 ms of polish
+12-29 14:11:38.482 I voice: 21 letters, 1133 ms of speech in 170 ms and 2 ms of polish
+12-29 14:11:38.660 I voice: 16 letters, 1110 ms of speech in 173 ms and 3 ms of polish
+12-29 14:11:38.894 I voice: 17 letters, 1118 ms of speech in 228 ms and 2 ms of polish
+12-29 14:11:39.058 I voice: 15 letters, 934 ms of speech in 159 ms and 2 ms of polish
+12-29 14:11:39.206 I voice: 15 letters, 1033 ms of speech in 144 ms and 3 ms of polish
+12-29 14:11:39.486 I voice: 15 letters, 1033 ms of speech in 274 ms and 5 ms of polish
+12-29 14:11:40.158 I voice: 15 letters, 924 ms of speech in 578 ms and 84 ms of polish
+12-29 14:11:40.797 I qa: seed phase=IDLE hits=0
+12-29 14:11:40.864 I voice: 17 letters, 994 ms of speech in 682 ms and 19 ms of polish
+12-29 14:11:41.007 I qa: place phase=IDLE hits=0
+12-29 14:11:41.124 I qa: key phase=IDLE hits=0
+12-29 14:11:41.194 I qa: calm phase=IDLE hits=0
+12-29 14:11:41.233 I voice: 30 letters, 1656 ms of speech in 359 ms and 4 ms of polish
+12-29 14:11:41.234 I voice: 21 lines at hand
+12-29 14:11:43.950 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:43.988 I notes: connected
+12-29 14:11:44.086 I assist: ready as the default assistant
+12-29 14:11:44.098 I hands: connected
+12-29 14:11:44.139 I mic: open
+12-29 14:11:44.249 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:44.501 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:45.206 I notes: put the remark about the orb away
+12-29 14:12:26.555 I voice: local loaded in 3275 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:32.820 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:42.486 I qa: stub phase=IDLE hits=0
+12-29 14:12:56.812 I board: looked: 2 things ahead, the sky is known
+12-29 14:13:37.829 I board: the home screen has been asked to take it in
+12-29 14:13:42.929 I board: looked: 2 things ahead, the sky is known
+12-29 14:13:52.523 I board: touched: orb
+12-29 14:13:53.543 I speed: first sound 178 ms after the first words
+12-29 14:13:53.902 I talk: listening
+12-29 14:14:01.020 I talk: nothing more was said
+12-29 14:14:03.230 I qa: hear phase=IDLE hits=0
+12-29 14:14:04.120 I wake: heard, score 0.99 and 0.99, 58 dB above the room, at -17 dB
+12-29 14:14:08.568 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:14:08.976 I ears: gemini-transcribe-1 1276 ms, 5 words
+12-29 14:14:09.166 I gemini: gemini-3.5-flash-lite keeps him waiting, asking gemini-3.8-flash too
+12-29 14:14:09.367 I gemini: gemini-3.5-flash-lite 656 ms (began 529, first word 0), 1 calls, STOP
+12-29 14:14:09.807 I tool: weather ok, 1057 chars in 28 ms
+12-29 14:14:10.776 I voice: 14 letters, 845 ms of speech in 976 ms and 4 ms of polish
+12-29 14:14:11.507 I speed: first sound 1003 ms after the first words
+12-29 14:14:13.563 I voice: 20 letters, 1505 ms of speech in 2769 ms and 4 ms of polish
+12-29 14:14:14.786 I qa: ping phase=SPEAKING hits=1
+12-29 14:14:15.850 I voice: 25 letters, 2124 ms of speech in 2257 ms and 19 ms of polish
+12-29 14:14:17.040 I voice: 20 letters, 1346 ms of speech in 1100 ms and 59 ms of polish
+12-29 14:14:19.630 I speed: he fell silent, words after 1762 ms, voice after 2765 ms, with a head start
+12-29 14:14:19.631 I talk: listening
+12-29 14:14:20.316 I qa: ping phase=LISTENING hits=1
+12-29 14:14:21.583 I qa: ping phase=LISTENING hits=1
+12-29 14:14:22.881 I qa: ping phase=LISTENING hits=1
+12-29 14:14:24.277 I qa: ping phase=LISTENING hits=1
+12-29 14:14:24.722 I talk: nothing more was said
+12-29 14:14:25.404 I qa: ping phase=IDLE hits=1
+12-29 14:14:32.840 I board: touched: torch
+12-29 14:14:34.909 I board: touched: torch
+12-29 14:14:35.793 I board: touched: music
+12-29 14:14:35.816 I talk: no need to think: play_music 
+12-29 14:14:36.867 I speed: first sound 177 ms after the first words
+12-29 14:14:37.609 I voice: 12 letters, 1040 ms of speech in 1707 ms and 11 ms of polish
+12-29 14:14:38.422 I music: playing
+12-29 14:14:38.424 I tool: play_music ok, 43 chars in 2605 ms
+12-29 14:14:38.939 I qa: ping phase=SPEAKING hits=1
+12-29 14:14:38.951 I speed: he fell silent, words after 79 ms, voice after 256 ms
+12-29 14:14:40.235 I qa: ping phase=IDLE hits=1
+12-29 14:14:45.264 I board: touched: music
+12-29 14:14:45.288 I tool: media ok, 21 chars in 10 ms
+12-29 14:14:49.122 I page: the writing field is open
+12-29 14:15:01.583 I board: looked: 3 things ahead, the sky is known
+12-29 14:15:41.714 I service: sent away with the red button
+12-29 14:15:42.070 I mic: closed
+12-29 14:15:47.046 I service: sent away, so he stays away

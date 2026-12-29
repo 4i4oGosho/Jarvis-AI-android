@@ -1,0 +1,10 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 39921 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 39921 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 40144 turns 3 tools 73
+POST gemini-3.5-flash-lite bytes 40911 turns 5 tools 73
+POST gemini-3.5-flash-lite bytes 41635 turns 7 tools 73
+POST gemini-3.5-flash-lite bytes 42603 turns 9 tools 73
+LOOK BACK Покажи ми екрана | the screen came along: True
+POST gemini-3.1-flash-lite bytes 40611 turns 1 tools 73

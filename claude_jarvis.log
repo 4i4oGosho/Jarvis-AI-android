@@ -1,0 +1,275 @@
+12-29 14:53:10.580 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:53:12.493 I voice: local loaded in 1250 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:53:13.356 I voice: 9 letters, 777 ms of speech in 746 ms and 112 ms of polish
+12-29 14:53:13.690 I mic: open
+12-29 14:53:14.175 I voice: 21 letters, 1088 ms of speech in 755 ms and 8 ms of polish
+12-29 14:53:14.396 I voice: 4 letters, 592 ms of speech in 214 ms and 1 ms of polish
+12-29 14:53:14.829 I notes: connected
+12-29 14:53:14.833 I notes: put my own notification away
+12-29 14:53:14.840 I voice: 16 letters, 1034 ms of speech in 440 ms and 3 ms of polish
+12-29 14:53:15.002 I voice: 16 letters, 1121 ms of speech in 158 ms and 2 ms of polish
+12-29 14:53:15.201 I voice: 10 letters, 792 ms of speech in 195 ms and 1 ms of polish
+12-29 14:53:15.308 I voice: 15 letters, 1134 ms of speech in 105 ms and 2 ms of polish
+12-29 14:53:15.474 I voice: 36 letters, 1966 ms of speech in 161 ms and 2 ms of polish
+12-29 14:53:15.628 I hands: connected
+12-29 14:53:15.642 I voice: 18 letters, 1084 ms of speech in 165 ms and 2 ms of polish
+12-29 14:53:15.780 I assist: ready as the default assistant
+12-29 14:53:15.789 I voice: 18 letters, 1007 ms of speech in 145 ms and 1 ms of polish
+12-29 14:53:15.864 I voice: 11 letters, 1021 ms of speech in 72 ms and 1 ms of polish
+12-29 14:53:15.967 I voice: 21 letters, 1210 ms of speech in 97 ms and 5 ms of polish
+12-29 14:53:16.082 I voice: 16 letters, 1023 ms of speech in 109 ms and 2 ms of polish
+12-29 14:53:16.190 I voice: 17 letters, 1040 ms of speech in 106 ms and 1 ms of polish
+12-29 14:53:16.291 I voice: 15 letters, 968 ms of speech in 97 ms and 1 ms of polish
+12-29 14:53:16.357 I voice: 15 letters, 806 ms of speech in 64 ms and 1 ms of polish
+12-29 14:53:16.431 I voice: 15 letters, 1033 ms of speech in 70 ms and 2 ms of polish
+12-29 14:53:16.522 I voice: 15 letters, 1109 ms of speech in 88 ms and 1 ms of polish
+12-29 14:53:16.604 I voice: 17 letters, 1118 ms of speech in 78 ms and 2 ms of polish
+12-29 14:53:16.737 I voice: 30 letters, 1685 ms of speech in 128 ms and 2 ms of polish
+12-29 14:53:16.739 I voice: 21 lines at hand
+12-29 14:53:19.577 I qa: seed phase=IDLE hits=0
+12-29 14:53:19.635 I qa: place phase=IDLE hits=0
+12-29 14:53:19.672 I qa: key phase=IDLE hits=0
+12-29 14:53:19.698 I qa: calm phase=IDLE hits=0
+12-29 14:53:22.189 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:53:22.271 I notes: connected
+12-29 14:53:22.283 I assist: ready as the default assistant
+12-29 14:53:22.285 I hands: connected
+12-29 14:53:22.365 I mic: open
+12-29 14:53:22.474 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:53:22.830 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:53:23.336 I notes: put the remark about the orb away
+12-29 14:54:02.968 I voice: local loaded in 1691 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:54:08.428 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:54:12.852 I qa: key phase=IDLE hits=0
+12-29 14:54:29.994 I claude: 42 ms (began 6, first word 6), 0 calls, STOP, read 46, knew 0, 0,00 €
+12-29 14:54:30.001 I claude: key ok
+12-29 14:54:44.018 I qa: claude phase=IDLE hits=0
+12-29 14:54:44.253 I qa: key phase=IDLE hits=0
+12-29 14:55:38.050 W claude: key check 401 authentication_error: invalid x-api-key
+12-29 14:55:43.178 I qa: claude phase=IDLE hits=0
+12-29 14:55:55.162 I qa: text phase=IDLE hits=0
+12-29 14:55:55.517 I claude: 27 ms (began 27, first word 0), 1 calls, STOP, read 11508, knew 0, 0,001 €
+12-29 14:55:55.524 I tool: flashlight ok, 9 chars in 3 ms
+12-29 14:55:55.887 I voice: 19 letters, 1010 ms of speech in 347 ms and 3 ms of polish
+12-29 14:55:56.230 I speed: first sound 0 ms after the first words
+12-29 14:55:56.403 I qa: ping phase=SPEAKING hits=0
+12-29 14:55:57.228 I qa: ping phase=SPEAKING hits=0
+12-29 14:55:57.585 I speed: he fell silent, words after 363 ms, voice after 362 ms
+12-29 14:55:57.879 I qa: ping phase=IDLE hits=0
+12-29 14:55:58.667 I qa: text phase=IDLE hits=0
+12-29 14:55:58.893 I claude: 139 ms (began 137, first word 0), 1 calls, STOP, read 11508, knew 11508, 0,000 €
+12-29 14:55:58.910 I tool: flashlight ok, 10 chars in 12 ms
+12-29 14:55:59.212 I voice: 16 letters, 904 ms of speech in 276 ms and 16 ms of polish
+12-29 14:55:59.334 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:00.021 I speed: first sound 370 ms after the first words
+12-29 14:56:00.172 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:00.250 I speed: he fell silent, words after 232 ms, voice after 602 ms
+12-29 14:56:01.012 I qa: ping phase=IDLE hits=0
+12-29 14:56:01.651 I qa: talk phase=IDLE hits=0
+12-29 14:56:02.173 I speed: first sound 36 ms after the first words
+12-29 14:56:02.440 I talk: listening
+12-29 14:56:03.354 I qa: hear phase=LISTENING hits=0
+12-29 14:56:05.395 I ears: gemini-transcribe-1 395 ms, 6 words
+12-29 14:56:05.448 I claude: 23 ms (began 22, first word 0), 1 calls, STOP, read 11508, knew 11508, 0,000 €
+12-29 14:56:05.627 I tool: flashlight ok, 9 chars in 10 ms
+12-29 14:56:05.925 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:06.605 I speed: first sound 16 ms after the first words
+12-29 14:56:06.653 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:07.354 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:07.937 I speed: he fell silent, words after 96 ms, voice after 112 ms, with a head start
+12-29 14:56:07.938 I talk: listening
+12-29 14:56:07.962 I qa: ping phase=LISTENING hits=0
+12-29 14:56:08.554 I qa: ping phase=LISTENING hits=0
+12-29 14:56:09.131 I qa: ping phase=LISTENING hits=0
+12-29 14:56:09.709 I qa: ping phase=LISTENING hits=0
+12-29 14:56:10.302 I qa: ping phase=LISTENING hits=0
+12-29 14:56:10.883 I qa: ping phase=LISTENING hits=0
+12-29 14:56:11.461 I qa: ping phase=LISTENING hits=0
+12-29 14:56:12.049 I qa: ping phase=LISTENING hits=0
+12-29 14:56:12.629 I qa: ping phase=LISTENING hits=0
+12-29 14:56:13.054 I talk: nothing more was said
+12-29 14:56:13.360 I qa: ping phase=IDLE hits=0
+12-29 14:56:14.098 I qa: text phase=IDLE hits=0
+12-29 14:56:14.374 I claude: 171 ms (began 171, first word 0), 1 calls, STOP, read 11606, knew 11508, 0,000 €
+12-29 14:56:18.619 I tool: open_app ok, 516 chars in 4243 ms
+12-29 14:56:18.723 I claude: 97 ms (began 96, first word 0), 1 calls, STOP, read 11809, knew 0, 0,001 €
+12-29 14:56:21.571 I tool: tap ok, 379 chars in 2824 ms
+12-29 14:56:22.137 I claude: 551 ms (began 550, first word 550), 0 calls, STOP, read 11976, knew 11509, 0,000 €
+12-29 14:56:22.934 I claude: 507 ms (began 506, first word 506), 0 calls, STOP, read 12234, knew 11509, 0,000 €
+12-29 14:56:22.937 I talk: looked again: it is finished
+12-29 14:56:23.183 I voice: 19 letters, 838 ms of speech in 241 ms and 2 ms of polish
+12-29 14:56:23.287 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:23.876 I speed: first sound 0 ms after the first words
+12-29 14:56:23.939 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:24.097 I speed: he fell silent, words after 8829 ms, voice after 281 ms
+12-29 14:56:24.677 I qa: ping phase=IDLE hits=0
+12-29 14:56:26.720 I qa: text phase=IDLE hits=0
+12-29 14:56:26.733 I talk: no need to think: look_at_screen 
+12-29 14:56:27.995 I claude: 592 ms (began 534, first word 534), 0 calls, STOP, read 1500, knew 0, 0,000 €
+12-29 14:56:28.000 I tool: look_at_screen ok, 56 chars in 1266 ms
+12-29 14:56:28.517 I voice: 34 letters, 1828 ms of speech in 479 ms and 8 ms of polish
+12-29 14:56:28.597 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:28.662 I speed: first sound 0 ms after the first words
+12-29 14:56:29.248 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:29.846 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:30.445 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:30.805 I speed: he fell silent, words after 1309 ms, voice after 1294 ms
+12-29 14:56:31.156 I qa: ping phase=IDLE hits=0
+12-29 14:56:31.885 I qa: text phase=IDLE hits=0
+12-29 14:56:32.512 W claude: said 529 overloaded_error: Overloaded
+12-29 14:56:32.512 I mind: Claude is of no use (529 overloaded_error), Gemini is asked too
+12-29 14:56:32.584 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:56:32.745 I gemini: gemini-3.5-flash-lite 150 ms (began 31, first word 0), 1 calls, STOP
+12-29 14:56:32.768 I tool: flashlight ok, 9 chars in 8 ms
+12-29 14:56:33.274 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:33.746 I speed: first sound 2 ms after the first words
+12-29 14:56:34.000 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:34.564 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:35.028 I speed: he fell silent, words after 878 ms, voice after 880 ms
+12-29 14:56:35.257 I qa: ping phase=IDLE hits=0
+12-29 14:56:44.924 I qa: text phase=IDLE hits=0
+12-29 14:56:47.555 I talk: one moment
+12-29 14:56:48.791 I mind: Claude keeps him waiting, Gemini is asked too
+12-29 14:56:49.317 I gemini: gemini-3.5-flash-lite 522 ms (began 521, first word 0), 1 calls, STOP
+12-29 14:56:49.341 I tool: flashlight ok, 10 chars in 19 ms
+12-29 14:56:49.921 I voice: 11 letters, 661 ms of speech in 552 ms and 26 ms of polish
+12-29 14:56:50.080 I qa: ping phase=SPEAKING hits=0
+12-29 14:56:50.455 I speed: first sound 0 ms after the first words
+12-29 14:56:50.712 I speed: he fell silent, words after 4413 ms, voice after 2640 ms
+12-29 14:56:50.941 I qa: ping phase=IDLE hits=0
+12-29 14:56:58.572 I qa: text phase=IDLE hits=0
+12-29 14:56:59.412 I voice: 21 letters, 1555 ms of speech in 588 ms and 24 ms of polish
+12-29 14:56:59.657 W agent: failed: IOException: the answer broke off
+12-29 14:56:59.922 I qa: ping phase=ERROR hits=0
+12-29 14:57:00.328 I voice: 31 letters, 1866 ms of speech in 881 ms and 28 ms of polish
+12-29 14:57:00.707 I qa: ping phase=ERROR hits=0
+12-29 14:57:00.858 I speed: first sound 761 ms after the first words
+12-29 14:57:00.895 I voice: 31 letters, 1583 ms of speech in 549 ms and 8 ms of polish
+12-29 14:57:01.161 I voice: 32 letters, 1624 ms of speech in 258 ms and 6 ms of polish
+12-29 14:57:01.348 I qa: ping phase=ERROR hits=0
+12-29 14:57:01.414 I voice: 27 letters, 1927 ms of speech in 245 ms and 3 ms of polish
+12-29 14:57:01.915 I qa: ping phase=ERROR hits=0
+12-29 14:57:02.485 I qa: ping phase=ERROR hits=0
+12-29 14:57:03.061 I qa: ping phase=ERROR hits=0
+12-29 14:57:03.645 I qa: ping phase=ERROR hits=0
+12-29 14:57:04.232 I qa: ping phase=ERROR hits=0
+12-29 14:57:04.802 I qa: ping phase=ERROR hits=0
+12-29 14:57:05.392 I qa: ping phase=ERROR hits=0
+12-29 14:57:05.981 I qa: ping phase=ERROR hits=0
+12-29 14:57:06.567 I qa: ping phase=ERROR hits=0
+12-29 14:57:07.150 I qa: ping phase=ERROR hits=0
+12-29 14:57:07.729 I qa: ping phase=ERROR hits=0
+12-29 14:57:08.309 I qa: ping phase=ERROR hits=0
+12-29 14:57:08.467 I speed: he fell silent, words after 89 ms, voice after 850 ms
+12-29 14:57:09.097 I qa: ping phase=IDLE hits=0
+12-29 14:57:09.685 I qa: text phase=IDLE hits=0
+12-29 14:57:09.784 I claude: 50 ms (began 50, first word 0), 1 calls, STOP, read 12285, knew 11508, 0,000 €
+12-29 14:57:09.809 I tool: flashlight ok, 9 chars in 3 ms
+12-29 14:57:10.233 I voice: 24 letters, 1068 ms of speech in 365 ms and 50 ms of polish
+12-29 14:57:10.565 I qa: ping phase=SPEAKING hits=0
+12-29 14:57:11.207 I speed: first sound 430 ms after the first words
+12-29 14:57:11.302 I qa: ping phase=SPEAKING hits=0
+12-29 14:57:11.433 I speed: he fell silent, words after 121 ms, voice after 551 ms
+12-29 14:57:12.164 I qa: ping phase=IDLE hits=0
+12-29 14:57:12.813 I qa: text phase=IDLE hits=0
+12-29 14:57:13.450 W claude: said 400 invalid_request_error: Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.
+12-29 14:57:13.486 I mind: Claude is of no use (400 invalid_request_error), Gemini is asked too
+12-29 14:57:13.757 I gemini: gemini-3.5-flash-lite 267 ms (began 109, first word 0), 1 calls, STOP
+12-29 14:57:13.793 I tool: flashlight ok, 10 chars in 29 ms
+12-29 14:57:14.351 I qa: ping phase=SPEAKING hits=0
+12-29 14:57:14.671 I speed: first sound 3 ms after the first words
+12-29 14:57:14.876 I speed: he fell silent, words after 954 ms, voice after 957 ms
+12-29 14:57:15.399 I qa: ping phase=IDLE hits=0
+12-29 14:57:15.405 I island: something has dropped in as far as 367, and it moves down
+12-29 14:57:21.259 I qa: text phase=IDLE hits=0
+12-29 14:57:21.921 I gemini: gemini-3.5-flash-lite 496 ms (began 496, first word 0), 1 calls, STOP
+12-29 14:57:21.929 I tool: flashlight ok, 9 chars in 4 ms
+12-29 14:57:22.630 I qa: ping phase=SPEAKING hits=0
+12-29 14:57:22.894 I speed: first sound 61 ms after the first words
+12-29 14:57:23.180 I speed: he fell silent, words after 650 ms, voice after 711 ms
+12-29 14:57:23.427 I qa: ping phase=IDLE hits=0
+12-29 14:57:44.761 I qa: book phase=IDLE hits=0
+12-29 14:57:44.980 I qa: text phase=IDLE hits=0
+12-29 14:57:45.718 I claude: 513 ms (began 512, first word 0), 1 calls, STOP, read 12606, knew 11508, 0,000 €
+12-29 14:57:45.722 I claude: the limit of 5 euro is reached
+12-29 14:57:45.753 I tool: flashlight ok, 10 chars in 14 ms
+12-29 14:57:45.961 I qa: ping phase=SPEAKING hits=0
+12-29 14:57:46.629 I speed: first sound 66 ms after the first words
+12-29 14:57:46.898 I speed: he fell silent, words after 771 ms, voice after 837 ms
+12-29 14:57:47.061 I qa: ping phase=IDLE hits=0
+12-29 14:57:47.069 I island: something has dropped in as far as 367, and it moves down
+12-29 14:57:48.018 I qa: text phase=IDLE hits=0
+12-29 14:57:48.654 I gemini: gemini-3.1-flash-lite 512 ms (began 512, first word 0), 1 calls, STOP
+12-29 14:57:48.663 I tool: flashlight ok, 9 chars in 6 ms
+12-29 14:57:49.031 I qa: ping phase=SPEAKING hits=0
+12-29 14:57:49.665 I speed: first sound 27 ms after the first words
+12-29 14:57:49.948 I speed: he fell silent, words after 638 ms, voice after 665 ms
+12-29 14:57:50.009 I qa: ping phase=IDLE hits=0
+12-29 14:58:13.918 I qa: key phase=IDLE hits=0
+12-29 14:58:14.626 I qa: text phase=IDLE hits=0
+12-29 14:58:15.446 I claude: 563 ms (began 562, first word 0), 1 calls, STOP, read 12601, knew 11508, 0,000 €
+12-29 14:58:15.456 I tool: flashlight ok, 9 chars in 6 ms
+12-29 14:58:15.899 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:16.380 I speed: first sound 11 ms after the first words
+12-29 14:58:16.668 I speed: he fell silent, words after 823 ms, voice after 834 ms
+12-29 14:58:16.707 I qa: ping phase=IDLE hits=0
+12-29 14:58:17.560 I qa: key phase=IDLE hits=0
+12-29 14:58:17.738 I qa: text phase=IDLE hits=0
+12-29 14:58:17.914 I claude: 67 ms (began 55, first word 0), 1 calls, STOP, read 12593, knew 11508, 0,000 €
+12-29 14:58:17.923 I tool: adjust_jarvis ok, 59 chars in 0 ms
+12-29 14:58:18.417 I voice: 18 letters, 1277 ms of speech in 483 ms and 6 ms of polish
+12-29 14:58:18.623 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:19.367 I voice: 48 letters, 2552 ms of speech in 922 ms and 8 ms of polish
+12-29 14:58:19.483 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:19.643 I speed: first sound 525 ms after the first words
+12-29 14:58:20.066 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:20.622 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:21.219 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:21.793 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:22.376 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:22.461 I speed: he fell silent, words after 180 ms, voice after 705 ms
+12-29 14:58:23.037 I qa: ping phase=IDLE hits=0
+12-29 14:58:23.635 I qa: text phase=IDLE hits=0
+12-29 14:58:24.233 I gemini: gemini-3.1-flash-lite 517 ms (began 516, first word 0), 1 calls, STOP
+12-29 14:58:24.249 I tool: flashlight ok, 10 chars in 5 ms
+12-29 14:58:24.447 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:25.064 I speed: first sound 7 ms after the first words
+12-29 14:58:25.215 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:25.299 I speed: he fell silent, words after 610 ms, voice after 617 ms
+12-29 14:58:26.113 I qa: ping phase=IDLE hits=0
+12-29 14:58:26.734 I qa: text phase=IDLE hits=0
+12-29 14:58:27.459 I gemini: gemini-3.1-flash-lite 546 ms (began 546, first word 0), 1 calls, STOP
+12-29 14:58:27.462 I tool: adjust_jarvis ok, 86 chars in 1 ms
+12-29 14:58:27.944 I voice: 18 letters, 1219 ms of speech in 458 ms and 17 ms of polish
+12-29 14:58:27.952 I qa: ping phase=THINKING hits=0
+12-29 14:58:28.616 I voice: 32 letters, 1631 ms of speech in 651 ms and 15 ms of polish
+12-29 14:58:28.702 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:29.069 I speed: first sound 512 ms after the first words
+12-29 14:58:29.336 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:29.918 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:30.521 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:31.034 I speed: he fell silent, words after 724 ms, voice after 1236 ms
+12-29 14:58:31.222 I qa: ping phase=IDLE hits=0
+12-29 14:58:32.017 I qa: text phase=IDLE hits=0
+12-29 14:58:32.619 I claude: 523 ms (began 520, first word 0), 1 calls, STOP, read 12397, knew 11508, 0,000 €
+12-29 14:58:32.669 I tool: flashlight ok, 9 chars in 16 ms
+12-29 14:58:32.920 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:33.648 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:33.672 I speed: first sound 45 ms after the first words
+12-29 14:58:33.916 I speed: he fell silent, words after 648 ms, voice after 693 ms
+12-29 14:58:34.581 I qa: ping phase=IDLE hits=0
+12-29 14:58:35.164 I qa: text phase=IDLE hits=0
+12-29 14:58:35.760 I claude: 513 ms (began 513, first word 0), 1 calls, STOP, read 12396, knew 11508, 0,000 €
+12-29 14:58:35.841 I claude: 51 ms (began 44, first word 44), 0 calls, STOP, read 45, knew 0, 0,00 €
+12-29 14:58:35.842 I health: claude 51 ms
+12-29 14:58:36.126 I gemini: gemini-3.1-flash-lite 284 ms (began 69, first word 69), 0 calls, STOP
+12-29 14:58:36.127 I health: mind 285 ms
+12-29 14:58:36.187 I health: ill: nothing; voice 360 ms/s, gap 45; {"battery_percent":100,"charging":true,"battery_temperature_c":25,"free_storage_gb":4,"total_storage_gb":6,"free_ram_mb":2243,"network":"wifi","media_volume_percent":33,"ringer":"normal","hours_since_restart":0,"phone":"Google sdk_gphone64_x86_64, Android 14"}
+12-29 14:58:36.190 I tool: self_check ok, 298 chars in 398 ms
+12-29 14:58:36.307 I voice: 21 letters, 1438 ms of speech in 500 ms and 11 ms of polish
+12-29 14:58:36.468 I speed: first sound 9 ms after the first words
+12-29 14:58:36.792 I voice: 33 letters, 1994 ms of speech in 465 ms and 10 ms of polish
+12-29 14:58:39.515 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:40.149 I qa: ping phase=SPEAKING hits=0
+12-29 14:58:40.344 I speed: he fell silent, words after 621 ms, voice after 630 ms
+12-29 14:58:40.840 I qa: ping phase=IDLE hits=0

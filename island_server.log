@@ -1,0 +1,9 @@
+ready
+GET /v1beta/models
+PEN gemini-transcribe-1 audio/wav 115244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Какво време ще е утре?
+POST gemini-3.1-flash-lite bytes 218307 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 218307 turns 1 tools 73
+CLIP one_breath seconds 3.6
+POST gemini-3.1-flash-lite bytes 98377 turns 1 tools 0
+SCREEN 576x1280 in English | This is the owner's phone screen. Какво има на екрана Answer in at most three short senten
+POST gemini-3.1-flash-lite bytes 42124 turns 11 tools 73

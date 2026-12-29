@@ -1,0 +1,30 @@
+
+== TV (bg.gerdjika.jarvis/.ui.MainActivity)
+  ok    Назад
+  ok    Включи или изключи
+  ok    Нагоре
+  ok    Начало
+  ok    Наляво
+  ok    OK
+  ok    Надясно
+  ok    Надолу
+  ok    Пусни или спри
+  ok    По-тихо
+  ok    Без звук
+  ok    По-силно
+  ok    Забрави този телевизор
+  : 36 s
+
+pressed 13 things, 0 made him fall
+nothing to be seen after: 
+  TV: Включи или изключи
+  TV: Нагоре
+  TV: Начало
+  TV: Наляво
+  TV: OK
+  TV: Надясно
+  TV: Надолу
+  TV: Пусни или спри
+  TV: По-тихо
+  TV: Без звук
+  TV: По-силно

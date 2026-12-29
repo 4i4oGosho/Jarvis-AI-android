@@ -1,0 +1,125 @@
+12-29 14:10:31.582  1043  1043 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 14:10:40.196  2650  2650 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 14:10:40.201  2650  2650 I AndroidRuntime: Using default boot image
+12-29 14:10:40.201  2650  2650 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:10:40.460  2650  2650 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-29 14:10:40.478  2650  2650 D AndroidRuntime: Shutting down VM
+12-29 14:12:01.419  5647  5647 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:03.554  5647  5705 I Jarvis  : mic: open
+12-29 14:12:05.640  5647  5647 I Jarvis  : notes: connected
+12-29 14:12:05.644  5647  5647 I Jarvis  : notes: put my own notification away
+12-29 14:12:05.815  5647  5677 I Jarvis  : voice: local loaded in 3930 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:06.021  5647  5677 I Jarvis  : voice: 9 letters, 847 ms of speech in 189 ms and 17 ms of polish
+12-29 14:12:06.208  5647  5677 I Jarvis  : voice: 21 letters, 1072 ms of speech in 173 ms and 4 ms of polish
+12-29 14:12:06.290  5647  5677 I Jarvis  : voice: 4 letters, 522 ms of speech in 79 ms and 1 ms of polish
+12-29 14:12:06.415  5647  5677 I Jarvis  : voice: 16 letters, 914 ms of speech in 118 ms and 3 ms of polish
+12-29 14:12:06.570  5647  5647 I Jarvis  : hands: connected
+12-29 14:12:06.641  5647  5677 I Jarvis  : voice: 16 letters, 1086 ms of speech in 223 ms and 2 ms of polish
+12-29 14:12:06.760  5647  5647 I Jarvis  : assist: ready as the default assistant
+12-29 14:12:06.777  5647  5677 I Jarvis  : voice: 10 letters, 808 ms of speech in 131 ms and 2 ms of polish
+12-29 14:12:06.910  5647  5677 I Jarvis  : voice: 15 letters, 1080 ms of speech in 129 ms and 2 ms of polish
+12-29 14:12:07.091  5647  5677 I Jarvis  : voice: 36 letters, 1820 ms of speech in 177 ms and 2 ms of polish
+12-29 14:12:07.224  5647  5677 I Jarvis  : voice: 18 letters, 1064 ms of speech in 128 ms and 1 ms of polish
+12-29 14:12:07.331  5647  5677 I Jarvis  : voice: 18 letters, 1028 ms of speech in 102 ms and 2 ms of polish
+12-29 14:12:07.454  5647  5677 I Jarvis  : voice: 11 letters, 848 ms of speech in 119 ms and 1 ms of polish
+12-29 14:12:07.625  5647  5677 I Jarvis  : voice: 21 letters, 1198 ms of speech in 166 ms and 2 ms of polish
+12-29 14:12:07.796  5647  5677 I Jarvis  : voice: 16 letters, 1026 ms of speech in 167 ms and 2 ms of polish
+12-29 14:12:07.994  5647  5677 I Jarvis  : voice: 17 letters, 1009 ms of speech in 194 ms and 2 ms of polish
+12-29 14:12:08.151  5647  5677 I Jarvis  : voice: 15 letters, 968 ms of speech in 153 ms and 1 ms of polish
+12-29 14:12:08.265  5647  5677 I Jarvis  : voice: 15 letters, 881 ms of speech in 107 ms and 1 ms of polish
+12-29 14:12:08.416  5647  5677 I Jarvis  : voice: 15 letters, 1044 ms of speech in 135 ms and 3 ms of polish
+12-29 14:12:08.560  5647  5677 I Jarvis  : voice: 15 letters, 1067 ms of speech in 140 ms and 2 ms of polish
+12-29 14:12:08.662  5647  5677 I Jarvis  : voice: 17 letters, 1230 ms of speech in 99 ms and 1 ms of polish
+12-29 14:12:08.969  5647  5677 I Jarvis  : voice: 30 letters, 1678 ms of speech in 301 ms and 3 ms of polish
+12-29 14:12:08.971  5647  5702 I Jarvis  : voice: 21 lines at hand
+12-29 14:12:10.556  5647  5647 I Jarvis  : qa: seed phase=IDLE hits=0
+12-29 14:12:10.663  5647  5647 I Jarvis  : qa: place phase=IDLE hits=0
+12-29 14:12:10.718  5647  5647 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:12:10.741  5647  5647 I Jarvis  : qa: calm phase=IDLE hits=0
+12-29 14:12:13.143  5842  5842 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:13.184  5842  5842 I Jarvis  : notes: connected
+12-29 14:12:13.217  5842  5842 I Jarvis  : hands: connected
+12-29 14:12:13.222  5842  5842 I Jarvis  : assist: ready as the default assistant
+12-29 14:12:13.272  5842  5871 I Jarvis  : mic: open
+12-29 14:12:13.411  5842  5864 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:12:13.706  5842  5863 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:12:14.247  5842  5842 I Jarvis  : notes: put the remark about the orb away
+12-29 14:12:53.719  5842  6005 I Jarvis  : voice: local loaded in 1440 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:13:00.240  5842  5842 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:13:10.945  5842  5842 I Jarvis  : qa: stub phase=IDLE hits=0
+12-29 14:13:25.606  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:13:33.756  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:14:07.208  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:14:18.356  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:14:44.999  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:15:26.775  5842  6005 I Jarvis  : voice: 28 letters, 1717 ms of speech in 531 ms and 5 ms of polish
+12-29 14:15:27.310  5842  5863 I Jarvis  : speed: first sound 126 ms after the first words
+12-29 14:15:35.804  5842  6005 I Jarvis  : voice: Bulgarian loaded in 1848 ms, 1030 of them for the models, 2 threads
+12-29 14:15:37.260  5842  6005 I Jarvis  : voice: 22 letters in Bulgarian, 1690 ms of speech in 1407 ms and 9 ms of polish
+12-29 14:15:37.916  5842  6005 I Jarvis  : voice: 8 letters in Bulgarian, 1040 ms of speech in 643 ms and 8 ms of polish
+12-29 14:15:38.849  5842  5863 I Jarvis  : speed: first sound 3345 ms after the first words
+12-29 14:15:39.414  5842  6005 I Jarvis  : voice: 23 letters in Bulgarian, 1930 ms of speech in 1489 ms and 3 ms of polish
+12-29 14:15:40.066  5842  6005 I Jarvis  : voice: 4 letters in Bulgarian, 780 ms of speech in 641 ms and 7 ms of polish
+12-29 14:15:41.200  5842  6005 I Jarvis  : voice: 17 letters in Bulgarian, 1650 ms of speech in 1116 ms and 11 ms of polish
+12-29 14:15:42.105  5842  7127 I Jarvis  : speed: first sound 63 ms after the first words
+12-29 14:15:42.342  5842  6005 I Jarvis  : voice: 23 letters in Bulgarian, 1930 ms of speech in 1138 ms and 3 ms of polish
+12-29 14:15:43.371  5842  6005 I Jarvis  : voice: 17 letters in Bulgarian, 1650 ms of speech in 1003 ms and 25 ms of polish
+12-29 14:15:44.183  5842  6005 I Jarvis  : voice: 13 letters in Bulgarian, 1170 ms of speech in 805 ms and 1 ms of polish
+12-29 14:15:45.412  5842  6005 I Jarvis  : voice: 12 letters in Bulgarian, 1200 ms of speech in 1217 ms and 5 ms of polish
+12-29 14:15:46.518  5842  6005 I Jarvis  : voice: 14 letters in Bulgarian, 1310 ms of speech in 1096 ms and 8 ms of polish
+12-29 14:15:48.450  5842  6005 I Jarvis  : voice: 32 letters in Bulgarian, 2230 ms of speech in 1922 ms and 8 ms of polish
+12-29 14:15:49.406  5842  6005 I Jarvis  : voice: 21 letters in Bulgarian, 1690 ms of speech in 952 ms and 3 ms of polish
+12-29 14:15:50.157  5842  6005 I Jarvis  : voice: 16 letters in Bulgarian, 1340 ms of speech in 738 ms and 7 ms of polish
+12-29 14:15:50.727  5842  6005 I Jarvis  : voice: 9 letters in Bulgarian, 930 ms of speech in 553 ms and 11 ms of polish
+12-29 14:15:51.368  5842  6005 I Jarvis  : voice: 12 letters in Bulgarian, 1200 ms of speech in 634 ms and 4 ms of polish
+12-29 14:15:52.033  5842  6005 I Jarvis  : voice: 13 letters in Bulgarian, 1240 ms of speech in 660 ms and 3 ms of polish
+12-29 14:15:52.911  5842  6005 I Jarvis  : voice: 19 letters in Bulgarian, 1630 ms of speech in 865 ms and 11 ms of polish
+12-29 14:15:53.740  5842  6005 I Jarvis  : voice: 17 letters in Bulgarian, 1450 ms of speech in 805 ms and 22 ms of polish
+12-29 14:15:54.435  5842  6005 I Jarvis  : voice: 16 letters in Bulgarian, 1330 ms of speech in 671 ms and 13 ms of polish
+12-29 14:15:55.385  5842  6005 I Jarvis  : voice: 16 letters in Bulgarian, 1510 ms of speech in 936 ms and 12 ms of polish
+12-29 14:15:56.150  5842  6005 I Jarvis  : voice: 12 letters in Bulgarian, 1210 ms of speech in 752 ms and 9 ms of polish
+12-29 14:15:57.504  5842  6005 I Jarvis  : voice: 27 letters in Bulgarian, 1940 ms of speech in 1334 ms and 16 ms of polish
+12-29 14:15:58.617  5842  6005 I Jarvis  : voice: 24 letters in Bulgarian, 1640 ms of speech in 1101 ms and 3 ms of polish
+12-29 14:15:59.592  5842  6005 I Jarvis  : voice: 22 letters in Bulgarian, 1630 ms of speech in 953 ms and 21 ms of polish
+12-29 14:16:00.519  5842  6005 I Jarvis  : voice: 8 letters in Bulgarian, 1010 ms of speech in 904 ms and 22 ms of polish
+12-29 14:16:01.096  5842  7127 I Jarvis  : speed: first sound 1103 ms after the first words
+12-29 14:16:01.902  5842  6005 I Jarvis  : voice: 23 letters in Bulgarian, 1840 ms of speech in 1330 ms and 38 ms of polish
+12-29 14:16:02.381  5842  6005 I Jarvis  : voice: 4 letters in Bulgarian, 780 ms of speech in 475 ms and 3 ms of polish
+12-29 14:16:03.114  5842  6005 I Jarvis  : voice: 17 letters in Bulgarian, 1520 ms of speech in 719 ms and 7 ms of polish
+12-29 14:16:03.689  5842  6005 I Jarvis  : voice: 13 letters in Bulgarian, 1150 ms of speech in 569 ms and 4 ms of polish
+12-29 14:16:04.444  5842  6005 I Jarvis  : voice: 12 letters in Bulgarian, 1180 ms of speech in 743 ms and 9 ms of polish
+12-29 14:16:05.456  5842  6005 I Jarvis  : voice: 14 letters in Bulgarian, 1250 ms of speech in 1007 ms and 1 ms of polish
+12-29 14:16:06.943  5842  7129 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-29 14:16:06.944  5842  5872 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-29 14:16:07.006  5842  7127 I Jarvis  : voice: for bg the phone has com.google.android.tts
+12-29 14:16:07.204  5842  6005 I Jarvis  : voice: 32 letters in Bulgarian, 2150 ms of speech in 1734 ms and 13 ms of polish
+12-29 14:16:10.240  5842  7129 I Jarvis  : speed: first sound 2063 ms after the first words
+12-29 14:16:13.567  5842  5872 I Jarvis  : voice: 21 lines at hand
+12-29 14:16:21.163  5842  5872 I Jarvis  : speed: first sound 204 ms after the first words
+12-29 14:16:21.292  5842  7127 I Jarvis  : voice: 21 lines at hand
+12-29 14:16:32.145  5842  7129 I Jarvis  : voice: 21 lines at hand
+12-29 14:16:32.338  5842  5872 I Jarvis  : speed: first sound 170 ms after the first words
+12-29 14:16:42.554  5842  5864 I Jarvis  : speed: first sound 202 ms after the first words
+12-29 14:16:43.252  5842  7129 I Jarvis  : voice: 21 lines at hand
+12-29 14:16:48.573  5842  5872 I Jarvis  : voice: 21 lines at hand
+12-29 14:16:48.809  5842  7129 I Jarvis  : speed: first sound 123 ms after the first words
+12-29 14:16:57.887  5842  7129 I Jarvis  : speed: first sound 100 ms after the first words
+12-29 14:16:57.927  5842  5864 I Jarvis  : voice: 21 lines at hand
+12-29 14:17:10.007  5842  5864 I Jarvis  : voice: 21 lines at hand
+12-29 14:17:10.241  5842  7129 I Jarvis  : speed: first sound 262 ms after the first words
+12-29 14:17:21.869  5842  5863 I Jarvis  : voice: 21 lines at hand
+12-29 14:17:22.134  5842  7129 I Jarvis  : speed: first sound 141 ms after the first words
+12-29 14:17:30.153  5842  5872 I Jarvis  : speed: first sound 232 ms after the first words
+12-29 14:17:30.384  5842  5872 I Jarvis  : voice: 21 lines at hand
+12-29 14:17:39.147  5842  5872 I Jarvis  : voice: 21 lines at hand
+12-29 14:17:39.198  5842  5863 I Jarvis  : speed: first sound 144 ms after the first words
+12-29 14:17:59.922  5842  5871 I Jarvis  : mic: closed
+12-29 14:18:01.786  5842  8086 I Jarvis  : mic: open
+12-29 14:18:31.434  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:19:02.011  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:19:24.459  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:20:15.545  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:21:07.424  5842  6005 I Jarvis  : voice: the Bulgarian voice rests
+12-29 14:21:51.631  5842  5872 I Jarvis  : board: looked: 0 things ahead, the sky is known
+12-29 14:21:53.282  5842  5842 I Jarvis  : qa: stop phase=IDLE hits=0
+12-29 14:21:53.328  6501  6501 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.

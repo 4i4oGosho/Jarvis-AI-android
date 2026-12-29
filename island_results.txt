@@ -1,0 +1,37 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  the bar has a window
+PASS  it belongs to his hands, and Android trusts it
+PASS  it stands right under the camera (537 191)
+PASS  shows what it has heard
+PASS  and what it is doing
+PASS  and what it answers
+PASS  which stays while it waits for the next word
+PASS  and then it goes back into the camera
+PASS  after trouble too
+PASS  he goes on listening
+PASS  and it reaches the app beneath
+PASS  hears him
+PASS  and is gone when all is said
+PASS  a touch unfolds it
+PASS  one button stops him
+PASS  without a tick
+PASS  a push upwards sends it away
+PASS  and a touch on its head folds it again
+PASS  the question unfolds by itself
+PASS  and a finger answers it
+PASS  looks at the screen
+PASS  and there is a picture of what he has seen
+PASS  in the middle there as well (1197 126)
+PASS  he sees that something has dropped in
+PASS  he moves out of its way (537 430)
+PASS  and back when it has gone (nowhere)
+PASS  a call is not covered by it
+PASS  whoever likes the large orb better can have it
+PASS  it is there all the same
+PASS  as an ordinary floating window
+PASS  and unfolds
+PASS  and can be stopped
+PASS  and goes
+PASS  no crash in the whole part (0)
+PASS  never froze

@@ -1,0 +1,11 @@
+  : claude: 27 ms (began 27, first word 0), 1 calls, STOP, read 11508, knew 0, 0,001 €
+  : claude: 139 ms (began 137, first word 0), 1 calls, STOP, read 11508, knew 11508, 0,000 €
+2486 ms after the sound
+  : speed: first sound 36 ms after the first words
+  : claude: 23 ms (began 22, first word 0), 1 calls, STOP, read 11508, knew 11508, 0,000 €
+  : speed: first sound 16 ms after the first words
+  : speed: he fell silent, words after 96 ms, voice after 112 ms, with a head start
+1221 ms with Claude overrun
+  : mind: Claude is of no use (529 overloaded_error), Gemini is asked too
+4911 ms with Claude asleep
+  : mind: Claude keeps him waiting, Gemini is asked too

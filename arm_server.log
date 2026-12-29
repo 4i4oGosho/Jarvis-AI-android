@@ -1,0 +1,11 @@
+ready
+GET /v1beta/models
+PEN gemini-transcribe-1 audio/wav 59564 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Джарвис, отвори настройките
+POST gemini-3.1-flash-lite bytes 128599 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 128599 turns 1 tools 73
+CLIP open_settings seconds 1.86
+PEN gemini-transcribe-1 audio/wav 80684 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Отвори настройките
+POST gemini-3.5-flash-lite bytes 158852 turns 3 tools 73
+CLIP television seconds 2.52
+POST gemini-3.1-flash-lite bytes 40722 turns 1 tools 73
+POST gemini-3.1-flash-lite bytes 40952 turns 3 tools 73

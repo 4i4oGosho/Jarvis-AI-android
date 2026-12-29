@@ -1,0 +1,215 @@
+12-29 14:18:46.003 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:18:47.273 I voice: local loaded in 883 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:18:47.350 I voice: 9 letters, 859 ms of speech in 57 ms and 20 ms of polish
+12-29 14:18:47.488 I voice: 21 letters, 1118 ms of speech in 127 ms and 7 ms of polish
+12-29 14:18:47.545 I voice: 4 letters, 580 ms of speech in 41 ms and 14 ms of polish
+12-29 14:18:47.673 I voice: 16 letters, 1022 ms of speech in 111 ms and 15 ms of polish
+12-29 14:18:48.039 I voice: 16 letters, 1162 ms of speech in 364 ms and 1 ms of polish
+12-29 14:18:48.311 I mic: open
+12-29 14:18:48.562 I voice: 10 letters, 794 ms of speech in 504 ms and 18 ms of polish
+12-29 14:18:49.144 I voice: 15 letters, 945 ms of speech in 579 ms and 1 ms of polish
+12-29 14:18:49.707 I voice: 36 letters, 1936 ms of speech in 543 ms and 18 ms of polish
+12-29 14:18:49.784 I voice: 18 letters, 1055 ms of speech in 71 ms and 3 ms of polish
+12-29 14:18:49.955 I voice: 18 letters, 951 ms of speech in 169 ms and 1 ms of polish
+12-29 14:18:50.091 I voice: 11 letters, 851 ms of speech in 131 ms and 3 ms of polish
+12-29 14:18:50.338 I voice: 21 letters, 1224 ms of speech in 240 ms and 2 ms of polish
+12-29 14:18:50.394 I notes: connected
+12-29 14:18:50.395 I notes: put my own notification away
+12-29 14:18:50.493 I voice: 16 letters, 968 ms of speech in 151 ms and 1 ms of polish
+12-29 14:18:50.735 I voice: 17 letters, 997 ms of speech in 239 ms and 0 ms of polish
+12-29 14:18:50.850 I voice: 15 letters, 969 ms of speech in 111 ms and 2 ms of polish
+12-29 14:18:50.889 I voice: 15 letters, 928 ms of speech in 38 ms and 1 ms of polish
+12-29 14:18:50.934 I voice: 15 letters, 998 ms of speech in 43 ms and 1 ms of polish
+12-29 14:18:50.992 I voice: 15 letters, 894 ms of speech in 56 ms and 1 ms of polish
+12-29 14:18:51.058 I hands: connected
+12-29 14:18:51.117 I voice: 17 letters, 1242 ms of speech in 123 ms and 1 ms of polish
+12-29 14:18:51.163 I assist: ready as the default assistant
+12-29 14:18:51.215 I voice: 30 letters, 1522 ms of speech in 95 ms and 2 ms of polish
+12-29 14:18:51.215 I voice: 21 lines at hand
+12-29 14:18:54.643 I qa: seed phase=IDLE hits=0
+12-29 14:18:54.796 I qa: place phase=IDLE hits=0
+12-29 14:18:54.950 I qa: key phase=IDLE hits=0
+12-29 14:18:54.975 I qa: calm phase=IDLE hits=0
+12-29 14:18:57.404 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:18:57.425 I notes: connected
+12-29 14:18:57.427 I assist: ready as the default assistant
+12-29 14:18:57.437 I hands: connected
+12-29 14:18:57.503 I mic: open
+12-29 14:18:57.665 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:18:57.935 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:18:58.346 I notes: put the remark about the orb away
+12-29 14:19:37.748 I voice: local loaded in 1520 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:19:43.651 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:19:44.656 I qa: text phase=IDLE hits=0
+12-29 14:19:44.710 I world: here: fused 42.1353983, 24.7453, 5.0 m, 1 s old
+12-29 14:19:45.714 I talk: no need to think: he wants me to look
+12-29 14:19:49.415 I eye: open after 3687 ms
+12-29 14:19:49.415 I tool: look_with_camera ok, 82 chars in 3687 ms
+12-29 14:19:49.580 I eye: a look of 15 KB in 165 ms
+12-29 14:19:49.743 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:19:50.025 I gemini: gemini-3.5-flash-lite 272 ms (began 68, first word 68), 0 calls, STOP
+12-29 14:19:50.220 I voice: 12 letters, 953 ms of speech in 369 ms and 28 ms of polish
+12-29 14:19:51.027 I speed: first sound 0 ms after the first words
+12-29 14:19:51.046 I voice: 40 letters, 2289 ms of speech in 755 ms and 65 ms of polish
+12-29 14:19:53.601 I speed: he fell silent, words after 5118 ms, voice after 1023 ms
+12-29 14:19:53.601 I talk: listening for the answer
+12-29 14:19:53.608 I talk: listening
+12-29 14:19:55.726 I qa: hear phase=LISTENING hits=0
+12-29 14:19:57.546 I eye: a look of 15 KB in 132 ms
+12-29 14:19:57.782 I ears: gemini-transcribe-1 224 ms, 3 words
+12-29 14:19:57.908 I gemini: his words are there, gemini-3.8-flash gets them
+12-29 14:19:58.213 I gemini: gemini-3.8-flash 301 ms (began 56, first word 56), 0 calls, STOP
+12-29 14:19:58.801 I speed: first sound 7 ms after the first words
+12-29 14:20:01.361 I speed: he fell silent, words after 12 ms, voice after 19 ms, with a head start
+12-29 14:20:01.362 I talk: listening
+12-29 14:20:03.589 I qa: hear phase=LISTENING hits=0
+12-29 14:20:05.482 I eye: a look of 16 KB in 105 ms
+12-29 14:20:05.814 I ears: gemini-transcribe-1 292 ms, 3 words
+12-29 14:20:05.870 I gemini: his words are there, gemini-3.8-flash gets them
+12-29 14:20:06.018 I gemini: gemini-3.8-flash 144 ms (began 22, first word 0), 1 calls, STOP
+12-29 14:20:06.081 I tool: camera_view ok, 131 chars in 31 ms
+12-29 14:20:06.861 I eye: a look of 12 KB in 780 ms
+12-29 14:20:07.382 I gemini: gemini-3.5-flash-lite 508 ms (began 504, first word 505), 0 calls, STOP
+12-29 14:20:07.765 I voice: 29 letters, 1571 ms of speech in 370 ms and 10 ms of polish
+12-29 14:20:09.184 I speed: first sound 402 ms after the first words
+12-29 14:20:09.418 I speed: he fell silent, words after 1490 ms, voice after 1892 ms, with a head start
+12-29 14:20:09.426 I talk: listening
+12-29 14:20:10.155 I qa: hear phase=LISTENING hits=0
+12-29 14:20:11.941 I eye: a look of 12 KB in 156 ms
+12-29 14:20:12.164 I ears: gemini-transcribe-1 187 ms, 1 words
+12-29 14:20:12.316 I talk: no need to think: camera_view closer
+12-29 14:20:12.361 I tool: camera_view ok, 131 chars in 40 ms
+12-29 14:20:12.375 I talk: listening
+12-29 14:20:15.017 I qa: hear phase=LISTENING hits=0
+12-29 14:20:16.974 I eye: a look of 8 KB in 144 ms
+12-29 14:20:17.240 I ears: gemini-transcribe-1 250 ms, 2 words
+12-29 14:20:17.352 I talk: no need to think: camera_view other_side
+12-29 14:20:17.405 I tool: camera_view ok, 137 chars in 48 ms
+12-29 14:20:17.433 I talk: listening
+12-29 14:20:21.914 I qa: hear phase=LISTENING hits=0
+12-29 14:20:23.731 I eye: a look of 13 KB in 160 ms
+12-29 14:20:24.023 I ears: gemini-transcribe-1 284 ms, 2 words
+12-29 14:20:24.131 I talk: no need to think: camera_view photo
+12-29 14:20:25.110 I tool: camera_view ok, 42 chars in 956 ms
+12-29 14:20:25.587 I voice: 14 letters, 954 ms of speech in 437 ms and 26 ms of polish
+12-29 14:20:26.043 I voice: 22 letters, 1218 ms of speech in 437 ms and 17 ms of polish
+12-29 14:20:26.430 I speed: first sound 496 ms after the first words
+12-29 14:20:27.953 I speed: he fell silent, words after 986 ms, voice after 1482 ms, with a head start
+12-29 14:20:27.953 I talk: listening
+12-29 14:20:28.686 I qa: hear phase=LISTENING hits=0
+12-29 14:20:30.402 I eye: a look of 13 KB in 138 ms
+12-29 14:20:30.689 I ears: gemini-transcribe-1 272 ms, 6 words
+12-29 14:20:30.740 I gemini: his words are there, gemini-3.8-flash gets them
+12-29 14:20:31.017 I gemini: gemini-3.8-flash 273 ms (began 101, first word 101), 0 calls, STOP
+12-29 14:20:31.764 I speed: first sound 14 ms after the first words
+12-29 14:20:34.328 I speed: he fell silent, words after 86 ms, voice after 100 ms, with a head start
+12-29 14:20:34.328 I talk: listening
+12-29 14:20:37.510 I qa: hear phase=LISTENING hits=0
+12-29 14:20:39.574 I eye: a look of 13 KB in 296 ms
+12-29 14:20:39.871 I ears: gemini-transcribe-1 257 ms, 1 words
+12-29 14:20:39.875 I talk: no need to think: camera_view close
+12-29 14:20:39.921 I eye: shut
+12-29 14:20:39.929 I tool: camera_view ok, 7 chars in 52 ms
+12-29 14:20:40.324 I qa: ping phase=IDLE hits=0
+12-29 14:20:41.167 I qa: fresh phase=IDLE hits=0
+12-29 14:20:41.933 I qa: text phase=IDLE hits=0
+12-29 14:20:41.944 I talk: no need to think: he wants me to look
+12-29 14:20:44.051 I eye: open after 2106 ms
+12-29 14:20:44.052 I tool: look_with_camera ok, 82 chars in 2106 ms
+12-29 14:20:44.107 I eye: a look of 15 KB in 54 ms
+12-29 14:20:44.518 I gemini: gemini-3.1-flash-lite 311 ms (began 76, first word 76), 0 calls, STOP
+12-29 14:20:45.140 I speed: first sound 0 ms after the first words
+12-29 14:20:47.711 I speed: he fell silent, words after 2342 ms, voice after 9 ms
+12-29 14:20:47.712 I talk: listening for the answer
+12-29 14:20:47.713 I talk: listening
+12-29 14:20:49.551 I eye: shut
+12-29 14:20:49.867 I qa: ping phase=IDLE hits=0
+12-29 14:20:50.412 I qa: text phase=IDLE hits=0
+12-29 14:20:50.418 I talk: no need to think: he wants me to look
+12-29 14:20:51.623 I voice: 31 letters, 1641 ms of speech in 784 ms and 24 ms of polish
+12-29 14:20:52.710 I eye: open after 2292 ms
+12-29 14:20:52.711 I tool: look_with_camera ok, 82 chars in 2293 ms
+12-29 14:20:52.947 I eye: a look of 13 KB in 236 ms
+12-29 14:20:53.330 I gemini: gemini-3.1-flash-lite 283 ms (began 96, first word 97), 0 calls, STOP
+12-29 14:20:54.152 I speed: first sound 0 ms after the first words
+12-29 14:20:56.802 I speed: he fell silent, words after 2734 ms, voice after 1231 ms
+12-29 14:20:56.802 I talk: listening for the answer
+12-29 14:20:56.803 I talk: listening
+12-29 14:20:57.944 I eye: shut
+12-29 14:20:58.411 I qa: ping phase=IDLE hits=0
+12-29 14:20:59.466 I qa: text phase=IDLE hits=0
+12-29 14:20:59.491 I talk: no need to think: look_at_screen 
+12-29 14:21:00.308 I gemini: gemini-3.1-flash-lite 506 ms (began 505, first word 505), 0 calls, STOP
+12-29 14:21:00.309 I tool: look_at_screen ok, 56 chars in 815 ms
+12-29 14:21:00.511 I voice: 17 letters, 1041 ms of speech in 199 ms and 1 ms of polish
+12-29 14:21:00.615 I voice: 16 letters, 986 ms of speech in 94 ms and 7 ms of polish
+12-29 14:21:00.848 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:01.118 I speed: first sound 13 ms after the first words
+12-29 14:21:01.484 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:02.038 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:02.597 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:03.166 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:03.572 I speed: he fell silent, words after 822 ms, voice after 835 ms
+12-29 14:21:03.852 I qa: ping phase=IDLE hits=0
+12-29 14:21:08.775 I qa: text phase=IDLE hits=0
+12-29 14:21:08.777 I lock: called with the phone locked, screen off
+12-29 14:21:09.153 I talk: no need to think: he wants me to look
+12-29 14:21:13.525 I eye: open after 4359 ms
+12-29 14:21:13.533 I tool: look_with_camera ok, 82 chars in 4372 ms
+12-29 14:21:13.630 I eye: a look of 16 KB in 96 ms
+12-29 14:21:14.239 I gemini: gemini-3.1-flash-lite 513 ms (began 509, first word 509), 0 calls, STOP
+12-29 14:21:15.085 I speed: first sound 0 ms after the first words
+12-29 14:21:17.642 I speed: he fell silent, words after 5381 ms, voice after 319 ms
+12-29 14:21:17.643 I talk: listening for the answer
+12-29 14:21:17.644 I talk: listening
+12-29 14:21:19.786 I qa: hear phase=LISTENING hits=0
+12-29 14:21:21.572 I eye: a look of 15 KB in 61 ms
+12-29 14:21:21.856 I ears: gemini-transcribe-1 216 ms, 2 words
+12-29 14:21:22.076 I talk: no need to think: camera_view close
+12-29 14:21:22.080 I eye: shut
+12-29 14:21:22.099 I tool: camera_view ok, 7 chars in 23 ms
+12-29 14:21:22.626 I qa: ping phase=IDLE hits=0
+12-29 14:21:23.854 I qa: fresh phase=IDLE hits=0
+12-29 14:21:33.669 I qa: live phase=IDLE hits=0
+12-29 14:21:33.746 I qa: talk phase=IDLE hits=0
+12-29 14:21:33.756 I live: connecting to gemini-3.8-live
+12-29 14:21:34.406 I live: ready
+12-29 14:21:38.924 I qa: hear phase=LISTENING hits=0
+12-29 14:21:41.830 I eye: open after 1834 ms
+12-29 14:21:41.830 I tool: look_with_camera ok, 82 chars in 1838 ms
+12-29 14:21:44.454 I tool: end_conversation ok, 6 chars in 1 ms
+12-29 14:21:46.840 I eye: shut
+12-29 14:21:48.262 I qa: live phase=IDLE hits=0
+12-29 14:21:48.464 I qa: stop phase=IDLE hits=0
+12-29 14:21:52.671 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:21:52.716 I notes: connected
+12-29 14:21:52.717 I assist: ready as the default assistant
+12-29 14:21:52.738 I hands: connected
+12-29 14:21:52.766 I mic: open
+12-29 14:21:52.953 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:21:55.787 I voice: local loaded in 1133 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:21:57.492 I world: here: fused 42.1353983, 24.7453, 5.0 m, 134 s old
+12-29 14:22:06.178 I qa: text phase=IDLE hits=0
+12-29 14:22:06.193 I talk: no need to think: he wants me to look
+12-29 14:22:12.978 I eye: open after 6776 ms
+12-29 14:22:12.978 I tool: look_with_camera ok, 82 chars in 6777 ms
+12-29 14:22:13.234 I eye: a look of 15 KB in 243 ms
+12-29 14:22:13.612 I gemini: gemini-3.1-flash-lite 280 ms (began 29, first word 29), 0 calls, STOP
+12-29 14:22:13.638 I voice: 12 letters, 849 ms of speech in 262 ms and 17 ms of polish
+12-29 14:22:14.385 I speed: first sound 0 ms after the first words
+12-29 14:22:14.403 I voice: 40 letters, 2160 ms of speech in 745 ms and 18 ms of polish
+12-29 14:22:16.915 I speed: he fell silent, words after 7172 ms, voice after 9 ms
+12-29 14:22:16.918 I talk: listening for the answer
+12-29 14:22:16.919 I talk: listening
+12-29 14:22:17.133 I qa: ping phase=LISTENING hits=0
+12-29 14:22:17.776 I qa: ping phase=LISTENING hits=0
+12-29 14:22:18.473 I qa: ping phase=LISTENING hits=0
+12-29 14:22:19.125 I qa: ping phase=LISTENING hits=0
+12-29 14:22:19.828 I qa: ping phase=LISTENING hits=0
+12-29 14:22:20.573 I qa: ping phase=LISTENING hits=0
+12-29 14:22:21.197 I qa: ping phase=LISTENING hits=0
+12-29 14:22:21.974 I qa: ping phase=LISTENING hits=0
+12-29 14:22:22.676 I qa: ping phase=LISTENING hits=0
+12-29 14:22:23.467 I eye: shut
+12-29 14:22:23.475 I talk: nothing more was said
+12-29 14:22:23.513 I qa: stop phase=IDLE hits=0

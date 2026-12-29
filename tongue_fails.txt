@@ -1,0 +1,4 @@
+=== simple things, without asking anybody
+    topResumedActivity=ActivityRecord{61f1720 u0 com.spotify.music/bg.gerdjika.stub.Player t10}
+=== a slow day at Google
+=== Bulgarian

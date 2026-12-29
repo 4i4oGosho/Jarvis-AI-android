@@ -1,0 +1,4 @@
+  : claps: tried: other, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands -0.79 and -0.66, lesson 2, trembles 0.000: -11 -5 -13 -7 -8 -9 -1
+  : claps: learnt how he claps, from 3 of 4: down to -42 dB, fades -4.0, 432, 316, 316 ms apart
+  : claps: tried: other, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands -0.79 and -0.66, lesson 3, trembles 0.000: -11 -5 -13 -7 -8 -9 -1
+  : claps: tried: two, -22 dB fading -42 and -25 dB fading -41, 316 ms apart, hands 1.89 and 0.91, lesson 3, trembles 0.000: -11 -5 -13 -7 -8 -9 -19 -2

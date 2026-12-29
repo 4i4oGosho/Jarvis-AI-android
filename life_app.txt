@@ -1,0 +1,81 @@
+12-29 14:16:22.626  1051  1051 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 14:16:36.287   549   653 I WindowManager: ANR in ActivityRecord{3bfd82 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-29 14:16:43.498  3649  3649 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 14:16:43.504  3649  3649 I AndroidRuntime: Using default boot image
+12-29 14:16:43.504  3649  3649 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:16:43.625   549  3063 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-29 14:16:43.809  3649  3649 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-29 14:16:43.831  3649  3649 D AndroidRuntime: Shutting down VM
+12-29 14:16:43.846  3649  3711 I AndroidRuntime: NOTE: attach of thread 'binder:3649_1' failed
+12-29 14:18:09.143  6145  6145 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:18:12.174  6145  6209 I Jarvis  : mic: open
+12-29 14:18:12.514  6145  6192 I Jarvis  : voice: local loaded in 3069 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:18:13.358  6145  6192 I Jarvis  : voice: 9 letters, 812 ms of speech in 812 ms and 32 ms of polish
+12-29 14:18:13.363  6145  6145 I Jarvis  : notes: connected
+12-29 14:18:13.374  6145  6145 I Jarvis  : notes: put my own notification away
+12-29 14:18:13.769  6145  6192 I Jarvis  : voice: 21 letters, 1115 ms of speech in 380 ms and 14 ms of polish
+12-29 14:18:13.941  6145  6192 I Jarvis  : voice: 4 letters, 534 ms of speech in 125 ms and 44 ms of polish
+12-29 14:18:14.106  6145  6192 I Jarvis  : voice: 16 letters, 935 ms of speech in 159 ms and 4 ms of polish
+12-29 14:18:14.330  6145  6145 I Jarvis  : hands: connected
+12-29 14:18:14.496  6145  6192 I Jarvis  : voice: 16 letters, 1108 ms of speech in 378 ms and 4 ms of polish
+12-29 14:18:14.948  6145  6192 I Jarvis  : voice: 10 letters, 797 ms of speech in 434 ms and 3 ms of polish
+12-29 14:18:15.218  6145  6145 I Jarvis  : assist: ready as the default assistant
+12-29 14:18:15.375  6145  6192 I Jarvis  : voice: 15 letters, 1151 ms of speech in 402 ms and 21 ms of polish
+12-29 14:18:15.875  6145  6192 I Jarvis  : voice: 36 letters, 1895 ms of speech in 486 ms and 5 ms of polish
+12-29 14:18:16.115  6145  6192 I Jarvis  : voice: 18 letters, 1069 ms of speech in 233 ms and 5 ms of polish
+12-29 14:18:16.207  6145  6192 I Jarvis  : voice: 18 letters, 987 ms of speech in 88 ms and 2 ms of polish
+12-29 14:18:16.278  6145  6192 I Jarvis  : voice: 11 letters, 839 ms of speech in 69 ms and 1 ms of polish
+12-29 14:18:16.383  6145  6192 I Jarvis  : voice: 21 letters, 1404 ms of speech in 99 ms and 4 ms of polish
+12-29 14:18:16.486  6145  6192 I Jarvis  : voice: 16 letters, 1063 ms of speech in 100 ms and 1 ms of polish
+12-29 14:18:16.988  6145  6192 I Jarvis  : voice: 17 letters, 963 ms of speech in 479 ms and 20 ms of polish
+12-29 14:18:17.260  6145  6192 I Jarvis  : voice: 15 letters, 950 ms of speech in 265 ms and 2 ms of polish
+12-29 14:18:17.393  6145  6192 I Jarvis  : voice: 15 letters, 1033 ms of speech in 129 ms and 2 ms of polish
+12-29 14:18:17.467  6145  6192 I Jarvis  : voice: 15 letters, 1044 ms of speech in 71 ms and 1 ms of polish
+12-29 14:18:17.556  6145  6192 I Jarvis  : voice: 15 letters, 909 ms of speech in 86 ms and 2 ms of polish
+12-29 14:18:17.634  6145  6192 I Jarvis  : voice: 17 letters, 1126 ms of speech in 76 ms and 1 ms of polish
+12-29 14:18:17.791  6145  6192 I Jarvis  : voice: 30 letters, 1630 ms of speech in 153 ms and 2 ms of polish
+12-29 14:18:17.792  6145  6182 I Jarvis  : voice: 21 lines at hand
+12-29 14:18:18.895  6145  6145 I Jarvis  : qa: seed phase=IDLE hits=0
+12-29 14:18:19.038  6145  6145 I Jarvis  : qa: place phase=IDLE hits=0
+12-29 14:18:19.164  6145  6145 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:18:19.213  6145  6145 I Jarvis  : qa: calm phase=IDLE hits=0
+12-29 14:18:21.792  6358  6358 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:18:21.820  6358  6358 I Jarvis  : notes: connected
+12-29 14:18:21.858  6358  6358 I Jarvis  : assist: ready as the default assistant
+12-29 14:18:21.876  6358  6358 I Jarvis  : hands: connected
+12-29 14:18:21.946  6358  6386 I Jarvis  : mic: open
+12-29 14:18:22.066  6358  6383 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:18:22.413  6358  6379 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:18:22.975  6358  6358 I Jarvis  : notes: put the remark about the orb away
+12-29 14:19:03.294  6358  6609 I Jarvis  : voice: local loaded in 2314 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:19:10.602  6358  6358 I Jarvis  : world: here: fused 42.1353983, 24.7453, 5.0 m, 0 s old
+12-29 14:19:48.761  6358  6358 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:19:51.805  6358  6358 I Jarvis  : qa: hear phase=IDLE hits=0
+12-29 14:19:52.640  6358  6386 I Jarvis  : wake: heard, score 0.98 and 0.99, 40 dB above the room, at -18 dB
+12-29 14:19:53.891  6358  6379 I Jarvis  : speed: first sound 35 ms after the first words
+12-29 14:19:54.141  6358  6379 I Jarvis  : talk: listening
+12-29 14:19:55.833  6358  6379 I Jarvis  : talk: nothing more was said
+12-29 14:19:55.835  6358  6358 I Jarvis  : qa: stop phase=IDLE hits=1
+12-29 14:19:56.908  6358  6358 I Jarvis  : qa: notice phase=IDLE hits=1
+12-29 14:20:03.754  6358  6358 I Jarvis  : qa: notice phase=IDLE hits=1
+12-29 14:20:06.332  6358  6358 I Jarvis  : qa: pause phase=IDLE hits=1
+12-29 14:20:06.383  6358  6386 I Jarvis  : mic: closed
+12-29 14:20:08.887  6358  6358 I Jarvis  : qa: pause phase=OFF hits=1
+12-29 14:20:08.888  6358  6964 I Jarvis  : mic: open
+12-29 14:20:21.093  7028  7028 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:20:21.122  7028  7028 I Jarvis  : notes: connected
+12-29 14:20:21.124  7028  7028 I Jarvis  : assist: ready as the default assistant
+12-29 14:20:21.135  7028  7028 I Jarvis  : hands: connected
+12-29 14:20:21.219  7028  7058 I Jarvis  : mic: open
+12-29 14:20:21.363  7028  7057 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:20:49.800   356   356 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-29 14:20:49.809   356   356 I AndroidRuntime: Using default boot image
+12-29 14:20:49.809   356   356 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:20:56.114   783   783 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 14:21:05.672  1442  1442 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:21:05.966  1442  1442 I Jarvis  : assist: ready as the default assistant
+12-29 14:21:06.775  1442  1711 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:21:07.147  1442  1442 I Jarvis  : hands: connected
+12-29 14:21:07.148  1442  1442 I Jarvis  : notes: connected
+12-29 14:21:07.468  1442  1801 I Jarvis  : mic: open
+12-29 14:21:26.235  1442  1442 I Jarvis  : boot: android.intent.action.BOOT_COMPLETED

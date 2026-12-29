@@ -1,0 +1,35 @@
+ready
+GET /v1beta/models
+CLAUDE low turns 1 tools 0 bytes 197 new | Reply with the single word: ready
+CLAUDE 401 authentication_error
+CLAUDE low turns 1 tools 73 bytes 40590 new | Светни ми малко
+CLAUDE low turns 5 tools 73 bytes 40983 knew | Стига толкова светлина
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Светни ми, че нищо не виждам
+CLAUDE low turns 9 tools 73 bytes 41383 knew | Светни ми, че нищо не виждам
+CLAUDE low turns 13 tools 73 bytes 41788 knew | Влез в настройките за мрежата
+CLAUDE medium turns 15 tools 73 bytes 42518 new | [tool_result]
+CLAUDE medium turns 17 tools 73 bytes 43117 knew | [tool_result]
+CLAUDE medium turns 19 tools 73 bytes 44045 knew | (Not from him: a look back before you stop. He asked for this: "Влез в настройките за мреж
+LOOK BACK Влез в настройките за мрежата | the screen came along: True
+CLAUDE low turns 1 tools 0 bytes 57229 new with a picture | [image] This is the owner's phone screen. Какво има на екрана Answer in at most three shor
+SCREEN 576x1280 in English | This is the owner's phone screen. Какво има на екрана Answer in at most three short senten
+CLAUDE 529 overloaded_error
+POST gemini-3.1-flash-lite bytes 42768 turns 21 tools 73
+POST gemini-3.5-flash-lite bytes 42768 turns 21 tools 73
+CLAUDE low turns 25 tools 73 bytes 43869 knew | Стига толкова светлина
+POST gemini-3.5-flash-lite bytes 43164 turns 25 tools 73
+CLAUDE low turns 29 tools 73 bytes 44245 knew | Разкажи ми нещо весело
+CLAUDE low turns 29 tools 73 bytes 44232 knew | Светни ми малко
+CLAUDE 400 invalid_request_error
+POST gemini-3.5-flash-lite bytes 43925 turns 33 tools 73
+POST gemini-3.5-flash-lite bytes 44306 turns 37 tools 73
+CLAUDE low turns 41 tools 73 bytes 45386 knew | Стига толкова светлина
+POST gemini-3.1-flash-lite bytes 44642 turns 41 tools 73
+CLAUDE low turns 41 tools 73 bytes 45367 knew | Светни ми малко
+CLAUDE low turns 41 tools 73 bytes 45340 knew | Мисли с Gemini
+POST gemini-3.1-flash-lite bytes 43592 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 43818 turns 41 tools 73
+CLAUDE low turns 41 tools 73 bytes 44634 knew | Светни ми малко
+CLAUDE low turns 41 tools 73 bytes 44632 knew | Провери се
+CLAUDE low turns 1 tools 0 bytes 193 new | Reply with the single word: ready
+POST gemini-3.1-flash-lite bytes 85 turns 1 tools 0

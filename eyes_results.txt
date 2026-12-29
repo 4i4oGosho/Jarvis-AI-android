@@ -1,0 +1,38 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  knows at once that the camera is meant
+PASS  the camera opens
+PASS  and sees something
+PASS  he says what it is
+PASS  the picture has gone along with his words
+PASS  goes on listening without being called
+PASS  the next question brings its own picture
+PASS  and gets its answer
+PASS  old pictures are not sent again
+PASS  he steps closer by himself when he cannot read it
+PASS  and answers from the new picture
+PASS  which has gone along with it
+PASS  comes closer
+PASS  looks the other way
+PASS  takes a photo
+PASS  and it is in the gallery
+PASS  what is said to somebody else does not end it
+PASS  closes when he is told to
+PASS  and is gone
+PASS  opens for "what is this" too
+PASS  nothing looks on when he goes somewhere else
+PASS  and nobody waits for him
+PASS  looks at himself
+PASS  the back button closes it
+PASS  looks at the screen when he says so
+PASS  and leaves the camera alone
+PASS  works on a locked phone
+PASS  and closes there
+PASS  a live conversation opens it too
+PASS  and sees through it all the time
+PASS  it goes with the conversation
+PASS  asks for the camera when it is needed for the first time
+PASS  and goes on as soon as he may
+PASS  without being asked again
+PASS  no crash in the whole part (0)
+PASS  never froze

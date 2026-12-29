@@ -1,0 +1,31 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  finds the recording on YouTube Music itself
+PASS  the song is playing
+PASS  the player is given the exact recording
+PASS  presses play when the player hesitates
+PASS  does not go on listening while the music plays
+PASS  the music goes on after the conversation
+PASS  looks through the results
+PASS  presses the song, not the album
+PASS  Spotify is playing
+PASS  no wrong row was pressed
+PASS  finds his playlist in his library and plays it
+PASS  it can be heard
+PASS  without pressing anything else on the way
+PASS  goes through his library to the end
+PASS  asks which one when there is no such playlist
+PASS  and puts nothing else on
+PASS  keeps a playlist that is shared with him
+PASS  the song starts again from the beginning
+PASS  to an exact moment
+PASS  the film was neither stopped nor wound
+PASS  the film stops when he says so
+PASS  sleep timer
+PASS  next song
+PASS  says what is playing
+PASS  plays something when he names nothing
+PASS  admits it when the song does not start
+PASS  no crash in the whole part (0)
+PASS  never froze

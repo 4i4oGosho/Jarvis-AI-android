@@ -1,0 +1,6 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  every line can be pressed, to the very last
+PASS  no crash in the whole part (0)
+PASS  never froze

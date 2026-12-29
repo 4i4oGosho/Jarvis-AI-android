@@ -1,0 +1,62 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  stand-in apps install
+PASS  notices that nobody has asked for an alarm
+PASS  and does what he has really said
+PASS  without an alarm
+PASS  nothing said, nothing done
+PASS  no alarm from an empty recording
+PASS  when one of the two has heard nothing, the other one counts if it makes sense
+PASS  and it is done
+PASS  his name alone is a call and not a command
+PASS  no alarm from his name
+PASS  an alarm without an hour is not set for midnight
+PASS  it asks for the hour instead
+PASS  somebody else writes when the one who does only that is not to be had
+PASS  and his words count just the same
+PASS  still no alarm
+PASS  a note of ours is never taken for his words
+PASS  and nothing is done on the strength of it
+PASS  midnight is doubted even when nobody could write down his words
+PASS  no alarm
+PASS  without the one who writes everything else goes on as before
+PASS  writes without the list of names when that is not wanted
+PASS  one word is enough
+PASS  Waze is open
+PASS  and nobody looks for a driver among his contacts
+PASS  and off again
+PASS  as a protocol, too
+PASS  typed, without asking any model
+PASS  Waze sets off instead of only searching
+PASS  what has to be searched for is found and pressed
+PASS  without pressing anything else
+PASS  plays the list that he has named and not the one that was misheard
+PASS  then the map is back
+PASS  Waze is in front
+PASS  and the music plays on
+PASS  the next song is one press of a button
+PASS  no library is opened and the map stays where it is
+PASS  a list that is known starts at once
+PASS  without a second thought
+PASS  and the map is back again
+PASS  a name that is on none of his shelves is a question and not a search
+PASS  and he listens for the answer
+PASS  finds Рени when it sounds like Рене
+PASS  the message is sent
+PASS  and then the map is back
+PASS  reads a message aloud on the road
+PASS  notices by himself that he has arrived
+PASS  and reads nothing aloud in his living room
+PASS  a clip is on
+PASS  stops when he says so
+PASS  and does not begin again by itself
+PASS  goes on when he wants it to
+PASS  a packed recording is understood
+PASS  it is sent packed
+PASS  notices that nobody wants a packed recording
+PASS  and sends it once more as it is
+PASS  does not wait for his words when what is to be done is harmless
+PASS  leafs through his library once and knows them all
+PASS  without playing anything
+PASS  no crash in the whole part (0)
+PASS  never froze

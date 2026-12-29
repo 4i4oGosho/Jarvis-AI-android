@@ -1,0 +1,491 @@
+12-29 14:11:16.396 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:19.201 I mic: open
+12-29 14:11:20.562 I notes: connected
+12-29 14:11:20.563 I notes: put my own notification away
+12-29 14:11:21.438 I voice: local loaded in 4527 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:21.452 I hands: connected
+12-29 14:11:21.683 I assist: ready as the default assistant
+12-29 14:11:21.749 I voice: 9 letters, 870 ms of speech in 302 ms and 8 ms of polish
+12-29 14:11:21.873 I voice: 21 letters, 1094 ms of speech in 112 ms and 6 ms of polish
+12-29 14:11:21.942 I voice: 4 letters, 603 ms of speech in 65 ms and 3 ms of polish
+12-29 14:11:22.121 I voice: 16 letters, 1012 ms of speech in 173 ms and 3 ms of polish
+12-29 14:11:22.294 I voice: 16 letters, 1089 ms of speech in 170 ms and 2 ms of polish
+12-29 14:11:22.394 I voice: 10 letters, 758 ms of speech in 94 ms and 3 ms of polish
+12-29 14:11:22.534 I voice: 15 letters, 1117 ms of speech in 124 ms and 2 ms of polish
+12-29 14:11:22.814 I voice: 36 letters, 1895 ms of speech in 271 ms and 3 ms of polish
+12-29 14:11:22.939 I voice: 18 letters, 1112 ms of speech in 121 ms and 2 ms of polish
+12-29 14:11:23.062 I voice: 18 letters, 1056 ms of speech in 114 ms and 3 ms of polish
+12-29 14:11:23.194 I voice: 11 letters, 848 ms of speech in 125 ms and 4 ms of polish
+12-29 14:11:23.369 I voice: 21 letters, 1134 ms of speech in 170 ms and 1 ms of polish
+12-29 14:11:23.552 I voice: 16 letters, 997 ms of speech in 175 ms and 2 ms of polish
+12-29 14:11:23.706 I voice: 17 letters, 1344 ms of speech in 148 ms and 3 ms of polish
+12-29 14:11:23.890 I voice: 15 letters, 915 ms of speech in 179 ms and 2 ms of polish
+12-29 14:11:24.088 I voice: 15 letters, 883 ms of speech in 191 ms and 3 ms of polish
+12-29 14:11:24.233 I voice: 15 letters, 1149 ms of speech in 138 ms and 5 ms of polish
+12-29 14:11:24.369 I voice: 15 letters, 1059 ms of speech in 133 ms and 2 ms of polish
+12-29 14:11:24.492 I voice: 17 letters, 1131 ms of speech in 115 ms and 4 ms of polish
+12-29 14:11:24.872 I voice: 30 letters, 1660 ms of speech in 360 ms and 16 ms of polish
+12-29 14:11:24.873 I voice: 21 lines at hand
+12-29 14:11:25.786 I qa: seed phase=IDLE hits=0
+12-29 14:11:25.931 I qa: place phase=IDLE hits=0
+12-29 14:11:25.976 I qa: key phase=IDLE hits=0
+12-29 14:11:26.007 I qa: calm phase=IDLE hits=0
+12-29 14:11:28.506 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:28.564 I hands: connected
+12-29 14:11:28.573 I notes: connected
+12-29 14:11:28.596 I assist: ready as the default assistant
+12-29 14:11:28.653 I mic: open
+12-29 14:11:28.779 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:29.063 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:29.587 I notes: put the remark about the orb away
+12-29 14:12:09.008 I voice: local loaded in 1486 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:15.309 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:26.503 I qa: stub phase=IDLE hits=0
+12-29 14:12:37.108 I qa: text phase=IDLE hits=0
+12-29 14:12:37.763 I talk: no need to think: open_app 
+12-29 14:12:37.858 I tool: open_app ok, 15 chars in 87 ms
+12-29 14:12:38.829 I speed: first sound 65 ms after the first words
+12-29 14:12:38.986 I voice: 16 letters, 1156 ms of speech in 1117 ms and 8 ms of polish
+12-29 14:12:40.415 I speed: he fell silent, words after 575 ms, voice after 640 ms
+12-29 14:12:41.600 I qa: ping phase=IDLE hits=0
+12-29 14:12:42.647 I qa: text phase=IDLE hits=0
+12-29 14:12:42.993 I talk: no need to think: phone_button home
+12-29 14:12:43.029 I tool: phone_button ok, 5 chars in 7 ms
+12-29 14:12:43.576 I qa: ping phase=IDLE hits=0
+12-29 14:12:44.409 I qa: text phase=IDLE hits=0
+12-29 14:12:44.465 I talk: no need to think: flashlight 
+12-29 14:12:44.501 I tool: flashlight ok, 9 chars in 31 ms
+12-29 14:12:44.745 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:44.979 I voice: 19 letters, 1056 ms of speech in 438 ms and 2 ms of polish
+12-29 14:12:45.478 I speed: first sound 7 ms after the first words
+12-29 14:12:45.556 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:46.152 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:46.737 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:46.868 I speed: he fell silent, words after 101 ms, voice after 108 ms
+12-29 14:12:47.570 I qa: ping phase=IDLE hits=0
+12-29 14:12:48.169 I qa: text phase=IDLE hits=0
+12-29 14:12:48.482 I talk: no need to think: brightness down
+12-29 14:12:48.486 I tool: brightness ok, 25 chars in 3 ms
+12-29 14:12:48.879 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:48.975 I voice: 11 letters, 1207 ms of speech in 467 ms and 10 ms of polish
+12-29 14:12:49.302 I speed: first sound 26 ms after the first words
+12-29 14:12:49.885 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:50.490 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:50.838 I speed: he fell silent, words after 316 ms, voice after 342 ms
+12-29 14:12:51.254 I qa: ping phase=IDLE hits=0
+12-29 14:12:51.881 I qa: text phase=IDLE hits=0
+12-29 14:12:51.962 I talk: no need to think: set_timer 
+12-29 14:12:51.988 I tool: set_timer ok, 28 chars in 26 ms
+12-29 14:12:52.798 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:53.052 I voice: 14 letters, 978 ms of speech in 1053 ms and 1 ms of polish
+12-29 14:12:53.313 I speed: first sound 3 ms after the first words
+12-29 14:12:53.545 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:54.241 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:54.608 I speed: he fell silent, words after 106 ms, voice after 109 ms
+12-29 14:12:55.347 I qa: ping phase=IDLE hits=0
+12-29 14:12:56.021 I qa: text phase=IDLE hits=0
+12-29 14:12:56.098 I talk: no need to think: clock
+12-29 14:12:56.708 I voice: 19 letters, 1545 ms of speech in 586 ms and 17 ms of polish
+12-29 14:12:57.027 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:57.637 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:58.151 I speed: first sound 612 ms after the first words
+12-29 14:12:58.244 I qa: ping phase=SPEAKING hits=0
+12-29 14:12:58.382 I speed: he fell silent, words after 72 ms, voice after 684 ms
+12-29 14:12:59.066 I qa: ping phase=IDLE hits=0
+12-29 14:12:59.646 I qa: text phase=IDLE hits=0
+12-29 14:12:59.695 I talk: no need to think: call 
+12-29 14:12:59.716 I guard: waiting for his yes
+12-29 14:12:59.720 I tool: call ok, 174 chars in 21 ms
+12-29 14:13:00.361 I voice: 24 letters, 1322 ms of speech in 611 ms and 5 ms of polish
+12-29 14:13:01.521 I speed: first sound 646 ms after the first words
+12-29 14:13:01.755 I speed: he fell silent, words after 73 ms, voice after 719 ms
+12-29 14:13:01.756 I talk: listening for the answer
+12-29 14:13:01.757 I talk: listening
+12-29 14:13:02.886 I qa: hear phase=LISTENING hits=0
+12-29 14:13:04.610 I ears: gemini-transcribe-1 293 ms, 2 words
+12-29 14:13:04.616 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:13:04.871 I talk: no need to think: confirm 
+12-29 14:13:04.874 I guard: he says no
+12-29 14:13:04.876 I tool: confirm ok, 28 chars in 1 ms
+12-29 14:13:05.586 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:05.875 I speed: first sound 16 ms after the first words
+12-29 14:13:06.107 I speed: he fell silent, words after 12 ms, voice after 28 ms, with a head start
+12-29 14:13:06.113 I talk: listening
+12-29 14:13:06.320 I qa: ping phase=LISTENING hits=0
+12-29 14:13:06.952 I qa: ping phase=LISTENING hits=0
+12-29 14:13:07.540 I qa: ping phase=LISTENING hits=0
+12-29 14:13:08.126 I qa: ping phase=LISTENING hits=0
+12-29 14:13:08.721 I qa: ping phase=LISTENING hits=0
+12-29 14:13:09.333 I qa: ping phase=LISTENING hits=0
+12-29 14:13:09.914 I qa: ping phase=LISTENING hits=0
+12-29 14:13:10.498 I qa: ping phase=LISTENING hits=0
+12-29 14:13:11.092 I qa: ping phase=LISTENING hits=0
+12-29 14:13:11.216 I talk: nothing more was said
+12-29 14:13:11.917 I qa: ping phase=IDLE hits=0
+12-29 14:13:12.550 I qa: text phase=IDLE hits=0
+12-29 14:13:12.613 I talk: no need to think: a courtesy
+12-29 14:13:13.327 I voice: 23 letters, 1186 ms of speech in 686 ms and 22 ms of polish
+12-29 14:13:14.368 I speed: first sound 721 ms after the first words
+12-29 14:13:14.605 I speed: he fell silent, words after 58 ms, voice after 779 ms
+12-29 14:13:17.730 I qa: talk phase=IDLE hits=0
+12-29 14:13:18.206 I speed: first sound 29 ms after the first words
+12-29 14:13:18.452 I talk: listening
+12-29 14:13:19.344 I qa: hear phase=LISTENING hits=0
+12-29 14:13:21.166 I ears: gemini-transcribe-1 184 ms, 3 words
+12-29 14:13:21.687 I talk: no need to think: open_app 
+12-29 14:13:21.922 I tool: open_app ok, 16 chars in 230 ms
+12-29 14:13:22.762 I speed: first sound 69 ms after the first words
+12-29 14:13:22.997 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:23.266 I voice: 17 letters, 1106 ms of speech in 1327 ms and 1 ms of polish
+12-29 14:13:24.162 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:24.534 I speed: he fell silent, words after 433 ms, voice after 502 ms, with a head start
+12-29 14:13:24.540 I talk: listening
+12-29 14:13:24.998 I qa: ping phase=LISTENING hits=0
+12-29 14:13:25.781 I qa: ping phase=LISTENING hits=0
+12-29 14:13:26.393 I qa: ping phase=LISTENING hits=0
+12-29 14:13:27.077 I qa: ping phase=LISTENING hits=0
+12-29 14:13:27.679 I qa: ping phase=LISTENING hits=0
+12-29 14:13:28.257 I qa: ping phase=LISTENING hits=0
+12-29 14:13:28.842 I qa: ping phase=LISTENING hits=0
+12-29 14:13:29.419 I qa: ping phase=LISTENING hits=0
+12-29 14:13:29.621 I talk: nothing more was said
+12-29 14:13:30.110 I qa: ping phase=IDLE hits=0
+12-29 14:13:30.727 I qa: fresh phase=IDLE hits=0
+12-29 14:13:32.981 I qa: talk phase=IDLE hits=0
+12-29 14:13:33.786 I speed: first sound 38 ms after the first words
+12-29 14:13:33.996 I talk: listening
+12-29 14:13:34.679 I qa: hear phase=LISTENING hits=0
+12-29 14:13:36.564 I ears: gemini-transcribe-1 199 ms, 3 words
+12-29 14:13:36.657 I gemini: his words are there, gemini-3.5-flash-lite gets them
+12-29 14:13:36.788 I gemini: gemini-3.5-flash-lite 128 ms (began 8, first word 0), 1 calls, STOP
+12-29 14:13:37.236 I tool: flashlight ok, 9 chars in 27 ms
+12-29 14:13:37.811 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:38.087 I speed: first sound 7 ms after the first words
+12-29 14:13:38.625 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:39.227 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:39.461 I speed: he fell silent, words after 363 ms, voice after 370 ms, with a head start
+12-29 14:13:39.462 I talk: listening
+12-29 14:13:39.916 I qa: ping phase=LISTENING hits=0
+12-29 14:13:40.503 I qa: ping phase=LISTENING hits=0
+12-29 14:13:41.086 I qa: ping phase=LISTENING hits=0
+12-29 14:13:41.660 I qa: ping phase=LISTENING hits=0
+12-29 14:13:42.238 I qa: ping phase=LISTENING hits=0
+12-29 14:13:42.841 I qa: ping phase=LISTENING hits=0
+12-29 14:13:43.432 I qa: ping phase=LISTENING hits=0
+12-29 14:13:44.021 I qa: ping phase=LISTENING hits=0
+12-29 14:13:44.573 I talk: nothing more was said
+12-29 14:13:44.610 I qa: ping phase=IDLE hits=0
+12-29 14:13:45.485 I qa: fresh phase=IDLE hits=0
+12-29 14:13:46.075 I qa: talk phase=IDLE hits=0
+12-29 14:13:46.794 I speed: first sound 19 ms after the first words
+12-29 14:13:47.040 I talk: listening
+12-29 14:13:47.737 I qa: hear phase=LISTENING hits=0
+12-29 14:13:49.560 I ears: gemini-transcribe-1 174 ms, 3 words
+12-29 14:13:49.655 I gemini: his words are there, gemini-3.5-flash-lite gets them
+12-29 14:13:52.157 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite keeps him waiting, asking gemini-3.8-flash too, in writing
+12-29 14:13:52.521 I talk: one moment
+12-29 14:13:53.500 I gemini: gemini-3.8-flash 1341 ms (began 1220, first word 0), 1 calls, STOP
+12-29 14:13:53.672 I tool: flashlight ok, 9 chars in 16 ms
+12-29 14:13:54.323 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:54.637 I speed: first sound 0 ms after the first words
+12-29 14:13:54.849 I speed: he fell silent, words after 3797 ms, voice after 2648 ms, with a head start
+12-29 14:13:54.850 I talk: listening
+12-29 14:13:55.091 I qa: ping phase=LISTENING hits=0
+12-29 14:13:55.731 I qa: ping phase=LISTENING hits=0
+12-29 14:13:56.320 I qa: ping phase=LISTENING hits=0
+12-29 14:13:56.915 I qa: ping phase=LISTENING hits=0
+12-29 14:13:57.512 I qa: ping phase=LISTENING hits=0
+12-29 14:13:58.090 I qa: ping phase=LISTENING hits=0
+12-29 14:13:58.677 I qa: ping phase=LISTENING hits=0
+12-29 14:13:59.266 I qa: ping phase=LISTENING hits=0
+12-29 14:13:59.849 I qa: ping phase=LISTENING hits=0
+12-29 14:13:59.950 I talk: nothing more was said
+12-29 14:14:00.696 I qa: ping phase=IDLE hits=0
+12-29 14:14:01.269 I qa: fresh phase=IDLE hits=0
+12-29 14:14:01.940 I qa: talk phase=IDLE hits=0
+12-29 14:14:02.757 I speed: first sound 16 ms after the first words
+12-29 14:14:03.038 I talk: listening
+12-29 14:14:03.749 I qa: hear phase=LISTENING hits=0
+12-29 14:14:05.693 I ears: gemini-transcribe-1 192 ms, 3 words
+12-29 14:14:05.785 I gemini: his words are there, gemini-3.5-flash-lite gets them
+12-29 14:14:08.285 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite keeps him waiting, asking gemini-3.8-flash too, in writing
+12-29 14:14:08.622 I talk: one moment
+12-29 14:14:10.404 I qa: hear phase=THINKING hits=0
+12-29 14:14:10.786 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash keeps him waiting, asking gemini-3.1-flash-lite too, in writing
+12-29 14:14:11.321 I wake: heard, score 0.98 and 1.00, 58 dB above the room, at -18 dB
+12-29 14:14:11.322 I talk: he calls again, and the last command is still being worked on
+12-29 14:14:12.037 I talk: only his name: the work goes on
+12-29 14:14:13.287 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.1-flash-lite keeps him waiting, asking gemini-3.5-flash-lite too, in writing
+12-29 14:14:14.937 I gemini: gemini-3.5-flash-lite 9148 ms (began 9030, first word 0), 1 calls, STOP
+12-29 14:14:15.018 I tool: flashlight ok, 9 chars in 1 ms
+12-29 14:14:15.709 I qa: ping phase=SPEAKING hits=1
+12-29 14:14:15.977 I speed: first sound 0 ms after the first words
+12-29 14:14:16.214 I speed: he fell silent, words after 9020 ms, voice after 2629 ms, with a head start
+12-29 14:14:16.214 I talk: listening
+12-29 14:14:16.426 I qa: ping phase=LISTENING hits=1
+12-29 14:14:17.044 I qa: ping phase=LISTENING hits=1
+12-29 14:14:17.633 I qa: ping phase=LISTENING hits=1
+12-29 14:14:18.218 I qa: ping phase=LISTENING hits=1
+12-29 14:14:18.809 I qa: ping phase=LISTENING hits=1
+12-29 14:14:19.402 I qa: ping phase=LISTENING hits=1
+12-29 14:14:20.021 I qa: ping phase=LISTENING hits=1
+12-29 14:14:20.611 I qa: ping phase=LISTENING hits=1
+12-29 14:14:21.195 I qa: ping phase=LISTENING hits=1
+12-29 14:14:21.264 I talk: nothing more was said
+12-29 14:14:22.016 I qa: ping phase=IDLE hits=1
+12-29 14:14:22.612 I qa: fresh phase=IDLE hits=1
+12-29 14:14:23.284 I qa: talk phase=IDLE hits=1
+12-29 14:14:23.780 I speed: first sound 30 ms after the first words
+12-29 14:14:24.022 I talk: listening
+12-29 14:14:24.847 I qa: hear phase=LISTENING hits=1
+12-29 14:14:26.790 I ears: gemini-transcribe-1 200 ms, 3 words
+12-29 14:14:26.898 I gemini: his words are there, gemini-3.5-flash-lite gets them
+12-29 14:14:29.401 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite keeps him waiting, asking gemini-3.8-flash too, in writing
+12-29 14:14:29.730 I talk: one moment
+12-29 14:14:31.114 I qa: hear phase=SPEAKING hits=1
+12-29 14:14:31.912 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash keeps him waiting, asking gemini-3.1-flash-lite too, in writing
+12-29 14:14:32.079 I wake: heard, score 0.99 and 0.99, 99 dB above the room, at -17 dB, as usual
+12-29 14:14:32.110 I talk: he calls again, and the last command is still being worked on
+12-29 14:14:32.499 I talk: he wants something else
+12-29 14:14:35.605 I ears: gemini-transcribe-1 253 ms, 5 words
+12-29 14:14:35.692 I gemini: gemini-3.1-flash-lite 313 ms (began 226, first word 0), 1 calls, STOP
+12-29 14:14:36.314 I tool: weather ok, 1057 chars in 2 ms
+12-29 14:14:36.603 I voice: 9 letters, 751 ms of speech in 257 ms and 24 ms of polish
+12-29 14:14:36.627 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:36.986 I voice: 20 letters, 1613 ms of speech in 371 ms and 6 ms of polish
+12-29 14:14:37.039 I speed: first sound 14 ms after the first words
+12-29 14:14:37.463 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:37.506 I voice: 25 letters, 1985 ms of speech in 351 ms and 167 ms of polish
+12-29 14:14:37.797 I voice: 20 letters, 1346 ms of speech in 284 ms and 5 ms of polish
+12-29 14:14:38.379 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:39.246 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:40.191 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:41.105 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:41.918 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:42.788 I qa: ping phase=SPEAKING hits=2
+12-29 14:14:43.347 I speed: he fell silent, words after 968 ms, voice after 982 ms
+12-29 14:14:43.355 I talk: listening
+12-29 14:14:43.754 I qa: ping phase=LISTENING hits=2
+12-29 14:14:44.604 I qa: ping phase=LISTENING hits=2
+12-29 14:14:45.538 I qa: ping phase=LISTENING hits=2
+12-29 14:14:46.523 I qa: ping phase=LISTENING hits=2
+12-29 14:14:47.364 I qa: ping phase=LISTENING hits=2
+12-29 14:14:48.142 I qa: ping phase=LISTENING hits=2
+12-29 14:14:48.465 I talk: nothing more was said
+12-29 14:14:49.034 I qa: ping phase=IDLE hits=2
+12-29 14:14:49.934 I qa: fresh phase=IDLE hits=2
+12-29 14:14:50.815 I qa: talk phase=IDLE hits=2
+12-29 14:14:51.301 I speed: first sound 20 ms after the first words
+12-29 14:14:51.558 I talk: listening
+12-29 14:14:52.568 I qa: hear phase=LISTENING hits=2
+12-29 14:14:54.326 I ears: gemini-transcribe-1 173 ms, 3 words
+12-29 14:14:54.417 I gemini: his words are there, gemini-3.5-flash-lite gets them
+12-29 14:14:56.916 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite keeps him waiting, asking gemini-3.8-flash too, in writing
+12-29 14:14:57.337 I talk: one moment
+12-29 14:14:59.422 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash keeps him waiting, asking gemini-3.1-flash-lite too, in writing
+12-29 14:15:01.923 I gemini: gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.1-flash-lite keeps him waiting, asking gemini-3.5-flash-lite too, in writing
+12-29 14:15:03.686 I talk: it takes long, and he is told so
+12-29 14:15:12.326 W agent: failed: Silence: nobody answered in time
+12-29 14:15:12.762 I voice: 29 letters, 1448 ms of speech in 426 ms and 7 ms of polish
+12-29 14:15:13.259 I voice: 34 letters, 1726 ms of speech in 470 ms and 18 ms of polish
+12-29 14:15:14.064 I speed: first sound 0 ms after the first words
+12-29 14:15:16.091 I speed: he fell silent, words after 17650 ms, voice after 2673 ms, with a head start
+12-29 14:15:16.101 I talk: listening
+12-29 14:15:17.249 I qa: hear phase=LISTENING hits=2
+12-29 14:15:19.099 I ears: gemini-transcribe-1 209 ms, 2 words
+12-29 14:15:19.401 I talk: once more, what nobody has answered before
+12-29 14:15:19.526 I talk: that is what he wants, asking again in writing
+12-29 14:15:19.799 I gemini: gemini-3.1-flash-lite 188 ms (began 41, first word 0), 1 calls, STOP
+12-29 14:15:20.000 I tool: flashlight ok, 9 chars in 1 ms
+12-29 14:15:20.444 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:20.774 I speed: first sound 17 ms after the first words
+12-29 14:15:21.116 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:21.761 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:22.134 I speed: he fell silent, words after 609 ms, voice after 626 ms, with a head start
+12-29 14:15:22.135 I talk: listening
+12-29 14:15:22.523 I qa: ping phase=LISTENING hits=2
+12-29 14:15:23.124 I qa: ping phase=LISTENING hits=2
+12-29 14:15:23.740 I qa: ping phase=LISTENING hits=2
+12-29 14:15:24.301 I qa: ping phase=LISTENING hits=2
+12-29 14:15:24.878 I qa: ping phase=LISTENING hits=2
+12-29 14:15:25.458 I qa: ping phase=LISTENING hits=2
+12-29 14:15:26.054 I qa: ping phase=LISTENING hits=2
+12-29 14:15:26.709 I qa: ping phase=LISTENING hits=2
+12-29 14:15:27.246 I talk: nothing more was said
+12-29 14:15:27.327 I qa: ping phase=IDLE hits=2
+12-29 14:15:28.064 I qa: fresh phase=IDLE hits=2
+12-29 14:15:29.741 I qa: text phase=IDLE hits=2
+12-29 14:15:29.779 I talk: no need to think: adjust_jarvis 
+12-29 14:15:29.789 I tool: adjust_jarvis ok, 58 chars in 0 ms
+12-29 14:15:32.351 I voice: Bulgarian loaded in 2487 ms, 2017 of them for the models, 2 threads
+12-29 14:15:33.024 I voice: 16 letters in Bulgarian, 1510 ms of speech in 660 ms and 2 ms of polish
+12-29 14:15:33.716 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:33.859 I voice: 8 letters in Bulgarian, 1040 ms of speech in 798 ms and 36 ms of polish
+12-29 14:15:34.371 I speed: first sound 3175 ms after the first words
+12-29 14:15:34.387 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:34.965 I voice: 35 letters in Bulgarian, 2350 ms of speech in 1099 ms and 6 ms of polish
+12-29 14:15:35.041 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:35.514 I voice: 22 letters in Bulgarian, 1690 ms of speech in 541 ms and 8 ms of polish
+12-29 14:15:35.706 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:35.898 I voice: 4 letters in Bulgarian, 780 ms of speech in 380 ms and 2 ms of polish
+12-29 14:15:36.341 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:36.488 I voice: 17 letters in Bulgarian, 1650 ms of speech in 584 ms and 3 ms of polish
+12-29 14:15:36.978 I qa: ping phase=SPEAKING hits=2
+12-29 14:15:37.072 I voice: 13 letters in Bulgarian, 1180 ms of speech in 571 ms and 2 ms of polish
+12-29 14:15:37.416 I speed: he fell silent, words after 112 ms, voice after 3287 ms
+12-29 14:15:37.513 I voice: 12 letters in Bulgarian, 1200 ms of speech in 407 ms and 30 ms of polish
+12-29 14:15:37.773 I qa: ping phase=IDLE hits=2
+12-29 14:15:38.604 I voice: 14 letters in Bulgarian, 1310 ms of speech in 1082 ms and 5 ms of polish
+12-29 14:15:39.907 I voice: 32 letters in Bulgarian, 2230 ms of speech in 1294 ms and 5 ms of polish
+12-29 14:15:40.195 I voice: 21 letters in Bulgarian, 1690 ms of speech in 282 ms and 3 ms of polish
+12-29 14:15:40.426 I voice: 16 letters in Bulgarian, 1340 ms of speech in 228 ms and 2 ms of polish
+12-29 14:15:40.595 I voice: 9 letters in Bulgarian, 930 ms of speech in 166 ms and 2 ms of polish
+12-29 14:15:40.884 I voice: 12 letters in Bulgarian, 1200 ms of speech in 285 ms and 2 ms of polish
+12-29 14:15:41.098 I voice: 13 letters in Bulgarian, 1240 ms of speech in 211 ms and 1 ms of polish
+12-29 14:15:41.379 I voice: 19 letters in Bulgarian, 1630 ms of speech in 277 ms and 3 ms of polish
+12-29 14:15:41.664 I voice: 17 letters in Bulgarian, 1450 ms of speech in 267 ms and 16 ms of polish
+12-29 14:15:41.942 I voice: 16 letters in Bulgarian, 1330 ms of speech in 272 ms and 3 ms of polish
+12-29 14:15:42.170 I voice: 12 letters in Bulgarian, 1210 ms of speech in 223 ms and 4 ms of polish
+12-29 14:15:42.495 I voice: 27 letters in Bulgarian, 1940 ms of speech in 319 ms and 3 ms of polish
+12-29 14:15:42.855 I voice: 24 letters in Bulgarian, 1640 ms of speech in 355 ms and 3 ms of polish
+12-29 14:15:42.857 I voice: 21 lines at hand
+12-29 14:15:43.143 I voice: 14 letters in Bulgarian, 1360 ms of speech in 263 ms and 2 ms of polish
+12-29 14:15:43.768 I voice: 17 letters in Bulgarian, 1500 ms of speech in 315 ms and 3 ms of polish
+12-29 14:15:44.266 I voice: 9 letters in Bulgarian, 1010 ms of speech in 187 ms and 6 ms of polish
+12-29 14:15:44.834 I voice: 12 letters in Bulgarian, 1100 ms of speech in 258 ms and 2 ms of polish
+12-29 14:15:45.026 I qa: say phase=IDLE hits=2
+12-29 14:15:45.410 I voice: 30 letters in Bulgarian, 2330 ms of speech in 379 ms and 3 ms of polish
+12-29 14:15:45.569 I qa: ping phase=IDLE hits=2
+12-29 14:15:45.810 I voice: 21 letters in Bulgarian, 1670 ms of speech in 389 ms and 4 ms of polish
+12-29 14:15:47.862 I speed: first sound 388 ms after the first words
+12-29 14:15:49.199 I qa: text phase=IDLE hits=2
+12-29 14:15:49.411 I talk: no need to think: flashlight 
+12-29 14:15:49.417 I tool: flashlight ok, 9 chars in 1 ms
+12-29 14:15:51.950 I voice: 22 letters in Bulgarian, 1670 ms of speech in 2475 ms and 10 ms of polish
+12-29 14:15:53.583 I speed: first sound 2549 ms after the first words
+12-29 14:15:53.783 I speed: he fell silent, words after 180 ms, voice after 2729 ms
+12-29 14:15:57.013 I qa: ping phase=IDLE hits=2
+12-29 14:15:57.152 I voice: 14 letters in Bulgarian, 1300 ms of speech in 2956 ms and 8 ms of polish
+12-29 14:15:57.889 I qa: text phase=IDLE hits=2
+12-29 14:15:58.102 I talk: no need to think: weather 
+12-29 14:15:58.110 I tool: weather ok, 910 chars in 8 ms
+12-29 14:15:59.147 I voice: 20 letters in Bulgarian, 1670 ms of speech in 1640 ms and 5 ms of polish
+12-29 14:15:59.508 I speed: first sound 13 ms after the first words
+12-29 14:16:00.295 I voice: 9 letters in Bulgarian, 970 ms of speech in 1106 ms and 40 ms of polish
+12-29 14:16:02.664 I voice: 34 letters in Bulgarian, 2970 ms of speech in 2290 ms and 76 ms of polish
+12-29 14:16:04.073 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:04.172 I voice: 18 letters in Bulgarian, 1490 ms of speech in 1499 ms and 3 ms of polish
+12-29 14:16:04.852 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:05.625 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:06.354 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:07.140 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:07.504 I speed: he fell silent, words after 180 ms, voice after 193 ms
+12-29 14:16:07.989 I qa: ping phase=IDLE hits=2
+12-29 14:16:08.894 I qa: text phase=IDLE hits=2
+12-29 14:16:09.019 I talk: no need to think: call 
+12-29 14:16:09.079 I guard: waiting for his yes
+12-29 14:16:09.083 I tool: call ok, 177 chars in 64 ms
+12-29 14:16:10.436 I voice: 26 letters in Bulgarian, 1840 ms of speech in 1269 ms and 77 ms of polish
+12-29 14:16:12.187 I speed: first sound 1361 ms after the first words
+12-29 14:16:12.461 I speed: he fell silent, words after 186 ms, voice after 1547 ms
+12-29 14:16:12.467 I talk: listening for the answer
+12-29 14:16:12.467 I talk: listening
+12-29 14:16:16.279 I qa: hear phase=LISTENING hits=2
+12-29 14:16:18.047 I ears: gemini-transcribe-1 256 ms, 2 words
+12-29 14:16:18.224 I gemini: gemini-3.1-flash-lite 337 ms (began 169, first word 169), 1 calls, STOP
+12-29 14:16:18.282 I talk: no need to think: confirm 
+12-29 14:16:18.363 I guard: he says no
+12-29 14:16:18.364 I tool: confirm ok, 28 chars in 81 ms
+12-29 14:16:18.624 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:19.414 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:19.539 I speed: first sound 24 ms after the first words
+12-29 14:16:19.751 I speed: he fell silent, words after 119 ms, voice after 143 ms, with a head start
+12-29 14:16:19.753 I talk: listening
+12-29 14:16:20.213 I qa: ping phase=LISTENING hits=2
+12-29 14:16:20.983 I qa: ping phase=LISTENING hits=2
+12-29 14:16:21.754 I qa: ping phase=LISTENING hits=2
+12-29 14:16:22.575 I qa: ping phase=LISTENING hits=2
+12-29 14:16:23.353 I qa: ping phase=LISTENING hits=2
+12-29 14:16:24.116 I qa: ping phase=LISTENING hits=2
+12-29 14:16:24.871 I qa: ping phase=LISTENING hits=2
+12-29 14:16:24.879 I talk: nothing more was said
+12-29 14:16:25.546 I qa: ping phase=IDLE hits=2
+12-29 14:16:26.308 I qa: text phase=IDLE hits=2
+12-29 14:16:26.902 I gemini: gemini-3.1-flash-lite 328 ms (began 89, first word 90), 0 calls, STOP
+12-29 14:16:27.311 I voice: 21 letters, 1433 ms of speech in 646 ms and 2 ms of polish
+12-29 14:16:27.565 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:27.793 I voice: 18 letters, 1150 ms of speech in 458 ms and 20 ms of polish
+12-29 14:16:28.317 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:28.656 I speed: first sound 692 ms after the first words
+12-29 14:16:28.784 I voice: 13 letters in Bulgarian, 1100 ms of speech in 924 ms and 58 ms of polish
+12-29 14:16:29.362 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:29.446 I voice: 31 letters, 1564 ms of speech in 649 ms and 5 ms of polish
+12-29 14:16:29.956 I voice: 30 letters, 1612 ms of speech in 491 ms and 15 ms of polish
+12-29 14:16:30.203 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:30.963 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:31.738 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:32.551 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:33.383 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:34.157 I qa: ping phase=SPEAKING hits=2
+12-29 14:16:34.851 I speed: he fell silent, words after 351 ms, voice after 1043 ms
+12-29 14:16:34.852 I talk: listening for the answer
+12-29 14:16:34.858 I talk: listening
+12-29 14:16:34.922 I qa: ping phase=LISTENING hits=2
+12-29 14:16:35.753 I qa: ping phase=LISTENING hits=2
+12-29 14:16:36.461 I qa: ping phase=LISTENING hits=2
+12-29 14:16:37.273 I qa: ping phase=LISTENING hits=2
+12-29 14:16:38.079 I qa: ping phase=LISTENING hits=2
+12-29 14:16:38.823 I qa: ping phase=LISTENING hits=2
+12-29 14:16:39.688 I qa: ping phase=LISTENING hits=2
+12-29 14:16:40.465 I qa: ping phase=LISTENING hits=2
+12-29 14:16:41.305 I qa: ping phase=LISTENING hits=2
+12-29 14:16:42.109 I qa: ping phase=LISTENING hits=2
+12-29 14:16:42.884 I qa: ping phase=LISTENING hits=2
+12-29 14:16:43.613 I qa: ping phase=LISTENING hits=2
+12-29 14:16:43.969 I talk: nothing more was said
+12-29 14:16:44.395 I qa: ping phase=IDLE hits=2
+12-29 14:16:46.353 I qa: hear phase=IDLE hits=2
+12-29 14:16:48.056 I voice: 18 letters in Bulgarian, 1510 ms of speech in 526 ms and 2 ms of polish
+12-29 14:16:48.636 I voice: 14 letters in Bulgarian, 1350 ms of speech in 273 ms and 2 ms of polish
+12-29 14:16:49.348 I voice: 26 letters in Bulgarian, 2030 ms of speech in 397 ms and 10 ms of polish
+12-29 14:16:49.478 I qa: hear phase=IDLE hits=2
+12-29 14:16:50.195 I voice: 37 letters in Bulgarian, 2630 ms of speech in 540 ms and 1 ms of polish
+12-29 14:16:50.278 I wake: heard, score 0.97 and 0.99, 40 dB above the room, at -18 dB, as usual
+12-29 14:16:51.766 I speed: first sound 46 ms after the first words
+12-29 14:16:52.053 I talk: listening
+12-29 14:16:54.791 I qa: stop phase=IDLE hits=3
+12-29 14:16:57.196 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:16:57.301 I hands: connected
+12-29 14:16:57.301 I notes: connected
+12-29 14:16:57.323 I assist: ready as the default assistant
+12-29 14:16:57.379 I mic: open
+12-29 14:16:57.514 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:16:59.804 I voice: Bulgarian loaded in 2267 ms, 1670 of them for the models, 2 threads
+12-29 14:17:01.161 I voice: 22 letters in Bulgarian, 1680 ms of speech in 1324 ms and 23 ms of polish
+12-29 14:17:02.386 I voice: 13 letters in Bulgarian, 1330 ms of speech in 605 ms and 4 ms of polish
+12-29 14:17:02.486 I world: here: fused 42.1353983, 24.7453, 5.0 m, 287 s old
+12-29 14:17:02.526 I qa: text phase=IDLE hits=0
+12-29 14:17:02.552 I world: here: fused 42.1353983, 24.7453, 5.0 m, 287 s old
+12-29 14:17:02.877 I talk: no need to think: adjust_jarvis 
+12-29 14:17:02.880 I tool: adjust_jarvis ok, 5 chars in 1 ms
+12-29 14:17:03.152 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:17:03.696 I speed: first sound 66 ms after the first words
+12-29 14:17:03.962 I speed: he fell silent, words after 334 ms, voice after 400 ms
+12-29 14:17:09.339 I qa: ping phase=IDLE hits=0
+12-29 14:17:10.197 I qa: text phase=IDLE hits=0
+12-29 14:17:10.331 I talk: no need to think: flashlight 
+12-29 14:17:10.345 I tool: flashlight ok, 9 chars in 14 ms
+12-29 14:17:11.340 I speed: first sound 75 ms after the first words
+12-29 14:17:13.388 I voice: local loaded in 3026 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:17:13.762 I voice: 19 letters, 1044 ms of speech in 351 ms and 21 ms of polish
+12-29 14:17:14.365 I qa: ping phase=SPEAKING hits=0
+12-29 14:17:14.973 I speed: he fell silent, words after 137 ms, voice after 212 ms
+12-29 14:17:15.142 I qa: ping phase=IDLE hits=0
+12-29 14:17:17.189 I qa: drive phase=IDLE hits=0
+12-29 14:17:18.496 I voice: 24 letters, 1375 ms of speech in 604 ms and 5 ms of polish
+12-29 14:17:19.855 I speed: first sound 627 ms after the first words
+12-29 14:17:20.508 I voice: 32 letters in Bulgarian, 2380 ms of speech in 2003 ms and 6 ms of polish
+12-29 14:17:20.711 I voice: 19 letters, 1253 ms of speech in 190 ms and 6 ms of polish
+12-29 14:17:20.818 I island: something has dropped in as far as 485, and it moves down
+12-29 14:17:21.965 I qa: stop phase=IDLE hits=0
+12-29 14:17:22.735 I qa: drive phase=IDLE hits=0

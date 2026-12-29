@@ -1,0 +1,12 @@
+  : call: somebody is calling, in Phone
+  : call: the ringtone steps back from 5 to 1
+  : call: answered
+  : call: loudspeaker on
+  : call: somebody is calling, in Phone
+  : call: the ringtone steps back from 5 to 1
+  : call: declined
+  : call: somebody is calling, in Viber
+  : call: the ringtone steps back from 5 to 1
+  : call: its buttons: Decline, Answer
+  : call: answered
+  : call: loudspeaker on

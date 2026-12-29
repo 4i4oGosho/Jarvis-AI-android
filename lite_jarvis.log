@@ -1,0 +1,95 @@
+12-29 14:11:22.378 I app: start 1.0.67-lite sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:26.139 I mic: open
+12-29 14:11:26.498 I voice: local loaded in 3652 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:27.134 I voice: 9 letters, 824 ms of speech in 615 ms and 21 ms of polish
+12-29 14:11:27.532 I voice: 21 letters, 1219 ms of speech in 376 ms and 17 ms of polish
+12-29 14:11:27.655 I voice: 4 letters, 580 ms of speech in 119 ms and 2 ms of polish
+12-29 14:11:27.925 I voice: 16 letters, 947 ms of speech in 264 ms and 5 ms of polish
+12-29 14:11:28.226 I voice: 16 letters, 1061 ms of speech in 292 ms and 2 ms of polish
+12-29 14:11:28.364 I voice: 10 letters, 778 ms of speech in 133 ms and 1 ms of polish
+12-29 14:11:28.598 I voice: 15 letters, 970 ms of speech in 230 ms and 2 ms of polish
+12-29 14:11:29.273 I voice: 36 letters, 1958 ms of speech in 655 ms and 17 ms of polish
+12-29 14:11:29.573 I voice: 18 letters, 1123 ms of speech in 288 ms and 5 ms of polish
+12-29 14:11:29.747 I voice: 18 letters, 1043 ms of speech in 168 ms and 2 ms of polish
+12-29 14:11:29.859 I voice: 11 letters, 797 ms of speech in 108 ms and 2 ms of polish
+12-29 14:11:29.998 I voice: 21 letters, 1311 ms of speech in 133 ms and 2 ms of polish
+12-29 14:11:30.153 I voice: 16 letters, 986 ms of speech in 149 ms and 3 ms of polish
+12-29 14:11:30.253 I assist: ready as the default assistant
+12-29 14:11:30.361 I voice: 17 letters, 1124 ms of speech in 199 ms and 7 ms of polish
+12-29 14:11:30.506 I voice: 15 letters, 953 ms of speech in 138 ms and 2 ms of polish
+12-29 14:11:30.711 I voice: 15 letters, 986 ms of speech in 196 ms and 2 ms of polish
+12-29 14:11:31.053 I voice: 15 letters, 1044 ms of speech in 333 ms and 7 ms of polish
+12-29 14:11:31.405 I voice: 15 letters, 1166 ms of speech in 345 ms and 5 ms of polish
+12-29 14:11:32.229 I voice: 17 letters, 1052 ms of speech in 819 ms and 3 ms of polish
+12-29 14:11:32.325 I qa: seed phase=IDLE hits=0
+12-29 14:11:32.382 I qa: place phase=IDLE hits=0
+12-29 14:11:32.453 I qa: key phase=IDLE hits=0
+12-29 14:11:32.492 I voice: 30 letters, 1698 ms of speech in 258 ms and 3 ms of polish
+12-29 14:11:32.492 I voice: 21 lines at hand
+12-29 14:11:32.499 I qa: calm phase=IDLE hits=0
+12-29 14:11:35.013 I app: start 1.0.67-lite sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:35.050 I assist: ready as the default assistant
+12-29 14:11:35.098 I mic: open
+12-29 14:11:35.334 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:35.541 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:12:16.326 I voice: local loaded in 2217 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:21.958 I qa: text phase=IDLE hits=0
+12-29 14:12:22.607 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:12:22.906 I gemini: gemini-3.5-flash-lite 291 ms (began 87, first word 87), 0 calls, STOP
+12-29 14:12:23.437 I voice: 21 letters, 1510 ms of speech in 712 ms and 21 ms of polish
+12-29 14:12:23.664 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:23.665 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:24.335 I voice: 31 letters, 1762 ms of speech in 873 ms and 22 ms of polish
+12-29 14:12:24.817 I speed: first sound 774 ms after the first words
+12-29 14:12:24.837 I voice: 31 letters, 1482 ms of speech in 473 ms and 6 ms of polish
+12-29 14:12:25.520 I voice: 30 letters, 1557 ms of speech in 664 ms and 11 ms of polish
+12-29 14:12:30.179 I speed: he fell silent, words after 685 ms, voice after 1459 ms
+12-29 14:12:30.179 I talk: listening for the answer
+12-29 14:12:30.180 I talk: listening
+12-29 14:12:31.884 I qa: text phase=LISTENING hits=0
+12-29 14:12:31.885 I talk: nothing more was said
+12-29 14:12:32.437 I gemini: gemini-3.5-flash-lite 518 ms (began 514, first word 0), 1 calls, STOP
+12-29 14:12:32.446 I tool: read_screen FAILED: This is the Lite version of Jarvis, which cannot touch other apps. in 0 ms
+12-29 14:12:32.630 I gemini: gemini-3.5-flash-lite 174 ms (began 56, first word 0), 1 calls, STOP
+12-29 14:12:32.633 I tool: tap FAILED: This is the Lite version of Jarvis, which cannot touch other apps. in 1 ms
+12-29 14:12:33.175 I gemini: gemini-3.8-flash 522 ms (began 521, first word 521), 0 calls, STOP
+12-29 14:12:33.567 I voice: 19 letters, 838 ms of speech in 386 ms and 4 ms of polish
+12-29 14:12:34.266 I speed: first sound 409 ms after the first words
+12-29 14:12:34.571 I speed: he fell silent, words after 1281 ms, voice after 1690 ms
+12-29 14:12:40.764 I qa: text phase=IDLE hits=0
+12-29 14:12:41.411 I gemini: gemini-3.5-flash-lite 516 ms (began 516, first word 0), 1 calls, STOP
+12-29 14:12:41.414 I tool: set_reminder ok, 51 chars in 2 ms
+12-29 14:12:41.795 I voice: 11 letters, 1172 ms of speech in 358 ms and 16 ms of polish
+12-29 14:12:42.535 I voice: 6 letters, 1695 ms of speech in 652 ms and 68 ms of polish
+12-29 14:12:42.842 I speed: first sound 425 ms after the first words
+12-29 14:12:44.875 I speed: he fell silent, words after 644 ms, voice after 1069 ms
+12-29 14:12:50.217 I qa: hear phase=IDLE hits=0
+12-29 14:12:53.248 I qa: hear phase=IDLE hits=0
+12-29 14:12:54.031 I wake: heard, score 0.97 and 0.99, 40 dB above the room, at -18 dB
+12-29 14:12:55.158 I speed: first sound 15 ms after the first words
+12-29 14:12:55.416 I talk: listening
+12-29 14:12:55.818 I qa: hear phase=LISTENING hits=1
+12-29 14:12:58.147 I ears: gemini-transcribe-1 200 ms, 3 words
+12-29 14:12:58.374 I gemini: gemini-3.5-flash-lite 421 ms (began 196, first word 196), 1 calls, STOP
+12-29 14:12:58.645 I talk: no need to think: open_app 
+12-29 14:12:58.707 I tool: open_app ok, 16 chars in 62 ms
+12-29 14:12:59.583 I speed: first sound 32 ms after the first words
+12-29 14:12:59.773 I voice: 17 letters, 1164 ms of speech in 946 ms and 109 ms of polish
+12-29 14:13:01.065 I speed: he fell silent, words after 261 ms, voice after 293 ms, with a head start
+12-29 14:13:01.066 I talk: listening
+12-29 14:13:01.182 I remind: reminder due
+12-29 14:13:06.180 I talk: nothing more was said
+12-29 14:13:06.828 I voice: 31 letters, 1675 ms of speech in 628 ms and 5 ms of polish
+12-29 14:13:07.398 I voice: 18 letters, 1018 ms of speech in 562 ms and 7 ms of polish
+12-29 14:13:08.572 I speed: first sound 640 ms after the first words
+12-29 14:13:12.687 I speed: first sound 16 ms after the first words
+12-29 14:14:36.385 I qa: hear phase=IDLE hits=1
+12-29 14:14:39.431 I qa: hear phase=IDLE hits=1
+12-29 14:14:40.248 I wake: heard, score 0.97 and 0.99, 40 dB above the room, at -18 dB, as usual
+12-29 14:14:42.088 I speed: first sound 8 ms after the first words
+12-29 14:14:42.336 I talk: listening
+12-29 14:14:43.430 I qa: stop phase=IDLE hits=2
+12-29 14:14:44.540 I qa: premium phase=IDLE hits=2
+12-29 14:15:10.330 I premium: installed
+12-29 14:15:11.673 I voice: premium loaded in 1304 ms, 11 speakers, 24000 Hz, 2 threads
+12-29 14:15:13.202 I voice: 21 letters, 1560 ms of speech in 1526 ms and 2 ms of polish

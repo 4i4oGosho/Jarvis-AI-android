@@ -1,0 +1,40 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  answers everybody as long as he knows nobody
+PASS  hears the name five times
+PASS  learns the voice from five names and a sentence
+PASS  he can try it at once: that is he
+PASS  and that is not
+PASS  without starting a conversation
+PASS  answers its owner
+PASS  and listens to him
+PASS  another man is not answered
+PASS  nor is a woman
+PASS  nor the other man when he insists
+PASS  the name and a command in one breath
+PASS  after his call somebody else's order is not carried out
+PASS  not by the brain either
+PASS  a man in the film calls in vain
+PASS  the owner is heard over the film
+PASS  is asked in writing, and answers
+PASS  answers everybody when he is told to
+PASS  and only him again
+PASS  whoever holds the phone and presses the button is answered
+PASS  remembers his voice after a restart
+PASS  and answers it
+PASS  what he knows of the voice lies locked away
+PASS  notices that one and the same voice calls again and again
+PASS  and asks him whether it was he
+PASS  one tap, and he is known like this too
+PASS  and is answered from then on
+PASS  forgets it when he is told to
+PASS  and then answers everybody
+PASS  hears the name five times on the road as well
+PASS  and learns the voice there
+PASS  saying that it would do better in a quiet place
+PASS  at home he is known by it
+PASS  and another man is not
+PASS  asks once more when he has heard only a part
+PASS  but nobody has to read it for ever
+PASS  no crash in the whole part (0)
+PASS  never froze

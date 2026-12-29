@@ -1,0 +1,166 @@
+12-29 14:11:32.445 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:35.488 I mic: open
+12-29 14:11:35.627 I voice: local loaded in 2841 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:11:36.861 I voice: 9 letters, 870 ms of speech in 1226 ms and 7 ms of polish
+12-29 14:11:36.889 I notes: connected
+12-29 14:11:36.891 I notes: put my own notification away
+12-29 14:11:37.473 I voice: 21 letters, 1049 ms of speech in 568 ms and 33 ms of polish
+12-29 14:11:37.811 I voice: 4 letters, 626 ms of speech in 303 ms and 31 ms of polish
+12-29 14:11:38.439 I voice: 16 letters, 988 ms of speech in 624 ms and 3 ms of polish
+12-29 14:11:38.574 I hands: connected
+12-29 14:11:38.803 I voice: 16 letters, 1121 ms of speech in 359 ms and 3 ms of polish
+12-29 14:11:39.107 I assist: ready as the default assistant
+12-29 14:11:39.120 I voice: 10 letters, 781 ms of speech in 311 ms and 2 ms of polish
+12-29 14:11:39.404 I voice: 15 letters, 981 ms of speech in 272 ms and 3 ms of polish
+12-29 14:11:39.666 I voice: 36 letters, 1930 ms of speech in 255 ms and 5 ms of polish
+12-29 14:11:39.916 I voice: 18 letters, 1288 ms of speech in 238 ms and 7 ms of polish
+12-29 14:11:40.256 I voice: 18 letters, 1012 ms of speech in 311 ms and 27 ms of polish
+12-29 14:11:40.455 I voice: 11 letters, 805 ms of speech in 190 ms and 3 ms of polish
+12-29 14:11:40.701 I voice: 21 letters, 1191 ms of speech in 236 ms and 2 ms of polish
+12-29 14:11:40.912 I voice: 16 letters, 1019 ms of speech in 206 ms and 3 ms of polish
+12-29 14:11:41.112 I voice: 17 letters, 968 ms of speech in 195 ms and 2 ms of polish
+12-29 14:11:41.267 I voice: 15 letters, 930 ms of speech in 149 ms and 3 ms of polish
+12-29 14:11:41.385 I voice: 15 letters, 963 ms of speech in 113 ms and 2 ms of polish
+12-29 14:11:41.513 I voice: 15 letters, 871 ms of speech in 123 ms and 2 ms of polish
+12-29 14:11:41.753 I voice: 15 letters, 958 ms of speech in 236 ms and 3 ms of polish
+12-29 14:11:41.924 I voice: 17 letters, 976 ms of speech in 162 ms and 2 ms of polish
+12-29 14:11:42.577 I voice: 30 letters, 1602 ms of speech in 643 ms and 8 ms of polish
+12-29 14:11:42.596 I voice: 21 lines at hand
+12-29 14:11:43.238 I qa: seed phase=IDLE hits=0
+12-29 14:11:43.275 I qa: place phase=IDLE hits=0
+12-29 14:11:43.334 I qa: key phase=IDLE hits=0
+12-29 14:11:43.391 I qa: calm phase=IDLE hits=0
+12-29 14:11:46.371 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:11:46.498 I hands: connected
+12-29 14:11:46.503 I assist: ready as the default assistant
+12-29 14:11:46.503 I notes: connected
+12-29 14:11:46.537 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:11:46.664 I mic: open
+12-29 14:11:46.690 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:11:47.709 I notes: put the remark about the orb away
+12-29 14:12:27.762 I voice: local loaded in 2293 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:34.269 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:12:46.197 I qa: stub phase=IDLE hits=0
+12-29 14:12:48.835 I qa: text phase=IDLE hits=0
+12-29 14:12:49.388 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:12:49.531 I gemini: gemini-3.5-flash-lite 141 ms (began 58, first word 0), 1 calls, STOP
+12-29 14:12:50.603 I music: found it in 1050 ms, players: YouTube Music, YouTube, Spotify
+12-29 14:12:52.453 I voice: 14 letters, 854 ms of speech in 1826 ms and 6 ms of polish
+12-29 14:12:53.458 I speed: first sound 0 ms after the first words
+12-29 14:12:54.127 I voice: 23 letters, 1521 ms of speech in 1663 ms and 1 ms of polish
+12-29 14:12:55.238 I music: has the song but is waiting, pressing play
+12-29 14:12:55.459 I music: playing
+12-29 14:12:55.459 I tool: play_music ok, 52 chars in 5924 ms
+12-29 14:12:55.815 I speed: he fell silent, words after 1709 ms, voice after 646 ms
+12-29 14:13:01.583 I qa: text phase=IDLE hits=0
+12-29 14:13:02.171 I gemini: gemini-3.5-flash-lite 530 ms (began 511, first word 0), 1 calls, STOP
+12-29 14:13:02.661 I music: found it in 476 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:13:03.087 I speed: first sound 0 ms after the first words
+12-29 14:13:08.678 I music: nothing to press yet, opening its own search
+12-29 14:13:11.295 I music: pressing a search result
+12-29 14:13:13.527 I music: he listens on Spotify
+12-29 14:13:13.572 I music: playing
+12-29 14:13:13.572 I tool: play_music ok, 46 chars in 11391 ms
+12-29 14:13:13.575 I speed: he fell silent, words after 1069 ms, voice after 588 ms
+12-29 14:13:19.648 I qa: text phase=IDLE hits=0
+12-29 14:13:20.917 I gemini: gemini-3.5-flash-lite 514 ms (began 511, first word 0), 1 calls, STOP
+12-29 14:13:21.779 I speed: first sound 0 ms after the first words
+12-29 14:13:22.265 I voice: 19 letters, 1253 ms of speech in 1295 ms and 5 ms of polish
+12-29 14:13:28.861 I music: 10 lists known in Spotify
+12-29 14:13:28.867 I music: found his list, opening it
+12-29 14:13:29.288 I music: pressing "Play Summer Vibes 2023"
+12-29 14:13:30.098 I music: playing
+12-29 14:13:30.099 I tool: play_music ok, 54 chars in 9180 ms
+12-29 14:13:30.276 I voice: 13 letters, 752 ms of speech in 173 ms and 2 ms of polish
+12-29 14:13:31.148 I speed: he fell silent, words after 1308 ms, voice after 1283 ms
+12-29 14:13:32.344 I qa: ping phase=IDLE hits=0
+12-29 14:13:33.068 I qa: text phase=IDLE hits=0
+12-29 14:13:34.097 I gemini: gemini-3.5-flash-lite 532 ms (began 531, first word 0), 1 calls, STOP
+12-29 14:13:34.941 I speed: first sound 0 ms after the first words
+12-29 14:13:44.888 I music: 9 lists known in Spotify, that is all of them
+12-29 14:13:44.896 I music: not in the library of Spotify
+12-29 14:13:45.011 I tool: play_music ok, 303 chars in 10909 ms
+12-29 14:13:45.573 I voice: 33 letters, 1667 ms of speech in 524 ms and 36 ms of polish
+12-29 14:13:46.141 I voice: 24 letters, 2577 ms of speech in 549 ms and 17 ms of polish
+12-29 14:13:46.548 I voice: 33 letters, 2783 ms of speech in 385 ms and 20 ms of polish
+12-29 14:13:52.891 I speed: he fell silent, words after 1094 ms, voice after 1011 ms
+12-29 14:13:52.891 I talk: listening for the answer
+12-29 14:13:52.892 I talk: listening
+12-29 14:13:53.381 I qa: stop phase=IDLE hits=0
+12-29 14:13:53.586 I qa: ping phase=IDLE hits=0
+12-29 14:13:55.315 I links: kept one of Spotify
+12-29 14:13:56.042 I voice: 37 letters, 2164 ms of speech in 690 ms and 24 ms of polish
+12-29 14:13:56.284 I voice: 16 letters, 1167 ms of speech in 234 ms and 3 ms of polish
+12-29 14:13:58.105 I speed: first sound 735 ms after the first words
+12-29 14:13:58.152 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:58.809 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:59.431 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:00.031 I qa: ping phase=IDLE hits=0
+12-29 14:14:00.697 I qa: text phase=IDLE hits=0
+12-29 14:14:00.884 I gemini: gemini-3.1-flash-lite 147 ms (began 28, first word 0), 1 calls, STOP
+12-29 14:14:01.442 I music: found it in 532 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:14:01.770 I speed: first sound 0 ms after the first words
+12-29 14:14:08.963 I music: nothing to press yet, opening its own search
+12-29 14:14:11.565 I music: pressing a search result
+12-29 14:14:13.812 I music: playing
+12-29 14:14:13.812 I tool: play_music ok, 46 chars in 12915 ms
+12-29 14:14:13.825 I speed: he fell silent, words after 743 ms, voice after 216 ms
+12-29 14:14:19.386 I qa: text phase=IDLE hits=0
+12-29 14:14:19.395 I music: playing on another screen, leaving it alone
+12-29 14:14:19.848 I talk: no need to think: media restart
+12-29 14:14:19.863 I music: Spotify: from 0:42 to 0:00
+12-29 14:14:19.863 I tool: media ok, 45 chars in 15 ms
+12-29 14:14:20.207 I qa: ping phase=IDLE hits=0
+12-29 14:14:20.788 I qa: text phase=IDLE hits=0
+12-29 14:14:20.982 I talk: no need to think: media seek_to
+12-29 14:14:20.996 I music: Spotify: from 0:42 to 1:30
+12-29 14:14:20.996 I tool: media ok, 45 chars in 13 ms
+12-29 14:14:21.652 I qa: ping phase=IDLE hits=0
+12-29 14:14:22.215 I qa: talk phase=IDLE hits=0
+12-29 14:14:23.001 I speed: first sound 10 ms after the first words
+12-29 14:14:23.249 I talk: listening
+12-29 14:14:24.340 I qa: stop phase=IDLE hits=0
+12-29 14:14:25.431 I qa: text phase=IDLE hits=0
+12-29 14:14:26.041 I gemini: gemini-3.1-flash-lite 554 ms (began 553, first word 0), 1 calls, STOP
+12-29 14:14:26.051 I tool: media ok, 21 chars in 4 ms
+12-29 14:14:26.689 I qa: ping phase=IDLE hits=0
+12-29 14:14:27.266 I qa: text phase=IDLE hits=0
+12-29 14:14:27.290 I talk: no need to think: media stop_after
+12-29 14:14:27.307 I tool: media ok, 50 chars in 12 ms
+12-29 14:14:28.038 I voice: 34 letters, 2215 ms of speech in 573 ms and 136 ms of polish
+12-29 14:14:28.302 I speed: first sound 52 ms after the first words
+12-29 14:14:28.307 I voice: 11 letters, 928 ms of speech in 265 ms and 3 ms of polish
+12-29 14:14:29.780 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:30.465 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:31.080 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:31.716 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:31.901 I speed: he fell silent, words after 47 ms, voice after 99 ms
+12-29 14:14:32.568 I qa: ping phase=IDLE hits=0
+12-29 14:14:33.217 I qa: text phase=IDLE hits=0
+12-29 14:14:33.253 I talk: no need to think: media next
+12-29 14:14:33.278 I tool: media ok, 9 chars in 22 ms
+12-29 14:14:40.136 I qa: text phase=IDLE hits=0
+12-29 14:14:40.222 I talk: no need to think: media whats_playing
+12-29 14:14:40.243 I tool: media ok, 32 chars in 17 ms
+12-29 14:14:40.786 I voice: 31 letters, 2432 ms of speech in 500 ms and 35 ms of polish
+12-29 14:14:41.121 I speed: first sound 13 ms after the first words
+12-29 14:14:43.867 I speed: he fell silent, words after 35 ms, voice after 48 ms
+12-29 14:14:53.965 I qa: text phase=IDLE hits=0
+12-29 14:14:54.932 I gemini: gemini-3.1-flash-lite 512 ms (began 507, first word 0), 1 calls, STOP
+12-29 14:14:55.824 I voice: 25 letters, 1405 ms of speech in 666 ms and 187 ms of polish
+12-29 14:14:55.902 I speed: first sound 0 ms after the first words
+12-29 14:14:57.579 I music: has the song but is waiting, pressing play
+12-29 14:14:57.800 I music: playing
+12-29 14:14:57.802 I tool: play_music ok, 30 chars in 2848 ms
+12-29 14:14:57.822 I speed: he fell silent, words after 812 ms, voice after 807 ms
+12-29 14:15:02.297 I qa: stub phase=IDLE hits=0
+12-29 14:15:03.333 I qa: text phase=IDLE hits=0
+12-29 14:15:04.597 I gemini: gemini-3.1-flash-lite 144 ms (began 31, first word 0), 1 calls, STOP
+12-29 14:15:05.369 I music: found it in 689 ms, players: YouTube Music, YouTube
+12-29 14:15:05.567 I speed: first sound 0 ms after the first words
+12-29 14:15:14.588 I music: YouTube Music did not start
+12-29 14:15:24.832 I music: YouTube did not start
+12-29 14:15:24.832 I tool: play_music FAILED: Back In Black by AC/DC is open in YouTube, but it did not start playing. The app may want an account, an update or a network connection. Say so plainly. in 20157 ms
+12-29 14:15:25.371 I gemini: gemini-3.1-flash-lite 533 ms (began 532, first word 532), 0 calls, STOP
+12-29 14:15:25.958 I voice: 35 letters, 1663 ms of speech in 572 ms and 6 ms of polish
+12-29 14:15:27.688 I speed: he fell silent, words after 1995 ms, voice after 1248 ms

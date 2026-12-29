@@ -1,0 +1,582 @@
+12-29 14:11:58.339 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:02.286 I mic: open
+12-29 14:12:03.248 I notes: connected
+12-29 14:12:03.255 I notes: put my own notification away
+12-29 14:12:03.726 I voice: local loaded in 4963 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:12:04.112 I hands: connected
+12-29 14:12:04.766 I voice: 9 letters, 893 ms of speech in 970 ms and 70 ms of polish
+12-29 14:12:04.850 I assist: ready as the default assistant
+12-29 14:12:05.123 I voice: 21 letters, 1083 ms of speech in 338 ms and 9 ms of polish
+12-29 14:12:05.256 I voice: 4 letters, 522 ms of speech in 130 ms and 1 ms of polish
+12-29 14:12:05.525 I voice: 16 letters, 979 ms of speech in 263 ms and 2 ms of polish
+12-29 14:12:05.736 I voice: 16 letters, 1068 ms of speech in 195 ms and 5 ms of polish
+12-29 14:12:05.950 I voice: 10 letters, 819 ms of speech in 209 ms and 2 ms of polish
+12-29 14:12:06.202 I voice: 15 letters, 934 ms of speech in 245 ms and 4 ms of polish
+12-29 14:12:06.571 I voice: 36 letters, 1904 ms of speech in 360 ms and 3 ms of polish
+12-29 14:12:06.807 I voice: 18 letters, 1088 ms of speech in 229 ms and 3 ms of polish
+12-29 14:12:07.142 I voice: 18 letters, 1540 ms of speech in 328 ms and 4 ms of polish
+12-29 14:12:07.293 I voice: 11 letters, 1044 ms of speech in 145 ms and 2 ms of polish
+12-29 14:12:07.539 I voice: 21 letters, 1141 ms of speech in 228 ms and 4 ms of polish
+12-29 14:12:07.730 I voice: 16 letters, 1017 ms of speech in 184 ms and 2 ms of polish
+12-29 14:12:08.854 I voice: 17 letters, 994 ms of speech in 1090 ms and 22 ms of polish
+12-29 14:12:09.062 I qa: seed phase=IDLE hits=0
+12-29 14:12:09.147 I qa: place phase=IDLE hits=0
+12-29 14:12:09.212 I qa: key phase=IDLE hits=0
+12-29 14:12:09.257 I voice: 15 letters, 925 ms of speech in 389 ms and 2 ms of polish
+12-29 14:12:09.269 I qa: calm phase=IDLE hits=0
+12-29 14:12:09.366 I voice: 15 letters, 998 ms of speech in 104 ms and 2 ms of polish
+12-29 14:12:09.477 I voice: 15 letters, 1056 ms of speech in 106 ms and 2 ms of polish
+12-29 14:12:09.625 I voice: 15 letters, 945 ms of speech in 144 ms and 2 ms of polish
+12-29 14:12:09.743 I voice: 17 letters, 1126 ms of speech in 113 ms and 2 ms of polish
+12-29 14:12:09.942 I voice: 30 letters, 1580 ms of speech in 194 ms and 3 ms of polish
+12-29 14:12:09.944 I voice: 21 lines at hand
+12-29 14:12:11.954 I app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:12:12.084 I hands: connected
+12-29 14:12:12.118 I assist: ready as the default assistant
+12-29 14:12:12.121 I notes: connected
+12-29 14:12:12.247 I mic: open
+12-29 14:12:12.278 I voice: 21 lines at hand, all of them from the shelf
+12-29 14:12:12.586 I gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:12:13.300 I notes: put the remark about the orb away
+12-29 14:12:53.583 I voice: local loaded in 2369 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:13:00.009 I world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:13:14.913 I qa: stub phase=IDLE hits=0
+12-29 14:13:33.687 I qa: text phase=IDLE hits=0
+12-29 14:13:34.581 I talk: no need to think: switch_setting 
+12-29 14:13:36.423 I talk: one moment
+12-29 14:13:37.946 I phone: page 0 of com.android.systemui: switch on Bluetooth, On among button Applications are using y | button 2:13 | button T-Mobile | text Tue, Dec 29 | text Wifi signal full. | text Phone three bars. | text Battery charging, 100 pe | text 100% | text Display brightness | switch o Internet, AndroidWifi | switch o Bluetooth, On | switch o Flashlight, Off | switch o Do Not Disturb, Off | switch o Auto-rotate, On / folded | button Edit order of settings. | button 1 app is active | button Signed in as Owner | button Open settings. | button Power menu
+12-29 14:13:39.978 I phone: bluetooth off: done
+12-29 14:13:39.979 I tool: switch_setting ok, 21 chars in 5383 ms
+12-29 14:13:40.517 I voice: 5 letters, 545 ms of speech in 467 ms and 6 ms of polish
+12-29 14:13:40.819 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:40.953 I speed: first sound 0 ms after the first words
+12-29 14:13:41.176 I speed: he fell silent, words after 6187 ms, voice after 2642 ms
+12-29 14:13:41.743 I qa: ping phase=IDLE hits=0
+12-29 14:13:47.259 I qa: text phase=IDLE hits=0
+12-29 14:13:47.268 I lock: called with the phone locked, screen off
+12-29 14:13:48.793 W gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:13:48.946 I gemini: gemini-3.5-flash-lite 139 ms (began 73, first word 0), 1 calls, STOP
+12-29 14:13:50.050 I talk: one moment
+12-29 14:13:51.050 I clock: alarm: it is set
+12-29 14:13:51.055 I rooster: the phone will ring in 17 hours, and so shall I
+12-29 14:13:51.067 I tool: set_alarm ok, 33 chars in 2104 ms
+12-29 14:13:52.787 I qa: ping phase=THINKING hits=0
+12-29 14:13:53.104 I voice: 33 letters, 2888 ms of speech in 1901 ms and 89 ms of polish
+12-29 14:13:54.141 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:54.935 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:55.565 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:56.167 I qa: ping phase=SPEAKING hits=0
+12-29 14:13:56.282 I speed: first sound 0 ms after the first words
+12-29 14:13:56.536 I speed: he fell silent, words after 3650 ms, voice after 2653 ms
+12-29 14:13:57.016 I qa: ping phase=IDLE hits=0
+12-29 14:13:57.762 I qa: text phase=IDLE hits=0
+12-29 14:13:57.778 I lock: called with the phone locked, screen on
+12-29 14:13:58.741 I gemini: gemini-3.5-flash-lite 624 ms (began 622, first word 0), 1 calls, STOP
+12-29 14:13:58.755 I tool: show_alarms ok, 46 chars in 1 ms
+12-29 14:13:59.366 I voice: 28 letters, 2262 ms of speech in 543 ms and 64 ms of polish
+12-29 14:13:59.591 I speed: first sound 15 ms after the first words
+12-29 14:13:59.791 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:00.083 I voice: 12 letters, 1285 ms of speech in 707 ms and 6 ms of polish
+12-29 14:14:00.499 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:01.129 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:01.690 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:02.252 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:02.817 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:03.379 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:03.672 I speed: he fell silent, words after 929 ms, voice after 944 ms
+12-29 14:14:04.056 I qa: ping phase=IDLE hits=0
+12-29 14:14:05.042 I qa: text phase=IDLE hits=0
+12-29 14:14:05.176 I lock: called with the phone locked, screen on
+12-29 14:14:05.939 I talk: no need to think: set_timer 
+12-29 14:14:06.022 I tool: set_timer ok, 27 chars in 74 ms
+12-29 14:14:06.973 I speed: first sound 10 ms after the first words
+12-29 14:14:07.340 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:07.973 I voice: 14 letters, 1113 ms of speech in 1893 ms and 5 ms of polish
+12-29 14:14:08.338 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:09.208 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:09.269 I speed: he fell silent, words after 811 ms, voice after 821 ms
+12-29 14:14:10.121 I qa: ping phase=IDLE hits=0
+12-29 14:14:11.199 I qa: text phase=IDLE hits=0
+12-29 14:14:11.274 I lock: called with the phone locked, screen on
+12-29 14:14:12.984 I gemini: gemini-3.5-flash-lite 630 ms (began 630, first word 0), 1 calls, STOP
+12-29 14:14:14.674 I music: found it in 1205 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:14:14.677 I music: Spotify, awake: did nothing
+12-29 14:14:15.219 I music: Spotify, door: did nothing
+12-29 14:14:15.558 I voice: 14 letters, 825 ms of speech in 782 ms and 1 ms of polish
+12-29 14:14:16.073 I music: Spotify has woken up behind the lock screen, 828 ms
+12-29 14:14:16.251 I voice: 23 letters, 1423 ms of speech in 662 ms and 3 ms of polish
+12-29 14:14:16.278 I speed: first sound 0 ms after the first words
+12-29 14:14:20.741 I music: Spotify behind the lock screen: bed
+12-29 14:14:20.743 I music: playing
+12-29 14:14:20.744 I tool: play_music ok, 46 chars in 7756 ms
+12-29 14:14:20.772 I speed: he fell silent, words after 3289 ms, voice after 1607 ms
+12-29 14:14:28.670 I qa: ping phase=IDLE hits=0
+12-29 14:14:29.248 I qa: text phase=IDLE hits=0
+12-29 14:14:29.263 I lock: called with the phone locked, screen on
+12-29 14:14:29.369 I talk: no need to think: media stop_after
+12-29 14:14:29.374 I tool: media ok, 50 chars in 5 ms
+12-29 14:14:30.204 I speed: first sound 32 ms after the first words
+12-29 14:14:30.242 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:31.398 I qa: ping phase=THINKING hits=0
+12-29 14:14:31.949 I voice: 34 letters, 2130 ms of speech in 2563 ms and 4 ms of polish
+12-29 14:14:32.378 I voice: 11 letters, 963 ms of speech in 389 ms and 27 ms of polish
+12-29 14:14:32.751 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:33.915 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:34.540 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:35.164 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:35.241 I speed: he fell silent, words after 12 ms, voice after 44 ms
+12-29 14:14:35.827 I qa: ping phase=IDLE hits=0
+12-29 14:14:37.261 I music: YouTube Music behind the lock screen: deaf
+12-29 14:14:37.262 I music: Spotify behind the lock screen: deaf
+12-29 14:14:37.262 I qa: behind phase=IDLE hits=0
+12-29 14:14:39.642 I qa: text phase=IDLE hits=0
+12-29 14:14:39.649 I lock: called with the phone locked, screen off
+12-29 14:14:40.769 I gemini: gemini-3.5-flash-lite 211 ms (began 87, first word 0), 1 calls, STOP
+12-29 14:14:41.719 I music: found it in 624 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:14:41.741 I speed: first sound 0 ms after the first words
+12-29 14:14:47.277 I jukebox: it plays after 4867 ms
+12-29 14:14:47.343 I music: playing above the lock screen
+12-29 14:14:47.344 I tool: play_music ok, 160 chars in 6500 ms
+12-29 14:14:47.376 I speed: he fell silent, words after 2028 ms, voice after 1111 ms
+12-29 14:14:47.806 I qa: ping phase=IDLE hits=0
+12-29 14:14:48.291 I jukebox: 49 more to come
+12-29 14:14:50.960 I qa: text phase=IDLE hits=0
+12-29 14:14:50.963 I music: playing on another screen, leaving it alone
+12-29 14:14:51.227 I gemini: gemini-3.1-flash-lite 176 ms (began 57, first word 0), 1 calls, STOP
+12-29 14:14:51.241 I tool: media ok, 32 chars in 5 ms
+12-29 14:14:52.100 I speed: first sound 15 ms after the first words
+12-29 14:14:52.113 I voice: 31 letters, 2458 ms of speech in 864 ms and 3 ms of polish
+12-29 14:14:53.013 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:53.597 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:54.161 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:54.791 I qa: ping phase=SPEAKING hits=0
+12-29 14:14:54.881 I speed: he fell silent, words after 274 ms, voice after 289 ms
+12-29 14:14:55.414 I qa: ping phase=IDLE hits=0
+12-29 14:14:58.067 I qa: text phase=IDLE hits=0
+12-29 14:14:58.069 I music: playing on another screen, leaving it alone
+12-29 14:14:58.094 I talk: no need to think: media next
+12-29 14:14:58.139 I tool: media ok, 9 chars in 45 ms
+12-29 14:14:58.710 I qa: ping phase=IDLE hits=0
+12-29 14:15:03.324 I qa: text phase=IDLE hits=0
+12-29 14:15:03.325 I music: playing on another screen, leaving it alone
+12-29 14:15:03.496 I talk: no need to think: media pause
+12-29 14:15:03.499 I tool: media ok, 23 chars in 1 ms
+12-29 14:15:03.944 I qa: ping phase=IDLE hits=0
+12-29 14:15:08.961 I qa: text phase=IDLE hits=0
+12-29 14:15:09.053 I qa: ping phase=THINKING hits=0
+12-29 14:15:09.073 I talk: no need to think: media play
+12-29 14:15:09.088 I tool: media ok, 24 chars in 1 ms
+12-29 14:15:09.646 I qa: ping phase=IDLE hits=0
+12-29 14:15:14.386 I jukebox: out of sight, so it falls silent
+12-29 14:15:15.890 I qa: jukebox phase=IDLE hits=0
+12-29 14:15:15.893 I jukebox: off
+12-29 14:15:16.958 I qa: text phase=IDLE hits=0
+12-29 14:15:16.963 I lock: called with the phone locked, screen off
+12-29 14:15:18.262 I gemini: gemini-3.1-flash-lite 530 ms (began 529, first word 0), 1 calls, STOP
+12-29 14:15:19.172 I music: found it in 617 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:15:19.278 I speed: first sound 0 ms after the first words
+12-29 14:15:22.046 I jukebox: error 150 for number 1 of 1
+12-29 14:15:22.928 I jukebox: it plays after 3425 ms
+12-29 14:15:23.010 I music: playing above the lock screen
+12-29 14:15:23.010 I tool: play_music ok, 160 chars in 4666 ms
+12-29 14:15:23.035 I speed: he fell silent, words after 2167 ms, voice after 1298 ms
+12-29 14:15:23.460 I qa: ping phase=IDLE hits=0
+12-29 14:15:23.704 I jukebox: 49 more to come
+12-29 14:15:24.247 I jukebox: off
+12-29 14:15:26.363 I qa: jukebox phase=IDLE hits=0
+12-29 14:15:29.435 I qa: claps phase=IDLE hits=0
+12-29 14:15:29.493 I qa: hear phase=IDLE hits=0
+12-29 14:15:31.920 I claps: two, and he comes, the phone lies still (0.000)
+12-29 14:15:31.925 I lock: called with the phone locked, screen off
+12-29 14:15:33.166 I gemini: gemini-3.1-flash-lite 400 ms (began 278, first word 0), 1 calls, STOP
+12-29 14:15:33.204 I tool: protocol ok, 415 chars in 37 ms
+12-29 14:15:34.092 I gemini: gemini-3.1-flash-lite 647 ms (began 644, first word 644), 2 calls, STOP
+12-29 14:15:34.095 I lock: read_notifications is private and is left out
+12-29 14:15:34.687 I voice: 18 letters, 1555 ms of speech in 531 ms and 37 ms of polish
+12-29 14:15:35.295 I voice: 36 letters, 1939 ms of speech in 587 ms and 8 ms of polish
+12-29 14:15:36.151 I speed: first sound 612 ms after the first words
+12-29 14:15:39.392 I music: found it in 612 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:15:40.762 I voice: 19 letters, 1150 ms of speech in 1337 ms and 24 ms of polish
+12-29 14:15:43.316 I jukebox: it plays after 3699 ms
+12-29 14:15:43.408 I music: playing above the lock screen
+12-29 14:15:43.408 I tool: play_music ok, 160 chars in 4638 ms
+12-29 14:15:43.533 I speed: he fell silent, words after 2124 ms, voice after 2736 ms
+12-29 14:15:44.108 I qa: claps phase=IDLE hits=0
+12-29 14:15:44.275 I qa: ping phase=IDLE hits=0
+12-29 14:15:44.541 I jukebox: 49 more to come
+12-29 14:15:44.850 I qa: jukebox phase=IDLE hits=0
+12-29 14:15:44.853 I jukebox: off
+12-29 14:15:55.623 I qa: text phase=IDLE hits=0
+12-29 14:15:55.628 I lock: called with the phone locked, screen off
+12-29 14:15:56.539 I gemini: gemini-3.1-flash-lite 154 ms (began 71, first word 0), 1 calls, STOP
+12-29 14:15:57.700 I music: found it in 1090 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:15:58.484 I speed: first sound 0 ms after the first words
+12-29 14:15:58.858 I radio: playing a song from this phone
+12-29 14:15:58.873 I tool: play_music ok, 65 chars in 2311 ms
+12-29 14:15:59.479 I qa: ping phase=SPEAKING hits=0
+12-29 14:16:00.406 I speed: he fell silent, words after 2015 ms, voice after 884 ms
+12-29 14:16:00.422 I qa: ping phase=IDLE hits=0
+12-29 14:16:05.492 I qa: text phase=IDLE hits=0
+12-29 14:16:05.502 I lock: called with the phone locked, screen off
+12-29 14:16:05.932 I talk: no need to think: media pause
+12-29 14:16:05.942 I tool: media ok, 35 chars in 6 ms
+12-29 14:16:06.375 I qa: ping phase=IDLE hits=0
+12-29 14:16:12.718 I qa: behind phase=IDLE hits=0
+12-29 14:16:14.947 I qa: text phase=IDLE hits=0
+12-29 14:16:14.955 I lock: called with the phone locked, screen off
+12-29 14:16:15.783 I talk: no need to think: play_music 
+12-29 14:16:17.095 I speed: first sound 35 ms after the first words
+12-29 14:16:17.140 I music: YouTube Music, awake: did nothing
+12-29 14:16:17.405 I voice: 14 letters, 905 ms of speech in 1222 ms and 3 ms of polish
+12-29 14:16:17.559 I music: YouTube Music, door: did nothing
+12-29 14:16:18.272 I music: YouTube Music has woken up behind the lock screen, 655 ms
+12-29 14:16:18.437 I voice: 28 letters, 1605 ms of speech in 1022 ms and 9 ms of polish
+12-29 14:16:23.075 I radio: off
+12-29 14:16:25.299 I music: YouTube Music behind the lock screen: bed
+12-29 14:16:25.306 I music: Spotify, awake: did nothing
+12-29 14:16:25.340 I music: Spotify, door: did nothing
+12-29 14:16:26.111 I music: Spotify has woken up behind the lock screen, 762 ms
+12-29 14:16:31.313 I music: Spotify behind the lock screen: bed
+12-29 14:16:31.315 I tool: play_music ok, 180 chars in 15527 ms
+12-29 14:16:32.099 I voice: 48 letters, 2760 ms of speech in 755 ms and 21 ms of polish
+12-29 14:16:32.858 I voice: 17 letters, 1125 ms of speech in 750 ms and 3 ms of polish
+12-29 14:16:35.035 I qa: ping phase=SPEAKING hits=0
+12-29 14:16:35.607 I qa: ping phase=SPEAKING hits=0
+12-29 14:16:36.181 I qa: ping phase=SPEAKING hits=0
+12-29 14:16:36.197 I speed: he fell silent, words after 1115 ms, voice after 1150 ms
+12-29 14:16:36.762 I qa: ping phase=IDLE hits=0
+12-29 14:16:40.018 I qa: text phase=IDLE hits=0
+12-29 14:16:40.021 I lock: called with the phone locked, screen off
+12-29 14:16:41.420 I gemini: gemini-3.1-flash-lite 536 ms (began 535, first word 0), 1 calls, STOP
+12-29 14:16:42.385 I music: found it in 545 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:16:42.483 I speed: first sound 0 ms after the first words
+12-29 14:16:43.833 I music: Spotify has woken up behind the lock screen, 1349 ms
+12-29 14:16:48.654 I music: playing
+12-29 14:16:48.654 I tool: play_music ok, 46 chars in 7228 ms
+12-29 14:16:48.990 I speed: he fell silent, words after 2309 ms, voice after 1350 ms
+12-29 14:16:49.643 I qa: ping phase=IDLE hits=0
+12-29 14:16:50.516 I qa: text phase=IDLE hits=0
+12-29 14:16:50.529 I lock: called with the phone locked, screen on
+12-29 14:16:50.763 I talk: no need to think: media pause
+12-29 14:16:50.786 I tool: media ok, 21 chars in 21 ms
+12-29 14:16:50.897 I qa: ping phase=IDLE hits=0
+12-29 14:16:51.801 I qa: jukebox phase=IDLE hits=0
+12-29 14:16:51.858 I music: YouTube Music behind the lock screen: deaf
+12-29 14:16:51.860 I music: Spotify behind the lock screen: deaf
+12-29 14:16:51.861 I qa: behind phase=IDLE hits=0
+12-29 14:16:51.929 I qa: stub phase=IDLE hits=0
+12-29 14:16:54.413 I qa: text phase=IDLE hits=0
+12-29 14:16:54.416 I lock: called with the phone locked, screen off
+12-29 14:16:55.905 I gemini: gemini-3.1-flash-lite 537 ms (began 536, first word 0), 1 calls, STOP
+12-29 14:16:56.595 I music: found it in 464 ms, players: Spotify, YouTube Music, YouTube
+12-29 14:16:56.930 I speed: first sound 0 ms after the first words
+12-29 14:17:01.698 I jukebox: error 150 for number 1 of 1
+12-29 14:17:04.491 I jukebox: error 150 for number 2 of 5
+12-29 14:17:05.130 I jukebox: error 150 for number 3 of 5
+12-29 14:17:06.034 I jukebox: error 150 for number 4 of 5
+12-29 14:17:06.414 I jukebox: error 150 for number 5 of 5
+12-29 14:17:06.414 I jukebox: it does not play here
+12-29 14:17:06.449 I jukebox: off
+12-29 14:17:06.473 I lock: waiting for his finger
+12-29 14:17:06.850 I voice: 17 letters, 1149 ms of speech in 341 ms and 30 ms of polish
+12-29 14:17:07.261 I voice: 24 letters, 1307 ms of speech in 397 ms and 7 ms of polish
+12-29 14:17:26.383 I qa: ping phase=THINKING hits=0
+12-29 14:17:27.259 I qa: ping phase=THINKING hits=0
+12-29 14:17:28.087 I qa: ping phase=THINKING hits=0
+12-29 14:17:28.931 I qa: ping phase=THINKING hits=0
+12-29 14:17:29.811 I qa: ping phase=THINKING hits=0
+12-29 14:17:30.720 I qa: ping phase=THINKING hits=0
+12-29 14:17:31.583 I qa: ping phase=THINKING hits=0
+12-29 14:17:32.616 I qa: ping phase=THINKING hits=0
+12-29 14:17:33.535 I qa: ping phase=THINKING hits=0
+12-29 14:17:34.529 I qa: ping phase=THINKING hits=0
+12-29 14:17:35.409 I qa: ping phase=THINKING hits=0
+12-29 14:17:36.371 I qa: ping phase=THINKING hits=0
+12-29 14:17:36.516 I lock: nobody has unlocked it
+12-29 14:17:36.517 I tool: play_music FAILED: The phone is locked and he has not unlocked it, so this has not been done. Tell him so in a few words; he can ask again. in 40590 ms
+12-29 14:17:37.066 I gemini: gemini-3.1-flash-lite 513 ms (began 512, first word 512), 0 calls, STOP
+12-29 14:17:37.517 I qa: ping phase=THINKING hits=0
+12-29 14:17:37.638 I voice: 35 letters, 1546 ms of speech in 513 ms and 34 ms of polish
+12-29 14:17:38.465 I qa: ping phase=SPEAKING hits=0
+12-29 14:17:39.297 I speed: he fell silent, words after 2060 ms, voice after 1411 ms
+12-29 14:17:39.382 I qa: ping phase=IDLE hits=0
+12-29 14:17:45.435 I qa: stub phase=IDLE hits=0
+12-29 14:17:45.750 I qa: stop phase=IDLE hits=0
+12-29 14:17:46.002 I qa: jukebox phase=IDLE hits=0
+12-29 14:17:50.363 I qa: text phase=IDLE hits=0
+12-29 14:17:50.368 I lock: called with the phone locked, screen off
+12-29 14:17:50.974 I talk: no need to think: switch_setting 
+12-29 14:17:53.025 I talk: one moment
+12-29 14:17:56.379 I phone: page 0 of com.android.systemui: switch off Bluetooth, Off among button Applications are using y | button 2:17 | button T-Mobile | text Tue, Dec 29 | text Alarm set for Tue 2:44 P | text Wifi signal full. | text Phone three bars. | text Battery charging, 100 pe | text 100% | text Display brightness | switch o Internet, AndroidWifi | switch o Bluetooth, Off | switch o Flashlight, Off | switch o Do Not Disturb, Off | switch o Auto-rotate, On / folded | button Edit order of settings. | button 1 app is active | button Signed in as Owner | button Open settings. | button Power menu
+12-29 14:17:58.892 I phone: bluetooth on the locked phone: done
+12-29 14:17:58.892 I phone: bluetooth on: done
+12-29 14:17:58.892 I tool: switch_setting ok, 20 chars in 7918 ms
+12-29 14:17:59.383 I speed: first sound 0 ms after the first words
+12-29 14:17:59.731 I speed: he fell silent, words after 8490 ms, voice after 2676 ms
+12-29 14:18:02.310 I qa: ping phase=IDLE hits=0
+12-29 14:18:02.904 I qa: text phase=IDLE hits=0
+12-29 14:18:02.907 I lock: called with the phone locked, screen on
+12-29 14:18:03.419 I talk: no need to think: open_app 
+12-29 14:18:03.438 I tool: open_app ok, 23 chars in 16 ms
+12-29 14:18:04.280 I speed: first sound 25 ms after the first words
+12-29 14:18:04.993 I voice: 19 letters, 1181 ms of speech in 1478 ms and 7 ms of polish
+12-29 14:18:06.402 I speed: he fell silent, words after 516 ms, voice after 541 ms
+12-29 14:18:11.536 I qa: ping phase=IDLE hits=0
+12-29 14:18:14.583 I qa: text phase=IDLE hits=0
+12-29 14:18:14.585 I lock: called with the phone locked, screen off
+12-29 14:18:15.239 I talk: no need to think: open_app 
+12-29 14:18:15.243 I lock: waiting for his finger
+12-29 14:18:16.247 I speed: first sound 112 ms after the first words
+12-29 14:18:16.852 I voice: 25 letters, 1580 ms of speech in 1570 ms and 27 ms of polish
+12-29 14:18:17.921 I voice: 32 letters, 1854 ms of speech in 1028 ms and 33 ms of polish
+12-29 14:18:21.990 I lock: open after 6748 ms
+12-29 14:18:22.735 I tool: open_app ok, 15 chars in 378 ms
+12-29 14:18:25.413 I qa: ping phase=THINKING hits=0
+12-29 14:18:25.476 I voice: 21 letters, 1413 ms of speech in 2721 ms and 10 ms of polish
+12-29 14:18:26.278 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:26.976 I speed: he fell silent, words after 642 ms, voice after 754 ms
+12-29 14:18:27.113 I qa: ping phase=IDLE hits=0
+12-29 14:18:31.202 I qa: text phase=IDLE hits=0
+12-29 14:18:31.211 I lock: called with the phone locked, screen off
+12-29 14:18:32.701 I talk: no need to think: open_app 
+12-29 14:18:32.703 I lock: waiting for his finger
+12-29 14:18:33.592 I speed: first sound 24 ms after the first words
+12-29 14:18:34.122 I voice: 17 letters, 974 ms of speech in 1372 ms and 33 ms of polish
+12-29 14:18:35.439 I voice: 21 letters, 1191 ms of speech in 1290 ms and 9 ms of polish
+12-29 14:18:37.458 I lock: he has waved it away
+12-29 14:18:38.020 I gemini: gemini-3.1-flash-lite 250 ms (began 84, first word 0), 1 calls, STOP
+12-29 14:18:38.053 I lock: still nobody there
+12-29 14:18:38.237 I qa: ping phase=THINKING hits=0
+12-29 14:18:38.615 I gemini: gemini-3.1-flash-lite 522 ms (began 521, first word 521), 0 calls, STOP
+12-29 14:18:39.124 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:39.794 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:40.288 I speed: he fell silent, words after 1434 ms, voice after 1458 ms
+12-29 14:18:40.513 I qa: ping phase=IDLE hits=0
+12-29 14:18:45.537 I qa: text phase=IDLE hits=0
+12-29 14:18:45.543 I lock: called with the phone locked, screen off
+12-29 14:18:46.456 I gemini: gemini-3.1-flash-lite 280 ms (began 150, first word 0), 1 calls, STOP
+12-29 14:18:46.458 I lock: waiting for his finger
+12-29 14:18:47.366 I speed: first sound 5 ms after the first words
+12-29 14:18:48.732 I voice: 40 letters, 2020 ms of speech in 2245 ms and 17 ms of polish
+12-29 14:18:49.696 I voice: 20 letters, 1126 ms of speech in 910 ms and 46 ms of polish
+12-29 14:18:51.667 I lock: open after 5205 ms
+12-29 14:18:52.040 I tool: read_notifications ok, 167 chars in 23 ms
+12-29 14:18:52.730 I gemini: gemini-3.1-flash-lite 546 ms (began 545, first word 545), 0 calls, STOP
+12-29 14:18:53.612 I qa: ping phase=THINKING hits=0
+12-29 14:18:54.242 I voice: 17 letters, 1170 ms of speech in 1508 ms and 2 ms of polish
+12-29 14:18:54.864 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:55.341 I voice: 14 letters, 831 ms of speech in 1031 ms and 54 ms of polish
+12-29 14:18:55.874 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:56.211 I voice: 38 letters, 1790 ms of speech in 866 ms and 3 ms of polish
+12-29 14:18:56.539 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:57.110 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:57.675 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:58.275 I qa: ping phase=SPEAKING hits=0
+12-29 14:18:58.419 I speed: he fell silent, words after 882 ms, voice after 887 ms
+12-29 14:18:59.022 I qa: ping phase=IDLE hits=0
+12-29 14:19:02.907 I qa: text phase=IDLE hits=0
+12-29 14:19:02.915 I lock: called with the phone locked, screen off
+12-29 14:19:05.069 I gemini: gemini-3.1-flash-lite 281 ms (began 177, first word 0), 1 calls, STOP
+12-29 14:19:05.071 I lock: waiting for his finger
+12-29 14:19:05.991 I speed: first sound 131 ms after the first words
+12-29 14:19:06.847 I voice: 22 letters, 1043 ms of speech in 1662 ms and 96 ms of polish
+12-29 14:19:08.248 I voice: 25 letters, 1358 ms of speech in 1362 ms and 35 ms of polish
+12-29 14:19:09.728 I lock: open after 4656 ms
+12-29 14:19:10.154 I guard: waiting for his yes
+12-29 14:19:10.156 I tool: adjust_jarvis ok, 244 chars in 1 ms
+12-29 14:19:13.087 I voice: 53 letters, 3030 ms of speech in 2882 ms and 42 ms of polish
+12-29 14:19:14.499 I voice: 26 letters, 1318 ms of speech in 1396 ms and 5 ms of polish
+12-29 14:19:14.976 I voice: 13 letters, 963 ms of speech in 450 ms and 8 ms of polish
+12-29 14:19:18.743 I speed: he fell silent, words after 2051 ms, voice after 2182 ms
+12-29 14:19:18.743 I talk: listening for the answer
+12-29 14:19:18.744 I talk: listening
+12-29 14:19:19.752 I qa: hear phase=LISTENING hits=0
+12-29 14:19:21.811 I ears: gemini-transcribe-1 269 ms, 3 words
+12-29 14:19:21.913 I gemini: gemini-3.1-flash-lite 346 ms (began 243, first word 244), 1 calls, STOP
+12-29 14:19:22.143 I guard: he says yes
+12-29 14:19:22.145 I tool: confirm ok, 44 chars in 18 ms
+12-29 14:19:23.121 I speed: first sound 24 ms after the first words
+12-29 14:19:23.402 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:23.410 I voice: 29 letters, 1575 ms of speech in 1256 ms and 3 ms of polish
+12-29 14:19:24.089 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:24.681 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:25.137 I speed: he fell silent, words after 31 ms, voice after 55 ms, with a head start
+12-29 14:19:25.139 I talk: listening
+12-29 14:19:25.667 I qa: ping phase=LISTENING hits=0
+12-29 14:19:26.401 I qa: ping phase=LISTENING hits=0
+12-29 14:19:27.054 I qa: ping phase=LISTENING hits=0
+12-29 14:19:27.634 I qa: ping phase=LISTENING hits=0
+12-29 14:19:28.252 I qa: ping phase=LISTENING hits=0
+12-29 14:19:28.910 I qa: ping phase=LISTENING hits=0
+12-29 14:19:29.521 I qa: ping phase=LISTENING hits=0
+12-29 14:19:30.154 I qa: ping phase=LISTENING hits=0
+12-29 14:19:30.226 I talk: nothing more was said
+12-29 14:19:30.917 I qa: ping phase=IDLE hits=0
+12-29 14:19:34.869 I qa: text phase=IDLE hits=0
+12-29 14:19:34.874 I lock: called with the phone locked, screen off
+12-29 14:19:36.293 I gemini: gemini-3.1-flash-lite 281 ms (began 58, first word 0), 1 calls, STOP
+12-29 14:19:36.299 I tool: read_notifications ok, 167 chars in 3 ms
+12-29 14:19:37.307 I qa: ping phase=THINKING hits=0
+12-29 14:19:37.388 I gemini: gemini-3.1-flash-lite 569 ms (began 551, first word 556), 0 calls, STOP
+12-29 14:19:38.298 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:38.373 I speed: first sound 8 ms after the first words
+12-29 14:19:38.996 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:39.562 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:40.136 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:40.751 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:41.409 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:41.418 I speed: he fell silent, words after 2383 ms, voice after 2391 ms
+12-29 14:19:42.036 I qa: ping phase=IDLE hits=0
+12-29 14:19:42.651 I qa: text phase=IDLE hits=0
+12-29 14:19:42.657 I lock: called with the phone locked, screen on
+12-29 14:19:43.757 I gemini: gemini-3.1-flash-lite 528 ms (began 527, first word 0), 1 calls, STOP
+12-29 14:19:43.929 I guard: waiting for his yes
+12-29 14:19:43.929 I tool: send_message ok, 220 chars in 164 ms
+12-29 14:19:44.667 I voice: 24 letters, 1845 ms of speech in 729 ms and 6 ms of polish
+12-29 14:19:46.331 I speed: first sound 744 ms after the first words
+12-29 14:19:46.525 I voice: Bulgarian loaded in 1852 ms, 1299 of them for the models, 2 threads
+12-29 14:19:46.936 I voice: 12 letters in Bulgarian, 860 ms of speech in 398 ms and 4 ms of polish
+12-29 14:19:47.919 I voice: 10 letters in Bulgarian, 1052 ms of speech in 973 ms and 2 ms of polish
+12-29 14:19:48.162 I voice: 21 letters, 1146 ms of speech in 207 ms and 31 ms of polish
+12-29 14:19:50.438 I speed: he fell silent, words after 1261 ms, voice after 2005 ms
+12-29 14:19:50.439 I talk: listening for the answer
+12-29 14:19:50.440 I talk: listening
+12-29 14:19:51.288 I qa: hear phase=LISTENING hits=0
+12-29 14:19:53.136 I ears: gemini-transcribe-1 183 ms, 3 words
+12-29 14:19:53.257 I gemini: gemini-3.1-flash-lite 296 ms (began 175, first word 175), 1 calls, STOP
+12-29 14:19:53.498 I guard: he says yes
+12-29 14:19:54.053 I chat: sms of 1: gone
+12-29 14:19:54.054 I tool: confirm ok, 29 chars in 558 ms
+12-29 14:19:54.986 I speed: first sound 35 ms after the first words
+12-29 14:19:55.073 I voice: 13 letters, 1184 ms of speech in 969 ms and 42 ms of polish
+12-29 14:19:55.180 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:55.901 I qa: ping phase=SPEAKING hits=0
+12-29 14:19:56.477 I speed: he fell silent, words after 566 ms, voice after 601 ms, with a head start
+12-29 14:19:56.482 I talk: listening
+12-29 14:19:56.840 I qa: ping phase=LISTENING hits=0
+12-29 14:19:57.598 I qa: ping phase=LISTENING hits=0
+12-29 14:19:58.226 I qa: ping phase=LISTENING hits=0
+12-29 14:19:58.800 I qa: ping phase=LISTENING hits=0
+12-29 14:19:59.368 I qa: ping phase=LISTENING hits=0
+12-29 14:19:59.953 I qa: ping phase=LISTENING hits=0
+12-29 14:20:00.521 I qa: ping phase=LISTENING hits=0
+12-29 14:20:01.089 I qa: ping phase=LISTENING hits=0
+12-29 14:20:01.560 I talk: nothing more was said
+12-29 14:20:02.099 I qa: ping phase=IDLE hits=0
+12-29 14:20:02.772 I qa: text phase=IDLE hits=0
+12-29 14:20:02.795 I lock: called with the phone locked, screen on
+12-29 14:20:03.389 I gemini: gemini-3.1-flash-lite 175 ms (began 61, first word 0), 1 calls, STOP
+12-29 14:20:03.541 I guard: waiting for his yes
+12-29 14:20:03.542 I tool: reply_to_message ok, 215 chars in 144 ms
+12-29 14:20:04.312 I voice: 18 letters, 1227 ms of speech in 731 ms and 32 ms of polish
+12-29 14:20:05.409 I speed: first sound 788 ms after the first words
+12-29 14:20:05.701 I voice: 23 letters in Bulgarian, 1812 ms of speech in 1378 ms and 7 ms of polish
+12-29 14:20:08.974 I speed: he fell silent, words after 718 ms, voice after 1506 ms
+12-29 14:20:08.976 I talk: listening for the answer
+12-29 14:20:08.978 I talk: listening
+12-29 14:20:09.862 I qa: hear phase=LISTENING hits=0
+12-29 14:20:11.767 I ears: gemini-transcribe-1 197 ms, 3 words
+12-29 14:20:11.917 I gemini: gemini-3.1-flash-lite 332 ms (began 184, first word 184), 1 calls, STOP
+12-29 14:20:12.138 I guard: he says yes
+12-29 14:20:12.154 I tool: confirm ok, 16 chars in 18 ms
+12-29 14:20:12.908 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:12.948 I speed: first sound 29 ms after the first words
+12-29 14:20:13.539 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:14.115 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:14.454 I speed: he fell silent, words after 27 ms, voice after 56 ms, with a head start
+12-29 14:20:14.455 I talk: listening
+12-29 14:20:15.027 I qa: ping phase=LISTENING hits=0
+12-29 14:20:15.737 I qa: ping phase=LISTENING hits=0
+12-29 14:20:16.418 I qa: ping phase=LISTENING hits=0
+12-29 14:20:17.074 I qa: ping phase=LISTENING hits=0
+12-29 14:20:17.663 I qa: ping phase=LISTENING hits=0
+12-29 14:20:18.273 I qa: ping phase=LISTENING hits=0
+12-29 14:20:18.955 I qa: ping phase=LISTENING hits=0
+12-29 14:20:19.506 I talk: nothing more was said
+12-29 14:20:19.859 I qa: ping phase=IDLE hits=0
+12-29 14:20:20.590 I qa: text phase=IDLE hits=0
+12-29 14:20:20.596 I lock: called with the phone locked, screen on
+12-29 14:20:21.348 I gemini: gemini-3.1-flash-lite 175 ms (began 52, first word 0), 1 calls, STOP
+12-29 14:20:21.453 I guard: waiting for his yes
+12-29 14:20:21.453 I tool: send_message ok, 222 chars in 82 ms
+12-29 14:20:22.390 I voice: 23 letters, 1573 ms of speech in 928 ms and 3 ms of polish
+12-29 14:20:23.787 I speed: first sound 939 ms after the first words
+12-29 14:20:24.045 I voice: 25 letters in Bulgarian, 2062 ms of speech in 1643 ms and 11 ms of polish
+12-29 14:20:27.573 I speed: he fell silent, words after 839 ms, voice after 1778 ms
+12-29 14:20:27.573 I talk: listening for the answer
+12-29 14:20:27.574 I talk: listening
+12-29 14:20:28.701 I qa: hear phase=LISTENING hits=0
+12-29 14:20:30.607 I ears: gemini-transcribe-1 203 ms, 3 words
+12-29 14:20:30.740 I gemini: gemini-3.1-flash-lite 326 ms (began 193, first word 193), 1 calls, STOP
+12-29 14:20:30.960 I guard: he says yes
+12-29 14:20:30.961 I lock: waiting for his finger
+12-29 14:20:31.855 I speed: first sound 10 ms after the first words
+12-29 14:20:36.221 I lock: open after 5259 ms
+12-29 14:20:42.238 I qa: ping phase=THINKING hits=0
+12-29 14:20:42.667 I chat: Viber: gone after 5414 ms, btn_send
+12-29 14:20:42.681 I tool: confirm ok, 29 chars in 11730 ms
+12-29 14:20:43.019 I qa: ping phase=THINKING hits=0
+12-29 14:20:43.200 I voice: 18 letters, 1311 ms of speech in 480 ms and 5 ms of polish
+12-29 14:20:43.865 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:44.506 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:44.632 I speed: he fell silent, words after 27 ms, voice after 37 ms, with a head start
+12-29 14:20:44.633 I talk: listening
+12-29 14:20:45.332 I qa: ping phase=LISTENING hits=0
+12-29 14:20:45.984 I qa: ping phase=LISTENING hits=0
+12-29 14:20:46.629 I qa: ping phase=LISTENING hits=0
+12-29 14:20:47.259 I qa: ping phase=LISTENING hits=0
+12-29 14:20:47.922 I qa: ping phase=LISTENING hits=0
+12-29 14:20:48.585 I qa: ping phase=LISTENING hits=0
+12-29 14:20:49.221 I qa: ping phase=LISTENING hits=0
+12-29 14:20:49.758 I talk: nothing more was said
+12-29 14:20:49.908 I qa: ping phase=IDLE hits=0
+12-29 14:20:50.702 I qa: private phase=IDLE hits=0
+12-29 14:20:54.144 I qa: order phase=IDLE hits=0
+12-29 14:20:54.163 I lock: called with the phone locked, screen off
+12-29 14:20:56.291 I gemini: gemini-3.1-flash-lite 366 ms (began 92, first word 0), 1 calls, STOP
+12-29 14:20:56.383 I tool: read_notifications ok, 167 chars in 8 ms
+12-29 14:20:56.948 I gemini: gemini-3.1-flash-lite 400 ms (began 96, first word 97), 0 calls, STOP
+12-29 14:20:57.224 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:57.723 I speed: first sound 24 ms after the first words
+12-29 14:20:57.961 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:58.656 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:59.274 I qa: ping phase=SPEAKING hits=0
+12-29 14:20:59.885 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:00.469 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:00.751 I speed: he fell silent, words after 2214 ms, voice after 2238 ms
+12-29 14:21:01.235 I qa: ping phase=IDLE hits=0
+12-29 14:21:01.969 I qa: text phase=IDLE hits=0
+12-29 14:21:01.974 I lock: called with the phone locked, screen on
+12-29 14:21:02.481 I gemini: gemini-3.1-flash-lite 352 ms (began 148, first word 0), 1 calls, STOP
+12-29 14:21:02.498 I lock: waiting for his finger
+12-29 14:21:02.982 I talk: stopped in the middle of it
+12-29 14:21:02.991 I speed: first sound 18 ms after the first words
+12-29 14:21:03.007 I qa: stop phase=IDLE hits=0
+12-29 14:21:17.501 I qa: text phase=IDLE hits=0
+12-29 14:21:17.514 I lock: called with the phone locked, but open to him, screen off
+12-29 14:21:18.923 I talk: no need to think: open_app 
+12-29 14:21:18.925 I lock: it is not really locked, moving it aside
+12-29 14:21:19.724 I lock: open after 798 ms
+12-29 14:21:20.212 I talk: one moment
+12-29 14:21:21.003 I tool: open_app ok, 15 chars in 929 ms
+12-29 14:21:21.176 I speed: first sound 0 ms after the first words
+12-29 14:21:23.299 I voice: 16 letters, 1209 ms of speech in 2107 ms and 37 ms of polish
+12-29 14:21:23.768 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:24.482 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:24.602 I speed: he fell silent, words after 3438 ms, voice after 2786 ms
+12-29 14:21:25.244 I qa: ping phase=IDLE hits=0
+12-29 14:21:29.110 I qa: text phase=IDLE hits=0
+12-29 14:21:29.116 I lock: called with the phone locked, but open to him, screen off
+12-29 14:21:30.144 I gemini: gemini-3.1-flash-lite 195 ms (began 65, first word 0), 1 calls, STOP
+12-29 14:21:30.200 I tool: read_notifications ok, 167 chars in 3 ms
+12-29 14:21:30.709 I qa: ping phase=THINKING hits=0
+12-29 14:21:31.070 I gemini: gemini-3.1-flash-lite 557 ms (began 552, first word 552), 0 calls, STOP
+12-29 14:21:31.776 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:32.081 I speed: first sound 16 ms after the first words
+12-29 14:21:32.371 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:32.932 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:33.503 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:34.066 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:34.631 I qa: ping phase=SPEAKING hits=0
+12-29 14:21:35.133 I speed: he fell silent, words after 1920 ms, voice after 1936 ms
+12-29 14:21:35.351 I qa: ping phase=IDLE hits=0

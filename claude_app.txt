@@ -1,0 +1,333 @@
+12-29 14:51:36.850  1042  1042 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 14:51:50.137  3276  3276 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 14:51:50.141  3276  3276 I AndroidRuntime: Using default boot image
+12-29 14:51:50.141  3276  3276 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:51:50.380  3276  3276 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-29 14:51:50.388  3276  3276 D AndroidRuntime: Shutting down VM
+12-29 14:51:50.479  3276  3337 I AndroidRuntime: NOTE: attach of thread 'binder:3276_2' failed
+12-29 14:51:50.505  3109  3109 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-29 14:51:50.505  3109  3109 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-29 14:51:50.505  3109  3109 F DEBUG   : Revision: '0'
+12-29 14:51:50.505  3109  3109 F DEBUG   : ABI: 'x86_64'
+12-29 14:51:50.505  3109  3109 F DEBUG   : Timestamp: 2026-12-29 14:51:49.350842312+0000
+12-29 14:51:50.505  3109  3109 F DEBUG   : Process uptime: 8s
+12-29 14:51:50.505  3109  3109 F DEBUG   : Cmdline: com.google.android.googlequicksearchbox:search
+12-29 14:51:50.505  3109  3109 F DEBUG   : pid: 1910, tid: 2353, name: BG Thread #2  >>> com.google.android.googlequicksearchbox:search <<<
+12-29 14:51:50.505  3109  3109 F DEBUG   : uid: 10132
+12-29 14:51:50.505  3109  3109 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x00007624e397e573
+12-29 14:51:50.505  3109  3109 F DEBUG   :     rax 0000000000000000  rbx 0000000000000003  rcx d7db7371c77cdfb4  rdx 0000000000000000
+12-29 14:51:50.505  3109  3109 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffc5b3d20a0  r10 000000000000412c  r11 0000000000000217
+12-29 14:51:50.505  3109  3109 F DEBUG   :     r12 00007624d31424aa  r13 00007624d7d67344  r14 000076259646b110  r15 0000000000000000
+12-29 14:51:50.505  3109  3109 F DEBUG   :     rdi 00007624e840ff20  rsi 0000000000000000
+12-29 14:51:50.505  3109  3109 F DEBUG   :     rbp 00007624d7d67230  rsp 00007624d7d67080  rip 00007624e397e573
+12-29 14:51:50.505  3109  3109 F DEBUG   : 34 total frames
+12-29 14:51:50.505  3109  3109 F DEBUG   : backtrace:
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~C1N9FNGTUi2UAmRJrcOkHg==/com.google.android.trichromelibrary_567263637-C06BVSh9JDm0EMEunpDrNw==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~C1N9FNGTUi2UAmRJrcOkHg==/com.google.android.trichromelibrary_567263637-C06BVSh9JDm0EMEunpDrNw==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M81WqFvs+87) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~cVF_459Prl5uj89yLUkG0g==/com.google.android.webview-0AdWoKUGG3zgAiUfS6EUgw==/WebViewGoogle.apk (gP.d+210)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~cVF_459Prl5uj89yLUkG0g==/com.google.android.webview-0AdWoKUGG3zgAiUfS6EUgw==/WebViewGoogle.apk (gP.b+38)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~cVF_459Prl5uj89yLUkG0g==/com.google.android.webview-0AdWoKUGG3zgAiUfS6EUgw==/WebViewGoogle.apk (ta.<init>+18)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~cVF_459Prl5uj89yLUkG0g==/com.google.android.webview-0AdWoKUGG3zgAiUfS6EUgw==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-29 14:51:50.505  3109  3109 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-29 14:53:10.580  6276  6276 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:53:12.493  6276  6323 I Jarvis  : voice: local loaded in 1250 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:53:13.353  6276  6323 I Jarvis  : voice: 9 letters, 777 ms of speech in 746 ms and 112 ms of polish
+12-29 14:53:13.690  6276  6347 I Jarvis  : mic: open
+12-29 14:53:14.175  6276  6323 I Jarvis  : voice: 21 letters, 1088 ms of speech in 755 ms and 8 ms of polish
+12-29 14:53:14.393  6276  6323 I Jarvis  : voice: 4 letters, 592 ms of speech in 214 ms and 1 ms of polish
+12-29 14:53:14.829  6276  6276 I Jarvis  : notes: connected
+12-29 14:53:14.833  6276  6276 I Jarvis  : notes: put my own notification away
+12-29 14:53:14.840  6276  6323 I Jarvis  : voice: 16 letters, 1034 ms of speech in 440 ms and 3 ms of polish
+12-29 14:53:15.002  6276  6323 I Jarvis  : voice: 16 letters, 1121 ms of speech in 158 ms and 2 ms of polish
+12-29 14:53:15.200  6276  6323 I Jarvis  : voice: 10 letters, 792 ms of speech in 195 ms and 1 ms of polish
+12-29 14:53:15.308  6276  6323 I Jarvis  : voice: 15 letters, 1134 ms of speech in 105 ms and 2 ms of polish
+12-29 14:53:15.473  6276  6323 I Jarvis  : voice: 36 letters, 1966 ms of speech in 161 ms and 2 ms of polish
+12-29 14:53:15.628  6276  6276 I Jarvis  : hands: connected
+12-29 14:53:15.642  6276  6323 I Jarvis  : voice: 18 letters, 1084 ms of speech in 165 ms and 2 ms of polish
+12-29 14:53:15.780  6276  6276 I Jarvis  : assist: ready as the default assistant
+12-29 14:53:15.789  6276  6323 I Jarvis  : voice: 18 letters, 1007 ms of speech in 145 ms and 1 ms of polish
+12-29 14:53:15.863  6276  6323 I Jarvis  : voice: 11 letters, 1021 ms of speech in 72 ms and 1 ms of polish
+12-29 14:53:15.967  6276  6323 I Jarvis  : voice: 21 letters, 1210 ms of speech in 97 ms and 5 ms of polish
+12-29 14:53:16.082  6276  6323 I Jarvis  : voice: 16 letters, 1023 ms of speech in 109 ms and 2 ms of polish
+12-29 14:53:16.190  6276  6323 I Jarvis  : voice: 17 letters, 1040 ms of speech in 106 ms and 1 ms of polish
+12-29 14:53:16.290  6276  6323 I Jarvis  : voice: 15 letters, 968 ms of speech in 97 ms and 1 ms of polish
+12-29 14:53:16.357  6276  6323 I Jarvis  : voice: 15 letters, 806 ms of speech in 64 ms and 1 ms of polish
+12-29 14:53:16.431  6276  6323 I Jarvis  : voice: 15 letters, 1033 ms of speech in 70 ms and 2 ms of polish
+12-29 14:53:16.521  6276  6323 I Jarvis  : voice: 15 letters, 1109 ms of speech in 88 ms and 1 ms of polish
+12-29 14:53:16.604  6276  6323 I Jarvis  : voice: 17 letters, 1118 ms of speech in 78 ms and 2 ms of polish
+12-29 14:53:16.737  6276  6323 I Jarvis  : voice: 30 letters, 1685 ms of speech in 128 ms and 2 ms of polish
+12-29 14:53:16.738  6276  6342 I Jarvis  : voice: 21 lines at hand
+12-29 14:53:19.577  6276  6276 I Jarvis  : qa: seed phase=IDLE hits=0
+12-29 14:53:19.635  6276  6276 I Jarvis  : qa: place phase=IDLE hits=0
+12-29 14:53:19.672  6276  6276 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:53:19.698  6276  6276 I Jarvis  : qa: calm phase=IDLE hits=0
+12-29 14:53:22.189  6497  6497 I Jarvis  : app: start 1.0.67 sdk 34 Google sdk_gphone64_x86_64
+12-29 14:53:22.271  6497  6497 I Jarvis  : notes: connected
+12-29 14:53:22.283  6497  6497 I Jarvis  : assist: ready as the default assistant
+12-29 14:53:22.285  6497  6497 I Jarvis  : hands: connected
+12-29 14:53:22.365  6497  6525 I Jarvis  : mic: open
+12-29 14:53:22.474  6497  6522 I Jarvis  : voice: 21 lines at hand, all of them from the shelf
+12-29 14:53:22.825  6497  6519 I Jarvis  : gemini: key ok, 9 models, chain [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemini-3.8-flash, gemini-3.6-flash] live gemini-3.8-live
+12-29 14:53:23.336  6497  6497 I Jarvis  : notes: put the remark about the orb away
+12-29 14:54:02.968  6497  6711 I Jarvis  : voice: local loaded in 1691 ms, 8 speakers, 22050 Hz, 2 threads
+12-29 14:54:08.428  6497  6497 I Jarvis  : world: here: gps 42.135398333333335, 24.7453, 5.0 m, 0 s old
+12-29 14:54:12.851  6497  6497 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:54:29.994  6497  6523 I Jarvis  : claude: 42 ms (began 6, first word 6), 0 calls, STOP, read 46, knew 0, 0,00 €
+12-29 14:54:30.000  6497  6523 I Jarvis  : claude: key ok
+12-29 14:54:44.018  6497  6497 I Jarvis  : qa: claude phase=IDLE hits=0
+12-29 14:54:44.253  6497  6497 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:55:38.050  6497  6522 W Jarvis  : claude: key check 401 authentication_error: invalid x-api-key
+12-29 14:55:43.178  6497  6497 I Jarvis  : qa: claude phase=IDLE hits=0
+12-29 14:55:55.162  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:55:55.517  6497  6519 I Jarvis  : claude: 27 ms (began 27, first word 0), 1 calls, STOP, read 11508, knew 0, 0,001 €
+12-29 14:55:55.524  6497  6519 I Jarvis  : tool: flashlight ok, 9 chars in 3 ms
+12-29 14:55:55.887  6497  6711 I Jarvis  : voice: 19 letters, 1010 ms of speech in 347 ms and 3 ms of polish
+12-29 14:55:56.230  6497  6526 I Jarvis  : speed: first sound 0 ms after the first words
+12-29 14:55:56.403  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:55:57.227  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:55:57.585  6497  6519 I Jarvis  : speed: he fell silent, words after 363 ms, voice after 362 ms
+12-29 14:55:57.879  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:55:58.667  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:55:58.893  6497  6526 I Jarvis  : claude: 139 ms (began 137, first word 0), 1 calls, STOP, read 11508, knew 11508, 0,000 €
+12-29 14:55:58.910  6497  6519 I Jarvis  : tool: flashlight ok, 10 chars in 12 ms
+12-29 14:55:59.210  6497  6711 I Jarvis  : voice: 16 letters, 904 ms of speech in 276 ms and 16 ms of polish
+12-29 14:55:59.331  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:00.019  6497  6519 I Jarvis  : speed: first sound 370 ms after the first words
+12-29 14:56:00.172  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:00.250  6497  6519 I Jarvis  : speed: he fell silent, words after 232 ms, voice after 602 ms
+12-29 14:56:01.009  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:56:01.651  6497  6497 I Jarvis  : qa: talk phase=IDLE hits=0
+12-29 14:56:02.173  6497  6526 I Jarvis  : speed: first sound 36 ms after the first words
+12-29 14:56:02.439  6497  6526 I Jarvis  : talk: listening
+12-29 14:56:03.354  6497  6497 I Jarvis  : qa: hear phase=LISTENING hits=0
+12-29 14:56:05.395  6497  7378 I Jarvis  : ears: gemini-transcribe-1 395 ms, 6 words
+12-29 14:56:05.448  6497  7378 I Jarvis  : claude: 23 ms (began 22, first word 0), 1 calls, STOP, read 11508, knew 11508, 0,000 €
+12-29 14:56:05.626  6497  7145 I Jarvis  : tool: flashlight ok, 9 chars in 10 ms
+12-29 14:56:05.925  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:06.605  6497  6519 I Jarvis  : speed: first sound 16 ms after the first words
+12-29 14:56:06.653  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:07.354  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:07.937  6497  6519 I Jarvis  : speed: he fell silent, words after 96 ms, voice after 112 ms, with a head start
+12-29 14:56:07.938  6497  6519 I Jarvis  : talk: listening
+12-29 14:56:07.962  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:08.554  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:09.131  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:09.709  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:10.302  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:10.883  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:11.461  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:12.049  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:12.629  6497  6497 I Jarvis  : qa: ping phase=LISTENING hits=0
+12-29 14:56:13.054  6497  7145 I Jarvis  : talk: nothing more was said
+12-29 14:56:13.359  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:56:14.097  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:56:14.372  6497  7145 I Jarvis  : claude: 171 ms (began 171, first word 0), 1 calls, STOP, read 11606, knew 11508, 0,000 €
+12-29 14:56:18.619  6497  7145 I Jarvis  : tool: open_app ok, 516 chars in 4243 ms
+12-29 14:56:18.723  6497  7145 I Jarvis  : claude: 97 ms (began 96, first word 0), 1 calls, STOP, read 11809, knew 0, 0,001 €
+12-29 14:56:21.571  6497  7378 I Jarvis  : tool: tap ok, 379 chars in 2824 ms
+12-29 14:56:22.137  6497  7378 I Jarvis  : claude: 551 ms (began 550, first word 550), 0 calls, STOP, read 11976, knew 11509, 0,000 €
+12-29 14:56:22.934  6497  7145 I Jarvis  : claude: 507 ms (began 506, first word 506), 0 calls, STOP, read 12234, knew 11509, 0,000 €
+12-29 14:56:22.937  6497  7145 I Jarvis  : talk: looked again: it is finished
+12-29 14:56:23.182  6497  6711 I Jarvis  : voice: 19 letters, 838 ms of speech in 241 ms and 2 ms of polish
+12-29 14:56:23.287  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:23.876  6497  7145 I Jarvis  : speed: first sound 0 ms after the first words
+12-29 14:56:23.938  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:24.097  6497  7145 I Jarvis  : speed: he fell silent, words after 8829 ms, voice after 281 ms
+12-29 14:56:24.677  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:56:26.713  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:56:26.732  6497  7231 I Jarvis  : talk: no need to think: look_at_screen 
+12-29 14:56:27.995  6497  7231 I Jarvis  : claude: 592 ms (began 534, first word 534), 0 calls, STOP, read 1500, knew 0, 0,000 €
+12-29 14:56:28.000  6497  7231 I Jarvis  : tool: look_at_screen ok, 56 chars in 1266 ms
+12-29 14:56:28.517  6497  6711 I Jarvis  : voice: 34 letters, 1828 ms of speech in 479 ms and 8 ms of polish
+12-29 14:56:28.596  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:28.662  6497  7378 I Jarvis  : speed: first sound 0 ms after the first words
+12-29 14:56:29.248  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:29.846  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:30.445  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:30.805  6497  7378 I Jarvis  : speed: he fell silent, words after 1309 ms, voice after 1294 ms
+12-29 14:56:31.156  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:56:31.885  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:56:32.512  6497  6519 W Jarvis  : claude: said 529 overloaded_error: Overloaded
+12-29 14:56:32.512  6497  6519 I Jarvis  : mind: Claude is of no use (529 overloaded_error), Gemini is asked too
+12-29 14:56:32.584  6497  6519 W Jarvis  : gemini: gemini-3.1-flash-lite said 429 RESOURCE_EXHAUSTED: You exceeded your current quota [{"@type":"type.googleapis.com\/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]
+12-29 14:56:32.744  6497  6519 I Jarvis  : gemini: gemini-3.5-flash-lite 150 ms (began 31, first word 0), 1 calls, STOP
+12-29 14:56:32.768  6497  6526 I Jarvis  : tool: flashlight ok, 9 chars in 8 ms
+12-29 14:56:33.274  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:33.746  6497  6519 I Jarvis  : speed: first sound 2 ms after the first words
+12-29 14:56:33.999  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:34.564  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:35.028  6497  6519 I Jarvis  : speed: he fell silent, words after 878 ms, voice after 880 ms
+12-29 14:56:35.256  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:56:44.924  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:56:47.555  6497  7230 I Jarvis  : talk: one moment
+12-29 14:56:48.788  6497  7230 I Jarvis  : mind: Claude keeps him waiting, Gemini is asked too
+12-29 14:56:49.317  6497  7230 I Jarvis  : gemini: gemini-3.5-flash-lite 522 ms (began 521, first word 0), 1 calls, STOP
+12-29 14:56:49.341  6497  6519 I Jarvis  : tool: flashlight ok, 10 chars in 19 ms
+12-29 14:56:49.921  6497  6711 I Jarvis  : voice: 11 letters, 661 ms of speech in 552 ms and 26 ms of polish
+12-29 14:56:50.080  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:56:50.455  6497  6519 I Jarvis  : speed: first sound 0 ms after the first words
+12-29 14:56:50.712  6497  7378 I Jarvis  : speed: he fell silent, words after 4413 ms, voice after 2640 ms
+12-29 14:56:50.941  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:56:58.572  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:56:59.411  6497  6711 I Jarvis  : voice: 21 letters, 1555 ms of speech in 588 ms and 24 ms of polish
+12-29 14:56:59.651  6497  7145 W Jarvis  : agent: failed: IOException: the answer broke off
+12-29 14:56:59.922  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:00.325  6497  6711 I Jarvis  : voice: 31 letters, 1866 ms of speech in 881 ms and 28 ms of polish
+12-29 14:57:00.706  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:00.858  6497  6523 I Jarvis  : speed: first sound 761 ms after the first words
+12-29 14:57:00.894  6497  6711 I Jarvis  : voice: 31 letters, 1583 ms of speech in 549 ms and 8 ms of polish
+12-29 14:57:01.160  6497  6711 I Jarvis  : voice: 32 letters, 1624 ms of speech in 258 ms and 6 ms of polish
+12-29 14:57:01.347  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:01.414  6497  6711 I Jarvis  : voice: 27 letters, 1927 ms of speech in 245 ms and 3 ms of polish
+12-29 14:57:01.915  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:02.485  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:03.061  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:03.645  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:04.232  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:04.802  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:05.392  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:05.981  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:06.567  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:07.150  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:07.729  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:08.308  6497  6497 I Jarvis  : qa: ping phase=ERROR hits=0
+12-29 14:57:08.465  6497  6523 I Jarvis  : speed: he fell silent, words after 89 ms, voice after 850 ms
+12-29 14:57:09.094  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:57:09.685  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:57:09.784  6497  6526 I Jarvis  : claude: 50 ms (began 50, first word 0), 1 calls, STOP, read 12285, knew 11508, 0,000 €
+12-29 14:57:09.809  6497  6526 I Jarvis  : tool: flashlight ok, 9 chars in 3 ms
+12-29 14:57:10.232  6497  6711 I Jarvis  : voice: 24 letters, 1068 ms of speech in 365 ms and 50 ms of polish
+12-29 14:57:10.562  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:57:11.201  6497  6526 I Jarvis  : speed: first sound 430 ms after the first words
+12-29 14:57:11.298  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:57:11.433  6497  6526 I Jarvis  : speed: he fell silent, words after 121 ms, voice after 551 ms
+12-29 14:57:12.164  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:57:12.813  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:57:13.450  6497  7145 W Jarvis  : claude: said 400 invalid_request_error: Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.
+12-29 14:57:13.486  6497  7145 I Jarvis  : mind: Claude is of no use (400 invalid_request_error), Gemini is asked too
+12-29 14:57:13.757  6497  6523 I Jarvis  : gemini: gemini-3.5-flash-lite 267 ms (began 109, first word 0), 1 calls, STOP
+12-29 14:57:13.793  6497  6523 I Jarvis  : tool: flashlight ok, 10 chars in 29 ms
+12-29 14:57:14.350  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:57:14.669  6497  6523 I Jarvis  : speed: first sound 3 ms after the first words
+12-29 14:57:14.875  6497  6522 I Jarvis  : speed: he fell silent, words after 954 ms, voice after 957 ms
+12-29 14:57:15.399  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:57:15.405  6497  6497 I Jarvis  : island: something has dropped in as far as 367, and it moves down
+12-29 14:57:21.259  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:57:21.921  6497  6523 I Jarvis  : gemini: gemini-3.5-flash-lite 496 ms (began 496, first word 0), 1 calls, STOP
+12-29 14:57:21.928  6497  6523 I Jarvis  : tool: flashlight ok, 9 chars in 4 ms
+12-29 14:57:22.630  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:57:22.894  6497  6523 I Jarvis  : speed: first sound 61 ms after the first words
+12-29 14:57:23.180  6497  6523 I Jarvis  : speed: he fell silent, words after 650 ms, voice after 711 ms
+12-29 14:57:23.427  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:57:44.757  6497  6497 I Jarvis  : qa: book phase=IDLE hits=0
+12-29 14:57:44.980  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:57:45.718  6497  7231 I Jarvis  : claude: 513 ms (began 512, first word 0), 1 calls, STOP, read 12606, knew 11508, 0,000 €
+12-29 14:57:45.722  6497  6526 I Jarvis  : claude: the limit of 5 euro is reached
+12-29 14:57:45.753  6497  6526 I Jarvis  : tool: flashlight ok, 10 chars in 14 ms
+12-29 14:57:45.957  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:57:46.629  6497  6526 I Jarvis  : speed: first sound 66 ms after the first words
+12-29 14:57:46.898  6497  6526 I Jarvis  : speed: he fell silent, words after 771 ms, voice after 837 ms
+12-29 14:57:47.060  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:57:47.068  6497  6497 I Jarvis  : island: something has dropped in as far as 367, and it moves down
+12-29 14:57:48.017  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:57:48.653  6497  6526 I Jarvis  : gemini: gemini-3.1-flash-lite 512 ms (began 512, first word 0), 1 calls, STOP
+12-29 14:57:48.663  6497  6526 I Jarvis  : tool: flashlight ok, 9 chars in 6 ms
+12-29 14:57:49.030  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:57:49.665  6497  6526 I Jarvis  : speed: first sound 27 ms after the first words
+12-29 14:57:49.948  6497  6526 I Jarvis  : speed: he fell silent, words after 638 ms, voice after 665 ms
+12-29 14:57:50.009  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:58:13.918  6497  6497 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:58:14.626  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:58:15.446  6497  7145 I Jarvis  : claude: 563 ms (began 562, first word 0), 1 calls, STOP, read 12601, knew 11508, 0,000 €
+12-29 14:58:15.456  6497  7145 I Jarvis  : tool: flashlight ok, 9 chars in 6 ms
+12-29 14:58:15.899  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:16.380  6497  7145 I Jarvis  : speed: first sound 11 ms after the first words
+12-29 14:58:16.668  6497  7230 I Jarvis  : speed: he fell silent, words after 823 ms, voice after 834 ms
+12-29 14:58:16.707  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:58:17.560  6497  6497 I Jarvis  : qa: key phase=IDLE hits=0
+12-29 14:58:17.738  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:58:17.912  6497  6523 I Jarvis  : claude: 67 ms (began 55, first word 0), 1 calls, STOP, read 12593, knew 11508, 0,000 €
+12-29 14:58:17.923  6497  6522 I Jarvis  : tool: adjust_jarvis ok, 59 chars in 0 ms
+12-29 14:58:18.416  6497  6711 I Jarvis  : voice: 18 letters, 1277 ms of speech in 483 ms and 6 ms of polish
+12-29 14:58:18.622  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:19.367  6497  6711 I Jarvis  : voice: 48 letters, 2552 ms of speech in 922 ms and 8 ms of polish
+12-29 14:58:19.482  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:19.643  6497  7378 I Jarvis  : speed: first sound 525 ms after the first words
+12-29 14:58:20.066  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:20.622  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:21.219  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:21.793  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:22.376  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:22.461  6497  7378 I Jarvis  : speed: he fell silent, words after 180 ms, voice after 705 ms
+12-29 14:58:23.037  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:58:23.635  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:58:24.232  6497  7378 I Jarvis  : gemini: gemini-3.1-flash-lite 517 ms (began 516, first word 0), 1 calls, STOP
+12-29 14:58:24.247  6497  7378 I Jarvis  : tool: flashlight ok, 10 chars in 5 ms
+12-29 14:58:24.447  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:25.063  6497  7378 I Jarvis  : speed: first sound 7 ms after the first words
+12-29 14:58:25.215  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:25.298  6497  6523 I Jarvis  : speed: he fell silent, words after 610 ms, voice after 617 ms
+12-29 14:58:26.112  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:58:26.734  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:58:27.459  6497  7378 I Jarvis  : gemini: gemini-3.1-flash-lite 546 ms (began 546, first word 0), 1 calls, STOP
+12-29 14:58:27.462  6497  7378 I Jarvis  : tool: adjust_jarvis ok, 86 chars in 1 ms
+12-29 14:58:27.944  6497  6711 I Jarvis  : voice: 18 letters, 1219 ms of speech in 458 ms and 17 ms of polish
+12-29 14:58:27.951  6497  6497 I Jarvis  : qa: ping phase=THINKING hits=0
+12-29 14:58:28.614  6497  6711 I Jarvis  : voice: 32 letters, 1631 ms of speech in 651 ms and 15 ms of polish
+12-29 14:58:28.699  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:29.068  6497  6523 I Jarvis  : speed: first sound 512 ms after the first words
+12-29 14:58:29.334  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:29.918  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:30.521  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:31.033  6497  6523 I Jarvis  : speed: he fell silent, words after 724 ms, voice after 1236 ms
+12-29 14:58:31.222  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:58:32.017  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:58:32.603  6497  6523 I Jarvis  : claude: 523 ms (began 520, first word 0), 1 calls, STOP, read 12397, knew 11508, 0,000 €
+12-29 14:58:32.669  6497  7231 I Jarvis  : tool: flashlight ok, 9 chars in 16 ms
+12-29 14:58:32.920  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:33.648  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:33.672  6497  7231 I Jarvis  : speed: first sound 45 ms after the first words
+12-29 14:58:33.916  6497  7231 I Jarvis  : speed: he fell silent, words after 648 ms, voice after 693 ms
+12-29 14:58:34.581  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0
+12-29 14:58:35.164  6497  6497 I Jarvis  : qa: text phase=IDLE hits=0
+12-29 14:58:35.760  6497  7231 I Jarvis  : claude: 513 ms (began 513, first word 0), 1 calls, STOP, read 12396, knew 11508, 0,000 €
+12-29 14:58:35.841  6497  7231 I Jarvis  : claude: 51 ms (began 44, first word 44), 0 calls, STOP, read 45, knew 0, 0,00 €
+12-29 14:58:35.842  6497  7231 I Jarvis  : health: claude 51 ms
+12-29 14:58:36.126  6497  7231 I Jarvis  : gemini: gemini-3.1-flash-lite 284 ms (began 69, first word 69), 0 calls, STOP
+12-29 14:58:36.127  6497  6523 I Jarvis  : health: mind 285 ms
+12-29 14:58:36.187  6497  6523 I Jarvis  : health: ill: nothing; voice 360 ms/s, gap 45; {"battery_percent":100,"charging":true,"battery_temperature_c":25,"free_storage_gb":4,"total_storage_gb":6,"free_ram_mb":2243,"network":"wifi","media_volume_percent":33,"ringer":"normal","hours_since_restart":0,"phone":"Google sdk_gphone64_x86_64, Android 14"}
+12-29 14:58:36.187  6497  6523 I Jarvis  : tool: self_check ok, 298 chars in 398 ms
+12-29 14:58:36.306  6497  6711 I Jarvis  : voice: 21 letters, 1438 ms of speech in 500 ms and 11 ms of polish
+12-29 14:58:36.468  6497  6526 I Jarvis  : speed: first sound 9 ms after the first words
+12-29 14:58:36.792  6497  6711 I Jarvis  : voice: 33 letters, 1994 ms of speech in 465 ms and 10 ms of polish
+12-29 14:58:39.515  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:40.149  6497  6497 I Jarvis  : qa: ping phase=SPEAKING hits=0
+12-29 14:58:40.344  6497  6526 I Jarvis  : speed: he fell silent, words after 621 ms, voice after 630 ms
+12-29 14:58:40.838  6497  6497 I Jarvis  : qa: ping phase=IDLE hits=0

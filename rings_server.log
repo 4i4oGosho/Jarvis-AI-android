@@ -1,0 +1,41 @@
+ready
+GET /v1beta/models
+POST gemini-3.1-flash-lite bytes 39970 turns 1 tools 73
+POST gemini-3.5-flash-lite bytes 39970 turns 1 tools 73
+PEN gemini-transcribe-1 audio/wav 44204 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Не, недей
+POST gemini-3.1-flash-lite bytes 113104 turns 3 tools 74
+ALARM no wake_alarm offered: True
+POST gemini-3.1-flash-lite bytes 40994 turns 7 tools 73
+PEN gemini-transcribe-1 audio/wav 65964 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 152777 turns 13 tools 74
+ALARM yes wake_alarm offered: True
+POST gemini-3.1-flash-lite bytes 42058 turns 17 tools 73
+PEN gemini-transcribe-1 audio/wav 80044 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | I hit the sack, wake up now, get up and stop it
+POST gemini-3.1-flash-lite bytes 173512 turns 3 tools 74
+POST gemini-3.1-flash-lite bytes 41527 turns 5 tools 74
+PEN gemini-transcribe-1 audio/wav 46764 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 114712 turns 7 tools 74
+ALARM yes wake_alarm offered: True
+PEN gemini-transcribe-1 audio/wav 72364 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 166058 turns 17 tools 74
+ALARM yes wake_alarm offered: True
+PEN gemini-transcribe-1 audio/wav 67244 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 155191 turns 23 tools 73
+PEN gemini-transcribe-1 audio/wav 92844 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 203390 turns 27 tools 73
+RINGING yes
+PEN gemini-transcribe-1 audio/wav 62124 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Не, недей
+POST gemini-3.1-flash-lite bytes 149089 turns 33 tools 73
+RINGING no
+PEN gemini-transcribe-1 audio/wav 73644 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Да, обади се
+POST gemini-3.1-flash-lite bytes 170040 turns 43 tools 73
+RINGING yes
+PEN gemini-transcribe-1 audio/wav 62124 bytes, header 524946 languages ['bg-BG', 'en-US'] names Джарвис, Добро утро, Прибрах се, Лека нощ, Начисто, Шофиране, Учене, Снимачна площадка, Waze, YouTube Music, Spotify, YouTube, Viber, Instagram, Messenger, TikTok, CapCut | Не, недей
+POST gemini-3.1-flash-lite bytes 151489 turns 43 tools 73
+RINGING no
+POST gemini-3.1-flash-lite bytes 44619 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 44672 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 44508 turns 39 tools 73
+POST gemini-3.1-flash-lite bytes 44866 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 45051 turns 41 tools 73
+POST gemini-3.1-flash-lite bytes 45137 turns 41 tools 73

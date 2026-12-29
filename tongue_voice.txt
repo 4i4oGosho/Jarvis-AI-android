@@ -1,0 +1,5 @@
+8 I Jarvis  : voice: Bulgarian loaded in 2487 ms, 2017 of them for the models, 2 threads
+8 I Jarvis  : voice: 16 letters in Bulgarian, 1510 ms of speech in 660 ms and 2 ms of polish
+2330 ms, and 2320 where it comes from
+  Native Heap   358727   358692        0        0   361904   536216   454597    75156
+         Native Heap:   358692                         361904
