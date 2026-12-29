@@ -75,7 +75,7 @@ object Board {
      * The buttons he can choose from. [say]: what it stands for in his own words. [plan]: what there is to do, where nobody has to be asked what
      * those words mean; the others are known to his local brain, and the two protocols are thought about.
      */
-    enum class Key(val id: String, val icon: Int, val title: String, val say: String = "", val plan: LocalBrain.Plan.Use? = null) {
+    enum class Key(val id: String, val icon: Int, val title: String, val say: String = "", internal val plan: LocalBrain.Plan.Use? = null) {
         MUSIC("music", R.drawable.w_note, "Музика", "Пусни музика", use("play_music", "query" to "", "kind" to "song", "app" to "auto")),
         TORCH("torch", R.drawable.w_torch, "Фенерче"),
         HOME("home", R.drawable.w_house, "Прибрах се", "Прибрах се"),

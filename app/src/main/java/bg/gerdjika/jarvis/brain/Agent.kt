@@ -176,7 +176,7 @@ class Agent {
     }
 
     /** A button that stands for a sentence, and what there is to do: nobody has to be asked what it means. */
-    @Volatile var pressed: Pair<String, LocalBrain.Plan>? = null
+    @Volatile internal var pressed: Pair<String, LocalBrain.Plan>? = null
 
     /**
      * [audio] is 16 kHz speech; [text] is a typed or scheduled command. One of them is given. [draft] is an answer to the same words that is

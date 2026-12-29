@@ -38,8 +38,8 @@ object PhoneTools {
     private val ctx get() = Kit.ctx
     private val am get() = ctx.getSystemService(AudioManager::class.java)
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
+    /** Whoever has lit it: the phone tells the board, and the board writes it down here. */
     @Volatile var torch = false
-        private set
 
     val list = listOf(
         Tool("open_app", "Open an installed app by name. Not for playing something in it (play_music does that) and not for writing to somebody (send_message).", schema(str("name", "App name in Latin letters as the brand writes it, e.g. Instagram", true), MORE)) { a ->
