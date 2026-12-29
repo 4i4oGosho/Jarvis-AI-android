@@ -102,6 +102,10 @@ object Prefs {
     var vigilStep by int(0)
     var rings by str("")                     // when that alarm was to go off, the last few times
     var island by bool(true)                 // above other apps he is a black bar at the top; off: the large orb at the bottom
+    var boardKeys by str("music,torch,home,write")      // the buttons on the board on his home screen, see Board
+    var boardBack by str("solid")            // what lies under it: solid | glass | none
+    var boardDay by bool(true)               // what is still ahead today is written on it
+    var boardSky by str("")                  // the weather that is on it: how warm, how it feels, the sky, at night, when
     var orb by bool(true)                    // the small orb above the other apps
     var orbX by flt(1f)                      // which edge, 0 left, 1 right
     var orbY by flt(.58f)                    // and how far down

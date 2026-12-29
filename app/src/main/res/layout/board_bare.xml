@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing but the orb, on whatever lies behind it -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/glow"
+        android:layout_width="170dp"
+        android:layout_height="170dp"
+        android:importantForAccessibility="no"
+        android:layout_gravity="center"
+        android:scaleType="fitXY"
+        android:src="@drawable/board_glow" />
+
+    <FrameLayout
+        android:id="@+id/orb_box"
+        android:layout_width="132dp"
+        android:layout_height="132dp"
+        android:layout_gravity="center">
+
+        <include
+            layout="@layout/board_core"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+</FrameLayout>

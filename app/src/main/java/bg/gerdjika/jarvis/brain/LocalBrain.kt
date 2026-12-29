@@ -313,8 +313,9 @@ object LocalBrain {
         return plan(t).takeIf { it !is Plan.Lost && it !is Plan.Say }
     }
 
-    /** The two things that he can try out: whether his clapping is heard, and which players listen while the phone is locked. */
+    /** The two things that he can try out: whether his clapping is heard, and which players listen while the phone is locked. And the board, which he would otherwise have to look for in the menus of his home screen. */
     private fun trial(l: String): Plan? = when {
+        rx("^(сложи|добави|закачи|постави|покажи|пусни|искам|add|put|show)( ми)?( (твоя|един|нов|нея|the|your|a|jarvis))? (у[иъ]джет(а|ът|че|чето)?|widget)( на джарвис)?( ми)?( (на|върху|on|to) ((the|my) )?(екрана|началния екран|началния|телефона|(home )?screen|phone))?( ми)?$").matches(l) -> use("adjust_jarvis", "setting" to "widget", "value" to "on")
         rx("^(джарвис,? )?((пусни|отвори|направи|start|open|run)( ми)? )?((за)?почни )?(тест(а|вай|ване)?|проба(та)?|проверк?а?(та|и)?|test)( (за|на|дали|my|the))?( (ми|моето|моите|чуваш))*( ми)? (пляскан(е|ето|ия|ията)|как пляскам|clap(ping|s)?)( ми)?$").matches(l) ||
             rx("^(научи|запомни|разучи|learn) (как пляскам|пляскането ми|моето пляскане|how i clap)$").matches(l) -> use("adjust_jarvis", "setting" to "two_claps", "value" to "test")
         rx("^(пробвай|провери|тествай|изпробвай|test|try)( (кои|дали))?( (ми|моите|my|the))? (плейърите|плейърите ми|плеърите|плеърите ми|players?)( ми)?( (те )?слушат)?( при заключен (телефон|екран))?$").matches(l) -> use("play_music", "query" to "", "kind" to "audition", "app" to "auto")

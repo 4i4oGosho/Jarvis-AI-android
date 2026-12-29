@@ -628,19 +628,41 @@ w.writeframes(b''.join(struct.pack('<h',int(2500*math.sin(i*.12)*(1+math.sin(i*.
   $A shell input keyevent 3; sleep 1; $A shell input keyevent 223; sleep 2; clear; qa text "Прочети ми съобщенията"; waitlog "tool: read_notifications ok" 20; check "and keeps nothing from him" $?; ! asked; check "without a finger" $?; keep; quiet_now; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; $A shell locksettings set-disabled true
 }
 
-yt() { # the real thing, the way he will have it: a locked phone
-  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 1; lock; qa behind deaf; qa stub 0
-  mine() { $A shell dumpsys media_session | grep -A 14 "Jarvis jukebox" | grep -m1 -oE "state=[A-Z]+\([0-9]\)|state=[A-Z]+"; }
-  name() { $A shell dumpsys media_session | grep -A 20 "Jarvis jukebox" | grep -m1 -oE "description=.*" | cut -c1-80; }
-  for S in dQw4w9WgXcQ kJQP7kiw5Fk 9bZkp7q19f0 JGwWNGJdvx8 dQw4w9WgXcQ; do
-    qa jukebox; $A shell input keyevent 223; sleep 2; clear; qa jukebox $S; waitlog "jukebox: it plays after" 24; X=$?; echo "== $S: $X"; logs | grep -E "jukebox:|music:" | cut -c30-220
-    [ $X = 0 ] || continue
-    sleep 5; shot real_begins; echo "it is: $(mine) $(name)"
-    clear; qa text "Какво свири"; waitlog "tool: media ok" 15; sleep 1; shot real_talk; echo "while they talk: $(mine)"; quiet_now; sleep 5; echo "afterwards: $(mine)"; shot real_after
-    clear; qa text "Спри музиката"; waitlog "tool: media ok" 15; quiet_now; sleep 3; echo "stopped: $(mine)"; shot real_stopped
-    clear; qa text "Продължи музиката"; quiet_now; sleep 6; echo "goes on: $(mine)"; shot real_goes_on
-    $A shell input keyevent 223; sleep 3; echo "in the dark: $(mine)"; logs | grep "jukebox:" | tail -3 | cut -c30-220
-  done; true; check "looked" 0
+board() { # his board on the home screen
+  open_app; sleep 2; rights; ready calm; stubs; eyes_on; $A shell input keyevent 3; sleep 1
+  T=$(( ($($A shell date +%s | tr -d '\r') / 1800 + 4) * 1800000 ))                       # some two hours ahead
+  $A shell "content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=me&account_type=LOCAL' --bind account_name:s:me --bind account_type:s:LOCAL --bind name:s:me --bind calendar_displayName:s:me --bind calendar_access_level:i:700 --bind ownerAccount:s:me --bind visible:i:1 --bind sync_events:i:1"
+  CAL=$($A shell content query --uri content://com.android.calendar/calendars --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r'); echo "calendar $CAL"
+  entry() { $A shell "content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CAL --bind title:s:'$1' --bind dtstart:l:$2 --bind dtend:l:$(($2 + 5400000)) --bind eventTimezone:s:Europe/Sofia"; }
+  entry "Лекция по микроикономика" $T; entry "Снимки в центъра" $((T + 10800000))
+  hung() { $A shell dumpsys appwidget | tr -d '\r' | sed -n '/^Widgets:/,/^Hosts:/p' | grep -c "BoardWidget"; }
+  see() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do on_screen "$1" && return 0; sleep 0.8; done; echo "never on the screen: $1"; return 1; }
+
+  begin "the page on which he sets it up"
+  open_app --es page BOARD; see "Лекция по микроикономика" 20; check "it hangs there with what comes next" $?; on_screen "Говори с Джарвис"; check "and with the orb" $?; sleep 4; shot page
+  for S in "4 × 1" "4 × 3" "2 × 2" "1 × 1"; do tap_text "$S" 1; sleep 2; shot size; done; tap_text "4 × 2" 1; sleep 1
+  tap_text "Прозрачен" 3; sleep 1; tap_text "Шофирам" 1 || $A shell input swipe 540 900 540 1300 300; sleep 1; for _ in 1 2 3 4; do $A shell input swipe 540 700 540 1900 200; sleep 0.4; done; sleep 1; shot glass; on_screen "Шофирам"; check "another button takes its place" $?
+  for _ in 1 2; do $A shell input swipe 540 1700 540 900 300; done; sleep 1; tap_text "Шофирам" 2; tap_text "Музика" 1; tap_text "Фенерче" 1; tap_text "Прибрах се" 1; tap_text "Писане" 1; tap_text "Плътен" 3; sleep 1; for _ in 1 2 3 4; do $A shell input swipe 540 700 540 1900 200; sleep 0.4; done; sleep 1; shot page_again
+
+  begin "it moves in"
+  clear; tap_text "Сложи го на екрана" 1; waitlog "the home screen has been asked to take it in" 6; check "one button, and the home screen is asked" $?; sleep 3; shot asked
+  for B in "Add to home screen" "Add automatically" "ADD AUTOMATICALLY" "Add"; do tap_text "$B" 1 && break; done; sleep 4; [ "$(hung)" -ge 1 ]; check "it hangs on the home screen" $?
+  $A shell input keyevent 3; sleep 4; see "Лекция по микроикономика" 15; check "what comes next is written on it" $?; see "НА ЛИНИЯ" 5; check "and that he is there" $?; shot home; $A shell dumpsys appwidget | tr -d '\r' | grep -A 14 "BoardWidget" | head -60 > $OUT/board_widget.txt
+
+  begin "what a finger does"
+  clear; tap_text "Говори с Джарвис" 1; waitlog "board: touched: orb" 8; check "the orb calls him" $?; waitlog "talk: listening" 15; check "and he listens" $?; see "СЛУШАМ ВИ" 4; check "the board says so" $?; shot listening
+  sleep 0.4; qa hear one_breath.wav; waitlog "tool: weather ok" 25; check "hears him" $?; shot working; quiet_now 30; see "НА ЛИНИЯ" 12; check "and is at rest again" $?
+  clear; tap_text "Фенерче" 1; waitlog "board: touched: torch" 8; sleep 2; $A shell dumpsys media.camera | grep -iE "torch" | head -5 | tee -a $OUT/board_widget.txt; shot torch; ! logs | grep -q "ms of speech"; check "light without a word" $?; tap_text "Фенерче" 1; sleep 1
+  clear; tap_text "Музика" 1; waitlog "no need to think: play_music" 10; check "music without a second thought" $?; waitlog "music: playing" 25; check "it plays" $?; quiet_now; see "Пауза" 12; check "then the same button stops it" $?; shot music; clear; tap_text "Пауза" 1; waitlog "tool: media ok" 10; check "and so it does" $?; see "Музика" 10; check "and is what it was" $?
+  tap_text "Писане" 1; sleep 3; front | grep -q "$P/.ui.MainActivity"; check "one of them is for writing" $?; shot write; $A shell input keyevent 4; sleep 1; $A shell input keyevent 3; sleep 2
+
+  begin "it keeps up with the day"
+  entry "Зъболекар" $((T - 3600000)); see "Зъболекар" 15; check "a new entry comes by itself" $?; shot entry
+  $A shell cmd uimode night yes >/dev/null; sleep 3; shot night; $A shell cmd uimode night no >/dev/null; sleep 2
+
+  begin "he has been sent away"
+  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 16); do $A shell input swipe 540 1800 540 450 260; sleep 0.5; done; sleep 1; tap_text "Спри Джарвис напълно" 3; sleep 2; $A shell input keyevent 3; sleep 2; see "СПРЯН" 8; check "the board says so" $?; shot away
+  tap_text "Джарвис е спрян" 1; sleep 3; front | grep -q "$P/.ui.MainActivity"; check "and the orb leads to where he is called back" $?; $A shell input keyevent 3; sleep 1
 }
 
 pulls() { # only on demand: does the phone ever take the orb for its own "back"
@@ -866,7 +888,7 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 CLAPS:160 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 CLAPS:160 BOARD:240 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 guide() { # every line of the page that says what he can do; touching it is the same as saying it

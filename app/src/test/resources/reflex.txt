@@ -261,3 +261,5 @@ Do you know who I am? => known
 тест за пляскането => adjust_jarvis setting=two_claps value=test
 Тествай пляскането => adjust_jarvis setting=two_claps value=test
 Пробвай плейърите => play_music query= kind=audition app=auto
+QUIET:Джарвис, сложи уиджета на екрана => adjust_jarvis setting=widget value=on
+QUIET:Сложи уиджета на Спотифай => nothing

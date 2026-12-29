@@ -108,6 +108,7 @@ class JarvisService : Service() {
     private lateinit var island: Island
     private lateinit var bubble: Bubble
     private val agent = Agent()
+    private var board: Board.Watch? = null
     private var talk: Job? = null
     private var session: Live? = null
     @Volatile private var round = 0
@@ -126,11 +127,11 @@ class JarvisService : Service() {
             when (i?.action) {
                 Intent.ACTION_POWER_CONNECTED -> Triggers.happened("charger_on")
                 Intent.ACTION_POWER_DISCONNECTED -> { Rooster.alive(); Triggers.happened("charger_off") }
-                Intent.ACTION_USER_PRESENT -> { Rooster.alive(); Triggers.happened("unlocked") }
+                Intent.ACTION_USER_PRESENT -> { Rooster.alive(); board?.looked(); Triggers.happened("unlocked") }
             }
             when (i?.action) {
                 Intent.ACTION_USER_PRESENT -> unlocked()
-                AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> Rooster.arm()
+                AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED -> { Rooster.arm(); Board.soon() }
                 Intent.ACTION_BATTERY_LOW -> if (Prefs.lowBattery && !quiet() && !late()) interject(Lines.his("Sir, the battery is down to ${PhoneTools.battery().first} percent. A charger would be wise."), "Батерията свършва")
                 else -> applyListening()
             }
@@ -239,6 +240,7 @@ class JarvisService : Service() {
         }
         scope.launch(Dispatchers.IO) { runCatching { Gemini.refreshModels() } }
         scope.launch(Dispatchers.IO) { runCatching { Claude.refreshRate() } }
+        board = Board.Watch(this, scope)
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
@@ -262,6 +264,7 @@ class JarvisService : Service() {
             }
             RADIO_OFF -> Radio.stop()
             HANDED -> handed()
+            BOARD -> board(i.getStringExtra("key").orEmpty())
             RESUME -> { Prefs.pausedUntil = 0; Prefs.listening = true; applyListening() }
             ROUSE -> rouse()
             VIGIL -> vigil()
@@ -494,6 +497,26 @@ class JarvisService : Service() {
         val there = Bus.inApp.value                                      // whoever opens the app now has seen it, and wants to look at something else
         while (round == me && Bus.card.value === c && System.currentTimeMillis() < until && (there || !Bus.inApp.value)) delay(200)
     }
+
+    /** A finger on the board on his home screen. What needs no answer gets none, and on a silenced phone the rest is answered in writing. */
+    private fun board(key: String) {
+        JLog.i("board", "touched: $key")
+        fun say(t: String, p: bg.gerdjika.jarvis.brain.LocalBrain.Plan.Use? = null) { agent.pressed = p?.let { t to it }; text(t, mute = quiet()) }
+        fun tool(name: String, action: String) = scope.launch { bg.gerdjika.jarvis.tools.Toolbox.run(name, org.json.JSONObject().put("action", action)) }
+        val k = Board.Key.entries.firstOrNull { it.id == key }
+        when {
+            key == "orb" -> poke()
+            key == "plans" -> say("Какво имам днес?")
+            k == null -> Unit
+            k == Board.Key.TORCH -> PhoneTools.light(!PhoneTools.torch).let { if (!it.ok) toast("Фенерчето не може да светне сега, сър. Камерата е заета.") }
+            k == Board.Key.MUSIC && am.isMusicActive && !Bus.panel.value -> tool("media", "pause")
+            k == Board.Key.TAPE && Recorder.tape.value != null -> tool("recorder", "stop")
+            k == Board.Key.CAR && Road.driving -> say("Изключи режим шофиране")
+            else -> say(k.say, k.plan)
+        }
+    }
+
+    private fun toast(t: String) = scope.launch(Dispatchers.Main) { runCatching { android.widget.Toast.makeText(this@JarvisService, t, android.widget.Toast.LENGTH_LONG).show() } }
 
     /** The button while he talks or listens: be quiet, or send what has been said so far. */
     fun poke() {
@@ -1316,6 +1339,7 @@ class JarvisService : Service() {
 
     override fun onDestroy() {
         live = null
+        board?.over()
         Bus.serviceUp.value = false
         Bus.phase.value = Phase.OFF
         Bus.panel.value = false
@@ -1342,6 +1366,7 @@ class JarvisService : Service() {
         const val TAPE_OFF = "tape_off"
         const val RADIO_OFF = "radio_off"
         const val HANDED = "handed"
+        const val BOARD = "board"
         const val RESUME = "resume"
         const val REMIND = "remind"
         const val ROUSE = "rouse"
@@ -1397,6 +1422,7 @@ class JarvisService : Service() {
             Voice.stop()
             ctx.stopService(Intent(ctx, JarvisService::class.java))
             ctx.getSystemService(NotificationManager::class.java).let { for (n in listOf(2, 7001, 7004)) it.cancel(n) }
+            Board.paint()
         }
 
         /** By the owner's own hand only. He listens again as he did before. */
@@ -1404,6 +1430,7 @@ class JarvisService : Service() {
             JLog.i("service", "called back")
             Prefs.off = false
             Prefs.pausedUntil = 0
+            Board.paint()
             return start(ctx)
         }
 

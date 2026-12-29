@@ -154,14 +154,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Page { HOME, SETUP, SETTINGS, TEACH, CLAPS, GUIDE, NOTES, TV, NEWS }
+enum class Page { HOME, SETUP, SETTINGS, TEACH, CLAPS, BOARD, GUIDE, NOTES, TV, NEWS }
 
 @Composable
 fun Root(resumes: Int, start: String?, opened: String? = null, write: Boolean = false) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(if (start != null) Page.valueOf(start) else if (!Prefs.setupSeen) Page.SETUP else Page.HOME) }
-    BackHandler(page != Page.HOME) { page = if (page == Page.TEACH || page == Page.CLAPS) Page.SETTINGS else Page.HOME }
+    BackHandler(page != Page.HOME) { page = if (page == Page.TEACH || page == Page.CLAPS || page == Page.BOARD) Page.SETTINGS else Page.HOME }
     BoxWithConstraints(Modifier.fillMaxSize().background(C.void)) {
         val narrow = maxHeight < 680.dp
         val card by Bus.card.collectAsState()
@@ -180,6 +180,7 @@ fun Root(resumes: Int, start: String?, opened: String? = null, write: Boolean = 
                 Page.SETTINGS -> SettingsPage(resumes, go = { page = it })
                 Page.TEACH -> Teach { page = Page.SETTINGS }
                 Page.CLAPS -> ClapPage({ page = it }) { page = Page.SETTINGS }
+                Page.BOARD -> BoardPage({ page = it }) { page = Page.SETTINGS }
                 Page.GUIDE -> Guide({ page = it }) { page = Page.HOME }
                 Page.NOTES -> Notes(opened) { page = Page.HOME }
                 Page.TV -> Television { page = Page.HOME }
@@ -267,7 +268,7 @@ private fun Home(resumes: Int, write: Boolean, go: (Page) -> Unit) {
                         Prefs.fellAt = 0
                         fell = false
                         scope.launch(Dispatchers.IO) { runCatching { Diary.share(ctx) }.onFailure { JLog.w("diary", "not handed over", it) } }
-                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: тест за пляскането и музика при заключен телефон", "Виж", C.cyan) { go(Page.NEWS) } else Unit
+                    } else if (missing.isNotEmpty()) Banner(if (missing.size == 1) "Остава една настройка: ${missing[0].title.lowercase()}" else "Остават ${missing.size} настройки, за да може всичко", "Довърши", C.amber) { go(Page.SETUP) } else if (Prefs.newsSeen < NEWS) Banner("Ново: уиджет за началния екран", "Виж", C.cyan) { go(Page.NEWS) } else Unit
             }
 
             Gap(10.dp)

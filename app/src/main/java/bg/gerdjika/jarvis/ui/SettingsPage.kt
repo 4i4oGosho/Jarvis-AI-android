@@ -142,6 +142,9 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         if (seen) Tap("Още се вижда?", "Това право Android дава само на Вас. На следващия екран изключете „Джарвис е на линия“.", C.amber) { Steps.noticePage(ctx) }
                     }
 
+                    Heading("Уиджет")
+                    Panel { BoardTap(go) }
+
                     Heading("Над другите приложения")
                     Panel {
                         IslandChoice(::changed)
@@ -230,7 +233,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 8
+const val NEWS = 9
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -244,6 +247,11 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Уиджет за началния екран")
+                    Panel {
+                        Note("Часът, времето, следващото от деня и четири бутона по Ваш избор. Докосвате кълбото и Ви слуша. Докато мисли, то светва в оранжево. По ръба му върви часовник: оранжевото е часът, бялото минутите, точката секундите.")
+                        BoardTap(go)
+                    }
                     Heading("Тест за пляскането")
                     Panel {
                         Note("Пляскате и веднага виждате чува ли Ви, а ако не, защо: твърде бързо, само едно, шумно, телефонът се движи. От три сполучливи запомня как пляскате Вие, и ги чува и от другия край на стаята.")
@@ -344,6 +352,9 @@ private fun LockedMusic(go: (Page) -> Unit, changed: () -> Unit) {
         android.widget.Toast.makeText(ctx, "Заключете телефона и го оставете. След минута ще Ви кажа кой ме слуша и на тъмно.", android.widget.Toast.LENGTH_LONG).show()
     }
 }
+
+@Composable
+private fun BoardTap(go: (Page) -> Unit) = Tap("Уиджет за екрана", if (bg.gerdjika.jarvis.service.Board.hangs) "На екрана Ви е. Тук сменяте бутоните и фона." else "Вижте го, изберете бутоните и го сложете с едно докосване.") { go(Page.BOARD) }
 
 @Composable
 private fun DrivingSwitch(changed: () -> Unit) =
@@ -457,7 +468,7 @@ private fun Fresh(v: Int, content: @Composable () -> Unit) = androidx.compose.ru
 internal fun Note(t: String) = Text(t, style = T.small, color = C.dim, modifier = Modifier.padding(vertical = 4.dp))
 
 @Composable
-private fun Row2(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+internal fun Row2(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { set(!on) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
             Text(title, style = T.body, color = C.ink)

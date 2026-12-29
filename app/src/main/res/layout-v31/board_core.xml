@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The orb, the clock around it, and over both of them what fades in while he thinks and what runs around while he is at work -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/orb"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:foreground="@drawable/board_touch_orb">
+
+    <ImageView
+        android:id="@+id/calm"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/board_orb" />
+
+    <AnalogClock
+        android:id="@+id/ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:dial="@drawable/ring_dial"
+        android:hand_hour="@drawable/ring_hour"
+        android:hand_minute="@drawable/ring_minute"
+        android:hand_second="@drawable/ring_second"
+        android:importantForAccessibility="no" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:animateLayoutChanges="true">
+
+        <ImageView
+            android:id="@+id/busy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/board_orb_busy"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/spin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateDrawable="@drawable/board_spin"
+            android:indeterminateDuration="2600"
+            android:indeterminateOnly="true"
+            android:interpolator="@android:anim/linear_interpolator"
+            android:visibility="gone" />
+    </FrameLayout>
+</FrameLayout>

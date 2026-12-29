@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row: the orb, the time, what comes next and two buttons -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/board_clip"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/board_bg" />
+
+    <ImageView
+        android:id="@+id/glow"
+        android:layout_width="140dp"
+        android:layout_height="140dp"
+        android:importantForAccessibility="no"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="-26dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/board_glow" />
+
+    <ImageView
+        android:id="@+id/line"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:importantForAccessibility="no"
+        android:layout_marginEnd="26dp"
+        android:layout_marginStart="26dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/board_line" />
+
+    <ImageView
+        android:id="@+id/edge"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/board_edge" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingEnd="14dp">
+
+        <FrameLayout
+            android:id="@+id/orb_box"
+            android:layout_width="78dp"
+            android:layout_height="78dp"
+            android:layout_marginStart="4dp">
+
+            <include
+                layout="@layout/board_core"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:layout_marginStart="11dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextClock
+                    android:id="@+id/time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:autoSizeMaxTextSize="33dp"
+                    android:autoSizeMinTextSize="22dp"
+                    android:autoSizeStepGranularity="1dp"
+                    android:autoSizeTextType="uniform"
+                    android:background="@drawable/board_touch"
+                    android:fontFamily="sans-serif-light"
+                    android:format12Hour="h:mm"
+                    android:format24Hour="HH:mm"
+                    android:gravity="center_vertical"
+                    android:includeFontPadding="false"
+                    android:layout_weight="0"
+                    android:maxLines="1"
+                    android:textColor="#FFEAF6FF"
+                    android:textSize="33dp" />
+
+                <LinearLayout
+                    android:id="@+id/sky"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/board_touch"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp">
+
+                    <ImageView
+                        android:id="@+id/sky_icon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/w_sky_sun_cloud" />
+
+                    <TextView
+                        android:id="@+id/temp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
+                        android:layout_marginStart="4dp"
+                        android:maxLines="1"
+                        android:textColor="#FFEAF6FF"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextClock
+                android:id="@+id/date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:format12Hour="EEEE, d MMMM"
+                android:format24Hour="EEEE, d MMMM"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#FF9DB6C8"
+                android:textSize="12.5sp" />
+
+            <LinearLayout
+                android:id="@+id/plan1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/board_touch"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="2dp"
+                android:paddingTop="2dp">
+
+                <ImageView
+                    android:layout_width="3dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/board_mark" />
+
+                <TextView
+                    android:id="@+id/when1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:layout_marginStart="9dp"
+                    android:maxLines="1"
+                    android:textColor="#FF4FD8FF"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/what1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:textColor="#FFEAF6FF"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/key1"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/board_key"
+            android:layout_weight="0">
+
+            <ImageView
+                android:id="@+id/icon1"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:importantForAccessibility="no"
+                android:layout_gravity="center"
+                android:src="@drawable/w_note" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/key2"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/board_key"
+            android:layout_marginStart="8dp"
+            android:layout_weight="0">
+
+            <ImageView
+                android:id="@+id/icon2"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:importantForAccessibility="no"
+                android:layout_gravity="center"
+                android:src="@drawable/w_note" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>
