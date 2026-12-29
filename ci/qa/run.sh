@@ -170,7 +170,7 @@ ear() {
   $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; clear; qa claps home; $A shell input keyevent 223; sleep 3; qa hear claps.wav; waitlog "claps: two, and he comes" 12; waitlog "tool: play_music" 40; check "and he welcomes him home with music" $?; sleep 2; shot home; qa stop; sleep 1; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
 
   begin "the page where he tries out his clapping"
-  $A shell input keyevent 3; sleep 1; clear; qa hear claps_far.wav; sleep 5; ! logs | grep -q "claps: two, and he comes"; check "from the far end of the room they are too soft for him" $?
+  eyes_on; $A shell input keyevent 3; sleep 1; clear; qa hear claps_far.wav; sleep 5; ! logs | grep -q "claps: two, and he comes"; check "from the far end of the room they are too soft for him" $?
   qa claps off; clear; qa text "Тествай пляскането"; waitlog "tool: adjust_jarvis ok" 20; check "opens when he asks for it" $?; quiet_now; sleep 1; shot clap_test; tap_text "Викат Джарвис" 6; sleep 1; shot clap_conditions; $A shell input swipe 540 700 540 1900 300; sleep 1
   clear; qa hear claps.wav; waitlog "claps: tried: two" 12; check "says that it has heard two" $?; sleep 0.6; shot clap_heard; ! logs | grep -q "he comes"; check "and nobody comes while he tries" $?
   clear; qa hear rattle.wav; waitlog "claps: tried: other" 12; check "tells a knock from hands" $?; sleep 0.6; shot clap_knock
@@ -569,7 +569,7 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
 
   begin "nobody behind the lock screen plays it, so he does"
   mine() { $A shell dumpsys media_session | grep -A 14 "Jarvis jukebox\|Jarvis radio" | grep -m1 -oE "state=[A-Z]+\([0-9]\)|state=[A-Z]+"; }
-  $A shell am force-stop bg.gerdjika.stub.music; $A shell input keyevent 223; sleep 2; clear; qa text "Пусни Back in Black"; waitlog "jukebox: it plays after" 25; check "a song starts on the locked phone" $?; ! asked; check "without a finger" $?
+  $A shell am force-stop bg.gerdjika.stub.music; qa behind deaf; $A shell input keyevent 223; sleep 2; clear; qa text "Пусни Back in Black"; waitlog "jukebox: it plays after" 25; check "a song starts on the locked phone" $?; ! asked; check "without a finger" $?
   waitlog "music: playing above the lock screen" 5; check "and he knows it" $?; top JukeboxActivity; check "above the lock screen" $?; logs | grep "jukebox:" | cut -c40-170 | tee -a $OUT/locked_story.txt; quiet_now; sleep 2; shot jukebox
   $A shell dumpsys window | grep -E "mShowingLockscreen|isKeyguardShowing|KeyguardShowing|mDreamingLockscreen" | head -3 | tee -a $OUT/locked_story.txt; mine | tee -a $OUT/locked_story.txt | grep -q PLAYING; check "it goes on after the conversation" $?; for _ in 1 2 3 4 5 6 7 8; do logs | grep -q "more to come" && break; sleep 1; done; logs | grep -q "more to come"; check "and more of the kind is waiting" $?
   clear; qa text "Какво свири"; waitlog "tool: media ok" 15; check "he can say what it is" $?; sleep 1; shot jukebox_talk; quiet_now; sleep 2; mine | grep -q PLAYING; check "and it waits only for as long as they talk" $?
@@ -578,6 +578,9 @@ locked() { # the phone lies there locked with a PIN: what he does all the same, 
   clear; qa text "Продължи музиката"; quiet_now; sleep 3; mine | grep -q PLAYING; check "and goes on" $?; clear; $A shell input keyevent 223; waitlog "jukebox: out of sight, so it falls silent" 10; check "falls silent when the screen goes dark, as YouTube wishes" $?; sleep 1; ! mine | grep -q PLAYING; check "and stays so" $?
   qa jukebox; sleep 1; touch $OUT/refuses; clear; qa text "Пусни Back in Black"; waitlog "jukebox: it plays after" 30; check "another recording when the first may not be shown outside YouTube" $?; logs | grep "jukebox:" | cut -c40-170 | tee -a $OUT/locked_story.txt; logs | grep -q "jukebox: error 150"; check "which it was" $?; rm -f $OUT/refuses; quiet_now
   tap_text "Затвори" 1; sleep 2; ! top JukeboxActivity; check "a finger closes it" $?
+
+  begin "two claps, and he is welcomed home"
+  qa jukebox; $A shell input keyevent 223; sleep 3; qa claps home; clear; qa hear claps.wav; waitlog "claps: two, and he comes" 12; check "he hears them on a locked phone" $?; waitlog "lock: read_notifications is private and is left out" 20; check "his letters are left out" $?; waitlog "jukebox: it plays after" 30; check "and the song starts" $?; ! asked; check "without a finger" $?; logs | grep -E "jukebox:|lock:|music:" | cut -c40-170 | tee -a $OUT/locked_story.txt; qa claps off; quiet_now; qa jukebox; sleep 1
 
   begin "a song that lies in this phone"
   $A shell pm grant $P android.permission.READ_MEDIA_AUDIO; python3 -c "
@@ -589,11 +592,11 @@ w.writeframes(b''.join(struct.pack('<h',int(2500*math.sin(i*.12)*(1+math.sin(i*.
   clear; qa text "Спри музиката"; waitlog "tool: media ok" 15; quiet_now; sleep 2; mine | grep -q PAUSED; check "stops when he says so" $?; $A shell rm -f "/sdcard/Music/AC_DC*"; $A shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null 2>&1
 
   begin "which players listen behind the lock screen"
-  $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; $A shell input keyevent 223; sleep 2; clear; qa text "Пробвай плейърите"; waitlog "tool: play_music ok" 90; check "he tries them all" $?; logs | grep "music:" | cut -c40-200 | tee -a $OUT/locked_story.txt; logs | grep -q "behind the lock screen: "; check "and remembers it" $?; sleep 2; shot players; quiet_now 40
+  qa behind ""; $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; $A shell input keyevent 223; sleep 2; clear; qa text "Пробвай плейърите"; waitlog "tool: play_music ok" 90; check "he tries them all" $?; logs | grep "music:" | cut -c40-200 | tee -a $OUT/locked_story.txt; logs | grep -q "behind the lock screen: "; check "and remembers it" $?; sleep 2; shot players; quiet_now 40
   $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music; $A shell input keyevent 223; sleep 2; clear; qa text "Пусни Back in Black"; waitlog "tool: play_music ok" 30; check "the next song goes to one that does" $?; logs | grep -E "music:|jukebox:" | cut -c40-200 | tee -a $OUT/locked_story.txt; ! asked; check "without a finger" $?; quiet_now; qa text "Спри музиката"; quiet_now; $A shell am force-stop bg.gerdjika.stub.music; $A shell am force-stop com.spotify.music
 
   begin "the same with YouTube itself"                                     # to look at, and for the diary: what others may do is not for this exam to say
-  qa jukebox; qa stub 0; $A shell input keyevent 223; sleep 2; clear; qa text "Пусни Back in Black"; waitlog "jukebox: it plays after" 25; sleep 5; shot jukebox_youtube; logs | grep -E "jukebox:|music:" | cut -c40-200 | tee -a $OUT/locked_story.txt; quiet_now; sleep 4; shot jukebox_youtube_later; mine | tee -a $OUT/locked_story.txt; qa stub 1; qa stop; qa jukebox; $A shell input keyevent 223; sleep 2
+  qa jukebox; qa behind deaf; qa stub 0; $A shell input keyevent 223; sleep 2; clear; qa text "Пусни Back in Black"; waitlog "jukebox: it plays after" 25; sleep 5; shot jukebox_youtube; logs | grep -E "jukebox:|music:" | cut -c40-200 | tee -a $OUT/locked_story.txt; quiet_now; sleep 4; shot jukebox_youtube_later; mine | tee -a $OUT/locked_story.txt; qa stub 1; qa stop; qa jukebox; $A shell input keyevent 223; sleep 2
 
   begin "nothing to unlock, once more"
   $A shell settings put secure sysui_qs_tiles "internet,bt,flashlight,dnd,rotation"; sleep 2; B=$($A shell settings get global bluetooth_on | tr -d '\r'); [ "$B" = 1 ] && W="Изключи" || W="Включи"; clear; qa text "$W Bluetooth"; sleep 2; shot switching; sleep 2; shot switching; waitlog "tool: switch_setting" 25; logs | grep "phone:" | cut -c30-900 | tee -a $OUT/locked_switch.txt; sleep 1; shot switch; [ "$($A shell settings get global bluetooth_on | tr -d '\r')" != "$B" ]; check "a switch in the quick settings ($B)" $?; ! asked; check "without a finger" $?; keep; quiet_now
@@ -848,7 +851,7 @@ taps() { # every single thing that can be pressed, on a phone that has just met 
   $A install -r -g out/qa.apk >/dev/null
   begin "every page"
   open_app; sleep 2; rights; ready calm; stubs; eyes_on
-  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
+  python3 ci/qa/taps.py $OUT/taps.txt HOME:400 SLATE:300 SHELF:200 PROMPTER:300 NOTES:120 TV:200 TEACH:120 CLAPS:160 SETUP:400 NEWS:500 PANEL:60 ASSIST:40; check "nothing at all makes him fall" $?
 }
 
 guide() { # every line of the page that says what he can do; touching it is the same as saying it
@@ -980,6 +983,11 @@ googled() { grep -c "^POST gemini" $OUT/server.log || true; }
 claude() { # Claude for a mind: a key of his own, what he costs, and who stands in for him
   local K=sk-ant-api03-TEST-0123456789abcdefghijklmnopqrstuvwxyz M G T0          # N counts the pictures
   open_app; sleep 2; rights; ready calm; eyes_on
+  begin "a place for his key on the first page as well"
+  qa key ""; open_app --es page HOME; sleep 2; open_app --es page SETUP; sleep 6; shot first_page; tap_text android.widget.EditText 4; sleep 1.5; $A shell input text "$K"; sleep 1; tap_text "Провери" 2; sleep 3
+  on_screen "Това е ключ за Claude и работи"; check "the right key at the wrong door is let in all the same" $?; shot wrong_door; $A shell input keyevent 4; sleep 1; $A shell input swipe 540 1700 540 700 500; sleep 1.5; shot first_page_claude; on_screen "Claude ключ"; check "it has a card of its own there" $?
+  open_app --es page SETTINGS; sleep 5; on_screen "Отговаря Claude Haiku 5.5"; check "and has found its place" $?; qa claude ""; qa key $KEY; sleep 1; open_app --es page HOME; sleep 2
+
   begin "the key"
   open_app --es page SETTINGS; sleep 6; shot no_key; on_screen "Claude Haiku 5.5"; check "there is a place for it in the settings" $?
   on_screen "Поставете ключа тук"; check "the field says what it wants, also to somebody who cannot see it" $?

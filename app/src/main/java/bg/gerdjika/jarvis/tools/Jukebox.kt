@@ -6,6 +6,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import bg.gerdjika.jarvis.core.Bus
 import bg.gerdjika.jarvis.core.JLog
+import bg.gerdjika.jarvis.core.Words
 import bg.gerdjika.jarvis.ui.JukeboxActivity
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -42,7 +43,8 @@ object Jukebox {
     private var want = false
     /** The conversation in which he has asked for it is still going on; the music does not have to wait for that one, only for the next. */
     private var guest = false
-    private var held = false
+    /** They are talking about something else, and it waits. */
+    private var talking = false
     private var orderedAt = 0L
     private var since = 0L
     private var slips = 0
@@ -66,7 +68,7 @@ object Jukebox {
         slips = 0
         this@Jukebox.spare = spare
         want = true
-        held = false
+        talking = false
         guest = Bus.panel.value
         since = System.currentTimeMillis()
         orderedAt = since
@@ -85,7 +87,7 @@ object Jukebox {
         list = if (l.size > 1) list else listOf(got).also { n = 0 }
         if (then != null) Kit.scope.launch(Dispatchers.Main) {
             val more = withContext(Dispatchers.IO) { runCatching { then() }.onFailure { JLog.w("jukebox", "what comes next", it) }.getOrDefault(emptyList()) }
-            if (list.getOrNull(n) === got || got in list) { list = (list + more).distinctBy { it.id }; JLog.i("jukebox", "${list.size - n - 1} more to come") }
+            if (list.getOrNull(n) === got || got in list) { list = (list + more.filter { Words.norm(it.title) != Words.norm(got.title) }).distinctBy { it.id }; JLog.i("jukebox", "${list.size - n - 1} more to come") }
         }
         got
     }
@@ -101,18 +103,18 @@ object Jukebox {
         val t = list.getOrNull(n) ?: return
         val now = System.currentTimeMillis()
         if (w.id != t.id) return
-        if (guest && !Bus.panel.value) guest = false
+        // whoever speaks takes the sound for himself, and the player does not always come back by itself
+        if (guest && !Bus.panel.value) { guest = false; orderedAt = now; if (want && w.state == 2) here?.go() }
         if (w.error != 0) return stumble(t, w.error)
         val begins = first?.isCompleted == false
         val plays = w.state == 1
         if (w.state == 0 && !begins) return follow()
         if (begins && plays) { JLog.i("jukebox", "it plays after ${now - since} ms"); slips = 0; first?.complete(true) }
         else if (begins && w.ready && w.state in setOf(-1, 2, 5) && now - orderedAt > 3500) { orderedAt = now; here?.go() }          // it is there and only has to be told once more
-        val talk = Bus.panel.value && !guest
         when {
-            talk -> { if (plays) { held = true; here?.pause() } }
-            held -> { held = false; orderedAt = now; if (want) here?.go() }
-            begins -> Unit
+            Bus.panel.value && !guest -> { talking = true; if (plays) here?.pause() }
+            talking -> { talking = false; orderedAt = now; if (want) here?.go() }
+            begins || guest -> Unit
             !want && plays && now - orderedAt < 1500 -> here?.pause()
             now - orderedAt > 1500 && w.state in 1..2 -> want = plays         // his finger on the player itself counts as well
         }
@@ -163,7 +165,6 @@ object Jukebox {
 
     fun pause() {
         want = false
-        held = false
         orderedAt = System.currentTimeMillis()
         here?.pause()
     }
@@ -180,7 +181,7 @@ object Jukebox {
     internal fun hidden() {
         if (want) JLog.i("jukebox", "out of sight, so it falls silent")
         want = false
-        held = false
+        talking = false
         here?.pause()
         on.value?.let { x -> On(x.track, false, x.at, x.long, x.next).let { on.value = it; tell(it) } }
     }

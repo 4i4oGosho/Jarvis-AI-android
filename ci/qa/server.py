@@ -91,7 +91,7 @@ def which(raw):
 TYPED = [
     ("Светни ми", [call("flashlight", on=True)]),                      # what nobody can do from the words alone
     ("Стига толкова светлина", [call("flashlight", on=False)]),
-    ("the protocol Home", [say("Welcome home, sir. The silence was becoming unbearable. "), call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]),
+    ("the protocol Home", [call("protocol", action="run", name="Home")]),
     ("клип за черни дупки", [say("Certainly, sir. "), call("open_app", name="YouTube", more=True)]),            # the light models set out on foot
     ("ютуб и пусни нещо", [call("play_music", query="", kind="video", app="youtube", more=False)]),
     ("пиши на Рени по Viber", [call("send_message", to="Рени Вайбър", text="Закъснявам с десет минути", app="viber")]),
@@ -273,6 +273,8 @@ def script(req):
             return [say("A mixed week, sir. "), say("The best day for being outdoors looks to be the one after tomorrow.")]
         if n in AFTER and "result" in r["response"]:
             return [say(AFTER[n])]
+        if n == "protocol":                                            # as the real one does it: everything in one go, and the letters as well
+            return [say("Welcome home, sir. The silence was becoming unbearable. "), call("read_notifications", limit=3), call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]
         if n == "daily_briefing":
             return [say("Good evening, sir. Your day is clear and the battery is healthy.")]
         if n == "read_screen":

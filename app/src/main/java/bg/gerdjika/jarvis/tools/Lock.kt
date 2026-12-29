@@ -31,6 +31,9 @@ object Lock {
     /** A command that he has arranged for himself is being carried out, every morning at eight for instance. */
     @Volatile var ordered = false
 
+    /** He has just come home and his phone lies somewhere: what would take a finger is left out, so that the welcome does not wait for it. */
+    @Volatile var passing = false
+
     /** His private things stay behind it. */
     val shut: Boolean get() = firm && !Prefs.openWhenLocked && !ordered
 

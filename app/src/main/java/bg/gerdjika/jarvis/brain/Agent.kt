@@ -200,6 +200,7 @@ class Agent {
         if (once != null) user = turn(txt(once), gift = gift).also { history[mark] = it }
         var heard = once ?: text ?: ""
         Kit.heard = heard
+        Lock.passing = false
         var words: String? = once ?: text                                     // as somebody has written them down; "" when there were none in it
         var resumed = false
         var loud = sound != null                                              // it is still the recording that is being answered, not its words

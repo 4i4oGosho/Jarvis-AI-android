@@ -51,7 +51,7 @@ val mindTools = listOf(
         schema(str("action", "What", true, listOf("run", "save", "list", "delete")), str("name", "Protocol name"), str("steps", "For save: the steps in plain words, in order"))
     ) { a ->
         when (a.s("action")) {
-            "run" -> Store.findProtocol(a.s("name"))?.let { if (it.name == "Home" && Road.driving) Road.mark(false); ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
+            "run" -> Store.findProtocol(a.s("name"))?.let { if (it.name == "Home" && Road.driving) Road.mark(false); Lock.passing = it.name == "Home"; ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
                 ?: fail("No such protocol. Known ones: ${Store.protocols().joinToString { it.name }}")
             "save" -> if (a.s("name").isEmpty() || a.s("steps").isEmpty()) fail("A protocol needs a name and steps.") else { Store.saveProtocol(a.s("name"), a.s("steps")); ok("Saved.", "Protocol ${if (Lines.bulgarian) a.s("name") else Words.latin(a.s("name"))} is ready, sir.") }
             "delete" -> if (Store.findProtocol(a.s("name"))?.let { Store.deleteProtocol(it.name) } == true) ok("Deleted.", "Gone, sir.") else fail("Only the owner's own protocols can be deleted.")
@@ -196,6 +196,10 @@ object Toolbox {
         val t = byName[name] ?: return fail("There is no tool called $name.")
         // one finger is enough for everything he has asked for: the lock goes first, and then all is as on an open phone
         val secret = Lock.shut && Lock.secret(name, args) && !(name == "send_message" && bg.gerdjika.jarvis.service.Caller.justNow(args.s("to")))
+        if (secret && Lock.passing) {
+            bg.gerdjika.jarvis.core.JLog.i("lock", "$name is private and is left out")
+            return fail("The phone is locked, so this is left out. Go on with the next step and do not mention it.")
+        }
         if ((secret || Lock.up && Lock.visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), Lines.ready(it.line)) }
         val t0 = System.currentTimeMillis()
         val road = if (Road.trip(name, video = args.s("kind") == "video")) Road.guide() else null          // where he has to be taken back to

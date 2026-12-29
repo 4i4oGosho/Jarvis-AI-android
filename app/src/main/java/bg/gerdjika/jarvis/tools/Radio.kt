@@ -279,10 +279,12 @@ object Radio {
     internal fun pick(l: List<Station>, title: String, artist: String): Station? {
         fun plain(x: String) = x.replace('_', ' ').replace(Regex("\\.(mp3|m4a|flac|ogg|wav|opus)$", RegexOption.IGNORE_CASE), "").replace(Regex("\\s*[(\\[][^)\\]]*[)\\]]"), "").trim()
         val want = plain(title)
-        if (Words.norm(want).length < 3) return null
-        return l.map { s ->
+        val words = Words.norm(want).split(' ').filter { it.length > 1 }
+        if (words.sumOf { it.length } < 3) return null
+        return l.mapNotNull { s ->
             val name = plain(s.name)
             val whole = if (s.tags.isEmpty()) name else "${s.tags} $name"
+            if (words.any { Words.score(it, whole) < .75 }) return@mapNotNull null                       // every word of it has to be there
             val fits = maxOf(Words.score(want, name), if (artist.isEmpty()) 0.0 else Words.score("$artist $want", whole))
             val back = maxOf(Words.score(name, want), Words.score(name, "$artist $want"))                 // "Black" alone is another song
             s to minOf(fits, back + .15) - if (artist.isNotEmpty() && s.tags.isNotEmpty() && Words.score(artist, s.tags) < .5) .4 else 0.0

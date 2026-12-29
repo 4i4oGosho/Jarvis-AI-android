@@ -117,7 +117,7 @@ object Music {
         val id = o.optString("videoId")
         val title = runs(o.optJSONObject("title"))
         if (id.length != 11 || title.isBlank()) null else Track(id, title, runs(o.optJSONObject("longBylineText")).split(" • ").first().trim(), "")
-    }.distinctBy { it.id }.take(60).toList()
+    }.distinctBy { it.id }.distinctBy { "${it.title} ${it.artist}" }.take(60).toList()
 
     /** Everything on a list or an album that anybody may see. */
     private suspend fun tracks(list: String): List<Track> = queue(music("next", JSONObject().put("playlistId", list)))
@@ -951,6 +951,9 @@ object Music {
         JLog.i("music", "${nice(pkg)} behind the lock screen: ${way.lowercase()}")
         Prefs.behind = runCatching { JSONObject(Prefs.behind) }.getOrDefault(JSONObject()).put(pkg, JSONObject().put("way", way).put("v", version(pkg))).toString()
     }
+
+    /** For the exam: his players do not listen behind the lock screen, or nobody has tried them yet. */
+    internal fun pretend(deaf: Boolean) { Prefs.behind = "{}"; if (deaf) for (p in listOf(YTM, SPOTIFY)) learnt(real(p), DEAF) }
 
     /** What is known of his players, for the page. */
     fun behindLock(): String {

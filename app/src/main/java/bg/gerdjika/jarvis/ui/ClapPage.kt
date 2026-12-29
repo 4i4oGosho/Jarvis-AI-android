@@ -191,8 +191,9 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
                     }
                 }
                 Gap(10.dp)
+                val off = remember(v) { Prefs.claps == "off" }
                 Text(
-                    if (!done) "Три сполучливи, и Ви познавам по тях." else if (learnt) "Запомних как пляскате Вие. Занапред важи и така." else "Чувам Ви без грешка.",
+                    if (!done) "Три сполучливи, и Ви познавам по тях." else (if (learnt) "Запомних как пляскате Вие." else "Чувам Ви без грешка.") + if (off) " Остава да изберете какво да правят." else if (learnt) " Занапред важи и така." else "",
                     style = T.small.copy(fontWeight = if (done) FontWeight.SemiBold else FontWeight.Normal), color = if (done) C.green else C.faint, textAlign = TextAlign.Center
                 )
                 if (tries.isNotEmpty()) {
@@ -200,20 +201,19 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) { for (h in tries.take(3)) Try(h) }
                 }
 
-                Heading("Кога се отзовава")
+                Heading("Какво да правят и кога")
                 Panel {
                     androidx.compose.runtime.key(v) {
-                        val off = Prefs.claps == "off"
                         val paused = Prefs.pausedUntil > System.currentTimeMillis()
-                        Condition(!off, "Включено е", "Сега е изключено: и да Ви чуе, няма да дойде. Изберете по-долу.")
+                        ClapsMean { v++ }
+                        Gap(8.dp)
+                        Condition(!off, "Включено е", "Изключено е: и да Ви чуе, няма да дойде.")
                         Condition(hears && Prefs.listening && !paused, "Джарвис слуша", if (!hears) "Още няма микрофон." else "Слушането е спряно от настройките.")
                         Condition((shake ?: 0f) <= Still.LIMIT, "Телефонът лежи неподвижно", "Телефонът се движи. В ръка, в джоб и в кола не важи.")
                         Condition(!music, "От телефона не свири нищо", "От телефона свири или се предава нещо. Във всяка песен има пляскане, затова тогава не важи.")
                         Condition(!call, "Не говорите по телефона", "Говорите по телефона.")
                         Gap(4.dp)
                         Note("Екранът може да е тъмен или светнат, стига телефонът да лежи на нещо твърдо.")
-                        Gap(8.dp)
-                        ClapsMean { v++ }
                     }
                 }
                 Gap(18.dp)
