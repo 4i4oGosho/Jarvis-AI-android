@@ -82,14 +82,16 @@ def far(ear, k):
 
 def pairs(ear):
     """every two knocks that keep the time of two claps, with quiet around them"""
-    on = ear.knocks(); e = ear.e; out = []; i = 0
+    e = ear.e; on = []; out = []; i = 0; loud = lambda k: e[k:k + 6].max()
+    for k in ear.knocks():
+        if not on or k - on[-1] >= 179 or loud(k) >= loud(on[-1]) - 14: on.append(k)                                                      # his sleeves, his arms coming down
     while i < len(on):
         j = i
         while j + 1 < len(on) and on[j + 1] - on[j] < 179: j += 1
         if j > i:
-            a, b = on[j - 1], on[j]; before = on[j - 2] if j >= 2 else None; pa, pb = e[a:a + 6].max(), e[b:b + 6].max()
+            a, b = on[j - 1], on[j]; before = on[j - 2] if j >= 2 else None; pa, pb = loud(a), loud(b)
             at = lambda v, q, p: v[int((len(v) - 1) * q)] - p if len(v) else -99
-            if 33 <= b - a <= 175 and (before is None or a - before >= 250) and abs(pa - pb) <= 16 and at(np.sort(e[max(0, a - 150):a - 2]), .9, pa) <= -16 \
+            if 33 <= b - a <= 175 and (before is None or a - before >= 250 or loud(before) < pa - 14) and abs(pa - pb) <= 16 and at(np.sort(e[max(0, a - 150):a - 2]), .9, pa) <= -16 \
                     and at(np.sort(e[a + 30:b - 2]), .5, pa) <= -8 and at(np.sort(e[b + 45:b + 150]), .8, pb) <= -11: out.append((a, b))
         i = j + 1
     return out

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['wakeword/**', '!wakeword/exam.py', '!wakeword/evening.py']
+    paths: ['wakeword/**', '!wakeword/exam.py', '!wakeword/evening.py', '!wakeword/claps.py']
 
 permissions:
   contents: write

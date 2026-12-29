@@ -839,6 +839,7 @@ class LogicTest {
         assertEquals("two claps, quick or slow", 12, (1..12).count { room(clap(1.1), clap(1.24 + it * .04, .8)) })
         assertTrue("told of the first one already", firsts == 2)
         assertTrue("one much louder than the other", room(clap(1.1), clap(1.5, .25)))
+        assertTrue("and his sleeve in between, and his arms afterwards", room(clap(.9, .06), clap(1.1), clap(1.3, .08), clap(1.5, .8), clap(1.9, .1)))
         assertFalse("one", room(clap(1.1)))
         assertFalse("three", room(clap(1.0), clap(1.4), clap(1.8)))
         assertFalse("somebody who has just put something down", room(clap(.6), clap(1.4), clap(1.8)))

@@ -147,6 +147,7 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
         var peak = v
         for (j in k until k + 6) peak = maxOf(peak, e(j))
         if (peak <= floor) return 1                                          // asked only now, so that every ear finds the same beginning
+        knocks.lastOrNull()?.let { if (k - it.at < AFTER + 29 && peak < it.peak - ASIDE) return 1 }       // his sleeves, his arms coming down: nothing beside the clap itself
         var quiet = 0f
         for (j in k + 10 until k + 25) quiet = minOf(quiet, db((p(j) + p(j + 1) + p(j + 2) + p(j + 3)) / 4) - peak)
         val clap = quiet < fade
@@ -167,7 +168,7 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
         if (b.at - a.at < 33) return Kind.QUICK
         if (b.at - a.at > 175) return Kind.SLOW
         if (abs(a.peak - b.peak) > 16) return Kind.UNEVEN
-        if (before != null && a.at - before.at < rest) return Kind.MANY
+        if (before != null && a.at - before.at < rest && before.peak > a.peak - ASIDE) return Kind.MANY
         val was = sorted(maxOf(0, a.at - 150, n - KEEP + 1), a.at - 2)
         if (was.isNotEmpty() && was[((was.size - 1) * .9f).toInt()] > a.peak - 16) return Kind.NOISE
         val between = sorted(a.at + 30, b.at - 2)
@@ -185,6 +186,7 @@ class Claps(private val hands: Hands, private val first: () -> Unit = {}) {
         const val FLOOR = -42f                                               // about 70 dB: a clap within a few steps, hardly ever a keyboard
         const val FADE = -4f
         private const val MORE = .35f
+        private const val ASIDE = 14f                                        // so much softer than the clap next to it is not another one
         const val REST = 250L                                                // a second: whoever types, walks or taps on something seldom stops for as long
         const val HASTE = 175L
 
