@@ -141,7 +141,7 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
         m.clapTest = { heard.trySend(it) }
         var thud: Job? = null
         var read = 0L                                                    // a verdict stays long enough to be read
-        steps = withContext(Dispatchers.IO) { m.lesson.steps }
+        steps = withContext(Dispatchers.IO) { m.clapLesson.steps }
         while (true) {
             val h = heard.receive()
             val now = System.currentTimeMillis()
@@ -159,7 +159,7 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
             var odd = false
             if (two != null) {
                 val known = Prefs.clapKnown
-                val l = withContext(Dispatchers.Default) { m.learn(two); m.lesson }
+                val l = withContext(Dispatchers.Default) { m.learnClaps(two); m.clapLesson }
                 steps = l.steps
                 odd = two !in l.good && l.all.size > 1
                 if (l.done && !known) JLog.i("claps", "learnt how he claps, from ${l.good.size} of ${l.all.size}: down to ${l.floor.toInt()} dB, fades ${"%.1f".format(l.fade)}, ${l.good.joinToString { "${it.gap}" }} ms apart")
@@ -172,7 +172,7 @@ fun ClapPage(go: (Page) -> Unit, back: () -> Unit) {
         }
     }
     val words = rememberCoroutineScope()
-    fun again() { tries.clear(); said.clear(); last = null; lit = 0; steps = 0; words.launch(Dispatchers.Default) { JarvisService.live?.mic?.learn(null) } }
+    fun again() { tries.clear(); said.clear(); last = null; lit = 0; steps = 0; words.launch(Dispatchers.Default) { JarvisService.live?.mic?.learnClaps(null) } }
 
     Sheet {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {

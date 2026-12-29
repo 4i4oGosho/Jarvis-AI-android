@@ -224,18 +224,28 @@ class Hands(numbers: ByteArray) {
     /** Whether these would count now. */
     fun knows(t: Two) = both(weigh(t.own[0]), weigh(t.own[1]), t.gap) > sure
 
-    /** Whether one man has made both of them, in the same way: compared by what claps of one lesson usually differ in. */
-    fun alike(a: Two, b: Two): Boolean {
+    /**
+     * Whether one man has made both of them, in the same way: compared by what claps of one lesson usually differ in. What hardly sounds like
+     * hands to begin with has to be much more alike before it is believed to be his way of clapping, and not a cup that was put down.
+     */
+    fun alike(a: Two, b: Two): Boolean = distance(a, b) < if (min(odds(a), odds(b)) > HARDLY) ALIKE else SAME
+
+    internal fun distance(a: Two, b: Two): Float {
         var s = 0f
         for (i in 0 until Figures.ALL) { val d = ((a.own[0][i] + a.own[1][i]) - (b.own[0][i] + b.own[1][i])) / 2 / usual[i]; s += d * d }
-        return s / Figures.ALL < ALIKE
+        return s / Figures.ALL
     }
+
+    /** How much they would be like hands if nobody knew him. */
+    internal fun odds(t: Two) = both(weigh(t.own[0], anybody.weights), weigh(t.own[1], anybody.weights), t.gap, 0f)
 
     companion object {
         private const val ANYBODY = .3f
         private const val HIS = .65f
         private const val LEAST = .35f
         private const val ALIKE = 4f
+        private const val SAME = 1.5f
+        private const val HARDLY = -1.8f
     }
 }
 

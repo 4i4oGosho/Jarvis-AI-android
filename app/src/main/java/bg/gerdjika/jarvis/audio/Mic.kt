@@ -179,22 +179,22 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var clapTest: ((Claps.Heard) -> Unit)? = null
     private val hands by lazy { Hands(ctx.assets.open("wake/hands.bin").use { it.readBytes() }) }
     /** What he has shown of his clapping; it is kept from one day to the next. */
-    val lesson by lazy { Lesson.of(hands, runCatching { shown.readText() }.getOrDefault("")).also { Prefs.clapKnown = it.done } }
-    private val shown get() = File(ctx.filesDir, "claps.json")
+    val clapLesson by lazy { Lesson.of(hands, runCatching { clapFile.readText() }.getOrDefault("")).also { Prefs.clapKnown = it.done } }
+    private val clapFile get() = File(ctx.filesDir, "claps.json")
     private val claps by lazy { Claps(hands) { strictly(); onKnock?.invoke() }.also { asTaught(it) } }
     private var keen: Claps? = null
 
     private fun strictly() { claps.strict = room?.noisy == true || talkAround() > .12f }
-    private fun asTaught(c: Claps) { c.floor = lesson.floor; c.fade = lesson.fade }
+    private fun asTaught(c: Claps) { c.floor = clapLesson.floor; c.fade = clapLesson.fade }
 
     /** Another two of his from the page, and he is judged by them as well from now on; null: all that he has shown is forgotten. */
     @Synchronized
-    fun learn(t: Two?) {
-        if (t == null) lesson.forget() else lesson.add(t)
-        Prefs.clapKnown = lesson.done
+    fun learnClaps(t: Two?) {
+        if (t == null) clapLesson.forget() else clapLesson.add(t)
+        Prefs.clapKnown = clapLesson.done
         asTaught(claps)
         if (t == null) JLog.i("claps", "all that he has shown is forgotten")
-        runCatching { if (t == null) shown.delete() else shown.writeText(lesson.json()) }.onFailure { JLog.w("claps", "the lesson could not be kept", it) }
+        runCatching { if (t == null) clapFile.delete() else clapFile.writeText(clapLesson.json()) }.onFailure { JLog.w("claps", "the lesson could not be kept", it) }
     }
 
     /**
