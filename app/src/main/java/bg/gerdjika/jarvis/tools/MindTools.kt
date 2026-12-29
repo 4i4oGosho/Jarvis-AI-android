@@ -120,10 +120,10 @@ val mindTools = listOf(
             }
             "two_claps" -> {
                 if (v == "test" || "тест" in v || v == "learn") return@Tool if (!Apps.start(android.content.Intent(Kit.ctx, bg.gerdjika.jarvis.ui.MainActivity::class.java).putExtra("page", "CLAPS"))) fail("The page for it did not open. It is in the settings of Jarvis: Слушане, Тест за пляскането.")
-                else Out(true, "The page is open on which he claps and sees at once whether it is heard, and if not, why.", "Two claps, sir, and the screen will tell you what I heard.", end = true)
+                else Out(true, "The page is open on which he claps and sees at once whether it is heard; after three pairs alike Jarvis knows his way of clapping.", "Two claps, sir, and the screen will tell you what I heard.", end = true)
                 Prefs.claps = if (v == "home" || "protocol" in v) "home" else if (v == "call" || on) "call" else "off"
                 JarvisService.live?.applyListening()
-                return@Tool ok("Done. He listens for them only while the phone lies still on something, never while music plays from it and never in a hand, a car or a pocket. When they are not heard: value test opens a page that says why.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
+                return@Tool ok("Done. He listens for them only while the phone lies still on something, never while music plays from it and never in a hand, a car or a pocket. When they are not heard: value test opens a page that says why and that learns from three pairs how he claps.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
             }
             "only_my_voice" -> {
                 val who = bg.gerdjika.jarvis.audio.Who

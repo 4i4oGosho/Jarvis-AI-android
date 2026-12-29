@@ -806,69 +806,89 @@ class LogicTest {
             assertEquals(s, n, bg.gerdjika.jarvis.tools.Norway.code(s))
     }
 
+    private val numbers by lazy { java.io.File("src/main/assets/wake/hands.bin").readBytes() }
+    private fun sound(name: String): ShortArray = java.io.File("../ci/qa/$name").readBytes().let { b -> ShortArray((b.size - 44) / 2) { ((b[44 + it * 2].toInt() and 255) or (b[45 + it * 2].toInt() shl 8)).toShort() } }
+    private fun hear(c: bg.gerdjika.jarvis.audio.Claps, x: ShortArray): List<bg.gerdjika.jarvis.audio.Claps.Heard> {
+        val l = ArrayList<bg.gerdjika.jarvis.audio.Claps.Heard>()
+        c.told = { l += it }
+        c.reset()
+        for (k in 0 until (x.size + 32_000) / 1280) c.feed(ShortArray(1280) { x.getOrElse(k * 1280 + it) { 0 } })
+        return l
+    }
+
     /** Two claps, and not one, not three, not applause, not a knock on the door. */
     @Test fun twoClaps() {
         val r = java.util.Random(7)
         var firsts = 0
-        fun room(vararg what: Triple<Double, Int, Boolean>): Boolean {
+        val pair = sound("claps.wav")
+        val at = (0 until pair.size - 64 step 64).first { i -> (i until i + 64).any { Math.abs(pair[it].toInt()) > 3000 } } - 128
+        val hands = bg.gerdjika.jarvis.audio.Hands(numbers)
+        fun room(vararg what: Triple<Double, Double, Boolean>): Boolean {
             firsts = 0
             val x = DoubleArray(16_000 * 4) { r.nextGaussian() * 12 }
-            for ((at, peak, clap) in what) {
-                // what hands leave in a room: a hiss around 1200 Hz that is gone in a hundredth of a second, and its echo; a knock is a thud
-                val w = 2 * Math.PI * 1200 / 16_000
-                val a = Math.sin(w) * .75
-                var x1 = 0.0; var x2 = 0.0; var y1 = 0.0; var y2 = 0.0
-                val v = DoubleArray(3200) { i ->
-                    val t = i / 16_000.0
-                    if (!clap) Math.sin(2 * Math.PI * 170 * t) * Math.exp(-t / .02) else {
-                        val h = r.nextGaussian() * Math.exp(-t / .006) + .2 * r.nextGaussian() * Math.exp(-t / .1)
-                        val y = (a * (h - x2) + 2 * Math.cos(w) * y1 - (1 - a) * y2) / (1 + a)
-                        x2 = x1; x1 = h; y2 = y1; y1 = y
-                        y
-                    }
-                }
-                val top = v.maxOf { Math.abs(it) }
-                for (i in v.indices) x[(at * 16_000).toInt() + i] += v[i] / top * peak
-            }
-            val c = bg.gerdjika.jarvis.audio.Claps { firsts++ }
+            // one clap of real hands, as loud as it is wanted; or a thud
+            for ((t, loud, clap) in what) for (i in 0 until 4800) x[(t * 16_000).toInt() + i] += loud * if (clap) pair[at + i].toDouble() else Math.sin(2 * Math.PI * 170 * i / 16_000.0) * Math.exp(-i / 320.0) * 15_000
+            val c = bg.gerdjika.jarvis.audio.Claps(hands) { firsts++ }
             var n = 0
             for (k in 0 until x.size / 1280) if (c.feed(ShortArray(1280) { x[k * 1280 + it].coerceIn(-32768.0, 32767.0).toInt().toShort() }) == 1) n++
             assertTrue("told more than once", n < 2)
             return n == 1
         }
-        fun clap(at: Double, peak: Int = 15_000) = Triple(at, peak, true)
-        fun knock(at: Double) = Triple(at, 15_000, false)
-        assertTrue("two claps", (1..12).count { room(clap(1.1), clap(1.5 + it * .01, 12_000)) } >= 11)
+        fun clap(at: Double, loud: Double = 1.0) = Triple(at, loud, true)
+        fun knock(at: Double) = Triple(at, 1.0, false)
+        assertEquals("two claps, quick or slow", 12, (1..12).count { room(clap(1.1), clap(1.24 + it * .04, .8)) })
         assertTrue("told of the first one already", firsts == 2)
+        assertTrue("one much louder than the other", room(clap(1.1), clap(1.5, .25)))
         assertFalse("one", room(clap(1.1)))
         assertFalse("three", room(clap(1.0), clap(1.4), clap(1.8)))
         assertFalse("applause", room(*(0 until 14).map { clap(.4 + it * .21) }.toTypedArray()))
-        assertFalse("too quick, a tap on the glass", room(clap(1.1), clap(1.22)))
+        assertFalse("too quick, a tap on the glass", room(clap(1.1), clap(1.2)))
         assertFalse("far apart", room(clap(.8), clap(2.0)))
         assertFalse("a knock on the door", room(knock(1.1), knock(1.5)))
-        assertFalse("keys on a keyboard", room(clap(1.1, 700), clap(1.5, 700)))
+        assertFalse("keys on a keyboard", room(clap(1.1, .02), clap(1.5, .02)))
+        for (n in listOf("speech.wav", "television.wav", "who_film.wav", "rattle.wav", "yes.wav", "open_settings.wav")) assertTrue(n, hear(bg.gerdjika.jarvis.audio.Claps(hands), sound(n)).none { it.kind == bg.gerdjika.jarvis.audio.Claps.Kind.TWO })
     }
 
-    /** Three times two claps, and he knows how his owner does it; a knock on the table teaches him nothing. */
+    /** Three times two claps in a manner of his own, close to the phone, and he knows them; from across the room as well. A cup put down in between teaches him nothing. */
     @Test fun learningHisClaps() {
-        val k = bg.gerdjika.jarvis.audio.Claps.Kind.TWO
-        fun two(hands: Float, loud: Float = -20f, fade: Float = -9f) = bg.gerdjika.jarvis.audio.Claps.Heard(k, loud, 450, hands, hands / 2, fade)
-        val c = bg.gerdjika.jarvis.audio.Claps()
-        assertNull("as they are for everybody", c.objection(two(3f)))
-        assertEquals("from the other end of the room", bg.gerdjika.jarvis.audio.Claps.Kind.FAINT, c.objection(two(3f, loud = -43f)))
-        assertEquals("under a high ceiling", bg.gerdjika.jarvis.audio.Claps.Kind.ECHO, c.objection(two(3f, fade = -1f)))
-        assertEquals("in his own way", bg.gerdjika.jarvis.audio.Claps.Kind.OTHER, c.objection(two(-1.2f)))
-        assertEquals("nothing to learn", Triple(0f, -38f, -3f), bg.gerdjika.jarvis.audio.Claps.lesson(listOf(two(3f), two(5f), two(4f))))
-        val l = listOf(two(-1.2f, -43f, -1f), two(1f, -36f, -6f), two(.5f, -40f, -4f))
-        val (sure, floor, fade) = bg.gerdjika.jarvis.audio.Claps.lesson(l)
-        c.sure = sure; c.floor = floor; c.fade = fade
-        for (x in l) assertNull("${x.hands} counts now", c.objection(x))
-        assertEquals("but not everything does", bg.gerdjika.jarvis.audio.Claps.Kind.OTHER, c.objection(two(-9f)))
-        val far = bg.gerdjika.jarvis.audio.Claps.lesson(listOf(two(-3.9f, -47.5f, .2f)))
-        assertTrue("$far", far.first >= -3f && far.second >= -48f && far.third <= .3f)
+        val k = bg.gerdjika.jarvis.audio.Claps.Kind.entries.associateBy { it.name }
+        val hands = bg.gerdjika.jarvis.audio.Hands(numbers)
+        var lesson = bg.gerdjika.jarvis.audio.Lesson(hands)
+        fun says(name: String) = hear(bg.gerdjika.jarvis.audio.Claps(hands).apply { floor = lesson.floor; fade = lesson.fade }, sound(name)).single { it.gap > 0 }.kind
+        fun show(name: String) = hear(bg.gerdjika.jarvis.audio.Claps.keen(hands), sound(name)).single { it.gap > 0 }.let { h -> assertEquals("the ear for lessons misses nothing", k["TWO"], h.kind); h.two()!!.also { t -> assertEquals(6, t.far.size); lesson.add(t) } }
+        assertEquals("nobody would take that for claps", k["OTHER"], says("claps_own.wav"))
+        assertEquals("nor the same hands from across the room", k["OTHER"], says("claps_far.wav"))
+        assertEquals("as they are for everybody", k["TWO"], says("claps.wav"))
+        show("claps_own.wav"); assertEquals(1, lesson.steps)
+        show("rattle.wav"); assertEquals("a cup is not like them", 1, lesson.steps)
+        show("claps_own.wav"); assertEquals(2, lesson.steps)
+        assertFalse(lesson.done); assertFalse(hands.taught)
+        val own = show("claps_own.wav")
+        assertTrue(lesson.done && hands.taught)
+        assertEquals("the cup is left out", 3, lesson.good.size)
+        assertTrue("they count now", hands.knows(own))
+        assertEquals(k["TWO"], says("claps_own.wav"))
+        assertEquals("and from across the room, where he has never shown them", k["TWO"], says("claps_far.wav"))
+        assertEquals("but not everything does", k["OTHER"], says("rattle.wav"))
+        assertTrue("${lesson.floor} ${lesson.fade}", lesson.floor in -48f..-42f && lesson.fade in -4f..-1f)
+        val kept = lesson.json()
+        assertTrue("short enough to be kept: ${kept.length}", kept.length < 20_000)
+        val next = bg.gerdjika.jarvis.audio.Hands(numbers)
+        lesson = bg.gerdjika.jarvis.audio.Lesson.of(next, kept)
+        assertTrue("known the next day", lesson.done && next.taught && next.knows(own))
+        lesson.forget()
+        assertFalse("and forgotten when he wishes", next.taught || next.knows(own) || lesson.done)
+        for (bad in listOf("", "{}", "[]", kept.take(300), kept.replace("\"figures\":43", "\"figures\":45"))) assertFalse(bg.gerdjika.jarvis.audio.Lesson.of(next, bad).done)
+        repeat(20) { lesson.add(own) }
+        assertEquals("the oldest are forgotten", 12, lesson.all.size)
+        val c = bg.gerdjika.jarvis.audio.Claps(bg.gerdjika.jarvis.audio.Hands(numbers))
+        fun two(h: Float, loud: Float = -20f, fade: Float = -9f) = bg.gerdjika.jarvis.audio.Claps.Heard(k["TWO"]!!, loud, 300, h, h / 2, fade)
+        assertNull(c.objection(two(.5f)))
+        assertEquals("too soft", k["FAINT"], c.objection(two(2f, loud = -45f)))
+        assertEquals("under a high ceiling", k["ECHO"], c.objection(two(2f, fade = -2f)))
         c.strict = true
-        assertEquals("while a film is on he wants to be surer", bg.gerdjika.jarvis.audio.Claps.Kind.OTHER, c.objection(two(-1.2f, -36f, -9f)))
-        for (x in bg.gerdjika.jarvis.audio.Claps.Kind.entries) bg.gerdjika.jarvis.ui.verdict(bg.gerdjika.jarvis.audio.Claps.Heard(x, -20f, 450, 1f)).let { (a, b) -> assertTrue("$x", a.length in 4..40 && b.length in 10..90) }
+        assertEquals("while a film is on he wants to be surer", k["OTHER"], c.objection(two(.5f)))
+        for (x in k.values) for (left in 0..3) for (odd in listOf(false, true)) bg.gerdjika.jarvis.ui.verdict(bg.gerdjika.jarvis.audio.Claps.Heard(x, -20f, 450, 1f), left, odd).let { (a, b) -> assertTrue("$x", a.length in 4..40 && b.length in 10..90) }
     }
 
     /** The song that he has as a file, whatever the file is called; and never another one instead. */

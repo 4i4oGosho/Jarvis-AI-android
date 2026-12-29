@@ -54,6 +54,8 @@ class Still(ctx: Context) : SensorEventListener {
     companion object {
         private const val MOST = 440
         const val LIMIT = .08f
+        /** On a bed, or on his knees, while he claps beside it. Whoever walks about with it is far beyond that. */
+        const val BED = .4f
         /** So quiet is only a table; no hand is. */
         const val TABLE = .05f
 

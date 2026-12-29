@@ -39,7 +39,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: {fail-fast: false, matrix: {part: [board]}}
+    strategy: {fail-fast: false, matrix: {part: [ear, taps, looks]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

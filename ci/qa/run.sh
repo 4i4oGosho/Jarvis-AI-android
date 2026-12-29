@@ -170,12 +170,17 @@ ear() {
   $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; clear; qa claps home; $A shell input keyevent 223; sleep 3; qa hear claps.wav; waitlog "claps: two, and he comes" 12; waitlog "tool: play_music" 40; check "and he welcomes him home with music" $?; sleep 2; shot home; qa stop; sleep 1; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
 
   begin "the page where he tries out his clapping"
-  eyes_on; $A shell input keyevent 3; sleep 1; clear; qa hear claps_far.wav; sleep 5; ! logs | grep -q "claps: two, and he comes"; check "from the far end of the room they are too soft for him" $?
+  eyes_on; $A shell input keyevent 3; sleep 1; clear; qa hear claps_own.wav; waitlog "claps: two of something, but not hands" 12; check "nobody would take his way of clapping for that" $?
+  clear; qa hear claps_far.wav; waitlog "claps: two of something, but not hands" 12; check "and from across the room even less" $?; logs | grep "claps:" | cut -c40-190 | tee -a $OUT/ear_claps.txt
   qa claps off; clear; qa text "Тествай пляскането"; waitlog "tool: adjust_jarvis ok" 20; check "opens when he asks for it" $?; quiet_now; sleep 1; shot clap_test; tap_text "Викат Джарвис" 6; sleep 1; shot clap_conditions; $A shell input swipe 540 700 540 1900 300; sleep 1
   clear; qa hear claps.wav; waitlog "claps: tried: two" 12; check "says that it has heard two" $?; sleep 0.6; shot clap_heard; ! logs | grep -q "he comes"; check "and nobody comes while he tries" $?
-  clear; qa hear rattle.wav; waitlog "claps: tried: other" 12; check "tells a knock from hands" $?; sleep 0.6; shot clap_knock
-  tap_text "Отначало" 1; for _ in 1 2 3; do clear; qa hear claps_far.wav; waitlog "claps: tried:" 12; logs | grep "claps:" | cut -c40-190 | tee -a $OUT/ear_claps.txt; sleep 2; done; waitlog "claps: learnt how he claps" 5; check "learns from three how he claps" $?; logs | grep "claps: learnt" | cut -c40-190 | tee -a $OUT/ear_claps.txt; shot clap_learnt
-  tap_text "Готово" 1; sleep 2; $A shell input keyevent 3; $A shell input keyevent 223; sleep 3; clear; qa hear claps_far.wav; waitlog "claps: two, and he comes" 12; check "and from then on he hears them from there" $?; sleep 1; qa stop; qa claps off; sleep 1; $A shell input keyevent 224; $A shell input keyevent 82; sleep 1
+  clear; qa hear rattle.wav; waitlog "claps: tried: other" 12; sleep 0.5; logs | grep -q "tried: other.*unlike the others"; check "tells a knock from hands" $?; shot clap_knock
+  : > $OUT/ear_lesson.txt; for i in 1 2 3; do clear; qa hear claps_own.wav; waitlog "claps: tried:" 12; sleep 1; logs | grep "claps:" | cut -c40-190 | tee -a $OUT/ear_lesson.txt; [ $i = 1 ] && shot clap_first; sleep 1; done; shot clap_learnt
+  grep -q "learnt how he claps, from [345] of 5" $OUT/ear_lesson.txt; check "learns from three alike how he claps, whatever was in between" $?; clear; qa hear claps_own.wav; waitlog "claps: tried: two" 12; check "and now they count" $?; sleep 0.6; shot clap_known
+  tap_text "Готово" 1; sleep 2; $A shell input keyevent 3; $A shell input keyevent 223; sleep 3; clear; qa hear claps_far.wav; waitlog "claps: two, and he comes" 12; check "he hears them from across the room, where he has never shown them" $?; sleep 1; qa stop; sleep 1; $A shell input keyevent 223; sleep 2
+  wave 0.05:9.80:0.25 -0.05:9.82:-0.05; clear; qa hear claps_own.wav; waitlog "claps: two, and he comes" 12; check "and beside him on the bed, which trembles when he claps" $?; logs | grep "claps:" | cut -c40-190 | tee -a $OUT/ear_claps.txt; sleep 1; qa stop; lay_down
+  $A shell input keyevent 224; $A shell input keyevent 82; sleep 1; clear; restart; waitlog "mic: open" 40; sleep 4; clear; qa hear claps_own.wav; waitlog "claps: two, and he comes" 12; check "he still knows them after a night" $?; sleep 1; qa stop; sleep 1
+  clear; qa text "Тествай пляскането"; waitlog "tool: adjust_jarvis ok" 20; quiet_now; sleep 1; shot clap_again; clear; tap_text "Отначало" 1; waitlog "claps: all that he has shown is forgotten" 6; check "and forgets them when he wishes" $?; tap_text "Готово" 1; sleep 1; qa claps off; $A shell input keyevent 3; sleep 1
 
   begin "live conversation"
   open_app; sleep 2

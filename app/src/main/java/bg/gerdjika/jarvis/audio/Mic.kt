@@ -16,6 +16,7 @@ import bg.gerdjika.jarvis.core.Prefs
 import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.voice.Voice
 import kotlinx.coroutines.CompletableDeferred
+import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
 import kotlin.math.log10
@@ -176,27 +177,41 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var onKnock: (() -> Unit)? = null
     /** The page where he tries out his clapping hears of everything that is loud, and of what the everyday ear has against it; and nobody comes. */
     @Volatile var clapTest: ((Claps.Heard) -> Unit)? = null
-    private val claps: Claps = Claps { strictly(); onKnock?.invoke() }
+    private val hands by lazy { Hands(ctx.assets.open("wake/hands.bin").use { it.readBytes() }) }
+    /** What he has shown of his clapping; it is kept from one day to the next. */
+    val lesson by lazy { Lesson.of(hands, runCatching { shown.readText() }.getOrDefault("")).also { Prefs.clapKnown = it.done } }
+    private val shown get() = File(ctx.filesDir, "claps.json")
+    private val claps by lazy { Claps(hands) { strictly(); onKnock?.invoke() }.also { asTaught(it) } }
     private var keen: Claps? = null
 
     private fun strictly() { claps.strict = room?.noisy == true || talkAround() > .12f }
+    private fun asTaught(c: Claps) { c.floor = lesson.floor; c.fade = lesson.fade }
 
-    /** What he has learnt of the way his owner claps. */
-    fun clapsAsTaught() { claps.sure = Prefs.clapSure; claps.floor = Prefs.clapFloor; claps.fade = Prefs.clapFade }
+    /** Another two of his from the page, and he is judged by them as well from now on; null: all that he has shown is forgotten. */
+    @Synchronized
+    fun learn(t: Two?) {
+        if (t == null) lesson.forget() else lesson.add(t)
+        Prefs.clapKnown = lesson.done
+        asTaught(claps)
+        if (t == null) JLog.i("claps", "all that he has shown is forgotten")
+        runCatching { if (t == null) shown.delete() else shown.writeText(lesson.json()) }.onFailure { JLog.w("claps", "the lesson could not be kept", it) }
+    }
 
-    /** The same noise for two ears: the one that works every day, and one that misses nothing. What counts is what the first one says. */
+    /**
+     * The same noise for two ears: the one that works every day, and one that misses nothing. What counts is what the first one says; the second
+     * one knows why, and it has worked out what a lesson needs.
+     */
     private fun tryOut(f: ShortArray, tell: (Claps.Heard) -> Unit) {
-        val k = keen ?: Claps.keen().also { keen = it }
-        var two: Claps.Heard? = null
+        val k = keen ?: Claps.keen(hands).also { keen = it }
+        var yes: Claps.Heard? = null
         val all = ArrayList<Claps.Heard>(2)
-        claps.told = { if (it.kind == Claps.Kind.TWO) two = it }
+        claps.told = { if (it.kind == Claps.Kind.TWO) yes = it }
         k.told = { all += it }
         claps.feed(f)
         k.feed(f)
         claps.told = null
-        val yes = two
-        if (yes != null) tell(yes)
-        else for (h in all) tell(if (h.kind != Claps.Kind.TWO) h else Claps.Heard(claps.objection(h) ?: Claps.Kind.NOISE, h.loud, h.gap, h.hands, h.least, h.fade))
+        if (yes != null) return tell(all.firstOrNull { it.kind == Claps.Kind.TWO } ?: yes!!)
+        for (h in all) tell(if (h.kind != Claps.Kind.TWO) h else h.but(claps.objection(h) ?: Claps.Kind.NOISE))
     }
     /** While Jarvis talks the bar is higher, so that his own voice cannot call him. */
     @Volatile var speaking = false
@@ -349,7 +364,10 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
                 keen = null
                 when (claps.feed(f)) {
                     1 -> tell?.invoke()
-                    -1 -> JLog.i("claps", "two of something, but not hands: ${"%.1f".format(claps.hands)}${if (claps.strict) ", while somebody is talking" else ""}")
+                    -1 -> claps.last?.let { h ->
+                        val why = when (h.kind) { Claps.Kind.FAINT -> "too soft"; Claps.Kind.ECHO -> "they hang in the air"; else -> "not hands" }
+                        JLog.i("claps", "two of something, but $why: ${"%.2f".format(h.hands)} of ${"%.2f".format(hands.sure)}, ${h.loud.toInt()} dB, ${h.gap} ms apart${if (claps.strict) ", while somebody is talking" else ""}: ${h.figures()}")
+                    }
                     else -> Unit
                 }
             }
