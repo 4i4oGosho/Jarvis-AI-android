@@ -637,6 +637,7 @@ board() { # his board on the home screen
   entry "Лекция по микроикономика" $T; entry "Снимки в центъра" $((T + 10800000))
   hung() { $A shell dumpsys appwidget | tr -d '\r' | sed -n '/^Widgets:/,/^Hosts:/p' | grep -c "BoardWidget"; }
   press() { local b; b=$(ui | python3 ci/qa/where.py "$1") && { $A shell input tap $b; return 0; }; echo "not here: $1"; return 1; }           # a home screen is not a page that one scrolls
+  aside() { $A shell input keyevent 3; sleep 2; on_screen "$1" || { $A shell input swipe 950 1150 120 1150 180; sleep 2; }; }          # the home screen has several pages, and after a change of clothes it is back on the first one
   see() { local end=$(( $(date +%s) + $2 )); while [ $(date +%s) -le $end ]; do on_screen "$1" && return 0; sleep 0.8; done; echo "never on the screen: $1"; return 1; }
 
   begin "the page on which he sets it up"
@@ -659,10 +660,10 @@ board() { # his board on the home screen
 
   begin "it keeps up with the day"
   entry "Зъболекар" $((T - 3600000)); see "Зъболекар" 15; check "a new entry comes by itself" $?; shot entry
-  $A shell cmd uimode night yes >/dev/null; sleep 3; shot night; $A shell cmd uimode night no >/dev/null; sleep 2
+  $A shell cmd uimode night yes >/dev/null; sleep 3; aside "Зъболекар"; see "Зъболекар" 6; check "by night as by day" $?; shot night; $A shell cmd uimode night no >/dev/null; sleep 3
 
   begin "he has been sent away"
-  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 16); do $A shell input swipe 540 1800 540 450 260; sleep 0.5; done; sleep 1; tap_text "Спри Джарвис напълно" 3; sleep 2; $A shell input keyevent 3; sleep 2; see "СПРЯН" 8; check "the board says so" $?; shot away
+  open_app --es page SETTINGS; sleep 5; for _ in $(seq 1 16); do $A shell input swipe 540 1800 540 450 260; sleep 0.5; done; sleep 1; tap_text "Спри Джарвис напълно" 3; sleep 2; aside "СПРЯН"; see "СПРЯН" 8; check "the board says so" $?; shot away
   press "Джарвис е спрян"; sleep 3; front | grep -q "$P/.ui.MainActivity"; check "and the orb leads to where he is called back" $?; $A shell input keyevent 3; sleep 1
 }
 

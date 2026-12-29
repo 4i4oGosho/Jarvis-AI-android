@@ -120,6 +120,8 @@ object Board {
     @Volatile private var ahead: List<Ahead> = emptyList()
     @Volatile private var readAt = 0L
     @Volatile private var plays = false
+    /** Whether the torch is lit on what has been painted last. */
+    @Volatile private var lamp = false
     private var pending: Job? = null
 
     private fun ids(who: Class<*>) = runCatching { AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, who)) }.getOrDefault(IntArray(0))
@@ -306,7 +308,7 @@ object Board {
             val e = k.getOrNull(i)?.takeIf { !strip || w >= 268 + 52 * i }                // in one row the words come first
             show(x[0], e != null)
             if (e == null) continue
-            val lit = JarvisService.live != null && when (e) { Key.TORCH -> PhoneTools.torch; Key.MUSIC -> plays; Key.TAPE -> Recorder.tape.value != null; Key.CAR -> Road.driving; else -> false }
+            val lit = JarvisService.live != null && when (e) { Key.TORCH -> lamp; Key.MUSIC -> plays; Key.TAPE -> Recorder.tape.value != null; Key.CAR -> Road.driving; else -> false }
             val name = if (!lit) e.title else when (e) { Key.TORCH -> "Угаси"; Key.MUSIC -> "Пауза"; Key.TAPE -> "Спри записа"; Key.CAR -> "Пристигнах"; else -> e.title }
             v.setImageViewResource(x[1], if (e == Key.MUSIC && lit) R.drawable.w_pause else e.icon)
             v.setInt(x[1], "setColorFilter", if (lit) NIGHT else INK)
@@ -383,7 +385,14 @@ object Board {
         private val cm = s.getSystemService(CameraManager::class.java)
         private val am = s.getSystemService(AudioManager::class.java)
         private val light = object : CameraManager.TorchCallback() {
-            override fun onTorchModeChanged(id: String, on: Boolean) { if (PhoneTools.torch != on) { PhoneTools.torch = on; paint() } }
+            private val lit = HashSet<String>()                          // some phones have more than one camera with a lamp
+            override fun onTorchModeChanged(id: String, on: Boolean) { if (on) lit += id else lit -= id; shine() }
+            override fun onTorchModeUnavailable(id: String) { lit -= id; shine() }
+            private fun shine() {
+                val on = lit.isNotEmpty()
+                PhoneTools.torch = on                                     // whoever has pressed what: this is how it is
+                if (lamp != on) { lamp = on; paint() }
+            }
         }
         private val sound = object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(l: MutableList<AudioPlaybackConfiguration>?) = hark(700)
