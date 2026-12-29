@@ -1,0 +1,43 @@
+PASS  installs
+PASS  offline British voice loads
+PASS  wakes up when called
+PASS  spoken command opens Settings
+PASS  ordinary speech does not wake him
+PASS  hears his name over the television
+PASS  answers the name at once instead of recording the film
+PASS  carries out the command while the television goes on
+PASS  wakes up on a locked phone
+PASS  answers a one-breath question without greeting
+PASS  claps mean nothing while he holds the phone
+PASS  on a table they count with another app in front as well
+PASS  two claps call him when the screen is dark
+PASS  and he listens
+PASS  speech is not applause
+PASS  what a hole in the road does to the things in a car is not
+PASS  and he stays where he is
+PASS  nor does he come while the phone is shaken about
+PASS  and he welcomes him home with music
+PASS  nobody would take his way of clapping for that
+PASS  and from across the room even less
+PASS  opens when he asks for it
+PASS  says that it has heard two
+PASS  and nobody comes while he tries
+PASS  tells a knock from hands
+PASS  learns from three alike how he claps, whatever was in between
+PASS  and now they count
+PASS  he hears them from across the room, where he has never shown them
+PASS  and beside him on the bed, which trembles when he claps
+PASS  he still knows them after a night
+PASS  and forgets them when he wishes
+PASS  live mode connects
+PASS  live mode uses the tools
+PASS  says that the allowance is spent
+PASS  and goes on listening with the other ears
+PASS  a simple command is carried out at once
+PASS  one about the song too
+PASS  without asking the model in vain
+PASS  asks which of two by himself
+PASS  and understands the answer
+PASS  and the no after it
+PASS  no crash in the whole part (0)
+PASS  never froze

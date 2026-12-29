@@ -1,0 +1,4 @@
+  : claps: two, but not for him: another app is in front, and somebody may be holding the phone (0.063)
+  : claps: two, but not for him: the phone does not lie still (1.384)
+  : claps: two of something, but not hands: -0.24 of 0.30, -26 dB, 328 ms apart: -18 -9 -3 -7 -9 -17 -20 -20 -20 3 -3 -3 -3 -6 -5 -2 3 3 -1 -6 -8 -7 -1
+  : claps: two, and he comes, the phone lies still (0.158)

@@ -1,0 +1,3 @@
+    com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSpeechRecognitionService
+    com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService
+    bg.gerdjika.jarvis/.assist.SpeechProxyService
