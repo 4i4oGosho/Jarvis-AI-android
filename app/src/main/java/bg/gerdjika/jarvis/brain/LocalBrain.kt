@@ -303,6 +303,7 @@ object LocalBrain {
         if (known.matches(l)) return Plan.Known
         if (mine.matches(l)) return use("adjust_jarvis", "setting" to "only_my_voice", "value" to if (rx("забрав|forget").containsMatchIn(l)) "forget" else if (rx("науч|запомн|разуч|learn").containsMatchIn(l)) "learn" else if (rx("всич|друг|всек|гост|every|other").containsMatchIn(l) && !rx("^(не|don)").containsMatchIn(l)) "off" else "on")
         if (tidy.matches(l)) return use("clear_notifications")
+        trial(l)?.let { return it }
         if (lasting.matches(l)) return use("mode", "which" to if ("фокус" in l) "focus" else "interpreter", "on" to false)
         if (sky.matches(l)) return use("weather", "day" to if (rx("утре|tomorrow").containsMatchIn(l)) "tomorrow" else "today", "plain" to true)
         timing.find(l)?.let { m -> m.groupValues.last().let { s -> if (onlySpan(s)) return use("set_timer", "seconds" to span(s)!!) } }
@@ -310,6 +311,14 @@ object LocalBrain {
         if (rx("^(обади се|звънни)( на)? ").containsMatchIn(l)) (phone(t) as? Plan.Use)?.let { p -> if (person(p.args["who"].toString())) return p }
         if (certain.none { it.matches(l) }) return null
         return plan(t).takeIf { it !is Plan.Lost && it !is Plan.Say }
+    }
+
+    /** The two things that he can try out: whether his clapping is heard, and which players listen while the phone is locked. */
+    private fun trial(l: String): Plan? = when {
+        rx("^(джарвис,? )?((пусни|отвори|направи|start|open|run)( ми)? )?((за)?почни )?(тест(а|вай|ване)?|проба(та)?|проверк?а?(та|и)?|test)( (за|на|дали|my|the))?( (ми|моето|моите|чуваш))*( ми)? (пляскан(е|ето|ия|ията)|как пляскам|clap(ping|s)?)( ми)?$").matches(l) ||
+            rx("^(научи|запомни|разучи|learn) (как пляскам|пляскането ми|моето пляскане|how i clap)$").matches(l) -> use("adjust_jarvis", "setting" to "two_claps", "value" to "test")
+        rx("^(пробвай|провери|тествай|изпробвай|test|try)( (кои|дали))?( (ми|моите|my|the))? (плейърите|плейърите ми|плеърите|плеърите ми|players?)( ми)?( (те )?слушат)?( при заключен (телефон|екран))?$").matches(l) -> use("play_music", "query" to "", "kind" to "audition", "app" to "auto")
+        else -> null
     }
 
     /** The line for what needs no tool. */
@@ -471,6 +480,7 @@ object LocalBrain {
             has("^(отключи|unlock)( (телефона|екрана|the phone|the screen))?$") -> use("phone_button", "action" to "unlock")
             has("(скрий|махни|покажи|върни|пусни) (ми )?(кълбото|топката|орба|orb)|(hide|show) the orb") -> use("adjust_jarvis", "setting" to "floating_orb", "value" to if (has("скрий|махни|hide")) "off" else "on")
             has("(скрий|махни|покажи|върни|пусни|включи|изключи) (ми )?(черния|горния) бар|(hide|show) the (black )?bar") -> use("adjust_jarvis", "setting" to "black_bar", "value" to if (has("скрий|махни|изключи|hide")) "off" else "on")
+            trial(l) != null -> trial(l)!!
             has("^(запомни|научи|прочети|виж)( (ми|какви|кои|всички|моите))*.*плейлисти") -> use("play_music", "query" to "", "kind" to "names_only", "app" to "auto")
             thing(t) != null -> thing(t)!!
             tune(t) != null -> tune(t)!!

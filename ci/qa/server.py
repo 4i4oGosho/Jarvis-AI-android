@@ -91,7 +91,7 @@ def which(raw):
 TYPED = [
     ("Светни ми", [call("flashlight", on=True)]),                      # what nobody can do from the words alone
     ("Стига толкова светлина", [call("flashlight", on=False)]),
-    ("the protocol Home", [say("Welcome home, sir. The silence was becoming unbearable. "), call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]),
+    ("the protocol Home", [call("protocol", action="run", name="Home")]),
     ("клип за черни дупки", [say("Certainly, sir. "), call("open_app", name="YouTube", more=True)]),            # the light models set out on foot
     ("ютуб и пусни нещо", [call("play_music", query="", kind="video", app="youtube", more=False)]),
     ("пиши на Рени по Viber", [call("send_message", to="Рени Вайбър", text="Закъснявам с десет минути", app="viber")]),
@@ -157,6 +157,9 @@ TYPED = [
     ("Back in Black", [call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]),
     ("в Spotify", [call("play_music", query="Back in Black AC/DC", kind="song", app="spotify", more=False)]),
     ("Следващата", [call("media", action="next")]),
+    ("Какво свири", [call("media", action="whats_playing")]),
+    ("Спри музиката", [call("media", action="pause")]),
+    ("Продължи музиката", [call("media", action="play")]),
     ("тази песен", [call("media", action="whats_playing")]),
     ("тази седмица", [call("weather", day="week", plain=False)]),
     ("време ще е утре", [call("weather", day="tomorrow", plain=True)]),          # the words of one_breath.wav, for a model that gets them in writing
@@ -270,6 +273,8 @@ def script(req):
             return [say("A mixed week, sir. "), say("The best day for being outdoors looks to be the one after tomorrow.")]
         if n in AFTER and "result" in r["response"]:
             return [say(AFTER[n])]
+        if n == "protocol":                                            # as the real one does it: everything in one go, and the letters as well
+            return [say("Welcome home, sir. The silence was becoming unbearable. "), call("read_notifications", limit=3), call("play_music", query="Back in Black AC/DC", kind="song", app="auto", more=False)]
         if n == "daily_briefing":
             return [say("Good evening, sir. Your day is clear and the battery is healthy.")]
         if n == "read_screen":
@@ -419,6 +424,16 @@ def as_gemini(r):
             "tools": [{"functionDeclarations": [{"name": t["name"]} for t in r.get("tools", [])]}]}
 
 
+# The player that YouTube lends to other people's pages, as far as Jarvis talks to it. A "refuses" file: the first song may not be shown there.
+PLAYER = """(function(){var refuses=REFUSES,LONG=26;window.YT={Player:function(at,o){var me=this,st=-1,t=0,id='',box=document.getElementById(at),ev=o.events;
+box.innerHTML='<div style="position:absolute;inset:0;background:linear-gradient(135deg,#7a1f1f,#1d2433);color:#fff;font:600 19px sans-serif;display:flex;align-items:center;justify-content:center"></div>';
+function to(s){st=s;box.firstChild.textContent='stand-in '+id+['',' is over',' plays',' waits',' loads'][s+1]||'';ev.onStateChange({data:s,target:me})}
+me.loadVideoById=function(v){id=v;t=0;st=-1;setTimeout(function(){if(id!=v)return;if(refuses){refuses=false;ev.onError({data:150,target:me});return}to(3);setTimeout(function(){if(id==v&&st==3)to(1)},350)},250)};
+me.playVideo=function(){if(st==2)to(1)};me.pauseVideo=function(){if(st==1||st==3)to(2)};me.seekTo=function(x){t=x};me.getPlayerState=function(){return st};me.getCurrentTime=function(){return t};me.getDuration=function(){return LONG};
+setInterval(function(){if(st==1&&(t+=.25)>=LONG)to(0)},250);setTimeout(function(){ev.onReady({target:me});me.loadVideoById(o.videoId)},200)}};
+window.onYouTubeIframeAPIReady&&onYouTubeIframeAPIReady()})()"""
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -435,6 +450,13 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         log("GET", self.path.split("?")[0])
+        if self.path.split("?")[0] == "/iframe_api":                      # what a page of others gets from YouTube, and a player that plays nothing but says so
+            js = PLAYER.replace("REFUSES", "true" if os.path.exists("refuses") else "false").encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript")
+            self.send_header("Content-Length", str(len(js)))
+            self.end_headers()
+            return self.wfile.write(js)
         if self.headers.get("x-goog-api-key") != "TEST-KEY-0123456789abcdef":
             return self.reply(400, {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT"}})
         g = ["generateContent", "countTokens"]

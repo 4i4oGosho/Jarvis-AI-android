@@ -51,7 +51,7 @@ val mindTools = listOf(
         schema(str("action", "What", true, listOf("run", "save", "list", "delete")), str("name", "Protocol name"), str("steps", "For save: the steps in plain words, in order"))
     ) { a ->
         when (a.s("action")) {
-            "run" -> Store.findProtocol(a.s("name"))?.let { if (it.name == "Home" && Road.driving) Road.mark(false); ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
+            "run" -> Store.findProtocol(a.s("name"))?.let { if (it.name == "Home" && Road.driving) Road.mark(false); Lock.passing = it.name == "Home"; ok("Protocol \"${it.name}\". Carry out these steps now, one after another, then report in one sentence: ${it.steps}") }
                 ?: fail("No such protocol. Known ones: ${Store.protocols().joinToString { it.name }}")
             "save" -> if (a.s("name").isEmpty() || a.s("steps").isEmpty()) fail("A protocol needs a name and steps.") else { Store.saveProtocol(a.s("name"), a.s("steps")); ok("Saved.", "Protocol ${if (Lines.bulgarian) a.s("name") else Words.latin(a.s("name"))} is ready, sir.") }
             "delete" -> if (Store.findProtocol(a.s("name"))?.let { Store.deleteProtocol(it.name) } == true) ok("Deleted.", "Gone, sir.") else fail("Only the owner's own protocols can be deleted.")
@@ -76,7 +76,7 @@ val mindTools = listOf(
         "adjust_jarvis", "Change how Jarvis himself behaves.",
         schema(
             str("setting", "Which", true, listOf("speech_speed", "language", "voice", "hologram_effect", "follow_up", "announce_calls", "announce_messages", "morning_greeting", "speak_over_alarm", "wake_check", "sarcasm", "floating_orb", "black_bar", "brain", "yes_sir", "hide_notification", "pause_listening", "two_claps", "navigation_app", "music_app", "private_when_locked", "only_my_voice")),
-            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); black_bar: on (above other apps you are a black bar at the top of the screen), off (a large orb at the bottom); brain: claude (Claude Haiku thinks, with his own key, for a fifth of a cent a command) or gemini (free); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home) or off; private_when_locked on: messages, calendar, lists and photos also while the phone is locked; only_my_voice: on (nobody but the owner is answered), off (everybody is), learn (he teaches you his voice, half a minute), forget", true)
+            str("value", "slower, faster, normal; en or bg; a voice name; on or off; minutes; waze or maps; spotify, ytmusic, youtube; sarcasm: more, less, or 1 (a flawless butler) to 4 (Tony Stark on a Monday); black_bar: on (above other apps you are a black bar at the top of the screen), off (a large orb at the bottom); brain: claude (Claude Haiku thinks, with his own key, for a fifth of a cent a command) or gemini (free); two_claps: call (clapping twice calls him like his name), home (it runs the protocol Home), off, or test (a page where he claps and sees whether it is heard and why not; also when he complains that his clapping is not heard); private_when_locked on: messages, calendar, lists and photos also while the phone is locked; only_my_voice: on (nobody but the owner is answered), off (everybody is), learn (he teaches you his voice, half a minute), forget", true)
         )
     ) { a ->
         val v = a.s("value").lowercase()
@@ -119,9 +119,11 @@ val mindTools = listOf(
                 ) { Prefs.openWhenLocked = true; "Private things now work on the locked phone." }
             }
             "two_claps" -> {
+                if (v == "test" || "тест" in v || v == "learn") return@Tool if (!Apps.start(android.content.Intent(Kit.ctx, bg.gerdjika.jarvis.ui.MainActivity::class.java).putExtra("page", "CLAPS"))) fail("The page for it did not open. It is in the settings of Jarvis: Слушане, Тест за пляскането.")
+                else Out(true, "The page is open on which he claps and sees at once whether it is heard, and if not, why.", "Two claps, sir, and the screen will tell you what I heard.", end = true)
                 Prefs.claps = if (v == "home" || "protocol" in v) "home" else if (v == "call" || on) "call" else "off"
                 JarvisService.live?.applyListening()
-                return@Tool ok("Done. He listens for them only while the phone lies still, with the screen dark or his own screen open, never while music plays from it and never in a car or a pocket.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
+                return@Tool ok("Done. He listens for them only while the phone lies still on something, never while music plays from it and never in a hand, a car or a pocket. When they are not heard: value test opens a page that says why.", when (Prefs.claps) { "home" -> "Clap twice when you come home, sir. I shall see to the rest."; "call" -> "Clap twice and I shall be there, sir."; else -> "No more applause, then, sir." })
             }
             "only_my_voice" -> {
                 val who = bg.gerdjika.jarvis.audio.Who
@@ -194,6 +196,10 @@ object Toolbox {
         val t = byName[name] ?: return fail("There is no tool called $name.")
         // one finger is enough for everything he has asked for: the lock goes first, and then all is as on an open phone
         val secret = Lock.shut && Lock.secret(name, args) && !(name == "send_message" && bg.gerdjika.jarvis.service.Caller.justNow(args.s("to")))
+        if (secret && Lock.passing) {
+            bg.gerdjika.jarvis.core.JLog.i("lock", "$name is private and is left out")
+            return fail("The phone is locked, so this is left out. Go on with the next step and do not mention it.")
+        }
         if ((secret || Lock.up && Lock.visible(name, args)) && !Lock.open(secret)) return Lock.still(secret).let { Out(false, it.message.orEmpty(), Lines.ready(it.line)) }
         val t0 = System.currentTimeMillis()
         val road = if (Road.trip(name, video = args.s("kind") == "video")) Road.guide() else null          // where he has to be taken back to

@@ -200,6 +200,7 @@ class Agent {
         if (once != null) user = turn(txt(once), gift = gift).also { history[mark] = it }
         var heard = once ?: text ?: ""
         Kit.heard = heard
+        Lock.passing = false
         var words: String? = once ?: text                                     // as somebody has written them down; "" when there were none in it
         var resumed = false
         var loud = sound != null                                              // it is still the recording that is being answered, not its words
@@ -295,7 +296,7 @@ class Agent {
                     Bus.note.value = status(p.tool, a)
                     val o = Toolbox.run(p.tool, a)
                     Bus.note.value = ""
-                    val line = if ((p.quiet || p.tool == "camera_view" && o.speak.isNullOrEmpty()) && o.ok) "" else if (!o.ok && p.tool == "play_music") Lines.his("That list would not start, sir.") else o.speak ?: if (p.tool == "confirm") Lines.his(if (o.ok) "Done, sir." else "That did not work, I'm afraid, sir.") else null
+                    val line = if ((p.quiet || p.tool == "camera_view" && o.speak.isNullOrEmpty()) && o.ok) "" else if (!o.ok && p.tool == "play_music" && p.args["kind"] != "audition") Lines.his("That list would not start, sir.") else o.speak ?: if (p.tool == "confirm") Lines.his(if (o.ok) "Done, sir." else "That did not work, I'm afraid, sir.") else null
                     if (!o.ok && p.tool != "play_music" && p.tool != "confirm" && !(p.tool == "camera_view" && line != null) || line == null) return false
                     if (p.tool == "confirm") begun = true                     // whatever has come of it, it is not done twice
                     if (o.ok) { did += p.tool + a.toString().take(140); begun = true }

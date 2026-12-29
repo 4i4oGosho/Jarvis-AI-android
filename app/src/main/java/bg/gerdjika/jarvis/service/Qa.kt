@@ -68,6 +68,8 @@ class Qa : BroadcastReceiver() {
             "refused" -> bg.gerdjika.jarvis.tools.World.refused()
             "nomaps" -> bg.gerdjika.jarvis.tools.World.silence(i.getStringExtra("v")?.toLongOrNull() ?: 0L)
             "claps" -> { Prefs.claps = i.getStringExtra("v") ?: "off"; s.applyListening() }
+            "behind" -> bg.gerdjika.jarvis.tools.Music.pretend(i.getStringExtra("v") == "deaf")
+            "jukebox" -> android.os.Handler(android.os.Looper.getMainLooper()).post { bg.gerdjika.jarvis.tools.Jukebox.close() }
             "arrived" -> bg.gerdjika.jarvis.tools.Road.longAgo()
             "order" -> s.carryOut(i.getStringExtra("v").orEmpty(), aloud = false)
             "hear" -> {

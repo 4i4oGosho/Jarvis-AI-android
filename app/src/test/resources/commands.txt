@@ -213,3 +213,11 @@ skip => media action=next
 изключи режим шофиране => mode which=driving on=false
 запомни плейлистите ми => play_music query= kind=names_only app=auto
 прочети какви плейлисти имам => play_music query= kind=names_only app=auto
+// what he can try out
+тест за пляскането => adjust_jarvis setting=two_claps value=test
+тествай пляскането => adjust_jarvis setting=two_claps value=test
+пусни теста за пляскането => adjust_jarvis setting=two_claps value=test
+провери дали ми чуваш пляскането => adjust_jarvis setting=two_claps value=test
+научи как пляскам => adjust_jarvis setting=two_claps value=test
+пробвай плейърите => play_music query= kind=audition app=auto
+провери плейърите ми => play_music query= kind=audition app=auto

@@ -58,6 +58,7 @@ import bg.gerdjika.jarvis.tools.Clock
 import bg.gerdjika.jarvis.tools.Eye
 import bg.gerdjika.jarvis.tools.Guard
 import bg.gerdjika.jarvis.tools.Handed
+import bg.gerdjika.jarvis.tools.Jukebox
 import bg.gerdjika.jarvis.tools.Links
 import bg.gerdjika.jarvis.tools.Lock
 import bg.gerdjika.jarvis.tools.Modes
@@ -304,6 +305,7 @@ class JarvisService : Service() {
         val charging = !Prefs.onlyCharging || PhoneTools.battery().second
         val paused = Prefs.pausedUntil > System.currentTimeMillis()
         val want = Prefs.listening && charging && !paused && hearing
+        mic.clapsAsTaught()
         mic.onClaps = if (want && Prefs.claps != "off") ::clapped else null
         mic.onKnock = if (want && Prefs.claps != "off") still::watch else null
         if (want) Who.warm()
@@ -345,16 +347,49 @@ class JarvisService : Service() {
 
     private val still by lazy { Still(this) }
 
+    /** What two claps are up against. [bg]: for the page where he tries them out. */
+    enum class Hurdle(val log: String, val bg: String) {
+        BUSY("he is busy already", "Джарвис говори или слуша"),
+        CALL("there is a call", "Говорите по телефона"),
+        ALARM("the alarm is ringing", "Звъни аларма"),
+        MUSIC("the phone itself is playing, and every drum claps", "От телефона свири нещо"),
+        MOVES("the phone does not lie still", "Телефонът се движи"),
+        HAND("another app is in front, and somebody may be holding the phone", "Телефонът е в ръка"),
+    }
+
     /**
-     * Two claps are for a phone that lies on the table: with the screen dark, or with his own screen in front. In a hand every tap on the glass
-     * sounds much the same from inside, and so does the drum in a song. And in a car, where nobody claps, everything else does.
+     * Two claps are for a phone that lies on the table. In a hand every tap on the glass sounds much the same from inside, and so does the drum
+     * in a song. And in a car, where nobody claps, everything else does. With another app in front of him the phone has to lie as still as a
+     * stone, for that is how one tells a table from a hand. [t]: by how much it trembles, null when it cannot tell. Null: nothing is in the way.
      */
+    fun hurdle(t: Float?): Hurdle? = when {
+        Bus.panel.value || session != null -> Hurdle.BUSY
+        am.mode != AudioManager.MODE_NORMAL -> Hurdle.CALL
+        Rooster.ringing() -> Hurdle.ALARM
+        am.isMusicActive && !Music.screenElsewhere() -> Hurdle.MUSIC          // what the television plays for the phone is like any television
+        t != null && t > Still.LIMIT -> Hurdle.MOVES
+        (t == null || t > Still.TABLE) && !Bus.screenOpen.value && getSystemService(PowerManager::class.java).isInteractive -> Hurdle.HAND
+        else -> null
+    }
+
+    private var trying: Job? = null
+
+    /** He has asked on the page which players listen behind the lock screen; it begins when he has locked the phone. */
+    fun tryPlayers() {
+        trying?.cancel()
+        trying = scope.launch {
+            if (withTimeoutOrNull(60_000) { while (!Lock.firm) delay(400); true } != true) return@launch JLog.i("music", "he has not locked the phone, so nobody is tried")
+            delay(1500)
+            text("Пробвай плейърите")
+        }
+    }
+
     private fun clapped() {
-        val dark = !getSystemService(PowerManager::class.java).isInteractive
-        if (Bus.calibrating || Bus.panel.value || am.mode != AudioManager.MODE_NORMAL || am.isMusicActive || !dark && !Bus.screenOpen.value || Rooster.ringing() || session != null) return JLog.i("claps", "two, but not for him")
+        if (Bus.calibrating) return
         val t = still.tremble()
-        if (t != null && t > Still.LIMIT) return JLog.i("claps", "two, but the phone does not lie still: ${"%.2f".format(t)}")
-        JLog.i("claps", "two, and he comes" + if (t == null) "" else ", the phone lies still: ${"%.3f".format(t)}")
+        val how = if (t == null) "" else " (${"%.3f".format(t)})"
+        hurdle(t)?.let { return JLog.i("claps", "two, but not for him: ${it.log}$how") }
+        JLog.i("claps", "two, and he comes" + if (t == null) "" else ", the phone lies still$how")
         if (Prefs.claps == "home") text("Run the protocol Home") else talk(byVoice = false)
     }
 
@@ -929,7 +964,7 @@ class JarvisService : Service() {
 
     @SuppressLint("WakelockTimeout")
     private fun lightUp() {
-        if (Eye.live) return                                             // it is lit already, and nothing goes in front of what they are looking at
+        if (Eye.live || Jukebox.live) return                             // it is lit already, and nothing goes in front of what they are looking at
         val pm = getSystemService(PowerManager::class.java)
         val dark = !pm.isInteractive
         if (dark || Apps.locked()) JLog.i("lock", "called with the phone ${Lock.state()}, screen ${if (dark) "off" else "on"}")
@@ -1357,6 +1392,7 @@ class JarvisService : Service() {
             runCatching { if (Recorder.tape.value != null) Recorder.stop() }.onFailure { JLog.w("service", "closing the recording", it) }
             runCatching { Modes.unfocus(early = true) }.onFailure { JLog.w("service", "ending the focus", it) }
             Radio.stop()
+            Jukebox.close()
             Road.mark(false)
             Voice.stop()
             ctx.stopService(Intent(ctx, JarvisService::class.java))

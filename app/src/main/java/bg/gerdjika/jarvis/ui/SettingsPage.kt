@@ -62,6 +62,7 @@ import bg.gerdjika.jarvis.service.Rooster
 import bg.gerdjika.jarvis.tools.Apps
 import bg.gerdjika.jarvis.tools.Music
 import bg.gerdjika.jarvis.tools.Kit
+import bg.gerdjika.jarvis.tools.Radio
 import bg.gerdjika.jarvis.tools.Recorder
 import bg.gerdjika.jarvis.tools.Road
 import bg.gerdjika.jarvis.tools.Store
@@ -129,7 +130,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         }
                         Row2("Казва „Yes, sir?“", "Ако е изключено, направо слуша.", Prefs.askYesSir) { Prefs.askYesSir = it; changed() }
                         Row2("Слуша още малко след отговора", "За да продължите, без да го викате пак.", Prefs.followUp) { Prefs.followUp = it; changed() }
-                        ClapsChoice(::changed)
+                        ClapsChoice(go, ::changed)
                         LockedSwitch(::changed)
                         Row2("Леко вибрира, когато Ви чуе", "", Prefs.vibrateOnWake) { Prefs.vibrateOnWake = it; changed() }
                         Row2("Без постоянно известие", "„Джарвис е на линия“ не се вижда никъде. Появява се само при запис, на пауза или ако не може да слуша.", Prefs.hideNotice) { Prefs.hideNotice = it; JarvisService.live?.applyListening(); changed() }
@@ -165,7 +166,12 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
                         Field("Град", "За времето, когато няма местоположение", Prefs.homeTown) { Prefs.homeTown = it }
                         Gap(14.dp)
                         Choice("Навигация", listOf("waze" to "Waze", "maps" to "Google Maps"), Prefs.navApp) { Prefs.navApp = it; changed() }
-                        Choice("Музика", listOf("auto" to "Каквото има", "spotify" to "Spotify", "ytmusic" to "YT Music", "youtube" to "YouTube"), Prefs.musicApp) { Prefs.musicApp = it; changed() }
+                    }
+
+                    Heading("Музика")
+                    Panel {
+                        Choice("Плейър", listOf("auto" to "Каквото има", "spotify" to "Spotify", "ytmusic" to "YT Music", "youtube" to "YouTube"), Prefs.musicApp) { Prefs.musicApp = it; changed() }
+                        LockedMusic(go, ::changed)
                         Playlists()
                     }
 
@@ -224,7 +230,7 @@ fun SettingsPage(resumes: Int, go: (Page) -> Unit) {
 }
 
 /** Raised when there is something new worth a page. */
-const val NEWS = 7
+const val NEWS = 8
 
 /** What has been added lately, each thing with its own switch, so that nobody has to look for it. */
 @Composable
@@ -238,6 +244,13 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
             TopBar("Ново", { go(Page.HOME) })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Fresh(v + resumes) {
+                    Heading("Тест за пляскането")
+                    Panel {
+                        Note("Пляскате и веднага виждате чува ли Ви, а ако не, защо: твърде бързо, само едно, шумно, телефонът се движи. От три сполучливи запомня как пляскате Вие, и ги чува и от другия край на стаята.")
+                        ClapsChoice(go, ::changed)
+                    }
+                    Heading("Музика при заключен телефон")
+                    Panel { LockedMusic(go, ::changed) }
                     Heading("Черният бар")
                     Panel {
                         Note("Повикайте го, докато сте в друго приложение: горе, под камерата, се появява черен бар. Показва, че Ви слуша, какво е чул, какво върши и какво отговаря, а накрая слага отметка. Докоснете го, за да се разгъне. Плъзнете го нагоре, за да го приберете.")
@@ -265,8 +278,7 @@ fun NewsPage(resumes: Int, go: (Page) -> Unit) {
                     Panel { Note("Когато Google се бави, Джарвис казва, че работи, и пита и друг модел. Повикате ли го междувременно, командата продължава. А ако никой не отговори, стига „Джарвис, пробвай пак“, без да повтаряте всичко.") }
                     Heading("„Прибрах се“")
                     Panel {
-                        Note("Кажете „Джарвис, прибрах се“: посреща Ви, казва какво сте пропуснали и пуска Back in Black. Ако искате, и с две пляскания, когато телефонът лежи на масата.")
-                        ClapsChoice(::changed)
+                        Note("Кажете „Джарвис, прибрах се“: посреща Ви, казва какво сте пропуснали и пуска Back in Black. Ако искате, и с две пляскания: изберете го най-горе на тази страница.")
                     }
                     Heading("Слухът")
                     Panel { Note("Всяко изречение вече го записва и отделен модел, който знае имената на Вашите плейлисти, хора и места. Ако нещо не съвпада с думите Ви, Джарвис пита пак, вместо да гадае. Аларма слага само когато сте я поискали. Ако не Ви чуе в шума, повторете „Джарвис“.") }
@@ -320,6 +332,19 @@ private fun Playlists() {
     }
 }
 
+/** A song while the phone is locked: he puts it on himself or waits for a finger; and which of the players would do it without either. */
+@Composable
+private fun LockedMusic(go: (Page) -> Unit, changed: () -> Unit) {
+    val ctx = LocalContext.current
+    Choice("Песен при заключен телефон", listOf("now" to "Тръгва веднага", "wait" to "Чака да отключа"), if (Prefs.jukebox) "now" else "wait") { Prefs.jukebox = it == "now"; changed() }
+    if (Prefs.jukebox) Note("Отключване не трябва. Ако песента е файл в телефона, свири и на тъмен екран. Иначе я пуска плейърът на YouTube върху заключения екран, докато екранът свети: такова е тяхното условие.")
+    if (!Radio.mayRead) Tap("Песните в телефона", "Още няма достъп до тях", C.amber) { go(Page.SETUP) }
+    Tap("Пробвай плейърите", Music.behindLock()) {
+        JarvisService.live?.tryPlayers()
+        android.widget.Toast.makeText(ctx, "Заключете телефона и го оставете. След минута ще Ви кажа кой ме слуша и на тъмно.", android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
 @Composable
 private fun DrivingSwitch(changed: () -> Unit) =
     Row2("Режим шофиране", "Чете новите съобщения на глас и пита дали да отговори, а навигацията остава отпред. Включва се и с „шофирам“, а щом пътуването свърши, се изключва сам.", Road.driving) { Road.mark(it); changed() }
@@ -329,9 +354,10 @@ private fun LockedSwitch(changed: () -> Unit) =
     Row2("Личните неща и при заключен екран", "Чете и праща съобщения, гледа календара, списъците и снимките без отключване. Всеки наблизо може да ги поиска на глас. Изключено: иска пръст и продължава сам.", Prefs.openWhenLocked) { Prefs.openWhenLocked = it; changed() }
 
 @Composable
-private fun ClapsChoice(changed: () -> Unit) {
-    Choice("Две пляскания", listOf("off" to "Нищо", "call" to "Викат Джарвис", "home" to "Протокол „Прибрах се“"), Prefs.claps) { Prefs.claps = it; JarvisService.live?.applyListening(); changed() }
-    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях, докато телефонът лежи неподвижно. В кола, в джоб и в ръка не важи. Слуша за това само когато екранът е загасен или Джарвис е отворен, и нищо не свири от телефона.")
+private fun ClapsChoice(go: (Page) -> Unit, changed: () -> Unit) {
+    ClapsMean(changed)
+    Tap("Тест за пляскането", if (Prefs.clapTaught) "Познава как пляскате. Може и наново, ако понякога не Ви чува." else "Пляскате и веднага виждате чува ли Ви, а ако не, защо.") { go(Page.CLAPS) }
+    if (Prefs.claps != "off") Note("Плеснете два пъти, с половин секунда между тях, докато телефонът лежи на нещо твърдо. В ръка, в джоб и в кола не важи, нито докато от телефона свири нещо.")
 }
 
 @Composable
@@ -428,7 +454,7 @@ private fun Character(changed: () -> Unit) {
 private fun Fresh(v: Int, content: @Composable () -> Unit) = androidx.compose.runtime.key(v) { Column { content() } }
 
 @Composable
-private fun Note(t: String) = Text(t, style = T.small, color = C.dim, modifier = Modifier.padding(vertical = 4.dp))
+internal fun Note(t: String) = Text(t, style = T.small, color = C.dim, modifier = Modifier.padding(vertical = 4.dp))
 
 @Composable
 private fun Row2(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
@@ -443,7 +469,7 @@ private fun Row2(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Choice(title: String, opts: List<Pair<String, String>>, now: String, set: (String) -> Unit) {
+internal fun Choice(title: String, opts: List<Pair<String, String>>, now: String, set: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
         Text(title, style = T.small, color = C.dim)
         Gap(8.dp)

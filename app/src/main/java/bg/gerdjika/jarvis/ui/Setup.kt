@@ -82,7 +82,8 @@ fun Setup(resumes: Int, first: Boolean, go: (Page) -> Unit, finish: () -> Unit) 
         // a refusal Android has made permanent shows no dialog at all: the only way left is the settings page
         if (got.isNotEmpty() && got.none { it.value }) Steps.details(ctx)
     }
-    val steps = remember(resumes, tick) { Steps.all.map { it to it.done(ctx) } }
+    // with Claude alone he gets along, but his ears are Gemini's: on this page that one is missing until it is there
+    val steps = remember(resumes, tick) { Steps.all.map { it to if (it.key == "key") Vault.geminiKeys.isNotEmpty() else it.done(ctx) } }
     val need = steps.filter { it.first.need }
     val left = remember(resumes, tick) { Steps.runtime(ctx) }
 
@@ -103,7 +104,7 @@ fun Setup(resumes: Int, first: Boolean, go: (Page) -> Unit, finish: () -> Unit) 
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 if (left.size > 2) Pill("Разреши основните наведнъж", Modifier.fillMaxWidth(), strong = true) { ask.launch(left.toTypedArray()) }
-                for ((s, ok) in steps) Card(s, ok) { if (s.perms.isNotEmpty()) ask.launch(s.perms.toTypedArray()) else s.open(ctx) }
+                for ((s, ok) in steps) Card(s, ok, { tick++ }) { if (s.perms.isNotEmpty()) ask.launch(s.perms.toTypedArray()) else s.open(ctx) }
                 Teaching(tick) { go(Page.TEACH) }
                 Gap(8.dp)
             }
@@ -135,7 +136,7 @@ private fun Head(title: String, ok: Boolean, need: Boolean) = Row(verticalAlignm
 }
 
 @Composable
-private fun Card(s: Step, ok: Boolean, act: () -> Unit) {
+private fun Card(s: Step, ok: Boolean, given: () -> Unit, act: () -> Unit) {
     var open by remember(ok) { mutableStateOf(!ok) }
     Column(
         Modifier.fillMaxWidth().glass(tint = if (ok) C.green else if (s.need) C.amber else C.cyan)
@@ -151,7 +152,7 @@ private fun Card(s: Step, ok: Boolean, act: () -> Unit) {
             }
             Gap(12.dp)
             val ctx = LocalContext.current
-            if (s.key == "key") KeyBox() else if (!ok) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (s.key == "key") KeyBox(given) else if (s.key == "claude") ClaudeBox(given) else if (!ok) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Pill(if (s.perms.isNotEmpty()) "Разреши" else "Отвори", strong = s.need, onClick = act)
                 if (s.gated && android.os.Build.VERSION.SDK_INT >= 33) Pill("Отключи") { Steps.details(ctx) }
             }
@@ -165,15 +166,32 @@ private fun Card(s: Step, ok: Boolean, act: () -> Unit) {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (String) -> String?, keep: (String) -> Unit, foot: String, onDone: () -> Unit, more: @Composable () -> Unit) {
+private fun KeyField(
+    has: Boolean, looks: (String) -> String?, test: suspend (String) -> String?, keep: (String) -> Unit, foot: String, onDone: () -> Unit, elsewhere: (suspend (String) -> String?)? = null, more: @Composable () -> Unit
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var k by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("") }
     var good by remember { mutableStateOf(has) }
     var busy by remember { mutableStateOf(false) }
+    var moved by remember { mutableStateOf(false) }                       // it was the key for somebody else, and he has it now
     val hidden = remember { PasswordVisualTransformation() }              // from the first letter on: a field that changes its face half-way swallows what is being typed at that moment
     fun save(v: String) {
+        if (elsewhere != null && v.trim().startsWith("sk-ant-")) {        // the right key at the wrong door
+            busy = true
+            msg = "Проверявам ключа"
+            scope.launch {
+                val e = elsewhere(v.trim())
+                moved = e == null
+                msg = e ?: "Това е ключ за Claude и работи. Записах го на мястото му, в полето на Claude. Тук трябва безплатният, от Google."
+                k = ""
+                good = has
+                busy = false
+            }
+            return
+        }
+        moved = false
         looks(v)?.let {
             msg = it
             good = false
@@ -209,7 +227,7 @@ private fun KeyField(has: Boolean, looks: (String) -> String?, test: suspend (St
             if (k.isBlank()) Pill("Постави", strong = !good, enabled = !busy) { clipboard(ctx).let { k = it; save(it) } } else Pill("Провери", strong = true, enabled = !busy) { save(k) }
             more()
         }
-        if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (good) C.green else C.red)
+        if (msg.isNotEmpty()) Text(msg, style = T.small, color = if (busy) C.dim else if (moved) C.cyan else if (good) C.green else C.red)
         Text(foot, style = T.small.copy(fontSize = 12.sp), color = C.faint)
     }
 }
@@ -221,23 +239,25 @@ private fun keysIn(v: String) = v.split('\n', ',', ' ').map { it.trim() }.filter
 @Composable
 fun KeyBox(onDone: () -> Unit = {}) = KeyField(
     Vault.geminiKeys.isNotEmpty(),
-    looks = { v -> if (keysIn(v).isEmpty()) "Това не прилича на ключ. Копирайте го целия от Google AI Studio." else if (keysIn(v).first().startsWith("sk-ant-")) "Това е ключ за Claude. Мястото му е в Настройки → Мозък, горе." else null },
+    looks = { v -> if (keysIn(v).isEmpty()) "Това не прилича на ключ. Копирайте го целия от Google AI Studio." else null },
     test = { Gemini.check(keysIn(it).first()) },
     keep = { Vault.put("gemini", keysIn(it).joinToString("\n")) },
     foot = "Пази се криптиран в телефона и се праща само на Google. При безплатния план Google може да използва разговорите, за да подобрява услугите си.",
-    onDone = onDone
+    onDone = onDone,
+    elsewhere = { v -> wrongForClaude(v) ?: Claude.check(v) ?: run { Vault.put("claude", v); Prefs.claude = true; onDone(); null } }
 ) { Pill("Вземи безплатен ключ") { Apps.view("https://aistudio.google.com/apikey") } }
+
+private fun wrongForClaude(k: String): String? =
+    if (k.startsWith("sk-ant-admin")) "Това е администраторски ключ. Трябва обикновен, от „Create key“."
+    else if (k.startsWith("AIza") || k.startsWith("AQ.")) "Това е ключ за Gemini. Мястото му е в полето за Gemini."
+    else if (!k.startsWith("sk-ant-") || k.length < 40 || !plain(k)) "Това не прилича на ключ за Claude. Започва с „sk-ant-“ и се вижда само веднъж, когато го създадете."
+    else null
 
 /** The key for Claude. Behind this one there is money. */
 @Composable
 fun ClaudeBox(onDone: () -> Unit = {}) = KeyField(
     Claude.hasKey,
-    looks = { v ->
-        val k = v.trim()
-        if (k.startsWith("sk-ant-admin")) "Това е администраторски ключ. Трябва обикновен, от „Create key“."
-        else if (!k.startsWith("sk-ant-") || k.length < 40 || !plain(k)) "Това не прилича на ключ за Claude. Започва с „sk-ant-“ и се вижда само веднъж, когато го създадете."
-        else null
-    },
+    looks = { wrongForClaude(it.trim()) },
     test = { Claude.check(it.trim()) },
     keep = { Vault.put("claude", it.trim()); Prefs.claude = true },
     foot = "Пази се криптиран в телефона и се праща само на Anthropic. На страницата „Зареди“ оставете автоматичното зареждане (auto-reload) изключено: тогава няма как да се похарчи повече, отколкото сте внесли.",

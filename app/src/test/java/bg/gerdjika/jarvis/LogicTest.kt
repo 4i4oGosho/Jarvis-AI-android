@@ -849,6 +849,42 @@ class LogicTest {
         assertFalse("keys on a keyboard", room(clap(1.1, 700), clap(1.5, 700)))
     }
 
+    /** Three times two claps, and he knows how his owner does it; a knock on the table teaches him nothing. */
+    @Test fun learningHisClaps() {
+        val k = bg.gerdjika.jarvis.audio.Claps.Kind.TWO
+        fun two(hands: Float, loud: Float = -20f, fade: Float = -9f) = bg.gerdjika.jarvis.audio.Claps.Heard(k, loud, 450, hands, hands / 2, fade)
+        val c = bg.gerdjika.jarvis.audio.Claps()
+        assertNull("as they are for everybody", c.objection(two(3f)))
+        assertEquals("from the other end of the room", bg.gerdjika.jarvis.audio.Claps.Kind.FAINT, c.objection(two(3f, loud = -43f)))
+        assertEquals("under a high ceiling", bg.gerdjika.jarvis.audio.Claps.Kind.ECHO, c.objection(two(3f, fade = -1f)))
+        assertEquals("in his own way", bg.gerdjika.jarvis.audio.Claps.Kind.OTHER, c.objection(two(-1.2f)))
+        assertEquals("nothing to learn", Triple(0f, -38f, -3f), bg.gerdjika.jarvis.audio.Claps.lesson(listOf(two(3f), two(5f), two(4f))))
+        val l = listOf(two(-1.2f, -43f, -1f), two(1f, -36f, -6f), two(.5f, -40f, -4f))
+        val (sure, floor, fade) = bg.gerdjika.jarvis.audio.Claps.lesson(l)
+        c.sure = sure; c.floor = floor; c.fade = fade
+        for (x in l) assertNull("${x.hands} counts now", c.objection(x))
+        assertEquals("but not everything does", bg.gerdjika.jarvis.audio.Claps.Kind.OTHER, c.objection(two(-9f)))
+        val far = bg.gerdjika.jarvis.audio.Claps.lesson(listOf(two(-3.9f, -47.5f, .2f)))
+        assertTrue("$far", far.first >= -3f && far.second >= -48f && far.third <= .3f)
+        c.strict = true
+        assertEquals("while a film is on he wants to be surer", bg.gerdjika.jarvis.audio.Claps.Kind.OTHER, c.objection(two(-1.2f, -36f, -9f)))
+        for (x in bg.gerdjika.jarvis.audio.Claps.Kind.entries) bg.gerdjika.jarvis.ui.verdict(bg.gerdjika.jarvis.audio.Claps.Heard(x, -20f, 450, 1f)).let { (a, b) -> assertTrue("$x", a.length in 4..40 && b.length in 10..90) }
+    }
+
+    /** The song that he has as a file, whatever the file is called; and never another one instead. */
+    @Test fun songsInThisPhone() {
+        fun s(name: String, by: String = "") = bg.gerdjika.jarvis.tools.Radio.Station(name, name, by, "", "", "", 0, song = true)
+        val l = listOf(s("AC_DC - Back In Black (320)"), s("Back to Black", "Amy Winehouse"), s("Black", "Pearl Jam"), s("Paint It, Black", "The Rolling Stones"), s("Thunderstruck (Official Video)", "AC/DC"), s("Гранди - Утре", ""), s("Back"))
+        fun pick(t: String, by: String) = bg.gerdjika.jarvis.tools.Radio.pick(l, t, by)?.name
+        assertEquals("AC_DC - Back In Black (320)", pick("Back In Black", "AC/DC"))
+        assertEquals("AC_DC - Back In Black (320)", pick("Back in Black AC/DC", ""))
+        assertEquals("Thunderstruck (Official Video)", pick("Thunderstruck", "AC/DC"))
+        assertEquals("Back to Black", pick("Back to Black", "Amy Winehouse"))
+        assertNull(pick("Highway to Hell", "AC/DC"))
+        assertNull(pick("Fade to Black", "Metallica"))
+        assertNull(pick("Black Betty", "Ram Jam"))
+    }
+
     /** On a table it lies still, whoever walks by. In a car it never does, and a hand on the table is one short jolt. */
     @Test fun lyingStill() {
         val r = java.util.Random(3)

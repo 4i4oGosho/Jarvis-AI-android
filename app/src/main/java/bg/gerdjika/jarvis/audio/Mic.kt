@@ -174,7 +174,30 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
     @Volatile var onClaps: (() -> Unit)? = null
     /** Told of the first of them already, or of anything that could be it. */
     @Volatile var onKnock: (() -> Unit)? = null
-    private val claps = Claps { onKnock?.invoke() }
+    /** The page where he tries out his clapping hears of everything that is loud, and of what the everyday ear has against it; and nobody comes. */
+    @Volatile var clapTest: ((Claps.Heard) -> Unit)? = null
+    private val claps: Claps = Claps { strictly(); onKnock?.invoke() }
+    private var keen: Claps? = null
+
+    private fun strictly() { claps.strict = room?.noisy == true || talkAround() > .12f }
+
+    /** What he has learnt of the way his owner claps. */
+    fun clapsAsTaught() { claps.sure = Prefs.clapSure; claps.floor = Prefs.clapFloor; claps.fade = Prefs.clapFade }
+
+    /** The same noise for two ears: the one that works every day, and one that misses nothing. What counts is what the first one says. */
+    private fun tryOut(f: ShortArray, tell: (Claps.Heard) -> Unit) {
+        val k = keen ?: Claps.keen().also { keen = it }
+        var two: Claps.Heard? = null
+        val all = ArrayList<Claps.Heard>(2)
+        claps.told = { if (it.kind == Claps.Kind.TWO) two = it }
+        k.told = { all += it }
+        claps.feed(f)
+        k.feed(f)
+        claps.told = null
+        val yes = two
+        if (yes != null) tell(yes)
+        else for (h in all) tell(if (h.kind != Claps.Kind.TWO) h else Claps.Heard(claps.objection(h) ?: Claps.Kind.NOISE, h.loud, h.gap, h.hands, h.least, h.fade))
+    }
     /** While Jarvis talks the bar is higher, so that his own voice cannot call him. */
     @Volatile var speaking = false
     @Volatile var silenced = false
@@ -317,11 +340,19 @@ class Mic(private val ctx: Context, private val onWake: (score: Float) -> Unit) 
         fun frame() {
             remember(f)
             if (speaking || Voice.isSpeaking) ownVoiceAt = System.currentTimeMillis()
-            onClaps?.let { tell -> if (capture != null || tape != null || System.currentTimeMillis() - ownVoiceAt < 900) claps.reset() else when (claps.feed(f)) {
-                1 -> tell()
-                -1 -> JLog.i("claps", "two of something, but not hands: ${"%.1f".format(claps.hands)}")
-                else -> Unit
-            } }
+            val trial = clapTest
+            val tell = onClaps
+            if (trial == null && tell == null) Unit
+            else if (capture != null || tape != null || System.currentTimeMillis() - ownVoiceAt < 900) { claps.reset(); keen?.reset() }
+            else if (trial != null) { Bus.level = loud(f); tryOut(f, trial) }
+            else {
+                keen = null
+                when (claps.feed(f)) {
+                    1 -> tell?.invoke()
+                    -1 -> JLog.i("claps", "two of something, but not hands: ${"%.1f".format(claps.hands)}${if (claps.strict) ", while somebody is talking" else ""}")
+                    else -> Unit
+                }
+            }
             val c = capture
             if (c != null) {
                 Bus.level = loud(f)
