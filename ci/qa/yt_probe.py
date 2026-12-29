@@ -29,3 +29,7 @@ s,t=ask(B+"search?prettyPrint=false",{"context":ctx(),"query":"AC/DC","params":"
 for x in ("9vWNauaZAgg","pAgnJDJN4VA","M7lc1UVf-VE","dQw4w9WgXcQ","n4RjJKxsamQ","v2AC41dglnM","kJQP7kiw5Fk"):
     s,t=ask(f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={x}&format=json"); print("oembed",x,s,t[:110].replace("\n"," "))
     s,t=ask(f"https://www.youtube.com/embed/{x}",None,{"Referer":"https://bg.gerdjika.jarvis/","Content-Type":"text/html"}); i=t.find('"playabilityStatus"'); print("   embed page",s,len(t),t[i:i+160] if i>0 else "")
+L="RDCLAK5uy_mfut9V_o1n9nVG_m5yZ3ztCif29AHUffI"
+for nm,b in (("a list by browse",{"browseId":"VL"+L}),("an open list of somebody",{"browseId":"VLPL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i"})):
+    s,t=ask(B+"browse?prettyPrint=false",{"context":ctx(),**b},O); print(nm,s,t.count('"musicResponsiveListItemRenderer"'),t.count('"videoId"'),t[:120].replace("\n"," ") if s!=200 else "")
+s,t=ask("https://www.youtube.com/youtubei/v1/next?prettyPrint=false",{"context":{"client":{"clientName":"WEB","clientVersion":f"2.{day}.00.00","hl":"en","gl":"BG"}},"videoId":v,"playlistId":"RD"+v},{"Origin":"https://www.youtube.com"}); print("the mix on YouTube",s,t.count('"playlistPanelVideoRenderer"'),t[:120].replace("\n"," ") if s!=200 else "")
